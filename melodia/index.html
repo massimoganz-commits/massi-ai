@@ -69,11 +69,16 @@ h2{font:800 20px "Bricolage Grotesque",sans-serif;margin:26px 0 6px}
 .modal .row{display:flex;gap:8px;margin-top:12px}.modal .row button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:600;background:var(--pan2)}
 .modal .row .pri{background:var(--ac);color:#22101a}
 a{color:var(--ac)}
+.inst{display:none;background:var(--ac);color:#22101a;border:0;border-radius:12px;height:40px;padding:0 14px;font-weight:600}.inst.on{display:block}
+.player .nav{background:none;border:0;color:var(--tx);padding:6px;display:grid;place-items:center;flex:none}.player .nav svg{width:22px;height:22px}.player .nav.on{color:var(--ac)}
+.lyr .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lyr .row2 .cp{margin-top:0}
+.go2{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--pan2);font-weight:600}
+.srch{margin-top:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1><span>Melodia</span></h1><button class="ib" id="setB" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header><h1><span>Melodia</span></h1><button class="inst" id="inst">Installa</button><button class="ib" id="setB" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <p style="color:var(--mut);margin:0">Descrivi una canzone: scrivo il testo e la faccio cantare.</p>
 
 <div class="card">
@@ -81,26 +86,38 @@ a{color:var(--ac)}
 <textarea id="desc" rows="3" placeholder="Es. una canzone allegra sul mio gatto Pandoro che ruba il cibo dal tavolo"></textarea>
 <div class="lbl">Genere</div>
 <div class="chips" id="gen"></div>
+<div class="lbl">Lingua del testo</div>
+<select id="lang" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--tx);padding:12px 14px;font:inherit"></select>
 <div class="lbl">Voce</div>
 <div class="chips" id="voc"></div>
 <div class="lbl">Durata</div>
 <div class="chips" id="dur"></div>
+<div class="lbl">Stile in più (facoltativo)</div>
+<input type="text" id="extra" placeholder="Es. sax, anni 80, voce roca, molto lenta">
 <div class="tog"><span>Ho già il testo, uso il mio</span><input type="checkbox" class="sw" id="own"></div>
-<div id="ownBox"><textarea id="ownT" rows="7" placeholder="[verse]&#10;Prima strofa…&#10;&#10;[chorus]&#10;Ritornello…"></textarea></div>
+<div id="ownBox"><textarea id="ownT" rows="9" placeholder="[verse]&#10;Prima strofa…&#10;&#10;[chorus]&#10;Ritornello…"></textarea></div>
 <button class="go" id="go"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Crea la canzone</button>
+<button class="go2" id="onlyT" type="button">📝 Scrivi solo il testo, lo correggo io</button>
 <div class="prog" id="prog"><div class="steps"><div id="s1">Scrivo il testo</div><div id="s2">Compongo e canto la musica</div><div id="s3">Preparo la canzone</div></div><div class="bar"><i id="pb"></i></div></div>
 <div class="err" id="err"></div>
 </div>
 
 <h2>Le mie canzoni</h2>
+<input type="text" id="q" class="srch" placeholder="🔎 Cerca tra le canzoni">
 <div id="lib"></div>
 <label style="display:block;text-align:center;margin:14px 0 0"><input type="file" id="imp" accept="audio/*" multiple hidden><span style="display:inline-block;border:1px solid currentColor;border-radius:12px;padding:10px 16px;opacity:.85;cursor:pointer">＋ Aggiungi una canzone dal telefono</span></label>
 <p id="stinfo" style="font-size:12px;opacity:.6;text-align:center;margin:12px 0"></p>
 </div>
 
-<div class="player" id="pl"><div class="in"><button class="pp" id="pp" aria-label="Play o pausa"></button><div class="m"><b id="pt"></b><input type="range" id="seek" min="0" max="100" value="0" aria-label="Posizione"><small id="ptime">0:00</small></div></div></div>
+<div class="player" id="pl"><div class="in"><button class="nav" id="prv" aria-label="Precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="pp" id="pp" aria-label="Play o pausa"></button><button class="nav" id="nxt" aria-label="Successiva"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><div class="m"><b id="pt"></b><input type="range" id="seek" min="0" max="100" value="0" aria-label="Posizione"><small id="ptime">0:00</small></div><button class="nav" id="rep" aria-label="Ripeti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button></div></div>
 <audio id="au" preload="auto"></audio>
 
+<div class="modal" id="mgen"><div class="box" style="max-height:85vh;display:flex;flex-direction:column">
+<h3>Tutti i generi</h3>
+<input type="text" id="gq" placeholder="🔎 Cerca: thailandese, tango, napoletana…">
+<div id="glist" style="overflow:auto;flex:1;margin-top:4px"></div>
+<div class="row"><button id="gx">Chiudi</button></div>
+</div></div>
 <div class="modal" id="mset"><div class="box">
 <h3>Impostazioni</h3>
 <p>La musica la crea ACE-Step su Hugging Face, gratis. Senza chiave puoi fare circa una canzone al giorno; con la tua chiave gratuita di Hugging Face ne fai di più.</p>
@@ -118,13 +135,26 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const LS={get(k,d){try{const v=localStorage.getItem('melodia.'+k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem('melodia.'+k,JSON.stringify(v))}catch(_){}}};
 
 /* ---------- opzioni ---------- */
-const GEN=[['Pop','italian pop, catchy, modern production'],['Ballata','emotional ballad, piano, strings'],['Rock','rock, electric guitars, drums, energetic'],['Rap','italian rap, hip hop beat, 808'],['Dance','dance pop, edm, four on the floor, synth'],['Cantautore','italian singer-songwriter, acoustic guitar, intimate'],['Reggaeton','reggaeton, latin pop, dembow'],['Lo-fi','lofi hip hop, chill, mellow'],['Neomelodico','neapolitan pop, mandolin, romantic'],['Bambini','children song, cheerful, ukulele, simple']];
+const GEN=[["Pop", "italian pop, catchy, modern production", "Italia"], ["Ballata", "emotional ballad, piano, strings", "Italia"], ["Cantautore", "italian singer-songwriter, acoustic guitar, intimate", "Italia"], ["Napoletana", "classic neapolitan song, canzone napoletana, mandolin, classical guitar, passionate tenor", "Italia"], ["Neomelodico", "neapolitan pop, mandolin, romantic", "Italia"], ["Romantica", "romantic italian love song, piano, strings, emotional", "Italia"], ["Sanremo", "italian sanremo festival ballad, orchestra, big chorus", "Italia"], ["Rap italiano", "italian rap, hip hop beat, 808", "Italia"], ["Trap italiana", "italian trap, dark 808, hi-hats, autotune", "Italia"], ["Liscio", "italian liscio, accordion, waltz", "Italia"], ["Tarantella", "tarantella, tambourine, accordion, fast folk", "Italia"], ["Pizzica", "pizzica salentina, tambourine, violin, frenetic folk", "Italia"], ["Stornello romano", "roman stornello, guitar, mandolin, folk", "Italia"], ["Canto sardo", "sardinian tenores, a tenore polyphonic chant, launeddas", "Italia"], ["Siciliana", "sicilian folk, marranzano, mandolin", "Italia"], ["Italo disco", "80s italo disco, retro synth, drum machine", "Italia"], ["Opera", "italian opera aria, orchestra, operatic tenor", "Italia"], ["Opera pop", "operatic pop, tenor, orchestra, epic", "Italia"], ["Canzone d'autore anni 60", "60s italian pop, twist, vintage orchestra", "Italia"], ["Bambini", "children song, cheerful, ukulele, simple", "Italia"], ["Natale", "christmas song, sleigh bells, warm, festive", "Italia"], ["Rock", "rock, electric guitars, drums, energetic", "Pop, rock, elettronica"], ["Hard rock", "hard rock, distorted guitars, powerful drums", "Pop, rock, elettronica"], ["Metal", "heavy metal, distorted guitars, double kick", "Pop, rock, elettronica"], ["Punk", "punk rock, fast, raw guitars", "Pop, rock, elettronica"], ["Indie", "indie rock, jangly guitars, dreamy", "Pop, rock, elettronica"], ["Grunge", "90s grunge, heavy distorted guitars", "Pop, rock, elettronica"], ["Rock anni 70", "70s classic rock, hammond organ, guitar solo", "Pop, rock, elettronica"], ["Dance", "dance pop, edm, four on the floor, synth", "Pop, rock, elettronica"], ["House", "house music, piano chords, four on the floor", "Pop, rock, elettronica"], ["Techno", "techno, driving kick, hypnotic synth", "Pop, rock, elettronica"], ["Trance", "trance, uplifting synth leads, euphoric", "Pop, rock, elettronica"], ["Dubstep", "dubstep, heavy wobble bass", "Pop, rock, elettronica"], ["Drum and bass", "drum and bass, fast breakbeat, deep bass", "Pop, rock, elettronica"], ["Synthwave", "synthwave, retro 80s synth, neon", "Pop, rock, elettronica"], ["Lo-fi", "lofi hip hop, chill, mellow", "Pop, rock, elettronica"], ["Ambient", "ambient, atmospheric pads, calm", "Pop, rock, elettronica"], ["Chillout", "chillout lounge, downtempo, relaxing", "Pop, rock, elettronica"], ["K-pop", "k-pop, catchy hooks, polished production", "Pop, rock, elettronica"], ["J-pop", "j-pop, bright, energetic, anime style", "Pop, rock, elettronica"], ["Anime", "anime opening theme, energetic j-rock", "Pop, rock, elettronica"], ["Colonna sonora", "epic cinematic soundtrack, orchestra, choir", "Pop, rock, elettronica"], ["Videogioco 8 bit", "8-bit chiptune, retro video game", "Pop, rock, elettronica"], ["Rap", "hip hop, boom bap beat", "Rap, soul, jazz, blues"], ["Trap", "trap, 808, hi-hats, autotune", "Rap, soul, jazz, blues"], ["Drill", "uk drill, sliding 808, dark", "Rap, soul, jazz, blues"], ["R&B", "r&b, smooth, soulful vocals", "Rap, soul, jazz, blues"], ["Soul", "classic soul, horns, warm", "Rap, soul, jazz, blues"], ["Funk", "funk, slap bass, brass, groovy", "Rap, soul, jazz, blues"], ["Disco", "70s disco, strings, funky bass", "Rap, soul, jazz, blues"], ["Gospel", "gospel choir, organ, uplifting", "Rap, soul, jazz, blues"], ["Jazz", "smooth jazz, piano, upright bass, brushes", "Rap, soul, jazz, blues"], ["Swing", "swing, big band, brass, 1940s", "Rap, soul, jazz, blues"], ["Bossa nova", "bossa nova, nylon guitar, soft", "Rap, soul, jazz, blues"], ["Blues", "blues, slide guitar, soulful", "Rap, soul, jazz, blues"], ["Country", "country, acoustic guitar, banjo", "Rap, soul, jazz, blues"], ["Bluegrass", "bluegrass, banjo, fiddle, fast", "Rap, soul, jazz, blues"], ["Folk", "acoustic folk, guitar, harmonica", "Rap, soul, jazz, blues"], ["Classica", "classical orchestra, piano, strings", "Rap, soul, jazz, blues"], ["Pianoforte", "solo piano, emotional", "Rap, soul, jazz, blues"], ["Acustica", "acoustic guitar and voice, intimate", "Rap, soul, jazz, blues"], ["Reggaeton", "reggaeton, latin pop, dembow", "America Latina e Caraibi"], ["Latino", "latin pop, percussion, trumpets", "America Latina e Caraibi"], ["Salsa", "salsa, piano montuno, brass, congas", "America Latina e Caraibi"], ["Bachata", "bachata, requinto guitar, romantic", "America Latina e Caraibi"], ["Merengue", "merengue, accordion, fast", "America Latina e Caraibi"], ["Cumbia", "cumbia, accordion, guacharaca", "America Latina e Caraibi"], ["Tango", "argentine tango, bandoneon, violin", "America Latina e Caraibi"], ["Samba", "brazilian samba, batucada, cavaquinho", "America Latina e Caraibi"], ["Forró", "forró, accordion, zabumba", "America Latina e Caraibi"], ["Mariachi", "mexican mariachi, trumpets, violins, guitarron", "America Latina e Caraibi"], ["Corridos", "mexican corridos tumbados, requinto guitar", "America Latina e Caraibi"], ["Flamenco", "spanish flamenco, guitar, palmas, cajon", "America Latina e Caraibi"], ["Reggae", "reggae, offbeat guitar, relaxed", "America Latina e Caraibi"], ["Dancehall", "dancehall, jamaican riddim", "America Latina e Caraibi"], ["Calypso", "calypso, steel drums, tropical", "America Latina e Caraibi"], ["Thailandese", "thai pop, luk thung, khim, phin, thai traditional instruments", "Asia"], ["Mor lam", "thai mor lam, khaen, phin, fast isan folk", "Asia"], ["Cinese", "chinese pop, guzheng, erhu, pentatonic", "Asia"], ["Cinese tradizionale", "traditional chinese music, guzheng, dizi, erhu", "Asia"], ["Giapponese tradizionale", "traditional japanese music, koto, shakuhachi, shamisen", "Asia"], ["Enka", "japanese enka, emotional ballad, shamisen", "Asia"], ["Coreana tradizionale", "korean traditional, gayageum, janggu", "Asia"], ["Indiana / Bollywood", "bollywood, indian pop, tabla, sitar", "Asia"], ["Raga indiano", "indian classical raga, sitar, tabla, tanpura", "Asia"], ["Bhangra", "punjabi bhangra, dhol, energetic", "Asia"], ["Vietnamita", "vietnamese pop, dan bau, dan tranh", "Asia"], ["Indonesiana / Gamelan", "indonesian gamelan, metallophones, gongs", "Asia"], ["Dangdut", "indonesian dangdut, tabla, suling flute", "Asia"], ["Filippina", "filipino opm pop ballad, acoustic guitar", "Asia"], ["Mongola", "mongolian throat singing, morin khuur, horse fiddle", "Asia"], ["Tibetana", "tibetan singing bowls, meditative chant", "Asia"], ["Araba", "arabic pop, oud, darbuka, qanun", "Medio Oriente e Africa"], ["Turca", "turkish pop, saz, darbuka, baglama", "Medio Oriente e Africa"], ["Persiana", "persian music, santur, tar, tombak", "Medio Oriente e Africa"], ["Israeliana", "israeli pop, mizrahi, oud", "Medio Oriente e Africa"], ["Afrobeat", "afrobeat, horns, polyrhythmic percussion", "Medio Oriente e Africa"], ["Afrobeats", "afrobeats, nigerian pop, log drum, groovy", "Medio Oriente e Africa"], ["Amapiano", "amapiano, log drum, piano, south african house", "Medio Oriente e Africa"], ["Mandingo / Kora", "west african kora, djembe, griot", "Medio Oriente e Africa"], ["Raï", "algerian rai, synth, darbuka", "Medio Oriente e Africa"], ["Gnawa", "moroccan gnawa, guembri, krakebs", "Medio Oriente e Africa"], ["Etiope", "ethiopian jazz, ethio-groove, pentatonic", "Medio Oriente e Africa"], ["Francese", "french chanson, accordion, cafe", "Europa e mondo"], ["Spagnola", "spanish pop, guitar, latin", "Europa e mondo"], ["Portoghese / Fado", "portuguese fado, guitarra portuguesa, melancholic", "Europa e mondo"], ["Greca", "greek folk, bouzouki, sirtaki", "Europa e mondo"], ["Balcanica", "balkan brass, fast, gypsy", "Europa e mondo"], ["Gipsy jazz", "gypsy jazz manouche, acoustic guitars, violin", "Europa e mondo"], ["Klezmer", "klezmer, clarinet, violin, lively", "Europa e mondo"], ["Irlandese", "irish folk, fiddle, tin whistle, bodhran", "Europa e mondo"], ["Scozzese", "scottish folk, bagpipes, fiddle", "Europa e mondo"], ["Celtica", "celtic, harp, flute, mystical", "Europa e mondo"], ["Russa", "russian folk, balalaika, accordion", "Europa e mondo"], ["Polka", "polka, accordion, oompah brass", "Europa e mondo"], ["Tedesca / Schlager", "german schlager, upbeat, accordion", "Europa e mondo"], ["Nordica", "nordic folk, nyckelharpa, haunting vocals", "Europa e mondo"], ["Hawaiana", "hawaiian, ukulele, steel guitar, relaxed", "Europa e mondo"], ["Aborigena australiana", "didgeridoo, clapsticks, earthy", "Europa e mondo"], ["Nativa americana", "native american flute, drums, chant", "Europa e mondo"], ["Medievale", "medieval music, lute, hurdy-gurdy", "Europa e mondo"], ["Gregoriano", "gregorian chant, choir, reverb", "Europa e mondo"], ["Marcia militare", "military march, brass band, snare", "Europa e mondo"]];
+const LANG=[["Italiano", "italiano", "italian"], ["Napoletano", "dialetto napoletano", "neapolitan dialect"], ["Siciliano", "dialetto siciliano", "sicilian dialect"], ["Romanesco", "dialetto romanesco", "roman dialect"], ["Milanese", "dialetto milanese", "milanese dialect"], ["Veneto", "dialetto veneto", "venetian dialect"], ["Pugliese / Salentino", "dialetto salentino", "salentino dialect"], ["Sardo", "lingua sarda", "sardinian"], ["Friulano", "lingua friulana", "friulian"], ["Inglese", "inglese", "english"], ["Spagnolo", "spagnolo", "spanish"], ["Francese", "francese", "french"], ["Tedesco", "tedesco", "german"], ["Portoghese", "portoghese", "portuguese"], ["Portoghese brasiliano", "portoghese brasiliano", "brazilian portuguese"], ["Rumeno", "rumeno", "romanian"], ["Albanese", "albanese", "albanian"], ["Greco", "greco", "greek"], ["Polacco", "polacco", "polish"], ["Russo", "russo", "russian"], ["Ucraino", "ucraino", "ukrainian"], ["Olandese", "olandese", "dutch"], ["Svedese", "svedese", "swedish"], ["Norvegese", "norvegese", "norwegian"], ["Danese", "danese", "danish"], ["Finlandese", "finlandese", "finnish"], ["Ceco", "ceco", "czech"], ["Ungherese", "ungherese", "hungarian"], ["Croato / Serbo", "croato", "croatian"], ["Bulgaro", "bulgaro", "bulgarian"], ["Irlandese", "gaelico irlandese", "irish gaelic"], ["Latino", "latino", "latin"], ["Turco", "turco", "turkish"], ["Arabo", "arabo", "arabic"], ["Ebraico", "ebraico", "hebrew"], ["Persiano", "persiano", "persian"], ["Hindi", "hindi", "hindi"], ["Punjabi", "punjabi", "punjabi"], ["Bengalese", "bengalese", "bengali"], ["Urdu", "urdu", "urdu"], ["Tamil", "tamil", "tamil"], ["Cinese mandarino", "cinese mandarino", "mandarin chinese"], ["Cantonese", "cantonese", "cantonese"], ["Giapponese", "giapponese", "japanese"], ["Coreano", "coreano", "korean"], ["Thailandese", "thailandese", "thai"], ["Vietnamita", "vietnamita", "vietnamese"], ["Indonesiano", "indonesiano", "indonesian"], ["Filippino / Tagalog", "tagalog", "tagalog"], ["Malese", "malese", "malay"], ["Swahili", "swahili", "swahili"], ["Yoruba", "yoruba", "yoruba"], ["Amarico", "amarico", "amharic"], ["Wolof", "wolof", "wolof"], ["Hawaiano", "hawaiano", "hawaiian"], ["Esperanto", "esperanto", "esperanto"]];
 const VOC=[['Donna','female vocals'],['Uomo','male vocals'],['Duetto','male and female duet vocals'],['Strumentale','instrumental']];
 const DUR=[['30 s',30],['1 min',60],['1 min e mezzo',90],['2 min',120]];
 const sel=LS.get('sel',{g:0,v:0,d:1});
 function chips(el,list,key){el.innerHTML=list.map((x,i)=>`<button type="button" class="chip${sel[key]===i?' on':''}" data-i="${i}">${x[0]}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sel[key]=+b.dataset.i;LS.set('sel',sel);chips(el,list,key)}}
-chips($('#gen'),GEN,'g');chips($('#voc'),VOC,'v');chips($('#dur'),DUR,'d');
+if(typeof sel.gn!=='string'){sel.gn=(GEN[sel.g]||GEN[0])[0]}
+const gIdx=()=>Math.max(0,GEN.findIndex(x=>x[0]===sel.gn));sel.g=gIdx();
+const FAV=['Pop','Napoletana','Neomelodico','Rap italiano','Ballata','Dance','Rock','Thailandese'];
+function genUI(){const rec=LS.get('grec',[]);const show=[...new Set([sel.gn,...rec,...FAV])].slice(0,9);
+ $('#gen').innerHTML=show.map(n=>`<button type="button" class="chip${n===sel.gn?' on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')+`<button type="button" class="chip" data-all="1" style="border-style:dashed;color:var(--tx)">🌍 Tutti i generi (${GEN.length})</button>`}
+function pickGen(n){sel.gn=n;sel.g=gIdx();LS.set('sel',sel);const r=LS.get('grec',[]).filter(x=>x!==n);r.unshift(n);LS.set('grec',r.slice(0,6));genUI()}
+$('#gen').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.all){openGen();return}pickGen(b.dataset.n)};
+function openGen(){const m=$('#mgen');$('#gq').value='';drawGen('');m.classList.add('on');setTimeout(()=>$('#gq').focus(),50)}
+function drawGen(q){q=q.trim().toLowerCase();let h='',last='';for(const g of GEN){if(q&&!(g[0]+' '+g[2]+' '+g[1]).toLowerCase().includes(q))continue;if(g[2]!==last){h+=`<div class="lbl" style="margin-top:14px">${esc(g[2])}</div><div class="chips" style="margin-top:6px">`;if(last)h=h.replace(/<div class="lbl"([^]*)$/,'</div><div class="lbl"$1');last=g[2]}h+=`<button type="button" class="chip${g[0]===sel.gn?' on':''}" data-n="${esc(g[0])}">${esc(g[0])}</button>`}
+ $('#glist').innerHTML=h?(h+'</div>'):'<p class="empty">Nessun genere trovato. Scrivilo in "Stile in più".</p>'}
+$('#lang').innerHTML=LANG.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join('');$('#lang').value=String(Math.min(LS.get('lang',0),LANG.length-1));$('#lang').onchange=e=>LS.set('lang',+e.target.value);
+const LG=()=>LANG[+$('#lang').value]||LANG[0];
+genUI();chips($('#voc'),VOC,'v');chips($('#dur'),DUR,'d');
 $('#own').onchange=e=>$('#ownBox').classList.toggle('on',e.target.checked);
 
 /* ---------- archivio canzoni (IndexedDB) ---------- */
@@ -145,22 +175,34 @@ async function shareSong(s){const name=(s.title.replace(/[^\p{L}\p{N} _-]/gu,'')
  try{const f=new File([s.blob],name,{type:'audio/wav'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:s.title,text});return}}catch(e){if(e.name==='AbortError')return}
  try{if(navigator.share){await navigator.share({title:s.title,text});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('Testo copiato. Per il file usa Scarica.')}catch(_){toast('Condivisione non disponibile qui')}}
-async function renderLib(){const L=await all();try{$('#stinfo').textContent=db?('Salvate su questo telefono: '+L.length+(L.length===1?' canzone':' canzoni')):'⚠️ Questo browser non salva le canzoni: scaricale subito dopo averle create.'}catch(_){}const el=$('#lib');
- if(!L.length){el.innerHTML='<div class="empty">Qui troverai le tue canzoni.</div>';return}
+async function renderLib(){const all0=await all();const qq=($('#q')&&$('#q').value||'').trim().toLowerCase();const L=qq?all0.filter(s=>(s.title+' '+s.genre+' '+(s.lyrics||'')).toLowerCase().includes(qq)):all0;try{$('#stinfo').textContent=db?('Salvate su questo telefono: '+all0.length+(all0.length===1?' canzone':' canzoni')):'⚠️ Questo browser non salva le canzoni: scaricale subito dopo averle create.'}catch(_){}const el=$('#lib');
+ if(!L.length){el.innerHTML='<div class="empty">'+(qq?'Nessuna canzone trovata.':'Qui troverai le tue canzoni.')+'</div>';return}
  el.innerHTML=L.map(s=>{if(!urls[s.id])urls[s.id]=URL.createObjectURL(s.blob);return `<div class="song${cur===s.id?' play':''}" data-id="${s.id}"><button class="cov" style="background:${grad(s.title)}" data-act="play" aria-label="Ascolta ${esc(s.title)}">${cur===s.id&&!au.paused?IC.pause:IC.play}</button><div class="i"><b>${esc(s.title)}</b><small>${esc(s.genre)} · ${esc(s.voice)} · ${new Date(s.t).toLocaleDateString('it-IT')}</small></div><div class="a"><button data-act="lyr" aria-label="Testo">${IC.tx}</button><button data-act="sh" aria-label="Condividi">${IC.sh}</button><button data-act="dl" aria-label="Scarica">${IC.dl}</button><button data-act="rm" aria-label="Elimina">${IC.rm}</button></div></div><div class="lyr" data-id="${s.id}" id="l-${s.id}"${s.id===openLyr?' style="display:block"':''}><b class="lt">${esc(s.title)}</b>
-${esc(pretty(s.lyrics))}<button class="cp" data-act="cp">Copia il testo</button></div>`}).join('')}
+${esc(pretty(s.lyrics))}<div class="row2"><button class="cp" data-act="cp">Copia il testo</button><button class="cp" data-act="rn">✏️ Rinomina</button>${s.lyrics&&s.genre!=='Importata'?'<button class="cp" data-act="nv">🔁 Nuova versione</button><button class="cp" data-act="ed">📝 Cambia il testo</button>':''}</div></div>`}).join('')}
 $('#lib').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id;const L=await all();const s=L.find(x=>x.id===id);
  if(b.dataset.act==='play')playSong(s);
  if(b.dataset.act==='lyr'){const l=$('#l-'+id);const on=l.style.display!=='block';l.style.display=on?'block':'none';openLyr=on?id:null}
  if(b.dataset.act==='sh')shareSong(s);
  if(b.dataset.act==='dl')dlSheet(s);
  if(b.dataset.act==='cp'){try{await navigator.clipboard.writeText(s.title+'\n\n'+pretty(s.lyrics));toast('Testo copiato')}catch(_){toast('Non riesco a copiare')}}
+ if(b.dataset.act==='rn'){const n=prompt('Nuovo titolo',s.title);if(n&&n.trim()){s.title=n.trim().slice(0,60);await put(s);if(cur===id)$('#pt').textContent=s.title;renderLib();toast('Rinominata')}return}
+ if(b.dataset.act==='nv'){remake(s,s.lyrics);return}
+ if(b.dataset.act==='ed'){$('#own').checked=true;$('#ownBox').classList.add('on');$('#ownT').value=s.lyrics;$('#desc').value=s.desc||s.title;const gi=GEN.findIndex(x=>x[0]===s.genre),vi=VOC.findIndex(x=>x[0]===s.voice);if(gi>=0)sel.g=gi;if(vi>=0)sel.v=vi;chips($('#gen'),GEN,'g');chips($('#voc'),VOC,'v');scrollTo({top:0,behavior:'smooth'});toast('Correggi il testo e premi Crea');return}
  if(b.dataset.act==='rm'&&!b.dataset.ok){b.dataset.ok=1;b.style.color='#e5484d';toast('Tocca di nuovo il cestino per eliminare');setTimeout(()=>{delete b.dataset.ok;b.style.color=''},3000);return}
  if(b.dataset.act==='rm'){if(cur===id){au.pause();$('#pl').classList.remove('on');cur=null}await del(id);renderLib()}};
 
 /* ---------- player ---------- */
-const au=$('#au');let cur=null;
-function playSong(s){if(cur===s.id){au.paused?au.play():au.pause();return}cur=s.id;au.src=urls[s.id]||URL.createObjectURL(s.blob);au.play().catch(()=>{});$('#pt').textContent=s.title;$('#pl').classList.add('on');renderLib()}
+const au=$('#au');let cur=null;let rep=LS.get('rep',false);
+const repUI=()=>$('#rep').classList.toggle('on',rep);
+async function neighbor(d){const L=await all();const i=L.findIndex(x=>x.id===cur);if(i<0||!L.length)return null;return L[(i+d+L.length)%L.length]}
+async function go(d){const n=await neighbor(d);if(n&&n.id!==cur)playSong(n);else if(n){au.currentTime=0;au.play().catch(()=>{})}}
+au.onended=async()=>{if(rep){au.currentTime=0;au.play().catch(()=>{});return}const L=await all();const i=L.findIndex(x=>x.id===cur);if(i>=0&&i<L.length-1)playSong(L[i+1])};
+setTimeout(repUI);
+function playSong(s){if(cur===s.id){au.paused?au.play():au.pause();return}cur=s.id;au.src=urls[s.id]||URL.createObjectURL(s.blob);au.play().catch(()=>{});$('#pt').textContent=s.title;$('#pl').classList.add('on');renderLib();
+ try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:'Melodia',album:s.genre,artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  const ms=navigator.mediaSession;ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());ms.setActionHandler('previoustrack',()=>go(-1));ms.setActionHandler('nexttrack',()=>go(1));try{ms.setActionHandler('seekto',e=>{au.currentTime=e.seekTime})}catch(_){}}}catch(_){}}
+$('#prv').onclick=()=>{if(au.currentTime>3){au.currentTime=0}else go(-1)};$('#nxt').onclick=()=>go(1);
+$('#rep').onclick=()=>{rep=!rep;LS.set('rep',rep);repUI();toast(rep?'Ripeto questa canzone':'Ripetizione spenta')};
 const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 au.ontimeupdate=()=>{$('#seek').value=au.duration?au.currentTime/au.duration*100:0;$('#ptime').textContent=fmt(au.currentTime)+' / '+fmt(au.duration)};
 au.onplay=au.onpause=()=>{$('#pp').innerHTML=au.paused?IC.play:IC.pause;renderLib()};
@@ -174,7 +216,7 @@ const showErr=t=>{const e=$('#err');e.textContent=t;e.classList.toggle('on',!!t)
 
 async function writeLyrics(desc,g,v,d){
  const lines=d<=30?'una strofa breve e un ritornello':d<=60?'una strofa e un ritornello':d<=90?'due strofe e un ritornello ripetuto':'due strofe, un ritornello ripetuto e un bridge';
- const system=`Sei un paroliere italiano bravissimo. Scrivi il testo di una canzone in italiano, genere ${g[0]}, ${v[0]==='Strumentale'?'senza voce':'da cantare'}, durata circa ${d} secondi: ${lines}. Versi brevi, rime semplici, orecchiabile. Rispondi SOLO con JSON valido, senza altro testo, in questo formato: {"title":"titolo breve","lyrics":"[verse]\\n...\\n\\n[chorus]\\n..."}. Usa solo i tag [verse], [chorus], [bridge].`;
+ const system=`Sei un paroliere bravissimo e madrelingua. Scrivi il testo di una canzone interamente in ${LG()[1]} (scritto correttamente, nell'alfabeto di quella lingua), il titolo invece in italiano, genere ${g[0]}, ${v[0]==='Strumentale'?'senza voce':'da cantare'}, durata circa ${d} secondi: ${lines}. Versi brevi, rime semplici, orecchiabile. Rispondi SOLO con JSON valido, senza altro testo, in questo formato: {"title":"titolo breve","lyrics":"[verse]\\n...\\n\\n[chorus]\\n..."}. Usa solo i tag [verse], [chorus], [bridge].`;
  for(let a=0;a<2;a++){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
   const r=await fetch(BRIDGE,{method:'POST',body:JSON.stringify({system,messages:[{role:'user',text:'Canzone su: '+desc}]}),signal:ctl.signal});clearTimeout(tm);
   const j=await r.json();if(!j.text)continue;const m=j.text.match(/\{[\s\S]*\}/);if(!m)continue;const o=JSON.parse(m[0]);if(o.lyrics)return{title:String(o.title||'Senza titolo').slice(0,60),lyrics:String(o.lyrics)}}catch(_){}}
@@ -212,21 +254,41 @@ $('#go').onclick=async()=>{
  try{
   let title,lyrics;step('s1','now');
   if(v[0]==='Strumentale'){lyrics='[instrumental]';title=desc?desc.split(/\s+/).slice(0,4).join(' '):'Strumentale'}
-  else if(own){lyrics=ownT;title=desc?desc.split(/\s+/).slice(0,5).join(' '):ownT.replace(/\[.*?\]/g,'').trim().split('\n')[0].slice(0,40)}
+  else if(own){lyrics=ownT;const pt=LS.get('pendTitle','');LS.set('pendTitle','');title=pt?pt:desc?desc.split(/\s+/).slice(0,5).join(' '):ownT.replace(/\[.*?\]/g,'').trim().split('\n')[0].slice(0,40)}
   else{const r=await writeLyrics(desc,g,v,d);title=r.title;lyrics=r.lyrics}
   title=title.charAt(0).toUpperCase()+title.slice(1);
   step('s1','ok');step('s2','now');bar(25);
-  const tags=`${g[1]}, ${v[1]}, italian lyrics, high quality`;
+  const ex=$('#extra').value.trim();const tags=`${g[1]}, ${v[1]}${ex?', '+ex:''}${', '+LG()[2]+' lyrics'}, high quality`;
   let p=25;const ti=setInterval(()=>{p=Math.min(90,p+2.2);bar(p)},1000);
   let blob;try{blob=await makeMusic(tags,lyrics,d,s=>{if(s!=='start')$('#s2').textContent='Compongo la musica — '+s;else $('#s2').textContent='Compongo e canto la musica'})}finally{clearInterval(ti)}
   step('s2','ok');step('s3','now');bar(96);
-  const _nid=Date.now().toString(36);openLyr=_nid;const song={id:_nid,t:Date.now(),title,lyrics,genre:g[0],voice:v[0],dur:d,desc,blob};
+  const _nid=Date.now().toString(36);openLyr=_nid;const song={id:_nid,t:Date.now(),title,lyrics,genre:g[0],voice:v[0],lang:LG()[0],dur:d,desc,blob};
   await put(song);urls[song.id]=URL.createObjectURL(blob);step('s3','ok');bar(100);
   await renderLib();playSong(song);
   setTimeout(()=>{$('#prog').classList.remove('on')},1500);
  }catch(e){showErr(e.message||'Qualcosa è andato storto. Riprova.');$('#prog').classList.remove('on')}
  finally{working=false;$('#go').disabled=false}};
 
+async function remake(s,lyrics){if(working){toast('Aspetta, sto già creando una canzone');return}
+ const g=GEN.find(x=>x[0]===s.genre)||GEN[0],v=VOC.find(x=>x[0]===s.voice)||VOC[0],d=s.dur||60;
+ working=true;$('#go').disabled=true;showErr('');scrollTo({top:0,behavior:'smooth'});$('#prog').classList.add('on');step('s1','ok');step('s2','now');step('s3');bar(25);$('#s2').textContent='Nuova versione: compongo la musica';
+ let p=25;const ti=setInterval(()=>{p=Math.min(90,p+2.2);bar(p)},1000);
+ try{const ex=$('#extra').value.trim();const blob=await makeMusic(`${g[1]}, ${v[1]}${ex?', '+ex:''}${', '+LG()[2]+' lyrics'}, high quality`,lyrics,d,m=>{if(m!=='start')$('#s2').textContent='Nuova versione — '+m});
+  step('s2','ok');step('s3','now');bar(96);const nid=Date.now().toString(36);const n=Object.assign({},s,{id:nid,t:Date.now(),title:s.title.replace(/ \(v\d+\)$/,'')+' (v'+((+((s.title.match(/\(v(\d+)\)$/)||[])[1])||1)+1)+')',blob,voc:null,bgm:null});
+  delete n.voc;delete n.bgm;await put(n);urls[nid]=URL.createObjectURL(blob);openLyr=nid;step('s3','ok');bar(100);await renderLib();playSong(n);setTimeout(()=>$('#prog').classList.remove('on'),1500)}
+ catch(e){showErr(e.message||'Qualcosa è andato storto. Riprova.');$('#prog').classList.remove('on')}
+ finally{clearInterval(ti);working=false;$('#go').disabled=false}}
+$('#onlyT').onclick=async()=>{if(working)return;const desc=$('#desc').value.trim();if(!desc){showErr('Scrivi di cosa parla la canzone.');$('#desc').focus();return}
+ const v=VOC[sel.v];if(v[0]==='Strumentale'){showErr('Per un brano strumentale non serve il testo.');return}
+ showErr('');const b=$('#onlyT');b.disabled=true;b.textContent='⏳ Scrivo il testo…';
+ try{const r=await writeLyrics(desc,GEN[sel.g],v,DUR[sel.d][1]);$('#own').checked=true;$('#ownBox').classList.add('on');$('#ownT').value=r.lyrics;LS.set('pendTitle',r.title);$('#ownT').focus();toast('Testo pronto: correggilo e premi Crea')}
+ catch(e){showErr(e.message)}finally{b.disabled=false;b.textContent='📝 Scrivi solo il testo, lo correggo io'}};
+$('#q').oninput=()=>renderLib();
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').classList.add('on')});
+$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice.catch(()=>{});dp=null;$('#inst').classList.remove('on')};
+addEventListener('appinstalled',()=>$('#inst').classList.remove('on'));
+$('#gq').oninput=e=>drawGen(e.target.value);$('#gx').onclick=()=>$('#mgen').classList.remove('on');
+$('#mgen').onclick=e=>{if(e.target.id==='mgen'){$('#mgen').classList.remove('on');return}const b=e.target.closest('.chip');if(b&&b.dataset.n){pickGen(b.dataset.n);$('#mgen').classList.remove('on');toast('Genere: '+b.dataset.n)}};
 /* ---------- impostazioni ---------- */
 $('#setB').onclick=()=>{$('#tok').value=LS.get('tok','');$('#mset').classList.add('on')};
 $('#mx').onclick=()=>$('#mset').classList.remove('on');
