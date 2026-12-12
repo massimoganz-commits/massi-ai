@@ -79,7 +79,15 @@ nav button.on{color:var(--brand);font-weight:700}
 .ing mark{background:var(--badbg);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
 .ing mark.mid{background:var(--warnbg)}
 .grade{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#fff;font-weight:800;margin-right:6px}
-.hist li{cursor:pointer}
+.hist li{cursor:pointer;flex-wrap:wrap}
+.hist .hmain{display:flex;gap:10px;align-items:center;width:100%;min-width:0}
+.hist .hmain>div{flex:1;min-width:0}.hist .hmain b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hact{display:flex;gap:5px;width:100%}
+.hact button{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 1px;font-size:.74rem;line-height:1.25;font-weight:600;cursor:pointer;white-space:nowrap}
+.hact button.del{color:var(--bad)}
+.hedit{display:flex;gap:6px;width:100%}.hedit input{flex:1;min-width:0;font-size:1rem;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#hSearch{width:100%;font-size:1rem;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:4px 0}
+#toast button{margin-left:12px;background:none;border:0;color:#7fe0a6;font-weight:800;font-size:1rem;cursor:pointer}
 .hist img{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);flex:none}
 .pill{margin-left:auto;font-weight:800;border-radius:999px;padding:4px 10px;color:#fff;font-size:.85rem;flex:none}
 .sw{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -102,7 +110,7 @@ a{color:var(--brand2)}
 .pr .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:1.2rem;cursor:pointer}
 .addp{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .addp input{flex:1 1 120px;min-width:0;font-size:1rem;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-#hmic{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--brand);display:grid;place-items:center;cursor:pointer}
+#hmic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--brand);display:grid;place-items:center;cursor:pointer}
 #hmic svg{width:22px;height:22px}#hmic.rec,#cmic.rec{background:var(--bad);color:#fff;border-color:var(--bad);animation:pu 1.2s infinite}
 @keyframes pu{50%{box-shadow:0 0 0 8px rgba(214,69,65,.2)}}
 #installBtn{margin-left:8px}
@@ -126,6 +134,15 @@ a{color:var(--brand2)}
 #lvS{font-weight:700;font-size:1.1rem}#lvT{max-width:520px;opacity:.9;min-height:3em}
 #live .lb{display:flex;gap:14px}#live .lb button{border:0;border-radius:999px;padding:14px 22px;font-size:1rem;font-weight:700;cursor:pointer}
 #lvEnd{background:#d64541;color:#fff}#lvTalk{background:#fff;color:#0f5132}
+#sosBtn{margin-left:auto;height:40px;padding:0 14px;border-radius:999px;border:0;background:#d64541;color:#fff;font-weight:800;cursor:pointer}
+#sosBtn+#hmic{margin-left:8px}
+#sos{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+#sos.on{display:flex}
+#sos .sh{width:100%;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.call{display:flex;align-items:center;gap:12px;width:100%;padding:16px;margin:8px 0;border-radius:16px;text-decoration:none;font-weight:800;font-size:1.1rem;color:#fff;background:#d64541}
+.call.alt2{background:#e8a317;color:#14211a}.call small{display:block;font-weight:500;font-size:.85rem}
+.web{display:flex;gap:8px;margin-top:8px}.web input{flex:1;min-width:0;font-size:1rem;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.wres{padding:10px 0;border-top:1px solid var(--line)}.wres:first-child{border-top:0}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:30;max-width:90vw}
 </style>
 </head>
@@ -133,6 +150,7 @@ a{color:var(--brand2)}
 <header>
   <img src="icon-192.png" alt="">
   <h1>Etichetta Chiara</h1>
+  <button id="sosBtn" aria-label="Emergenza">SOS</button>
   <button id="hmic" aria-label="Comando vocale" title="Comando vocale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button class="btn" id="installBtn" hidden>Installa</button>
 </header>
@@ -156,6 +174,9 @@ a{color:var(--brand2)}
       <button class="btn pri">Cerca</button>
     </form>
   </div>
+  <div class="card"><b>Cerca sul web</b><div class="muted">Un prodotto, un ingrediente, un additivo, qualsiasi cosa.</div>
+    <form class="web" id="webF"><input id="webI" type="search" placeholder="es. ciclammati fanno male" autocomplete="off"><button class="btn pri">Cerca</button></form>
+    <div id="webR"></div></div>
   <h2>Ultimi prodotti</h2>
   <ul class="list hist card" id="recent"></ul>
 </section>
@@ -166,6 +187,8 @@ a{color:var(--brand2)}
 <!-- CRONOLOGIA -->
 <section class="view" id="v-hist">
   <h2>Cronologia</h2>
+  <input id="hSearch" type="search" placeholder="Cerca nella cronologia…" autocomplete="off">
+  <div class="muted" style="font-size:.85rem">Tocca un prodotto per riaprirlo. Con i pulsanti puoi fare domande, chiamare l'assistente, rinominare o eliminare.</div>
   <ul class="list hist card" id="histList"></ul>
   <button class="btn" id="clearHist">Svuota cronologia</button>
 </section>
@@ -178,6 +201,7 @@ a{color:var(--brand2)}
   <div class="card"><div class="muted" style="margin-bottom:10px">Se un prodotto contiene uno di questi, ricevi un allarme rosso.</div><div class="alg" id="allergens"></div></div>
   <div class="card">
     <div class="sw" style="border:0"><span>Vibrazione e suono quando c'è un allarme</span><input type="checkbox" id="p-buzz"></div>
+    <div class="sw"><span>Riconosci il supermercato dove sei<br><small class="muted">Usa la posizione quando scansioni, per segnare il negozio e i prezzi</small></span><input type="checkbox" id="p-neg"></div>
   </div>
 </section>
 
@@ -195,7 +219,7 @@ a{color:var(--brand2)}
   <h2>Come funziona</h2>
   <div class="card">
     <p>Inquadri il codice a barre, l'app cerca il prodotto nella banca dati pubblica <a href="https://it.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> e controlla ingredienti, additivi e valori nutrizionali.</p>
-    <p><b>Il punteggio (0-100)</b> è calcolato da questa app: 60% qualità nutrizionale (Nutri-Score), 30% additivi, 10% biologico. Con un additivo ad alto rischio il punteggio non supera 49. Non è il punteggio di Yuka.</p>
+    <p><b>Il punteggio (0-100)</b> è calcolato da questa app: 60% qualità nutrizionale (Nutri-Score), 30% additivi, 10% biologico. I cibi ultra-processati (NOVA 4) perdono 10 punti. Con un additivo ad alto rischio il punteggio non supera 49. Non è il punteggio di Yuka.</p>
     <p><b>Il rischio degli additivi</b> è una valutazione prudenziale basata su pareri EFSA, classificazioni IARC e regole UE. Ogni additivo segnalato mostra il motivo.</p>
     <p><b>Insetti:</b> nell'UE le farine di insetti autorizzate (Acheta domesticus, Tenebrio molitor, Locusta migratoria, Alphitobius diaperinus) devono essere scritte in etichetta. L'app le cerca negli ingredienti con il nome italiano, inglese e scientifico. Segnala anche E120 (carminio) ed E904 (gommalacca), ricavati da insetti.</p>
     <p><b>Carne coltivata (sintetica):</b> in Italia la legge 172/2023 vieta di produrla e venderla; nell'UE può arrivare solo dopo l'autorizzazione come nuovo alimento. L'app la cerca nel nome e negli ingredienti (carne o grasso coltivato, da cellule, in vitro, cultivated, lab-grown). Segnala anche le proteine animali fatte con la fermentazione di precisione.</p>
@@ -221,6 +245,12 @@ a{color:var(--brand2)}
   <div class="sbar"><button id="closeScan">Chiudi</button><button id="torch" hidden>Torcia</button></div>
 </div>
 <div id="live"><div id="orb"></div><div id="lvS">Chiamata live</div><div id="lvT"></div><div class="lb"><button id="lvTalk">Parla</button><button id="lvEnd">Chiudi</button></div></div>
+<div id="sos"><div class="sh"><h2 style="margin-top:0">Emergenza</h2>
+  <a class="call" href="tel:112">📞<span>Chiama 112<small>Numero unico di emergenza</small></span></a>
+  <a class="call alt2" href="tel:+390266101029">☠️<span>Centro antiveleni<small>Ospedale Niguarda Milano · 02 6610 1029 · 24 ore su 24</small></span></a>
+  <button class="call" id="sosPos" style="background:#1f8a55;border:0;cursor:pointer;text-align:left">📍<span>Invia la mia posizione<small>Con WhatsApp o un'altra app, a chi vuoi tu</small></span></button>
+  <p class="muted" style="font-size:.85rem">Se hai ingerito qualcosa, tieni in mano la confezione: ti chiederanno nome e ingredienti.</p>
+  <button class="btn" id="sosClose" style="width:100%">Chiudi</button></div></div>
 <div id="toast"></div>
 
 <script src="additivi.js"></script>
@@ -244,13 +274,13 @@ const INCI=[
  [/butylated\s+hydroxyanisole|\bbha\b/i,'mid','BHA','Classificato "possibile cancerogeno" (gruppo 2B) dalla IARC.'],
  [/cyclotetrasiloxane|cyclopentasiloxane|\bd4\b|\bd5\b/i,'mid','Siliconi D4/D5','Limitati nell\'UE nei prodotti a risciacquo perché si accumulano nell\'ambiente.']
 ];
-const FIELDS='code,product_name,product_name_it,generic_name_it,brands,image_front_url,image_front_small_url,image_url,quantity,nutriscore_grade,nutrition_grades,nova_group,additives_tags,allergens_tags,traces_tags,ingredients_text_it,ingredients_text,ingredients_tags,ingredients_analysis_tags,labels_tags,nutrient_levels,nutriments,categories_tags';
+const FIELDS='product_quantity_unit,code,product_name,product_name_it,generic_name_it,brands,image_front_url,image_front_small_url,image_url,quantity,nutriscore_grade,nutrition_grades,nova_group,additives_tags,allergens_tags,traces_tags,ingredients_text_it,ingredients_text,ingredients_tags,ingredients_analysis_tags,labels_tags,nutrient_levels,nutriments,categories_tags';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- Preferenze ---------- */
-const PREF_DEF={insetti:true,sintetica:true,conservanti:true,rischio:true,palma:true,ultra:false,zucchero:false,sale:false,buzz:true,allergeni:[]};
+const PREF_DEF={negozio:true,insetti:true,sintetica:true,conservanti:true,rischio:true,palma:true,ultra:false,zucchero:false,sale:false,buzz:true,allergeni:[]};
 let prefs=Object.assign({},PREF_DEF,store.get('ec_prefs',{}));
 const PREF_LABELS=[
   ['insetti','Insetti e farine di insetti','Anche additivi ricavati da insetti (E120, E904)'],
@@ -266,13 +296,14 @@ const ALLERGENI={'en:gluten':'Glutine','en:milk':'Latte e lattosio','en:eggs':'U
 function renderPrefs(){
   $('#prefs').innerHTML=PREF_LABELS.map(([k,t,s])=>`<label class="sw"><span>${t}${s?`<br><small class="muted">${s}</small>`:''}</span><input type="checkbox" data-p="${k}" ${prefs[k]?'checked':''}></label>`).join('');
   $('#allergens').innerHTML=Object.entries(ALLERGENI).map(([k,n])=>`<label><input type="checkbox" data-a="${k}" ${prefs.allergeni.includes(k)?'checked':''}>${n}</label>`).join('');
-  $('#p-buzz').checked=!!prefs.buzz;
+  $('#p-buzz').checked=!!prefs.buzz;$('#p-neg').checked=!!prefs.negozio;
 }
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.p){prefs[t.dataset.p]=t.checked}
   else if(t.dataset.a){prefs.allergeni=prefs.allergeni.filter(x=>x!==t.dataset.a);if(t.checked)prefs.allergeni.push(t.dataset.a)}
   else if(t.id==='p-buzz'){prefs.buzz=t.checked}
+  else if(t.id==='p-neg'){prefs.negozio=t.checked}
   else return;
   store.set('ec_prefs',prefs);
 });
@@ -286,7 +317,7 @@ function show(v){
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
+function toast(m,act,fn){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{t.style.display='none';fn()};t.append(b)}t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',act?6000:3200)}
 
 /* ---------- Analisi ---------- */
 const INSECT_TAG=/insect|cricket|mealworm|acheta|tenebrio|locust|alphitobius|grasshopper|grillo|insett/;
@@ -349,6 +380,7 @@ function analyze(p){
   let addScore=100-40*alti.length-15*mod.length;addScore=Math.max(0,addScore);
   const bio=(p.labels_tags||[]).some(l=>/organic|bio/.test(l));
   let score=nutri==null?Math.round(addScore*0.75+(bio?25:0)):Math.round(nutri*0.6+addScore*0.3+(bio?10:0));
+  if(+p.nova_group===4)score-=10;
   if(alti.length)score=Math.min(score,49);
   score=Math.max(0,Math.min(100,score));
   return {adds,alerts,score,parziale:nutri==null,bio,insetti,palma,g,ingTxt,src,food:src==='food'||src==='pet'};
@@ -367,12 +399,14 @@ async function lookup(code){
   let p=null;
   if(/^97[89]\d{10}$/.test(code))p=await bookLookup(code);
   if(!p)try{
-    for(const src of SOURCES){
-      let j=null;
-      try{const r=await fetch(`${src.host}/api/v2/product/${code}.json?fields=${FIELDS}&lc=it`);j=await r.json()}
-      catch(err){if(src.k==='food')throw err;continue}
-      if(j&&j.status===1&&j.product){p=Object.assign({code},j.product,{_src:src.k});break}
-    }
+    const get=src=>{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),9000);
+      return fetch(`${src.host}/api/v2/product/${code}.json?fields=${FIELDS}&lc=it`,{signal:ctl.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))};
+    // prima gli alimenti; le altre banche dati partono insieme solo se serve
+    let jf=null;try{jf=await get(SOURCES[0])}catch(err){if(navigator.onLine===false)throw err}
+    if(jf&&jf.status===1&&jf.product)p=Object.assign({code},jf.product,{_src:'food'});
+    else{const rs=await Promise.all(SOURCES.slice(1).map(src=>get(src).then(j=>({src,j})).catch(()=>null)));
+      if(!jf&&rs.every(x=>!x))throw new Error('offline');
+      const hit=rs.find(x=>x&&x.j&&x.j.status===1&&x.j.product);if(hit)p=Object.assign({code},hit.j.product,{_src:hit.src.k})}
     if(!p){const mine=store.get('ec_custom',{})[code];if(mine)p={code,product_name:mine,_src:'custom'}}
   }catch(e){
     const h=store.get('ec_hist',[]).find(x=>x.code===code);
@@ -390,11 +424,13 @@ async function lookup(code){
   renderResult(p);
 }
 function saveHist(p,a){
-  let h=store.get('ec_hist',[]).filter(x=>x.code!==p.code);
+  const old=store.get('ec_hist',[]);const prev=old.find(x=>x.code===p.code);
+  let h=old.filter(x=>x.code!==p.code);
   const keep={};FIELDS.split(',').concat(['_src','book']).forEach(f=>{if(p[f]!==undefined)keep[f]=p[f]});
-  h.unshift({code:p.code,name:pname(p),brand:p.brands||'',img:p.image_front_small_url||p.image_front_url||'',score:a.score,alarm:a.alerts.some(x=>x.lv==='bad'),ts:Date.now(),p:keep});
+  h.unshift({code:p.code,name:prev&&prev.renamed?prev.name:pname(p),renamed:!!(prev&&prev.renamed),shop:prev&&prev.shop,brand:p.brands||'',img:p.image_front_small_url||p.image_front_url||'',score:a.score,alarm:a.alerts.some(x=>x.lv==='bad'),ts:Date.now(),p:keep});
   store.set('ec_hist',h.slice(0,60));
 }
+const isLiquid=p=>(p.product_quantity_unit||'').toLowerCase()==='ml'||/\d\s*(ml|cl|l|lt|litri?)\b/i.test(p.quantity||'')||(p.categories_tags||[]).some(c=>/beverages|drinks|bevande/.test(c));
 const pname=p=>p.product_name_it||p.product_name||p.generic_name_it||'Prodotto senza nome';
 
 function highlight(txt,a){
@@ -409,7 +445,8 @@ function highlight(txt,a){
 }
 let curP=null;
 function renderResult(p,offline){
-  const a=analyze(p);curP={p,a};
+  const hh=histGet(p.code);if(hh&&hh.renamed)p=Object.assign({},p,{product_name_it:hh.name});
+  const a=analyze(p);if(!curP||curP.p.code!==p.code){chatHist=[];msgsEl.innerHTML=''}curP={p,a};
   if(!offline)saveHist(p,a);
   const img=p.image_front_url||p.image_url||'';
   const nm=p.nutriments||{};
@@ -422,6 +459,7 @@ function renderResult(p,offline){
       <div><p class="pname">${esc(pname(p))}</p><div class="muted">${esc(p.brands||'')}${p.quantity?' · '+esc(p.quantity):''}</div><div class="muted">Codice ${esc(p.code)}</div></div></div>
     ${a.food?`<div class="score"><div class="dial" style="background:${scoreColor(a.score)}">${a.score}</div>
       <div><b style="font-size:1.1rem">${scoreLabel(a.score)}</b><div class="muted">Punteggio su 100${a.parziale?' (parziale: mancano i dati nutrizionali)':''}</div></div></div>`:''}
+    <div id="shopLine" class="muted" style="margin-top:8px"></div>
     <div style="margin-top:10px"><span class="tag">${SRC_LAB[a.src]||'Prodotto'}</span>${gs1(p.code)?` <span class="muted" style="font-size:.85rem">Codice registrato in: ${esc(gs1(p.code))}</span>`:''}</div>
     ${gs1(p.code)&&!/codice interno|libro|rivista/.test(gs1(p.code))?'<div class="muted" style="font-size:.8rem;margin-top:4px">Il prefisso del codice indica dove l\'azienda ha registrato il codice, non sempre dove il prodotto è fatto: l\'origine vera è scritta in etichetta.</div>':''}
     ${p.book?`<div style="margin-top:10px">${p.book.editore?'<b>Editore:</b> '+esc(p.book.editore)+'<br>':''}${p.book.data?'<b>Pubblicato:</b> '+esc(p.book.data)+'<br>':''}${p.book.temi.length?p.book.temi.map(x=>`<span class="tag">${esc(x)}</span>`).join(''):''}</div>`:''}
@@ -431,7 +469,7 @@ function renderResult(p,offline){
   if(!a.alerts.length&&(a.food||(a.src==='beauty'&&a.ingTxt)))html+=`<div class="alert ok"><span class="ic">✅</span><div>Nessun allarme<small>Niente insetti, conservanti o additivi a rischio tra quelli che controlli.</small></div></div>`;
   // Nutrizione
   const g=a.g;
-  if(a.food)html+=`<div class="card"><h2 style="margin-top:0">Valori nutrizionali (100 g)</h2>
+  if(a.food)html+=`<div class="card"><h2 style="margin-top:0">Valori nutrizionali (${isLiquid(p)?'100 ml':'100 g'})</h2>
     <div style="margin:6px 0 8px">${g?`<span class="grade" style="background:${gradeColor[g]}">${g.toUpperCase()}</span> Nutri-Score`:'<span class="muted">Nutri-Score non disponibile</span>'}${p.nova_group?` · NOVA ${esc(p.nova_group)}`:''}${a.bio?' · <span class="tag">Biologico</span>':''}</div>
     <table class="nutr">${nm['energy-kcal_100g']!=null?`<tr><td>Energia</td><td>${fmt(nm['energy-kcal_100g'])} kcal</td></tr>`:''}
     ${nutrRow('Grassi','fat','fat')}${nutrRow('di cui saturi','saturated-fat','saturated-fat')}${nutrRow('Zuccheri','sugars','sugars')}${nutrRow('Sale','salt','salt')}
@@ -460,12 +498,15 @@ function renderResult(p,offline){
   // Alternative
   if(a.score<75&&(p.categories_tags||[]).length&&!offline)html+=`<div class="card" id="altBox"><h2 style="margin-top:0">Alternative migliori</h2><button class="btn" id="altBtn">Cerca prodotti simili più sani</button></div>`;
   html+=`<button class="btn" style="width:100%;margin-top:4px" onclick="openChat(true)">💬 Chiedi all'assistente su questo prodotto</button>`;
-  html+=`<div class="row" style="margin:12px 0 20px"><button class="btn pri" style="flex:1" onclick="startScan()">Scansiona un altro</button>${navigator.share?'<button class="btn" id="shareBtn">Condividi</button>':''}</div>
+  html+=`<div class="card" id="webBox"><h2 style="margin-top:0">Dal web</h2><div id="webP"></div><button class="btn" id="webPBtn" style="width:100%">🔎 Cerca questo prodotto sul web</button></div>`;
+  html+=`<div class="row" style="margin:12px 0 20px"><button class="btn pri" style="flex:1" onclick="startScan()">Scansiona un altro</button><button class="btn" id="shareBtn">📤 Invia</button></div>
   <p class="muted">Fonte: Open Food Facts. Controlla sempre l'etichetta sulla confezione.</p>`;
   $('#v-res').innerHTML=html;
   show('res');
   if(bad&&prefs.buzz)buzz();
   const ab=$('#altBtn');if(ab)ab.onclick=()=>findAlt(p,a.score);
+  if(!offline&&prefs.negozio)detectShop(p.code);
+  $('#webPBtn').onclick=()=>webSearch([pname(p),p.brands].filter(Boolean).join(' '),$('#webP'));
   if($('#priceBox')){
     renderMyPrices(p.code);
     $('#priceBtn').onclick=()=>findPrices(p.code,false);
@@ -474,7 +515,7 @@ function renderResult(p,offline){
       const all=store.get('ec_prices',{});(all[p.code]=all[p.code]||[]).push({price:v,shop:$('#pShop').value.trim()||'Negozio',date:new Date().toISOString().slice(0,10)});store.set('ec_prices',all);
       $('#pVal').value='';renderMyPrices(p.code);toast('Prezzo salvato')};
   }
-  const sb=$('#shareBtn');if(sb)sb.onclick=()=>navigator.share({title:pname(p),text:`${pname(p)}: ${a.score}/100 (${scoreLabel(a.score)})${a.alerts.length?' – '+a.alerts.map(x=>x.t).join('; '):''}`,url:location.href.split('#')[0]}).catch(()=>{});
+  $('#shareBtn').onclick=()=>shareProduct(p,a);
 }
 async function findAlt(p,cur){
   const box=$('#altBox');box.innerHTML='<h2 style="margin-top:0">Alternative migliori</h2><div class="spin"></div>';
@@ -539,16 +580,115 @@ async function findPrices(code,near){
 }
 
 /* ---------- Cronologia ---------- */
-function histItems(n){
-  const h=store.get('ec_hist',[]).slice(0,n);
-  if(!h.length)return '<li class="muted" style="cursor:default">Ancora nessun prodotto. Premi "Scansiona".</li>';
-  return h.map(x=>`<li data-c="${esc(x.code)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="dot nd"></span>'}<div style="min-width:0"><b>${esc(x.name)}</b>${x.alarm?' ⚠️':''}<div class="muted">${esc(x.brand)}</div></div><span class="pill" style="background:${scoreColor(x.score)}">${x.score}</span></li>`).join('');
+const ICO={chat:'💬',live:'📞',edit:'✏️',del:'🗑️'};
+function histItems(n,full,filter){
+  let h=store.get('ec_hist',[]);
+  if(filter){const f=filter.toLowerCase();h=h.filter(x=>(x.name+' '+x.brand+' '+x.code).toLowerCase().includes(f))}
+  h=h.slice(0,n);
+  if(!h.length)return `<li class="muted" style="cursor:default">${filter?'Nessun prodotto trovato.':'Ancora nessun prodotto. Premi "Scansiona".'}</li>`;
+  return h.map(x=>`<li data-c="${esc(x.code)}"><div class="hmain">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="dot nd"></span>'}<div><b>${esc(x.name)}${x.alarm?' ⚠️':''}</b><div class="muted">${esc(x.brand)}${full&&x.shop?' · 📍 '+esc(x.shop.split(',')[0]):''}${full&&x.ts?' · '+new Date(x.ts).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):''}</div></div><span class="pill" style="background:${scoreColor(x.score)}">${x.score}</span></div>${full?`<div class="hact"><button data-a="chat">${ICO.chat}<br>Chiedi</button><button data-a="live">${ICO.live}<br>Live</button><button data-a="web">🔎<br>Web</button><button data-a="edit">${ICO.edit}<br>Modifica</button><button data-a="del" class="del">${ICO.del}<br>Elimina</button></div>`:''}</li>`).join('');
 }
-function bindHist(el){el.querySelectorAll('li[data-c]').forEach(li=>li.onclick=()=>{const h=store.get('ec_hist',[]).find(x=>x.code===li.dataset.c);if(navigator.onLine===false&&h)renderResult(h.p,true);else lookup(li.dataset.c)})}
-function renderRecent(){const el=$('#recent');el.innerHTML=histItems(5);bindHist(el)}
-function renderHist(){const el=$('#histList');el.innerHTML=histItems(60);bindHist(el)}
-$('#clearHist').onclick=()=>{if(confirmClear()){store.set('ec_hist',[]);renderHist();toast('Cronologia svuotata')}};
+function histGet(code){return store.get('ec_hist',[]).find(x=>x.code===code)}
+function setCur(h){const p=Object.assign({code:h.code},h.p||{});if(h.renamed)p.product_name_it=h.name;const a=analyze(p);if(!curP||curP.p.code!==p.code){chatHist=[];msgsEl.innerHTML=''}curP={p,a}}
+function bindHist(el){el.querySelectorAll('li[data-c]').forEach(li=>{
+  const code=li.dataset.c;
+  li.onclick=e=>{
+    const btn=e.target.closest('button[data-a]');const h=histGet(code);
+    if(e.target.closest('.hedit'))return;
+    if(!btn){if(navigator.onLine===false&&h)renderResult(h.p,true);else lookup(code);return}
+    if(!h)return;
+    const act=btn.dataset.a;
+    if(act==='chat'){setCur(h);openChat()}
+    else if(act==='live'){setCur(h);liveStart()}
+    else if(act==='web'){openWeb([h.name,h.brand].filter(Boolean).join(' '))}
+    else if(act==='del'){const all=store.get('ec_hist',[]);const i=all.findIndex(x=>x.code===code);const [gone]=all.splice(i,1);store.set('ec_hist',all);renderHist();
+      toast('Eliminato: '+gone.name,'Annulla',()=>{const now=store.get('ec_hist',[]);now.splice(Math.min(i,now.length),0,gone);store.set('ec_hist',now);renderHist()})}
+    else if(act==='edit'){
+      const box=li.querySelector('.hact');box.outerHTML=`<form class="hedit"><input value="${esc(h.name)}" aria-label="Nuovo nome"><button class="btn pri">Salva</button><button type="button" class="btn" data-x>✕</button></form>`;
+      const f=li.querySelector('.hedit'),inp=f.querySelector('input');inp.focus();inp.select();
+      f.querySelector('[data-x]').onclick=ev=>{ev.stopPropagation();renderHist()};
+      f.onsubmit=ev=>{ev.preventDefault();const v=inp.value.trim();if(!v)return;const all=store.get('ec_hist',[]);const it=all.find(x=>x.code===code);if(it){it.name=v;it.renamed=true;store.set('ec_hist',all)}
+        if(curP&&curP.p.code===code)curP.p.product_name_it=v;renderHist();toast('Nome modificato')};
+    }
+  };
+})}
+function renderRecent(){const el=$('#recent');el.innerHTML=histItems(5,false);bindHist(el)}
+function renderHist(){const el=$('#histList');el.innerHTML=histItems(60,true,$('#hSearch').value.trim());bindHist(el)}
+$('#hSearch').oninput=renderHist;
+$('#clearHist').onclick=()=>{if(confirmClear()){const old=store.get('ec_hist',[]);store.set('ec_hist',[]);renderHist();toast('Cronologia svuotata','Annulla',()=>{store.set('ec_hist',old);renderHist()})}};
 let clearArmed=0;function confirmClear(){if(Date.now()-clearArmed<4000)return true;clearArmed=Date.now();toast('Premi di nuovo per confermare');return false}
+
+/* ---------- Posizione e supermercato ---------- */
+let shopCache=null;
+const dist=(a,b,c,d)=>{const R=6371e3,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R};
+async function nearShop(){
+  const c=await getPos();
+  if(shopCache&&dist(shopCache.lat,shopCache.lon,c.latitude,c.longitude)<60&&Date.now()-shopCache.t<20*60000)return shopCache;
+  const q=`[out:json][timeout:8];nwr(around:150,${c.latitude},${c.longitude})[shop~"^(supermarket|convenience|grocery|greengrocer|butcher|bakery|health_food|chemist|department_store|discount|wholesale)$"];out center 15;`;
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),9000);
+  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});clearTimeout(tm);
+  const j=await r.json();
+  const list=(j.elements||[]).map(e=>{const la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);const t=e.tags||{};
+    return {name:t.name||t.brand||'',brand:t.brand||'',street:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),city:t['addr:city']||'',d:dist(c.latitude,c.longitude,la,lo),super:t.shop==='supermarket'}}).filter(x=>x.name);
+  list.sort((x,y)=>(x.d-(x.super?40:0))-(y.d-(y.super?40:0)));
+  shopCache={lat:c.latitude,lon:c.longitude,t:Date.now(),shop:list[0]||null,acc:c.accuracy};
+  return shopCache;
+}
+async function detectShop(code){
+  const el=$('#shopLine');if(!el)return;el.textContent='📍 Cerco dove sei…';
+  let res=null;try{res=await nearShop()}catch(e){el.textContent=e&&e.code===1?'📍 Posizione non permessa: attivala per riconoscere il supermercato.':'';return}
+  if(!$('#shopLine'))return;
+  const sh=res.shop;
+  if(!sh){el.textContent='📍 Nessun negozio riconosciuto qui vicino.';return}
+  const label=sh.name+(sh.street?', '+sh.street:'')+(sh.city?' ('+sh.city+')':'');
+  el.innerHTML=`📍 Sei da <b>${esc(sh.name)}</b>${sh.street?' · '+esc(sh.street):''}${sh.city?' · '+esc(sh.city):''}`;
+  const ps=$('#pShop');if(ps&&!ps.value)ps.value=sh.name+(sh.city?' '+sh.city:'');
+  const all=store.get('ec_hist',[]);const it=all.find(x=>x.code===code);if(it){it.shop=label;store.set('ec_hist',all)}
+}
+const mapsLink=c=>`https://maps.google.com/?q=${c.latitude.toFixed(5)},${c.longitude.toFixed(5)}`;
+async function sendPosition(){
+  toast('Prendo la posizione…');
+  let c;try{c=await new Promise((ok,ko)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),ko,{enableHighAccuracy:true,timeout:15000,maximumAge:0}))}
+  catch(e){toast('Posizione non disponibile: attiva il GPS e permetti la posizione');return}
+  const txt=`Ho bisogno di aiuto. Sono qui: ${mapsLink(c)} (precisione circa ${Math.round(c.accuracy)} m)`;
+  if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e.name==='AbortError')return}}
+  location.href='https://wa.me/?text='+encodeURIComponent(txt);
+}
+async function shareProduct(p,a){
+  const sh=(store.get('ec_hist',[]).find(x=>x.code===p.code)||{}).shop;
+  const txt=`${pname(p)}${p.brands?' ('+p.brands+')':''}: ${a.score}/100, ${scoreLabel(a.score)}${a.alerts.length?'\n⚠️ '+a.alerts.map(x=>x.t).join('; '):''}${sh?'\n📍 '+sh:''}\nhttps://massimoganz-commits.github.io/massi-ai/scanner/?codice=${p.code}`;
+  const img=p.image_front_url||p.image_url;
+  if(navigator.share){
+    try{
+      if(img&&navigator.canShare){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),5000);
+        const bl=await fetch(img,{signal:ctl.signal}).then(r=>r.blob());clearTimeout(tm);
+        const file=new File([bl],'prodotto.jpg',{type:bl.type||'image/jpeg'});
+        if(navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return}}
+    }catch(e){if(e.name==='AbortError'&&!String(e.message).includes('signal'))return}
+    try{await navigator.share({text:txt});return}catch(e){if(e.name==='AbortError')return}
+  }
+  location.href='https://wa.me/?text='+encodeURIComponent(txt);
+}
+/* ---------- Ricerca web ---------- */
+function openWeb(q){window.open('https://www.google.com/search?hl=it&q='+encodeURIComponent(q),'_blank','noopener')}
+async function webSearch(q,box){
+  q=String(q||'').trim();if(!q)return;
+  box.innerHTML='<div class="spin"></div>';
+  let items=[];
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch('https://it.wikipedia.org/w/api.php?action=query&list=search&srlimit=4&format=json&origin=*&srsearch='+encodeURIComponent(q),{signal:ctl.signal});clearTimeout(tm);
+    const j=await r.json();items=(j.query&&j.query.search)||[]}catch(e){}
+  const strip=t=>t.replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&#039;/g,"'");
+  box.innerHTML=(items.length?items.map(x=>`<div class="wres"><a href="https://it.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g,'_'))}" target="_blank" rel="noopener"><b>${esc(x.title)}</b></a><div class="muted">${esc(strip(x.snippet))}…</div></div>`).join(''):'<p class="muted">Nessun risultato su Wikipedia.</p>')+
+    `<div class="row" style="margin:8px 0"><button class="btn pri" style="flex:1" data-g>Apri su Google</button><button class="btn" data-ai>💬 Chiedi all'assistente</button></div>`;
+  box.querySelector('[data-g]').onclick=()=>openWeb(q);
+  box.querySelector('[data-ai]').onclick=()=>handle(q,false);
+}
+$('#webF').onsubmit=e=>{e.preventDefault();$('#webI').blur();webSearch($('#webI').value,$('#webR'))};
+/* ---------- Emergenza ---------- */
+function sosOpen(){$('#sos').classList.add('on');if(liveOn)liveEnd()}
+$('#sosBtn').onclick=sosOpen;$('#sosPos').onclick=sendPosition;$('#sosClose').onclick=()=>$('#sos').classList.remove('on');
+$('#sos').onclick=e=>{if(e.target.id==='sos')$('#sos').classList.remove('on')};
 
 /* ---------- Scanner ---------- */
 let stream=null,scanning=false,zxControls=null,detector=null;
@@ -657,7 +797,7 @@ const msgsEl=$('#msgs');
 function addMsg(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;msgsEl.append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d}
 function prodCtx(){
   if(!curP)return '';const {p,a}=curP;const nm=p.nutriments||{};
-  return `\n\nPRODOTTO APPENA SCANSIONATO (usa questi dati per rispondere):\nTipo: ${SRC_LAB[a.src]||'prodotto'}${a.src==='custom'?' (nome scritto dall\'utente, nessun dato dalla banca dati)':''}; codice registrato in: ${gs1(p.code)||'n.d.'}\nNome: ${pname(p)}; marca/autore: ${p.brands||'-'}; codice ${p.code}${p.book?'; editore '+p.book.editore+', '+p.book.data+', temi: '+p.book.temi.join(', '):''}\nPunteggio app: ${a.score}/100 (${scoreLabel(a.score)}); Nutri-Score: ${a.g?a.g.toUpperCase():'n.d.'}; NOVA: ${p.nova_group||'n.d.'}\n`+
+  return `\n\nPRODOTTO APPENA SCANSIONATO (usa questi dati per rispondere):\nTipo: ${SRC_LAB[a.src]||'prodotto'}${a.src==='custom'?' (nome scritto dall\'utente, nessun dato dalla banca dati)':''}; codice registrato in: ${gs1(p.code)||'n.d.'}\nNome: ${pname(p)}; marca/autore: ${p.brands||'-'}; codice ${p.code}${p.book?'; editore '+p.book.editore+', '+p.book.data+', temi: '+p.book.temi.join(', '):''}\nNegozio dove si trova l'utente: ${(shopCache&&shopCache.shop&&shopCache.shop.name)||'n.d.'}\nPunteggio app: ${a.score}/100 (${scoreLabel(a.score)}); Nutri-Score: ${a.g?a.g.toUpperCase():'n.d.'}; NOVA: ${p.nova_group||'n.d.'}\n`+
   `Allarmi: ${a.alerts.map(x=>x.t+(x.s?' ('+x.s+')':'')).join('; ')||'nessuno'}\nAdditivi: ${a.adds.map(x=>x.codice+' '+(x.nome||'')+' [rischio '+x.livello+']').join(', ')||'nessuno'}\n`+
   `Per 100 g: kcal ${nm['energy-kcal_100g']??'-'}, grassi ${nm.fat_100g??'-'}, saturi ${nm['saturated-fat_100g']??'-'}, zuccheri ${nm.sugars_100g??'-'}, sale ${nm.salt_100g??'-'}, proteine ${nm.proteins_100g??'-'}\nIngredienti: ${(a.ingTxt||'n.d.').slice(0,900)}`;
 }
@@ -688,9 +828,16 @@ function resultSummary(){if(!curP)return 'Non hai ancora scansionato nessun prod
 function command(t){
   const s=t.toLowerCase().trim();
   const digits=s.replace(/[^0-9]/g,'');
+  if(/dove sono|in che (negozio|supermercato)/.test(s)){nearShop().then(r=>{const m=r.shop?'Sei da '+r.shop.name+(r.shop.street?', '+r.shop.street:''):'Non riconosco nessun negozio qui vicino.';toast(m);if($('#v-chat').classList.contains('on'))addMsg(m,'b');if(liveOn)lvShow(m);say(m,liveNext)}).catch(()=>toast('Posizione non disponibile'));return 'Controllo dove sei.'}
+  if(/(manda|invia|condividi).*(posizione)/.test(s)){sendPosition();return 'Invio la tua posizione.'}
+  if(/emergenz|\bsos\b|aiuto|ambulanza|antiveleni|chiama (il )?112/.test(s)){sosOpen();return 'Ecco i numeri di emergenza: tocca 112 o Centro antiveleni per chiamare.'}
+  const w=s.match(/^(cerca|cercami|trova)( su| sul| in)? (internet|web|google|rete)( |: ?)(.+)/)||s.match(/^(cerca|cercami)( su| sul| in) (internet|web|google|rete)$/);
+  if(w){const q=(w[5]||'').trim()||(curP?pname(curP.p):'');if(!q)return 'Dimmi cosa cercare.';show('home');$('#webI').value=q;webSearch(q,$('#webR'));setTimeout(()=>$('#webR').scrollIntoView({block:'center'}),400);return 'Cerco sul web: '+q+'.'}
   if(/codice|numero/.test(s)&&digits.length>=8&&digits.length<=14){lookup(digits);return 'Cerco il codice '+digits.split('').join(' ')+'.'}
   if(/^(scansiona|scannerizza|inquadra|apri (la )?fotocamera|leggi (il )?codice a barre)/.test(s)||s==='scansiona un prodotto'){if(liveOn)liveEnd();startScan();return 'Apro la fotocamera.'}
   if(/\bfoto\b/.test(s)&&/(codice|leggi|carica|scegli|galleria)/.test(s)){show('home');return 'Tocca il pulsante "Leggi il codice da una foto".'}
+  if(/(cancella|elimina|svuota)/.test(s)&&/(tutta|intera|svuota)/.test(s)&&/cronologia/.test(s)){show('hist');return 'Per sicurezza premi due volte "Svuota cronologia" in fondo alla pagina.'}
+  if(/(cancella|elimina|togli)/.test(s)&&/(questo|quest'ultimo|prodotto)/.test(s)&&curP){const all=store.get('ec_hist',[]).filter(x=>x.code!==curP.p.code);store.set('ec_hist',all);return 'Ho tolto '+pname(curP.p)+' dalla cronologia.'}
   if(/cronologia|ultimi prodotti/.test(s)){show('hist');return 'Ecco la cronologia.'}
   if(/^(allarmi|impostazioni)|apri (gli )?allarmi/.test(s)){show('set');return 'Ecco gli allarmi.'}
   if(/prezz|più basso|costa meno|conviene/.test(s)){if(!curP)return 'Prima scansiona un prodotto, poi ti cerco i prezzi.';show('res');setTimeout(()=>findPrices(curP.p.code,/vicin|qui vicino|zona/.test(s)),300);return 'Cerco i prezzi più bassi'+(/vicin|zona/.test(s)?' vicino a te':'')+'.'}
