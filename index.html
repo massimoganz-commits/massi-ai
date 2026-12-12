@@ -287,13 +287,17 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 .chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
 .chat input{flex:1;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Red Hat Text"}
 .chat form button{min-width:64px;border-radius:12px;border:0;background:var(--teal);color:#0b1433;font-weight:800}
+.chat form .mic{min-width:46px;width:46px;background:var(--card);color:var(--ink);border:2px solid var(--line);display:grid;place-items:center}
+.chat form .mic svg{width:22px;height:22px}
+.chat form .mic.rec{background:var(--red);border-color:var(--red);animation:pu 1.2s infinite}
+@keyframes pu{50%{opacity:.6}}
 </style>
 <button class="fab" type="button" data-bot aria-label="Apri la chat con l'assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chiedi a Massi AI</button>
 <div class="chat" id="chat" role="dialog" aria-label="Chat con l'assistente Massi AI">
 <header><svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="19" fill="#3b4fd8" stroke="#4fc1c6" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Red Hat Display" font-weight="800" font-size="13" fill="#fff">AI</text></svg><b>Assistente Massi AI<small>Risponde in automatico</small></b><button type="button" id="chatX" aria-label="Chiudi la chat">×</button></header>
 <div class="msgs" id="msgs" aria-live="polite"></div>
 <div class="qr" id="qr"></div>
-<form id="chatF"><input id="chatI" autocomplete="off" placeholder="Scrivi una domanda…" aria-label="Scrivi una domanda"><button>Invia</button></form>
+<form id="chatF"><button type="button" class="mic" id="mic" aria-label="Parla con l'assistente" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="chatI" autocomplete="off" placeholder="Scrivi una domanda…" aria-label="Scrivi una domanda"><button>Invia</button></form>
 </div>
 
 <script>
@@ -365,7 +369,7 @@ b.classList.add('ok');setTimeout(()=>{b.textContent='Copia';b.classList.remove('
 // --- assistente automatico ---
 const YT='https://www.youtube.com/@MassiAI-l2w';
 const KB=[
-{k:['ciao','salve','buongiorno','buonasera','hey','ehi'],a:'Ciao! Sono l\'assistente automatico di Massi AI. Posso aiutarti con Claude Code, l\'installazione su computer o telefono, gli errori, i prompt e i video del canale. Cosa ti serve?'},
+{k:['ciao','salve','buongiorno','buonasera','hey','ehi'],a:'Ciao! Sono l\'assistente automatico di Massi AI. Posso aiutarti con Claude Code, l\'installazione su computer o telefono, gli errori, i prompt e i video del canale. Cosa ti serve? Puoi scrivere oppure toccare il microfono e parlare.'},
 {k:['telefono','android','termux','cellulare','smartphone','ubuntu','proot'],a:'Sì, Claude Code funziona anche su Android: si usa Termux con Ubuntu dentro. Ci vogliono circa 15 minuti. Ti ho aperto la guida passo passo con i comandi da copiare.',go:1},
 {k:['install','scaric','computer','windows','linux','mac','pc','portatile','powershell'],a:'Per installarlo sul computer bastano 5 minuti: un comando per Linux o Mac, uno per Windows. Ti ho aperto la guida con i comandi da copiare.',go:0},
 {k:['gratis','costa','prezzo','pagare','pago','abbonamento','soldi','euro','gratuito'],a:'Le guide e i prompt di questo sito sono gratis. Claude Code invece richiede un account Claude a pagamento oppure un account API di Anthropic: al primo avvio ti chiede di accedere.'},
@@ -389,8 +393,10 @@ const chat=document.getElementById('chat'),msgs=document.getElementById('msgs'),
 const add=(txt,who,link)=>{const d=document.createElement('div');d.className='m '+who;d.textContent=txt;
 if(link){const a=document.createElement('a');a.href=link[0];a.target='_blank';a.rel='noopener';a.textContent=link[1]+' →';d.append('\n',a)}
 msgs.append(d);msgs.scrollTop=msgs.scrollHeight};
-const ask=t=>{t=t.trim();if(!t)return;add(t,'u');const r=answer(t);
-setTimeout(()=>{add(r.a,'b',r.link);
+let voice=false;
+const say=t=>{if(!voice||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\/(\w)/g,'slash $1'));u.lang='it-IT';const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('it'));if(v)u.voice=v;speechSynthesis.speak(u)};
+const ask=(t,byVoice)=>{t=t.trim();if(!t)return;voice=!!byVoice;add(t,'u');const r=answer(t);
+setTimeout(()=>{add(r.a,'b',r.link);say(r.a);
 if(r.go!=null){const g=document.querySelectorAll('details.g')[r.go];if(g){g.open=true;setTimeout(()=>g.scrollIntoView({behavior:'smooth'}),300)}}
 if(r.to)setTimeout(()=>document.querySelector(r.to).scrollIntoView({behavior:'smooth'}),300)},350)};
 qr.innerHTML=QR.map(x=>`<button type="button">${esc(x)}</button>`).join('');
@@ -408,6 +414,16 @@ const j=await res.json().catch(()=>({}));if(!res.ok||j.success===false||j.succes
 cf.reset();cfS.className='st ok';cfS.textContent='Messaggio inviato! Massi ti risponderà via email.'}
 catch(_){cfS.className='st ko';cfS.textContent='Invio non riuscito. Riprova tra poco o lascia un commento su YouTube.'}
 bt.disabled=false});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic');
+if(SR){mic.hidden=false;let rec=null;
+mic.addEventListener('click',()=>{if(rec){rec.stop();return}
+if('speechSynthesis' in window)speechSynthesis.cancel();
+rec=new SR();rec.lang='it-IT';rec.interimResults=false;rec.maxAlternatives=1;
+mic.classList.add('rec');ci.placeholder='Ti ascolto…';
+rec.onresult=e=>{const t=e.results[0][0].transcript;ask(t,true)};
+rec.onerror=e=>{if(e.error==='not-allowed')add('Per parlare devi permettere al browser di usare il microfono.','b')};
+rec.onend=()=>{rec=null;mic.classList.remove('rec');ci.placeholder='Scrivi una domanda…'};
+try{rec.start()}catch(_){rec=null;mic.classList.remove('rec')}});}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
