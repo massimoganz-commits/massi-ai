@@ -261,7 +261,7 @@ body.onmap #toast{bottom:auto;top:calc(180px + env(safe-area-inset-top))}
   <div id="map"></div>
   <div id="mapTop"><form id="mapF"><input id="mapI" type="search" placeholder="Dove vuoi andare? (o tieni premuto sulla mappa)" autocomplete="off"><button class="btn pri">Cerca</button></form>
     <div id="mapSug" hidden></div>
-    <div id="mapQuick"><button data-p="casa">🏠 Casa</button><button data-p="lavoro">💼 Lavoro</button><button data-p="car">🚗 La mia auto</button><button data-q="supermarket">🛒 Supermercato</button><button data-q="fuel">⛽ Benzina</button><button data-q="pharmacy">💊 Farmacia</button><button data-q="hospital">🏥 Ospedale</button><button data-q="parking">🅿️ Parcheggio</button><button data-q="atm">🏧 Bancomat</button><button data-p="park">📌 Ho parcheggiato qui</button><button data-p="shops">🛍️ Negozi</button><button data-p="night">🌙 Notte</button></div></div>
+    <div id="mapQuick"><button data-p="traffic">🚦 Traffico</button><button data-p="casa">🏠 Casa</button><button data-p="lavoro">💼 Lavoro</button><button data-p="car">🚗 La mia auto</button><button data-q="supermarket">🛒 Supermercato</button><button data-q="fuel">⛽ Benzina</button><button data-q="pharmacy">💊 Farmacia</button><button data-q="hospital">🏥 Ospedale</button><button data-q="parking">🅿️ Parcheggio</button><button data-q="atm">🏧 Bancomat</button><button data-p="park">📌 Ho parcheggiato qui</button><button data-p="shops">🛍️ Negozi</button><button data-p="night">🌙 Notte</button></div></div>
   <div id="navBox"><div id="navNext"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navTxt"></div><div id="navSub"></div></div></div>
     <div id="navStats"></div>
     <div id="navAlts"></div>
@@ -730,6 +730,53 @@ async function shareProduct(p,a){
   }
   location.href='https://wa.me/?text='+encodeURIComponent(txt);
 }
+/* ---------- Traffico in tempo reale (TomTom, chiave gratuita dell'utente) ---------- */
+let trafOn=store.get('ec_traf',true),trafFlow=null,trafInc=null,traf=null,trafT=0,trafTimer=null;
+const ttKey=()=>store.get('ec_ttkey','');
+function trafLayers(){
+  if(!map)return;
+  if(trafFlow){map.removeLayer(trafFlow);map.removeLayer(trafInc);trafFlow=trafInc=null}
+  const k=ttKey();if(!k||!trafOn)return;
+  trafFlow=L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${encodeURIComponent(k)}&thickness=6&t=${Math.floor(Date.now()/120000)}`,{maxZoom:19,opacity:.85,zIndex:5}).addTo(map);
+  trafInc=L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/incidents/s3/{z}/{x}/{y}.png?key=${encodeURIComponent(k)}&t=${Math.floor(Date.now()/120000)}`,{maxZoom:19,zIndex:6}).addTo(map);
+}
+// ogni 2 minuti ricarica le immagini del traffico
+setInterval(()=>{if(map&&trafFlow&&!document.hidden)trafLayers()},120000);
+async function trafRoute(){
+  traf=null;const k=ttKey();if(!k||navMode!=='driving'||!me||!dest)return null;
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),10000);
+    const r=await fetch(`https://api.tomtom.com/routing/1/calculateRoute/${me.lat.toFixed(5)},${me.lon.toFixed(5)}:${dest.lat.toFixed(5)},${dest.lon.toFixed(5)}/json?key=${encodeURIComponent(k)}&traffic=true&travelMode=car&routeType=fastest&routeRepresentation=summaryOnly&language=it-IT`,{signal:ctl.signal});clearTimeout(tm);
+    if(r.status===403||r.status===401){toast('Chiave TomTom non valida: controllala in 🚦 Traffico');return null}
+    if(r.status===429){toast('Limite giornaliero del traffico raggiunto');return null}
+    const j=await r.json();const s=j.routes&&j.routes[0]&&j.routes[0].summary;if(!s)return null;
+    traf={time:s.travelTimeInSeconds,delay:s.trafficDelayInSeconds||0,len:s.lengthInMeters,at:Date.now()};trafT=Date.now();return traf;
+  }catch(e){return null}
+}
+// tempo rimasto: con il traffico, se disponibile
+function etaLeft(remD){if(!route)return 0;const base=route.duration*(route.distance?remD/route.distance:0);if(traf&&route.duration)return base*(traf.time/route.duration>0.5?traf.time/route.duration:1);return base}
+function trafTxt(){if(!traf)return '';const m=Math.round(traf.delay/60);return m>=1?` · 🚦 +${m} min di traffico`:' · 🚦 traffico scorrevole'}
+async function trafRefresh(){
+  if(!navOn||!ttKey()||navMode!=='driving')return;
+  const old=traf?traf.delay:null;await trafRoute();
+  if(traf&&old!=null){const d=Math.round((traf.delay-old)/60);if(d>=5)speakNav(`Traffico in aumento: ${d} minuti in più`);else if(d<=-5)speakNav(`Il traffico si è ridotto di ${-d} minuti`)}
+}
+function trafPanel(){
+  const k=ttKey();
+  $('#mapSug').innerHTML=`<div style="padding:14px"><b>🚦 Traffico in tempo reale</b>
+   ${k?`<div class="sw" style="border:0;padding:8px 0"><span>Mostra il traffico sulla mappa</span><input type="checkbox" id="trafChk" ${trafOn?'checked':''}></div>`:''}
+   <div class="muted" style="font-size:.88rem;margin:6px 0">Usa i dati TomTom, aggiornati ogni minuto. Serve una chiave gratuita, una volta sola:<br>1. Vai su <a href="https://developer.tomtom.com/user/register" target="_blank" rel="noopener">developer.tomtom.com</a> e registrati (gratis, senza carta).<br>2. Copia la chiave "API Key" e incollala qui.</div>
+   <form id="ttF" class="web"><input id="ttI" placeholder="Incolla la chiave TomTom" value="${esc(k)}" autocomplete="off"><button class="btn pri">Salva</button></form>
+   <div class="muted" style="font-size:.8rem;margin-top:6px">Gratis fino a 50.000 immagini di mappa e 2.500 percorsi al giorno.</div></div>`;
+  $('#mapSug').hidden=false;
+  const c=$('#trafChk');if(c)c.onchange=()=>{trafOn=c.checked;store.set('ec_traf',trafOn);trafLayers()};
+  $('#ttF').onsubmit=async e=>{e.preventDefault();const v=$('#ttI').value.trim();
+    if(!v){store.set('ec_ttkey','');trafLayers();toast('Chiave tolta');return}
+    toast('Controllo la chiave…');
+    try{const r=await fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/relative0/10/json?point=45.4642,9.19&key=${encodeURIComponent(v)}`);
+      if(r.status===403||r.status===401){toast('Chiave non valida');return}}catch(e){toast('Non riesco a controllarla: controlla internet');return}
+    store.set('ec_ttkey',v);trafOn=true;store.set('ec_traf',true);trafLayers();$('#mapSug').hidden=true;toast('Traffico attivo ✓');if(dest)calcRoute(false)};
+}
+
 /* ---------- Navigatore ---------- */
 let map=null,me=null,meMk=null,dest=null,destMk=null,routes=[],route=null,rI=0,routeLns=[],navOn=false,navWatch=null,navMode=store.get('ec_navmode','driving'),stepI=0,spoken={},lastReroute=0,cum=[],cams=[],camLayer=null,carMk=null,lastMe=null,limit=null,limQ={t:0,lat:0,lon:0},overT=0;
 const OSRM={driving:'https://routing.openstreetmap.de/routed-car/route/v1/driving/',bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',foot:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/'};
@@ -746,7 +793,7 @@ async function mapOpen(){
     map.on('dragstart',()=>{follow=false});
     $('#map').classList.toggle('night',isNight());
     $('#navMode').textContent=MODE_IC[navMode];
-    showCar();locate(true);
+    showCar();trafLayers();locate(true);
   }
   setTimeout(()=>map.invalidateSize(),60);
 }
@@ -779,7 +826,7 @@ function showSaved(){const P=store.get('ec_places',{}),R=store.get('ec_recent',[
 $('#mapI').onfocus=()=>{if(!$('#mapI').value.trim())showSaved()};
 $('#mapF').onsubmit=async e=>{e.preventDefault();const q=$('#mapI').value.trim();if(!q)return;$('#mapI').blur();try{const l=await geoSearch(q);if(l.length===1)setDest(+l[0].lat,+l[0].lon,l[0].name||q);else showSug(l)}catch(e){toast('Ricerca non riuscita: controlla internet')}};
 $('#mapI').oninput=()=>{clearTimeout(sugT);const q=$('#mapI').value.trim();if(q.length<3){if(!q)showSaved();else $('#mapSug').hidden=true;return}sugT=setTimeout(()=>geoSearch(q).then(l=>showSug(l)).catch(()=>{}),600)};
-document.addEventListener('click',e=>{if(!e.target.closest('#mapTop'))$('#mapSug').hidden=true});
+document.addEventListener('click',e=>{if(!e.target.closest('#mapTop')&&!e.target.closest('#mapQuick'))$('#mapSug').hidden=true});
 const AMEN={supermarket:['shop','supermarket','Supermercato'],pharmacy:['amenity','pharmacy','Farmacia'],fuel:['amenity','fuel','Distributore'],hospital:['amenity','hospital','Ospedale'],parking:['amenity','parking','Parcheggio'],atm:['amenity','atm','Bancomat']};
 async function overpass(q){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});return await r.json()}finally{clearTimeout(tm)}}
 async function nearest(kind){
@@ -798,6 +845,7 @@ function quick(p){
   if(p==='casa'||p==='lavoro'){const x=P[p];if(x)setDest(x.lat,x.lon,p==='casa'?'Casa':'Lavoro');else toast(`Cerca il tuo indirizzo, poi premi ⭐ e "${p==='casa'?'Casa':'Lavoro'}"`);return}
   if(p==='park'){if(!me){locate(true);toast('Aspetto la posizione e riprova');return}store.set('ec_car',{lat:me.lat,lon:me.lon,t:Date.now()});showCar();toast('Ho segnato dove hai parcheggiato');return}
   if(p==='car'){const c=store.get('ec_car',null);if(!c){toast('Prima premi "Ho parcheggiato qui"');return}setMode('foot');setDest(c.lat,c.lon,'La tua auto');return}
+  if(p==='traffic'){trafPanel();return}
   if(p==='shops'){show('home');setTimeout(()=>{$('#shopCard').scrollIntoView({block:'start'});$('#shopI').focus()},200);return}
   if(p==='night'){const n=!$('#map').classList.contains('night');store.set('ec_night',n?'on':'off');$('#map').classList.toggle('night',n);return}
 }
@@ -830,7 +878,7 @@ function drawRoutes(){
 }
 function pickRoute(i){rI=i;route=routes[i];prepRoute();drawRoutes();summary();loadCams()}
 function prepRoute(){const c=route.geometry.coordinates;cum=[0];for(let i=1;i<c.length;i++)cum.push(cum[i-1]+dist(c[i-1][1],c[i-1][0],c[i][1],c[i][0]));stepI=0;spoken={}}
-function summary(){if(navOn)return;$('#navArrow').textContent='📍';$('#navTxt').textContent=dest.name;$('#navSub').textContent=`${fmtT(route.duration)} · ${fmtD(route.distance)} · ${MODE_TX[navMode]} · arrivo ${hhmm(route.duration)}`}
+function summary(){if(navOn)return;const t=etaLeft(route.distance);$('#navArrow').textContent='📍';$('#navTxt').textContent=dest.name;$('#navSub').textContent=`${fmtT(t)} · ${fmtD(route.distance)} · ${MODE_TX[navMode]} · arrivo ${hhmm(t)}${trafTxt()}${cams.length?' · 📷 '+cams.length+' autovelox':''}`}
 async function calcRoute(fit){
   if(!dest||!me)return;
   if(!navOn){$('#navTxt').textContent=dest.name;$('#navSub').textContent='Calcolo il percorso…'}
@@ -841,17 +889,19 @@ async function calcRoute(fit){
   prepRoute();drawRoutes();
   if(fit)map.fitBounds(routeLns[routeLns.length-1].getBounds(),{paddingTopLeft:[20,150],paddingBottomRight:[20,260]});
   summary();if(navOn)navTick();
-  loadCams();
+  if(!navOn||Date.now()-trafT>170000)trafRoute().then(()=>summary());
+  loadCams().then(()=>summary());
 }
 /* autovelox (dati OpenStreetMap) */
-async function loadCams(){
-  cams=[];if(camLayer)camLayer.clearLayers();if(navMode!=='driving'||!route)return;
+let camTimer=null;
+async function loadCams(keep){
+  if(!keep){cams=[];if(camLayer)camLayer.clearLayers()}if(navMode!=='driving'||!route)return;
   const c=route.geometry.coordinates,n=Math.min(120,c.length),step=(c.length-1)/Math.max(1,n-1),pts=[];
   for(let i=0;i<n;i++){const p=c[Math.round(i*step)];pts.push(p[1].toFixed(5)+','+p[0].toFixed(5))}
-  try{const j=await overpass(`[out:json][timeout:12];node[highway=speed_camera](around:80,${pts.join(',')});out 200;`);
+  try{const j=await overpass(`[out:json][timeout:12];(node[highway=speed_camera](around:80,${pts.join(',')});node["enforcement"="maxspeed"](around:80,${pts.join(',')}););out 200;`);
+    if(keep&&camLayer)camLayer.clearLayers();
     cams=(j.elements||[]).map(e=>({lat:e.lat,lon:e.lon,max:e.tags&&e.tags.maxspeed,id:e.id}));
     cams.forEach(k=>L.marker([k.lat,k.lon],{icon:L.divIcon({className:'',html:'<div class="camIc">📷</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(camLayer).bindPopup('Autovelox'+(k.max?' · limite '+esc(k.max):'')));
-    if(cams.length&&!navOn)$('#navSub').textContent+=` · 📷 ${cams.length} autovelox`;
   }catch(e){}
 }
 /* limite di velocità della strada (dati OpenStreetMap) */
@@ -908,8 +958,8 @@ function navTick(){
   $('#navArrow').textContent=nx.maneuver.type==='arrive'?'🏁':/roundabout|rotary/.test(nx.maneuver.type)?'🔄':(ARR[mod]||'⬆️');
   $('#navTxt').textContent=fmtD(d)+' · '+txt;
   const nn=steps[stepI+2];$('#navSub').textContent=nn&&nx.maneuver.type!=='arrive'?'Poi: '+stepText(nn):'Verso '+dest.name;
-  const pos=onRoute(),remD=Math.max(0,route.distance-pos.along),remT=route.duration*(route.distance?remD/route.distance:0);
-  $('#navStats').textContent=`${fmtT(remT)} · ${fmtD(remD)} · arrivo ${hhmm(remT)}`;
+  const pos=onRoute(),remD=Math.max(0,route.distance-pos.along),remT=etaLeft(remD);
+  $('#navStats').textContent=`${fmtT(remT)} · ${fmtD(remD)} · arrivo ${hhmm(remT)}${trafTxt()}`;
   const far=navMode==='driving'?(me.speed>22?800:400):120,near=navMode==='driving'?60:20,key=stepI+1;
   if(d<far&&d>near*2&&!spoken[key+'a']){spoken[key+'a']=1;speakNav('Tra '+sayD(d)+', '+txt.charAt(0).toLowerCase()+txt.slice(1))}
   if(d<=near&&!spoken[key+'b']){spoken[key+'b']=1;speakNav(txt)}
@@ -925,12 +975,14 @@ function navStart(){
   if(rI){routes=[route];rI=0}
   navOn=true;follow=true;$('#navGo').hidden=true;$('#navBox').classList.add('go');$('#navAlts').innerHTML='';drawRoutes();
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>navStart.wl=w).catch(()=>{})}catch(e){}
-  speakNav('Si parte. Arrivo previsto alle '+hhmm(route.duration)+'. '+stepText(route.legs[0].steps[0]));
+  speakNav('Si parte. Arrivo previsto alle '+hhmm(etaLeft(route.distance))+(traf&&traf.delay>=120?', con '+Math.round(traf.delay/60)+' minuti di traffico':'')+'. '+stepText(route.legs[0].steps[0]));
+  clearInterval(trafTimer);trafTimer=setInterval(trafRefresh,180000);
+  clearInterval(camTimer);camTimer=setInterval(()=>{if(navOn)loadCams(true)},600000);
   navWatch=navigator.geolocation.watchPosition(p=>{updMe(p.coords);if(navOn){if(follow)map.setView([me.lat,me.lon],Math.max(map.getZoom(),17),{animate:true});navTick();showSpeed();loadLimit()}},()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
   map.setView([me.lat,me.lon],17);navTick();showSpeed();loadLimit();
 }
 function navStop(keep){
-  navOn=false;$('#navGo').hidden=false;$('#navBox').classList.remove('go');$('#spd').classList.remove('on');if(navWatch!=null)navigator.geolocation.clearWatch(navWatch);navWatch=null;
+  navOn=false;clearInterval(trafTimer);clearInterval(camTimer);$('#navGo').hidden=false;$('#navBox').classList.remove('go');$('#spd').classList.remove('on');if(navWatch!=null)navigator.geolocation.clearWatch(navWatch);navWatch=null;
   try{navStart.wl&&navStart.wl.release()}catch(e){}
   if(!keep){dest=null;route=null;routes=[];clearLines();if(camLayer)camLayer.clearLayers();cams=[];if(destMk){map.removeLayer(destMk);destMk=null}$('#navBox').classList.remove('on');$('#navAlts').innerHTML=''}
 }
@@ -938,7 +990,7 @@ document.addEventListener('visibilitychange',()=>{if(navOn&&document.visibilityS
 $('#navGo').onclick=navStart;$('#navStop').onclick=()=>navStop(false);
 $('#navMode').onclick=()=>{setMode({driving:'bike',bike:'foot',foot:'driving'}[navMode]);toast('Percorso '+MODE_TX[navMode]);calcRoute(!navOn)};
 $('#navG').onclick=()=>{if(dest)window.open(`https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lon}&travelmode=${{driving:'driving',bike:'bicycling',foot:'walking'}[navMode]}`,'_blank','noopener')};
-$('#navShare').onclick=async()=>{if(!dest)return;const t=route?(navOn?route.duration*(1-onRoute().along/route.distance):route.duration):0;
+$('#navShare').onclick=async()=>{if(!dest)return;const t=route?(navOn?etaLeft(route.distance-onRoute().along):etaLeft(route.distance)):0;
   const txt=`Sto andando a ${dest.name}${t?', arrivo verso le '+hhmm(t):''}.${me?' Sono qui: '+mapsLink({latitude:me.lat,longitude:me.lon}):''}`;
   if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e.name==='AbortError')return}}location.href='https://wa.me/?text='+encodeURIComponent(txt)};
 async function navTo(q){show('map');await mapOpen();
@@ -1153,7 +1205,8 @@ function command(t){
   if(/(ho )?parcheggiato|segna (dove ho parcheggiato|l'auto|la macchina)/.test(s)&&!/dove/.test(s)){show('map');mapOpen().then(()=>setTimeout(()=>quick('park'),2500));return 'Segno dove hai parcheggiato.'}
   if(/dove (ho parcheggiato|è la (mia )?(auto|macchina))/.test(s)){navTo('auto');return 'Ti porto alla tua auto.'}
   if(/(ferma|stop|chiudi|termina) (la )?navigazione/.test(s)){navStop(false);return 'Navigazione chiusa.'}
-  if(/(a che ora|quando) arrivo|quanto manca/.test(s)&&route){const t=navOn?route.duration*(1-onRoute().along/route.distance):route.duration;return 'Mancano '+fmtT(t)+', arrivo alle '+hhmm(t)+'.'}
+  if(/(a che ora|quando) arrivo|quanto manca/.test(s)&&route){const t=navOn?etaLeft(route.distance-onRoute().along):etaLeft(route.distance);return 'Mancano '+fmtT(t)+', arrivo alle '+hhmm(t)+(traf&&traf.delay>=60?', con '+Math.round(traf.delay/60)+' minuti di traffico':'')+'.'}
+  if(/traffico/.test(s)){show('map');mapOpen().then(trafPanel);return ttKey()?'Ecco il traffico.':'Per il traffico serve la chiave gratuita TomTom: ti mostro come.'}
   if(/^(apri )?(il )?navigatore|^mappa$|apri (la )?mappa/.test(s)){show('map');return 'Ecco il navigatore.'}
   if(/dove sono|in che (negozio|supermercato)/.test(s)){nearShop().then(r=>{const m=r.shop?'Sei da '+r.shop.name+(r.shop.street?', '+r.shop.street:''):'Non riconosco nessun negozio qui vicino.';toast(m);if($('#v-chat').classList.contains('on'))addMsg(m,'b');if(liveOn)lvShow(m);say(m,liveNext)}).catch(()=>toast('Posizione non disponibile'));return 'Controllo dove sei.'}
   if(/(manda|invia|condividi).*(posizione)/.test(s)){sendPosition();return 'Invio la tua posizione.'}
