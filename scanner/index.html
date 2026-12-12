@@ -6,6 +6,7 @@
 <title>Etichetta Chiara</title>
 <meta name="description" content="Inquadra il codice a barre e scopri subito se ci sono insetti, conservanti o additivi a rischio.">
 <meta name="theme-color" content="#0f5132">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -143,6 +144,22 @@ a{color:var(--brand2)}
 .call.alt2{background:#e8a317;color:#14211a}.call small{display:block;font-weight:500;font-size:.85rem}
 .web{display:flex;gap:8px;margin-top:8px}.web input{flex:1;min-width:0;font-size:1rem;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .wres{padding:10px 0;border-top:1px solid var(--line)}.wres:first-child{border-top:0}
+#v-map.on{display:block}
+#map{position:fixed;left:0;right:0;top:calc(68px + env(safe-area-inset-top));bottom:calc(62px + env(safe-area-inset-bottom));z-index:1}
+#mapTop{position:fixed;left:10px;right:10px;top:calc(76px + env(safe-area-inset-top));z-index:3}
+#mapTop form{display:flex;gap:6px}#mapTop input{flex:1;min-width:0;font-size:1rem;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#mapSug{background:var(--card);border-radius:14px;margin-top:6px;box-shadow:0 2px 8px rgba(0,0,0,.2);max-height:45vh;overflow:auto}
+#mapSug div{padding:11px 14px;border-top:1px solid var(--line);cursor:pointer;font-size:.95rem}#mapSug div:first-child{border-top:0}
+#mapQuick{display:flex;gap:6px;overflow-x:auto;margin-top:6px}#mapQuick button{flex:none;border:0;border-radius:999px;padding:8px 12px;background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
+#navBox{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:3;background:var(--card);border-radius:18px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none}
+#navBox.on{display:block}
+#navNext{display:flex;gap:12px;align-items:center}#navArrow{font-size:2.2rem;width:48px;text-align:center}
+#navTxt{font-weight:800;font-size:1.1rem}#navSub{color:var(--muted);font-size:.9rem}
+#navBtns{display:flex;gap:8px;margin-top:10px}#navBtns .btn{flex:1;padding:10px 6px;font-size:.92rem}
+#locBtn{position:fixed;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:2;width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--brand);font-size:1.4rem;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+#navBox.on~#locBtn{bottom:calc(230px + env(safe-area-inset-bottom))}
+.meDot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
+nav button{font-size:.7rem!important}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:30;max-width:90vw}
 </style>
 </head>
@@ -214,6 +231,17 @@ a{color:var(--brand2)}
   <form id="chatF"><input id="chatI" placeholder="Scrivi o tocca il microfono…" autocomplete="off"><button type="button" class="rb" id="cmic" aria-label="Parla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="rb pri" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </section>
 
+<!-- NAVIGATORE -->
+<section class="view" id="v-map">
+  <div id="map"></div>
+  <div id="mapTop"><form id="mapF"><input id="mapI" type="search" placeholder="Dove vuoi andare?" autocomplete="off"><button class="btn pri">Cerca</button></form>
+    <div id="mapSug" hidden></div>
+    <div id="mapQuick"><button data-q="supermarket">🛒 Supermercato</button><button data-q="pharmacy">💊 Farmacia</button><button data-q="fuel">⛽ Benzina</button><button data-q="hospital">🏥 Ospedale</button><button data-q="parking">🅿️ Parcheggio</button><button data-q="atm">🏧 Bancomat</button></div></div>
+  <div id="navBox"><div id="navNext"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navTxt"></div><div id="navSub"></div></div></div>
+    <div id="navBtns"><button class="btn pri" id="navGo">▶ Avvia</button><button class="btn" id="navMode">🚗 Auto</button><button class="btn" id="navG">Google Maps</button><button class="btn" id="navStop">✕</button></div></div>
+  <button id="locBtn" aria-label="La mia posizione">◎</button>
+</section>
+
 <!-- INFO -->
 <section class="view" id="v-info">
   <h2>Come funziona</h2>
@@ -234,6 +262,7 @@ a{color:var(--brand2)}
   <button class="on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>Scansiona</button>
   <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Cronologia</button>
   <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Allarmi</button>
+  <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>Naviga</button>
   <button data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Assistente</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
 </nav>
@@ -314,7 +343,9 @@ function show(v){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='hist')renderHist();
   if(v==='home')renderRecent();
+  if(v==='map')mapOpen();
   window.scrollTo(0,0);
+  document.body.style.overflow=v==='map'?'hidden':'';
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function toast(m,act,fn){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{t.style.display='none';fn()};t.append(b)}t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',act?6000:3200)}
@@ -669,6 +700,135 @@ async function shareProduct(p,a){
   }
   location.href='https://wa.me/?text='+encodeURIComponent(txt);
 }
+/* ---------- Navigatore ---------- */
+let map=null,me=null,meMk=null,dest=null,destMk=null,route=null,routeLn=null,navOn=false,navWatch=null,navMode='driving',stepI=0,spoken={},lastReroute=0;
+const OSRM={driving:'https://routing.openstreetmap.de/routed-car/route/v1/driving/',foot:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/'};
+function loadLeaflet(){return window.L?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/leaflet/leaflet.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function mapOpen(){
+  try{await loadLeaflet()}catch(e){toast('Mappa non disponibile');return}
+  if(!map){
+    map=L.map('map',{zoomControl:false,attributionControl:true}).setView([41.9,12.5],6);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    map.on('click',e=>setDest(e.latlng.lat,e.latlng.lng,'Punto sulla mappa'));
+    locate(true);
+  }
+  setTimeout(()=>map.invalidateSize(),60);
+}
+function locate(center){
+  if(!navigator.geolocation){toast('Posizione non disponibile');return}
+  navigator.geolocation.getCurrentPosition(p=>{updMe(p.coords);if(center)map.setView([me.lat,me.lon],16)},e=>toast(e.code===1?'Permetti la posizione per usare il navigatore':'Posizione non trovata: attiva il GPS'),{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
+}
+function updMe(c){me={lat:c.latitude,lon:c.longitude,acc:c.accuracy,head:c.heading};
+  if(!meMk)meMk=L.marker([me.lat,me.lon],{icon:L.divIcon({className:'',html:'<div class="meDot"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(map);else meMk.setLatLng([me.lat,me.lon])}
+$('#locBtn').onclick=()=>{if(me)map.setView([me.lat,me.lon],17);locate(!me)};
+let sugT=null;
+async function geoSearch(q){
+  const vb=me?`&viewbox=${me.lon-0.5},${me.lat+0.5},${me.lon+0.5},${me.lat-0.5}`:'';
+  const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=it&accept-language=it${vb}&q=${encodeURIComponent(q)}`);return r.json();
+}
+function showSug(list){const el=$('#mapSug');if(!list.length){el.innerHTML='<div class="muted">Nessun risultato</div>';el.hidden=false;return}
+  el.innerHTML=list.map((x,i)=>`<div data-i="${i}"><b>${esc(x.name||x.display_name.split(',')[0])}</b><div class="muted" style="font-size:.82rem">${esc(x.display_name)}</div></div>`).join('');el.hidden=false;
+  el.querySelectorAll('[data-i]').forEach(d=>d.onclick=()=>{const x=list[+d.dataset.i];el.hidden=true;$('#mapI').blur();setDest(+x.lat,+x.lon,x.name||x.display_name.split(',')[0])})}
+$('#mapF').onsubmit=async e=>{e.preventDefault();const q=$('#mapI').value.trim();if(!q)return;$('#mapI').blur();try{const l=await geoSearch(q);if(l.length===1)setDest(+l[0].lat,+l[0].lon,l[0].name||q);else showSug(l)}catch(e){toast('Ricerca non riuscita: controlla internet')}};
+$('#mapI').oninput=()=>{clearTimeout(sugT);const q=$('#mapI').value.trim();if(q.length<3){$('#mapSug').hidden=true;return}sugT=setTimeout(()=>geoSearch(q).then(showSug).catch(()=>{}),600)};
+const AMEN={supermarket:['shop','supermarket','Supermercato'],pharmacy:['amenity','pharmacy','Farmacia'],fuel:['amenity','fuel','Distributore'],hospital:['amenity','hospital','Ospedale'],parking:['amenity','parking','Parcheggio'],atm:['amenity','atm','Bancomat']};
+async function nearest(kind){
+  if(!me){toast('Aspetto la tua posizione…');locate(true);return}
+  const [k,v,lab]=AMEN[kind];toast('Cerco '+lab.toLowerCase()+' vicino…');
+  const q=`[out:json][timeout:10];nwr(around:5000,${me.lat},${me.lon})[${k}=${v}];out center 20;`;
+  try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});const j=await r.json();
+    const l=(j.elements||[]).map(e=>({lat:e.lat??e.center.lat,lon:e.lon??e.center.lon,name:(e.tags&&(e.tags.name||e.tags.brand))||lab})).map(x=>({...x,d:dist(me.lat,me.lon,x.lat,x.lon)})).sort((a,b)=>a.d-b.d);
+    if(!l.length){toast('Nessun risultato entro 5 km');return}
+    showSug(l.slice(0,6).map(x=>({lat:x.lat,lon:x.lon,name:x.name,display_name:x.name+' · '+fmtD(x.d)})));
+  }catch(e){toast('Ricerca non riuscita: controlla internet')}
+}
+$('#mapQuick').onclick=e=>{const b=e.target.closest('button');if(b)nearest(b.dataset.q)};
+const fmtD=m=>m<950?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const fmtT=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+async function setDest(lat,lon,name){
+  dest={lat,lon,name};clearTimeout(sugT);$('#mapSug').hidden=true;
+  if(destMk)destMk.setLatLng([lat,lon]);else destMk=L.marker([lat,lon]).addTo(map);
+  destMk.bindPopup(esc(name));
+  if(!me){map.setView([lat,lon],16);locate(false);$('#navBox').classList.add('on');$('#navTxt').textContent=name;$('#navSub').textContent='Aspetto la tua posizione per il percorso…';setTimeout(()=>me&&calcRoute(true),3000);return}
+  await calcRoute(true);
+}
+async function calcRoute(fit){
+  if(!dest||!me)return;
+  $('#navBox').classList.add('on');if(!navOn){$('#navTxt').textContent=dest.name;$('#navSub').textContent='Calcolo il percorso…'}
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch(`${OSRM[navMode]}${me.lon},${me.lat};${dest.lon},${dest.lat}?overview=full&geometries=geojson&steps=true`,{signal:ctl.signal});clearTimeout(tm);
+    const j=await r.json();if(!j.routes||!j.routes.length)throw 0;route=j.routes[0];
+  }catch(e){$('#navSub').textContent='Percorso non trovato. Puoi aprirlo con Google Maps.';return}
+  const pts=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+  if(routeLn)routeLn.setLatLngs(pts);else routeLn=L.polyline(pts,{color:'#1a73e8',weight:7,opacity:.85}).addTo(map);
+  if(fit)map.fitBounds(routeLn.getBounds(),{padding:[40,40],paddingTopLeft:[20,150],paddingBottomRight:[20,200]});
+  stepI=0;spoken={};
+  if(!navOn){$('#navTxt').textContent=dest.name;$('#navSub').textContent=`${fmtD(route.distance)} · ${fmtT(route.duration)} · ${navMode==='driving'?'in auto':'a piedi'}`;$('#navArrow').textContent='📍'}
+  else navTick();
+}
+const DIR={left:'a sinistra',right:'a destra','slight left':'leggermente a sinistra','slight right':'leggermente a destra','sharp left':'tutto a sinistra','sharp right':'tutto a destra',straight:'dritto',uturn:'inversione a U'};
+const ARR={left:'⬅️',right:'➡️','slight left':'↖️','slight right':'↗️','sharp left':'⬅️','sharp right':'➡️',straight:'⬆️',uturn:'↩️'};
+function stepText(st){const m=st.maneuver,mod=m.modifier||'straight',via=st.name?' in '+st.name:'';
+  switch(m.type){
+    case 'depart':return 'Parti'+(st.name?' su '+st.name:'');
+    case 'arrive':return 'Sei arrivato a destinazione';
+    case 'roundabout':case 'rotary':return `Alla rotonda prendi la ${m.exit||1}ª uscita`+via;
+    case 'exit roundabout':case 'exit rotary':return 'Esci dalla rotonda'+via;
+    case 'merge':return 'Immettiti '+(DIR[mod]||'')+via;
+    case 'on ramp':return 'Prendi la rampa '+(DIR[mod]||'')+via;
+    case 'off ramp':return 'Prendi l\'uscita '+(DIR[mod]||'')+via;
+    case 'fork':return 'Al bivio tieni '+(DIR[mod]||'')+via;
+    case 'end of road':return 'In fondo alla strada gira '+(DIR[mod]||'')+via;
+    case 'continue':case 'new name':return mod==='straight'?'Continua dritto'+via:'Continua '+(DIR[mod]||'')+via;
+    default:return mod==='straight'?'Prosegui dritto'+via:mod==='uturn'?'Fai inversione a U'+via:'Gira '+(DIR[mod]||'')+via;
+  }}
+function speakNav(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('it'));if(v)u.voice=v;speechSynthesis.speak(u)}
+function distToRoute(){if(!routeLn)return 0;const p=routeLn.getLatLngs();const k=111320,kx=k*Math.cos(me.lat*Math.PI/180);let best=1e9;
+  for(let i=0;i<p.length-1;i++){const ax=(p[i].lng-me.lon)*kx,ay=(p[i].lat-me.lat)*k,bx=(p[i+1].lng-me.lon)*kx,by=(p[i+1].lat-me.lat)*k,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;
+    let t=l?-(ax*dx+ay*dy)/l:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+t*dx,ay+t*dy);if(d<best)best=d}
+  return p.length===1?dist(me.lat,me.lon,p[0].lat,p[0].lng):best}
+function navTick(){
+  if(!navOn||!route||!me)return;
+  const steps=route.legs[0].steps;
+  // passo successivo: il primo punto di manovra non ancora superato
+  const L1=i=>steps[i].maneuver.location;
+  while(stepI<steps.length-1){const a=L1(stepI+1),dA=dist(me.lat,me.lon,a[1],a[0]);
+    if(dA<20){stepI++;continue}
+    if(stepI+2<steps.length){const b=L1(stepI+2);if(dist(me.lat,me.lon,b[1],b[0])+15<dist(a[1],a[0],b[1],b[0])&&dA>30){stepI++;continue}}
+    break}
+  const nx=steps[Math.min(stepI+1,steps.length-1)],l=nx.maneuver.location,d=dist(me.lat,me.lon,l[1],l[0]);
+  const txt=stepText(nx),mod=nx.maneuver.modifier||'straight';
+  $('#navArrow').textContent=nx.maneuver.type==='arrive'?'🏁':/roundabout|rotary/.test(nx.maneuver.type)?'🔄':(ARR[mod]||'⬆️');
+  $('#navTxt').textContent=fmtD(d)+' · '+txt;
+  const rem=dist(me.lat,me.lon,dest.lat,dest.lon);$('#navSub').textContent=`Arrivo a ${esc(dest.name)}: circa ${fmtD(Math.max(rem,route.distance*0))}`;
+  const far=navMode==='driving'?400:120,near=navMode==='driving'?60:20;
+  const key=stepI+1;
+  if(d<far&&d>near*2&&!spoken[key+'a']){spoken[key+'a']=1;speakNav('Tra '+fmtD(d).replace('km','chilometri').replace(' m',' metri')+', '+txt.charAt(0).toLowerCase()+txt.slice(1))}
+  if(d<=near&&!spoken[key+'b']){spoken[key+'b']=1;speakNav(txt)}
+  if(nx.maneuver.type==='arrive'&&rem<25){if(!spoken[key+'b'])speakNav('Sei arrivato a destinazione');$('#navTxt').textContent='🏁 Sei arrivato';navStop(true);return}
+  if(distToRoute()>(navMode==='driving'?70:40)&&Date.now()-lastReroute>15000){lastReroute=Date.now();speakNav('Ricalcolo il percorso');calcRoute(false)}
+}
+function navStart(){
+  if(!route){toast('Prima scegli una destinazione');return}
+  navOn=true;$('#navGo').hidden=true;
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>navStart.wl=w).catch(()=>{})}catch(e){}
+  speakNav('Si parte. '+stepText(route.legs[0].steps[0]));
+  navWatch=navigator.geolocation.watchPosition(p=>{updMe(p.coords);if(navOn){map.setView([me.lat,me.lon],Math.max(map.getZoom(),17),{animate:true});navTick()}},()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+  map.setView([me.lat,me.lon],17);navTick();
+}
+function navStop(keep){
+  navOn=false;$('#navGo').hidden=false;if(navWatch!=null)navigator.geolocation.clearWatch(navWatch);navWatch=null;
+  try{navStart.wl&&navStart.wl.release()}catch(e){}
+  if(!keep){dest=null;route=null;if(routeLn){map.removeLayer(routeLn);routeLn=null}if(destMk){map.removeLayer(destMk);destMk=null}$('#navBox').classList.remove('on')}
+}
+$('#navGo').onclick=navStart;$('#navStop').onclick=()=>navStop(false);
+$('#navMode').onclick=()=>{navMode=navMode==='driving'?'foot':'driving';$('#navMode').textContent=navMode==='driving'?'🚗 Auto':'🚶 Piedi';calcRoute(!navOn)};
+$('#navG').onclick=()=>{if(dest)window.open(`https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lon}&travelmode=${navMode==='driving'?'driving':'walking'}`,'_blank','noopener')};
+async function navTo(q){show('map');await mapOpen();
+  const k=Object.keys(AMEN).find(k=>new RegExp({supermarket:'supermercat',pharmacy:'farmaci',fuel:'benzin|distributor|carburant',hospital:'ospedal|pronto soccorso',parking:'parchegg',atm:'bancomat'}[k]).test(q));
+  if(k){if(!me){locate(true);await new Promise(r=>setTimeout(r,2500))}nearest(k);return}
+  $('#mapI').value=q;try{const l=await geoSearch(q);if(l.length)setDest(+l[0].lat,+l[0].lon,l[0].name||q);else toast('Non trovo '+q)}catch(e){toast('Ricerca non riuscita')}}
+
 /* ---------- Ricerca web ---------- */
 function openWeb(q){window.open('https://www.google.com/search?hl=it&q='+encodeURIComponent(q),'_blank','noopener')}
 async function webSearch(q,box){
@@ -828,6 +988,9 @@ function resultSummary(){if(!curP)return 'Non hai ancora scansionato nessun prod
 function command(t){
   const s=t.toLowerCase().trim();
   const digits=s.replace(/[^0-9]/g,'');
+  const nv=s.match(/^(portami|naviga|navigatore|andiamo|vai|guidami|come (si )?arrivo)( verso| fino| a| al| alla| allo| all'| in| da| dal| dalla)? (.+)/);
+  if(nv&&!/^(alla )?home$|cronologia/.test(nv[4])){navTo(nv[4].replace(/^(a|al|alla|allo|all'|in|il|la|lo|più vicin[oa])\s+/,''));return 'Ti porto a '+nv[4]+'.'}
+  if(/^(apri )?(il )?navigatore|^mappa$|apri (la )?mappa/.test(s)){show('map');return 'Ecco il navigatore.'}
   if(/dove sono|in che (negozio|supermercato)/.test(s)){nearShop().then(r=>{const m=r.shop?'Sei da '+r.shop.name+(r.shop.street?', '+r.shop.street:''):'Non riconosco nessun negozio qui vicino.';toast(m);if($('#v-chat').classList.contains('on'))addMsg(m,'b');if(liveOn)lvShow(m);say(m,liveNext)}).catch(()=>toast('Posizione non disponibile'));return 'Controllo dove sei.'}
   if(/(manda|invia|condividi).*(posizione)/.test(s)){sendPosition();return 'Invio la tua posizione.'}
   if(/emergenz|\bsos\b|aiuto|ambulanza|antiveleni|chiama (il )?112/.test(s)){sosOpen();return 'Ecco i numeri di emergenza: tocca 112 o Centro antiveleni per chiamare.'}
