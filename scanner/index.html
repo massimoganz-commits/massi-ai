@@ -95,6 +95,37 @@ a{color:var(--brand2)}
 .alt img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
 .nutr td{padding:6px 4px;border-top:1px solid var(--line)}.nutr{width:100%;border-collapse:collapse;font-size:.95rem}
 .nutr td:last-child{text-align:right;font-weight:600}
+.best{border-radius:14px;padding:12px 14px;background:var(--okbg);border:1px solid var(--ok);margin:8px 0}
+.best .eur{font-size:1.6rem;font-weight:800}
+.pr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.pr .eur{font-weight:800;min-width:70px}
+.pr .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:1.2rem;cursor:pointer}
+.addp{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.addp input{flex:1 1 120px;min-width:0;font-size:1rem;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#hmic{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--brand);display:grid;place-items:center;cursor:pointer}
+#hmic svg{width:22px;height:22px}#hmic.rec,#cmic.rec{background:var(--bad);color:#fff;border-color:var(--bad);animation:pu 1.2s infinite}
+@keyframes pu{50%{box-shadow:0 0 0 8px rgba(214,69,65,.2)}}
+#installBtn{margin-left:8px}
+#msgs{display:flex;flex-direction:column;gap:8px;min-height:180px}
+.m{max-width:86%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+.m.u{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+@media (prefers-color-scheme:dark){.m.u{color:#0e1511}}
+.m.b{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font-size:.9rem;cursor:pointer}
+#chatF{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:10px 0;background:var(--bg)}
+#chatF input{flex:1;min-width:0;font-size:1rem;padding:12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.rb{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--brand);display:grid;place-items:center;cursor:pointer}
+.rb svg{width:22px;height:22px}.rb.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+#ctx{font-size:.85rem}
+#live{position:fixed;inset:0;z-index:40;background:linear-gradient(160deg,#0f5132,#0a2a1c);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center}
+#live.on{display:flex}
+#orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9ef0c0,#1f8a55);box-shadow:0 0 40px rgba(127,224,166,.5);transition:transform .3s}
+#live.ls #orb{animation:br 1.1s ease-in-out infinite}#live.sp #orb{animation:br .5s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.12)}}
+#lvS{font-weight:700;font-size:1.1rem}#lvT{max-width:520px;opacity:.9;min-height:3em}
+#live .lb{display:flex;gap:14px}#live .lb button{border:0;border-radius:999px;padding:14px 22px;font-size:1rem;font-weight:700;cursor:pointer}
+#lvEnd{background:#d64541;color:#fff}#lvTalk{background:#fff;color:#0f5132}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:30;max-width:90vw}
 </style>
 </head>
@@ -102,6 +133,7 @@ a{color:var(--brand2)}
 <header>
   <img src="icon-192.png" alt="">
   <h1>Etichetta Chiara</h1>
+  <button id="hmic" aria-label="Comando vocale" title="Comando vocale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button class="btn" id="installBtn" hidden>Installa</button>
 </header>
 
@@ -149,6 +181,15 @@ a{color:var(--brand2)}
   </div>
 </section>
 
+<!-- ASSISTENTE -->
+<section class="view" id="v-chat">
+  <div class="row" style="margin:6px 0 4px"><h2 style="margin:0;flex:1">Assistente</h2><button class="btn pri" id="liveBtn">📞 Chiamata live</button></div>
+  <div class="muted" id="ctx">Chiedimi di cibo, ingredienti, additivi, etichette e spesa.</div>
+  <div class="chips" id="chips"></div>
+  <div id="msgs"></div>
+  <form id="chatF"><input id="chatI" placeholder="Scrivi o tocca il microfono…" autocomplete="off"><button type="button" class="rb" id="cmic" aria-label="Parla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="rb pri" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+</section>
+
 <!-- INFO -->
 <section class="view" id="v-info">
   <h2>Come funziona</h2>
@@ -158,6 +199,7 @@ a{color:var(--brand2)}
     <p><b>Il rischio degli additivi</b> è una valutazione prudenziale basata su pareri EFSA, classificazioni IARC e regole UE. Ogni additivo segnalato mostra il motivo.</p>
     <p><b>Insetti:</b> nell'UE le farine di insetti autorizzate (Acheta domesticus, Tenebrio molitor, Locusta migratoria, Alphitobius diaperinus) devono essere scritte in etichetta. L'app le cerca negli ingredienti con il nome italiano, inglese e scientifico. Segnala anche E120 (carminio) ed E904 (gommalacca), ricavati da insetti.</p>
     <p><b>Carne coltivata (sintetica):</b> in Italia la legge 172/2023 vieta di produrla e venderla; nell'UE può arrivare solo dopo l'autorizzazione come nuovo alimento. L'app la cerca nel nome e negli ingredienti (carne o grasso coltivato, da cellule, in vitro, cultivated, lab-grown). Segnala anche le proteine animali fatte con la fermentazione di precisione.</p>
+    <p><b>Prezzi:</b> l'app cerca i prezzi segnalati dagli utenti nella banca dati pubblica Open Prices (dello stesso progetto Open Food Facts), anche vicino a te. Puoi salvare i prezzi che vedi tu per confrontarli. I volantini dei negozi non hanno una banca dati pubblica, quindi l'app non li legge.</p>
     <p class="muted">I dati di Open Food Facts sono inseriti da volontari e possono essere incompleti o vecchi. Controlla sempre l'etichetta vera. Le informazioni non sono un parere medico.</p>
   </div>
   <div class="card muted">Dati: Open Food Facts, licenza ODbL. Lettura codici: ZXing (licenza MIT). Funziona anche offline per la cronologia.</div>
@@ -168,6 +210,7 @@ a{color:var(--brand2)}
   <button class="on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>Scansiona</button>
   <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Cronologia</button>
   <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Allarmi</button>
+  <button data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Assistente</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
 </nav>
 
@@ -177,6 +220,7 @@ a{color:var(--brand2)}
   <div id="scanmsg">Inquadra il codice a barre</div>
   <div class="sbar"><button id="closeScan">Chiudi</button><button id="torch" hidden>Torcia</button></div>
 </div>
+<div id="live"><div id="orb"></div><div id="lvS">Chiamata live</div><div id="lvT"></div><div class="lb"><button id="lvTalk">Parla</button><button id="lvEnd">Chiudi</button></div></div>
 <div id="toast"></div>
 
 <script src="additivi.js"></script>
@@ -329,8 +373,9 @@ function highlight(txt,a){
     h=h.replace(re,m=>`<mark class="${ad.livello==='alto'?'':'mid'}">${m}</mark>`);}}
   return h;
 }
+let curP=null;
 function renderResult(p,offline){
-  const a=analyze(p);
+  const a=analyze(p);curP={p,a};
   if(!offline)saveHist(p,a);
   const img=p.image_front_url||p.image_url||'';
   const nm=p.nutriments||{};
@@ -367,14 +412,31 @@ function renderResult(p,offline){
   const vtag=[ve.includes('en:vegan')?'Vegano':'',ve.includes('en:vegetarian')&&!ve.includes('en:vegan')?'Vegetariano':'',ve.includes('en:non-vegetarian')?'Non vegetariano':''].filter(Boolean);
   if(vtag.length)html+=`<div style="margin-top:6px">${vtag.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`;
   html+='</div>';
+  // Prezzi
+  if(!offline)html+=`<div class="card" id="priceBox"><h2 style="margin-top:0">Prezzi</h2>
+    <div id="priceRes"></div>
+    <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="priceBtn" style="flex:1">Trova i prezzi più bassi</button><button class="btn" id="nearBtn">📍 Vicino a me</button></div>
+    <div style="margin-top:14px"><b>I miei prezzi</b><div class="muted">Scrivi il prezzo che vedi al negozio: resta salvato e lo confronti la volta dopo.</div></div>
+    <div id="myPrices"></div>
+    <form class="addp" id="addPrice"><input id="pVal" inputmode="decimal" placeholder="Prezzo €" required><input id="pShop" placeholder="Negozio (es. Coop Voghera)"><button class="btn pri">Salva</button></form>
+    <p class="muted" style="margin-bottom:0">Volantini: non esiste una banca dati pubblica e gratuita dei volantini italiani, quindi l'app non può leggerli da sola.</p></div>`;
   // Alternative
   if(a.score<75&&(p.categories_tags||[]).length&&!offline)html+=`<div class="card" id="altBox"><h2 style="margin-top:0">Alternative migliori</h2><button class="btn" id="altBtn">Cerca prodotti simili più sani</button></div>`;
+  html+=`<button class="btn" style="width:100%;margin-top:4px" onclick="openChat(true)">💬 Chiedi all'assistente su questo prodotto</button>`;
   html+=`<div class="row" style="margin:12px 0 20px"><button class="btn pri" style="flex:1" onclick="startScan()">Scansiona un altro</button>${navigator.share?'<button class="btn" id="shareBtn">Condividi</button>':''}</div>
   <p class="muted">Fonte: Open Food Facts. Controlla sempre l'etichetta sulla confezione.</p>`;
   $('#v-res').innerHTML=html;
   show('res');
   if(bad&&prefs.buzz)buzz();
   const ab=$('#altBtn');if(ab)ab.onclick=()=>findAlt(p,a.score);
+  if($('#priceBox')){
+    renderMyPrices(p.code);
+    $('#priceBtn').onclick=()=>findPrices(p.code,false);
+    $('#nearBtn').onclick=()=>findPrices(p.code,true);
+    $('#addPrice').onsubmit=e=>{e.preventDefault();const v=parseFloat($('#pVal').value.replace(',','.'));if(!(v>0&&v<10000)){toast('Scrivi un prezzo valido');return}
+      const all=store.get('ec_prices',{});(all[p.code]=all[p.code]||[]).push({price:v,shop:$('#pShop').value.trim()||'Negozio',date:new Date().toISOString().slice(0,10)});store.set('ec_prices',all);
+      $('#pVal').value='';renderMyPrices(p.code);toast('Prezzo salvato')};
+  }
   const sb=$('#shareBtn');if(sb)sb.onclick=()=>navigator.share({title:pname(p),text:`${pname(p)}: ${a.score}/100 (${scoreLabel(a.score)})${a.alerts.length?' – '+a.alerts.map(x=>x.t).join('; '):''}`,url:location.href.split('#')[0]}).catch(()=>{});
 }
 async function findAlt(p,cur){
@@ -399,6 +461,44 @@ async function findAlt(p,cur){
 function buzz(){
   try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
   try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,0.28].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.18,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.22);o.start(c.currentTime+t);o.stop(c.currentTime+t+.23)})}catch(e){}
+}
+
+/* ---------- Prezzi ---------- */
+const PRICES='https://prices.openfoodfacts.org/api/v1/prices';
+const eur=v=>'€ '+(+v).toFixed(2).replace('.',',');
+const dIt=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
+function renderMyPrices(code){
+  const list=(store.get('ec_prices',{})[code]||[]).map((x,i)=>({...x,i})).sort((a,b)=>a.price-b.price);
+  const el=$('#myPrices');if(!el)return;
+  el.innerHTML=list.length?list.map((x,k)=>`<div class="pr"><span class="eur">${eur(x.price)}</span><div><b>${esc(x.shop)}</b>${k===0&&list.length>1?' <span class="tag">il più basso</span>':''}<div class="muted">${dIt(x.date)}</div></div><button class="x" data-i="${x.i}" aria-label="Elimina">×</button></div>`).join(''):'';
+  el.querySelectorAll('.x').forEach(b=>b.onclick=()=>{const all=store.get('ec_prices',{});all[code].splice(+b.dataset.i,1);store.set('ec_prices',all);renderMyPrices(code)});
+}
+function getPos(){return new Promise((ok,ko)=>{if(!navigator.geolocation)return ko();navigator.geolocation.getCurrentPosition(p=>ok(p.coords),ko,{timeout:12000,maximumAge:600000})})}
+async function findPrices(code,near){
+  const box=$('#priceRes');box.innerHTML='<div class="spin"></div>';
+  let url=`${PRICES}?product_code=${encodeURIComponent(code)}&currency=EUR&order_by=-date&size=100`;
+  if(near){
+    try{const c=await getPos();url+=`&lat=${c.latitude.toFixed(4)}&lon=${c.longitude.toFixed(4)}&radius_km=30`}
+    catch(e){box.innerHTML='<p class="muted">Posizione non disponibile: consenti la posizione al browser e riprova.</p>';return}
+  }
+  let items=[];
+  try{const r=await fetch(url);const j=await r.json();items=j.items||[]}
+  catch(e){box.innerHTML='<p class="muted">Ricerca dei prezzi non riuscita: controlla la connessione e riprova.</p>';return}
+  let rows=items.filter(x=>x.price>0).map(x=>{const l=x.location||{};const online=l.type==='ONLINE';let host='';try{host=l.website_url?new URL(l.website_url).hostname.replace(/^www\./,''):''}catch(e){}
+    return {price:+x.price,disc:!!x.price_is_discounted,old:x.price_without_discount,date:x.date||'',shop:l.osm_name||host||(online?'Negozio online':'Negozio'),city:online?'online':(l.osm_address_city||''),country:l.osm_address_country||(/\.it$/.test(host)?'Italia':'')}});
+  const it=rows.filter(x=>/ital/i.test(x.country));
+  const inItaly=it.length>0; if(inItaly)rows=it;
+  const yearAgo=new Date(Date.now()-365*864e5).toISOString().slice(0,10);
+  const recent=rows.filter(x=>x.date>=yearAgo);const pool=recent.length?recent:rows;
+  if(!pool.length){box.innerHTML=`<p class="muted">${near?'Nessun prezzo segnalato nel raggio di 30 km.':'Nessun prezzo segnalato per questo prodotto.'} La banca dati pubblica dei prezzi (Open Prices) in Italia è ancora piccola: aggiungi qui sotto il prezzo che vedi.</p>`;return}
+  pool.sort((a,b)=>a.price-b.price);
+  const best=pool[0],avg=pool.reduce((s,x)=>s+x.price,0)/pool.length;
+  const seen=new Set();const uniq=pool.filter(x=>{const k=x.shop+'|'+x.city;if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);
+  const where=near?'entro 30 km':inItaly?'in Italia':'(nessun prezzo in Italia, mostro l\'estero)';
+  box.innerHTML=`<div class="best"><div class="muted">Prezzo più basso ${where}${recent.length?' nell\'ultimo anno':''}</div><div class="eur">${eur(best.price)}</div><div><b>${esc(best.shop)}</b>${best.city?' · '+esc(best.city):''} · ${dIt(best.date)}${best.disc?' · <span class="tag">in offerta</span>':''}</div></div>
+    <div class="muted" style="margin-bottom:4px">Media ${eur(avg)} su ${pool.length} prezz${pool.length===1?'o':'i'} segnalat${pool.length===1?'o':'i'}</div>
+    ${uniq.map(x=>`<div class="pr"><span class="eur">${eur(x.price)}</span><div><b>${esc(x.shop)}</b>${x.disc?' <span class="tag">offerta</span>':''}<div class="muted">${esc(x.city)}${x.city?' · ':''}${dIt(x.date)}${!inItaly&&x.country?' · '+esc(x.country):''}</div></div></div>`).join('')}
+    <p class="muted" style="margin:8px 0">Prezzi segnalati dagli utenti su Open Prices: possono essere cambiati.</p>`;
 }
 
 /* ---------- Cronologia ---------- */
@@ -507,6 +607,107 @@ let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
 $('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('#installBtn').hidden=true};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- Assistente, comandi vocali e chiamata live ---------- */
+const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+const SYS="Sei l'assistente dell'app Etichetta Chiara, che legge il codice a barre dei prodotti alimentari. Rispondi sempre in italiano, in modo semplice, cordiale e breve (massimo 5-7 righe). "+
+"Parli di alimentazione, ingredienti, additivi (codici E), allergeni, insetti negli alimenti, carne coltivata, etichette, conservazione, spesa e risparmio, ma puoi rispondere anche ad altre domande. "+
+"Usa solo informazioni affidabili (EFSA, Ministero della Salute, IARC, regole UE). Se non sei sicuro o è un fatto recente, dillo invece di inventare. "+
+"Non fare diagnosi e non dare dosi di farmaci: per problemi di salute consiglia il medico o il farmacista. Non inventare prezzi o volantini: i prezzi veri sono nella sezione Prezzi dell'app.";
+let chatHist=[],speakOn=false,liveOn=false;
+const msgsEl=$('#msgs');
+function addMsg(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;msgsEl.append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d}
+function prodCtx(){
+  if(!curP)return '';const {p,a}=curP;const nm=p.nutriments||{};
+  return `\n\nPRODOTTO APPENA SCANSIONATO (dati Open Food Facts, usali per rispondere):\nNome: ${pname(p)}; marca: ${p.brands||'-'}; codice ${p.code}\nPunteggio app: ${a.score}/100 (${scoreLabel(a.score)}); Nutri-Score: ${a.g?a.g.toUpperCase():'n.d.'}; NOVA: ${p.nova_group||'n.d.'}\n`+
+  `Allarmi: ${a.alerts.map(x=>x.t+(x.s?' ('+x.s+')':'')).join('; ')||'nessuno'}\nAdditivi: ${a.adds.map(x=>x.codice+' '+(x.nome||'')+' [rischio '+x.livello+']').join(', ')||'nessuno'}\n`+
+  `Per 100 g: kcal ${nm['energy-kcal_100g']??'-'}, grassi ${nm.fat_100g??'-'}, saturi ${nm['saturated-fat_100g']??'-'}, zuccheri ${nm.sugars_100g??'-'}, sale ${nm.salt_100g??'-'}, proteine ${nm.proteins_100g??'-'}\nIngredienti: ${(a.ingTxt||'n.d.').slice(0,900)}`;
+}
+function setChips(){
+  const q=curP?['Questo prodotto fa male?','Cosa sono questi additivi?','Va bene per i bambini?','Quanto posso mangiarne?','Trova i prezzi']:['Cos\'è la farina di insetti?','Quali additivi evitare?','Come leggo il Nutri-Score?','Cos\'è la carne coltivata?','Scansiona un prodotto'];
+  $('#chips').innerHTML=q.map(x=>`<button type="button">${esc(x)}</button>`).join('');
+  $('#ctx').textContent=curP?'Sto parlando di: '+pname(curP.p):'Chiedimi di cibo, ingredienti, additivi, etichette e spesa.';
+}
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b)handle(b.textContent,false)};
+function openChat(){show('chat');setChips();if(!msgsEl.children.length)addMsg(curP?`Ciao! Chiedimi pure qualcosa su "${pname(curP.p)}".`:'Ciao! Sono l\'assistente di Etichetta Chiara. Puoi scrivermi o parlarmi col microfono.','b')}
+function say(t,done){
+  if(!(speakOn||liveOn)||!('speechSynthesis' in window)){done&&done();return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*#_`]/g,'').replace(/\bE ?(\d{3})/g,'E $1'));u.lang='it-IT';
+  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('it'));if(v)u.voice=v;
+  u.onend=u.onerror=()=>done&&done();speechSynthesis.speak(u);
+}
+async function askAI(t){
+  chatHist.push({role:'user',text:t});
+  let reply=null;
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
+    const r=await fetch(API,{method:'POST',body:JSON.stringify({system:SYS+prodCtx(),messages:chatHist.slice(-10)}),signal:ctl.signal});clearTimeout(tm);
+    const j=await r.json();if(j&&j.text)reply=j.text}catch(e){}
+  if(!reply){chatHist.pop();return 'Adesso non riesco a collegarmi all\'assistente. Controlla internet e riprova tra poco.'}
+  chatHist.push({role:'model',text:reply});return reply;
+}
+function resultSummary(){if(!curP)return 'Non hai ancora scansionato nessun prodotto.';const {p,a}=curP;return `${pname(p)}: punteggio ${a.score} su 100, ${scoreLabel(a.score)}. `+(a.alerts.length?'Attenzione: '+a.alerts.map(x=>x.t).join('. ')+'.':'Nessun allarme.')}
+// Comandi vocali: ritorna la risposta se il comando è dell'app, altrimenti null
+function command(t){
+  const s=t.toLowerCase().trim();
+  const digits=s.replace(/[^0-9]/g,'');
+  if(/codice|numero/.test(s)&&digits.length>=8&&digits.length<=14){lookup(digits);return 'Cerco il codice '+digits.split('').join(' ')+'.'}
+  if(/^(scansiona|scannerizza|inquadra|apri (la )?fotocamera|leggi (il )?codice a barre)/.test(s)||s==='scansiona un prodotto'){if(liveOn)liveEnd();startScan();return 'Apro la fotocamera.'}
+  if(/\bfoto\b/.test(s)&&/(codice|leggi|carica|scegli|galleria)/.test(s)){show('home');return 'Tocca il pulsante "Leggi il codice da una foto".'}
+  if(/cronologia|ultimi prodotti/.test(s)){show('hist');return 'Ecco la cronologia.'}
+  if(/^(allarmi|impostazioni)|apri (gli )?allarmi/.test(s)){show('set');return 'Ecco gli allarmi.'}
+  if(/prezz|più basso|costa meno|conviene/.test(s)){if(!curP)return 'Prima scansiona un prodotto, poi ti cerco i prezzi.';show('res');setTimeout(()=>findPrices(curP.p.code,/vicin|qui vicino|zona/.test(s)),300);return 'Cerco i prezzi più bassi'+(/vicin|zona/.test(s)?' vicino a te':'')+'.'}
+  if(/alternativ/.test(s)&&!/\?$/.test(s)){if(!curP)return 'Prima scansiona un prodotto.';show('res');setTimeout(()=>{const b=$('#altBtn');if(b)b.click()},300);return 'Cerco alternative più sane.'}
+  if(/(leggi|dimmi) (il )?risultato|riassunto/.test(s)){return resultSummary()}
+  if(/^(torna|vai) (alla )?home|^indietro$/.test(s)){show('home');return 'Fatto.'}
+  return null;
+}
+async function handle(t,byVoice){
+  t=String(t||'').trim();if(!t)return;
+  if(byVoice)speakOn=true;
+  const c=command(t);
+  if(c!=null){if($('#v-chat').classList.contains('on')){addMsg(t,'u');addMsg(c,'b')}else toast(c);if(liveOn)lvShow(c);say(c,liveNext);return}
+  if(!$('#v-chat').classList.contains('on'))openChat();
+  addMsg(t,'u');const w=addMsg('Sto pensando…','b');if(liveOn)lvSet('','Sto pensando…');
+  const reply=await askAI(t);w.textContent=reply;w.scrollIntoView({block:'end'});
+  if(liveOn)lvShow(reply);say(reply,liveNext);
+}
+$('#chatF').onsubmit=e=>{e.preventDefault();speakOn=false;const v=$('#chatI').value;$('#chatI').value='';handle(v,false)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function listenOnce(btn){
+  if(!SR){toast('Il riconoscimento vocale non è disponibile in questo browser: usa Chrome');return}
+  if(rec){rec.stop();return}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  rec=new SR();rec.lang='it-IT';rec.interimResults=false;rec.maxAlternatives=1;btn.classList.add('rec');
+  rec.onresult=e=>handle(e.results[0][0].transcript,true);
+  rec.onerror=e=>{if(e.error==='not-allowed')toast('Permetti al browser di usare il microfono')};
+  rec.onend=()=>{rec=null;btn.classList.remove('rec')};
+  try{rec.start()}catch(e){rec=null;btn.classList.remove('rec')}
+}
+$('#hmic').onclick=()=>listenOnce($('#hmic'));
+$('#cmic').onclick=()=>listenOnce($('#cmic'));
+// Chiamata live: ascolta, risponde a voce, poi riascolta
+let lvRec=null;
+function lvSet(c,t){$('#live').className='on'+(c?' '+c:'');$('#lvS').textContent=t}
+function lvShow(t){$('#lvT').textContent=t.length>220?t.slice(0,217)+'…':t;lvSet('sp','Sta rispondendo…')}
+function liveListen(){
+  if(!liveOn||lvRec||!SR)return;if('speechSynthesis' in window)speechSynthesis.cancel();
+  lvRec=new SR();lvRec.lang='it-IT';lvRec.interimResults=true;let fin='';lvSet('ls','Ti ascolto…');
+  lvRec.onresult=e=>{let it='';for(const r of e.results){if(r.isFinal)fin=r[0].transcript;else it+=r[0].transcript}$('#lvT').textContent=fin||it};
+  lvRec.onerror=e=>{if(e.error==='not-allowed'){$('#lvT').textContent='Per la chiamata devi permettere l\'uso del microfono.';liveOn=false}};
+  lvRec.onend=()=>{lvRec=null;if(!liveOn)return;if(fin.trim())handle(fin,true);else lvSet('','Tocca "Parla" quando vuoi')};
+  try{lvRec.start()}catch(e){lvRec=null}
+}
+function liveNext(){if(liveOn)setTimeout(liveListen,250)}
+function liveStart(){
+  if(!SR){toast('La chiamata live funziona con Chrome sul telefono');return}
+  liveOn=true;speakOn=true;if(!$('#v-chat').classList.contains('on'))openChat();
+  const hi=curP?`Ciao! Parliamo di ${pname(curP.p)}. Dimmi pure.`:'Ciao! Sono l\'assistente di Etichetta Chiara. Dimmi pure.';
+  lvShow(hi);say(hi,liveNext);
+}
+function liveEnd(){liveOn=false;if(lvRec)lvRec.abort();lvRec=null;if('speechSynthesis' in window)speechSynthesis.cancel();$('#live').className=''}
+$('#liveBtn').onclick=liveStart;$('#lvEnd').onclick=liveEnd;$('#lvTalk').onclick=()=>{if(lvRec)lvRec.stop();else liveListen()};
+document.querySelector('nav button[data-v=chat]').addEventListener('click',()=>{setChips();if(!msgsEl.children.length)openChat()});
 
 renderPrefs();renderRecent();
 const q=new URLSearchParams(location.search).get('codice');if(q)lookup(q);
