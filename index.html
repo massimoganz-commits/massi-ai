@@ -14,6 +14,8 @@
 <meta property="og:url" content="https://massimoganz-commits.github.io/massi-ai/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%233b4fd8' stroke='%234fc1c6' stroke-width='2'/%3E%3Ctext x='20' y='26' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='15' fill='%23fff'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +50,7 @@ nav .links a{flex:none}
 </style>
 <nav><div class="wrap">
 <a class="logo" href="#top"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#3b4fd8"/><circle cx="20" cy="20" r="19" fill="none" stroke="#4fc1c6" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Red Hat Display" font-weight="800" font-size="13" fill="#fff">AI</text></svg>Massi AI</a>
-<div class="links"><a href="#guide">Guide</a><a href="#prompt">Prompt gratis</a><a href="#video">Video</a><a href="#faq">Domande</a><a href="#canali">Canali</a></div>
+<div class="links"><a href="#guide">Guide</a><a href="#prompt">Prompt gratis</a><a href="#video">Video</a><a href="#faq">Domande</a><a href="#contatti">Contatti</a><a href="#canali">Canali</a></div>
 </div></nav>
 
 <style>
@@ -210,6 +212,22 @@ details[open] .chev{transform:rotate(180deg)}
 </div></section>
 
 <style>
+#contatti{background:var(--bg2);border-block:1px solid var(--line)}
+.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.ctc{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.ctc h3{font-size:20px}.ctc p{margin:0;color:var(--mute)}
+.ctc .btn{align-self:flex-start;margin-top:auto}
+</style>
+<section class="band" id="contatti"><div class="wrap">
+<h2>Scrivi a Massi</h2>
+<p class="lead">Hai una domanda? L'assistente automatico risponde subito, a qualsiasi ora. Per tutto il resto scrivi a Massi.</p>
+<div class="ct">
+<div class="ctc"><h3>Assistente automatico</h3><p>Risponde in automatico su installazione, telefono, errori, prompt e video.</p><button class="btn p" type="button" data-bot>Apri la chat</button></div>
+<div class="ctc"><h3>Commenta sul canale</h3><p>Lascia un commento sotto un video: Massi legge e risponde, e la tua domanda può diventare un nuovo video.</p><a class="btn s" href="https://www.youtube.com/@MassiAI-l2w/videos">Vai ai video</a></div>
+</div>
+</div></section>
+
+<style>
 #canali{background:#081030}
 .ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
 .c{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);padding:20px;border-radius:16px;min-height:150px}
@@ -229,13 +247,41 @@ details[open] .chev{transform:rotate(180deg)}
 </div></section>
 
 <style>
-footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-bottom:96px!important}
 footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 </style>
 <footer class="band" style="padding-block:28px"><div class="wrap">
 <span>Massi AI · tutorial di intelligenza artificiale in italiano</span>
 <span>Parte dei contenuti è realizzata con l'aiuto dell'intelligenza artificiale.</span>
 </div></footer>
+
+<style>
+.fab{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 20px 0 16px;border-radius:999px;border:0;background:var(--sun);color:#0b1433;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.fab svg{width:24px;height:24px}
+.chat{position:fixed;right:16px;bottom:16px;z-index:21;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100dvh - 32px));background:var(--bg2);border:1px solid var(--line);border-radius:18px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.6)}
+.chat.on{display:flex}
+.chat header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.chat header b{flex:1;font:800 17px "Red Hat Display"}
+.chat header small{display:block;font:500 12px "Red Hat Text";color:var(--teal)}
+.chat header button{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ink);font-size:22px}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45;white-space:pre-line}
+.m.b{background:var(--card);align-self:flex-start;border-bottom-left-radius:4px}
+.m.u{background:var(--blu);align-self:flex-end;border-bottom-right-radius:4px}
+.m a{color:var(--sun);font-weight:700}
+.qr{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.qr button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--teal);background:transparent;color:var(--teal);font-size:14px;font-weight:700}
+.chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat input{flex:1;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Red Hat Text"}
+.chat form button{min-width:64px;border-radius:12px;border:0;background:var(--teal);color:#0b1433;font-weight:800}
+</style>
+<button class="fab" type="button" data-bot aria-label="Apri la chat con l'assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chiedi a Massi AI</button>
+<div class="chat" id="chat" role="dialog" aria-label="Chat con l'assistente Massi AI">
+<header><svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="19" fill="#3b4fd8" stroke="#4fc1c6" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Red Hat Display" font-weight="800" font-size="13" fill="#fff">AI</text></svg><b>Assistente Massi AI<small>Risponde in automatico</small></b><button type="button" id="chatX" aria-label="Chiudi la chat">×</button></header>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<div class="qr" id="qr"></div>
+<form id="chatF"><input id="chatI" autocomplete="off" placeholder="Scrivi una domanda…" aria-label="Scrivi una domanda"><button>Invia</button></form>
+</div>
 
 <script>
 {
@@ -303,6 +349,44 @@ const txt=store[+b.dataset.i];
 try{await navigator.clipboard.writeText(txt);b.textContent='Copiato';}catch(err){
 const r=document.createRange();const el=b.previousElementSibling;r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selezionato';}
 b.classList.add('ok');setTimeout(()=>{b.textContent='Copia';b.classList.remove('ok')},1600);});
+// --- assistente automatico ---
+const YT='https://www.youtube.com/@MassiAI-l2w';
+const KB=[
+{k:['ciao','salve','buongiorno','buonasera','hey','ehi'],a:'Ciao! Sono l\'assistente automatico di Massi AI. Posso aiutarti con Claude Code, l\'installazione su computer o telefono, gli errori, i prompt e i video del canale. Cosa ti serve?'},
+{k:['telefono','android','termux','cellulare','smartphone','ubuntu','proot'],a:'Sì, Claude Code funziona anche su Android: si usa Termux con Ubuntu dentro. Ci vogliono circa 15 minuti. Ti ho aperto la guida passo passo con i comandi da copiare.',go:1},
+{k:['install','scaric','computer','windows','linux','mac','pc','portatile','powershell'],a:'Per installarlo sul computer bastano 5 minuti: un comando per Linux o Mac, uno per Windows. Ti ho aperto la guida con i comandi da copiare.',go:0},
+{k:['gratis','costa','prezzo','pagare','pago','abbonamento','soldi','euro','gratuito'],a:'Le guide e i prompt di questo sito sono gratis. Claude Code invece richiede un account Claude a pagamento oppure un account API di Anthropic: al primo avvio ti chiede di accedere.'},
+{k:['errore','non funziona','problema','bloccat','doctor','non parte','command not found','non trovato','crash'],a:'Prima prova a chiudere e riaprire il terminale. Poi dentro Claude Code lancia /doctor, che controlla cosa non va. Se non basta, copia l\'errore intero e usa il prompt "Correggi questo errore". Ti ho aperto la guida.',go:3},
+{k:['claude.md','istruzioni','regole','init','memoria'],a:'Con il file CLAUDE.md insegni a Claude Code come vuoi lavorare: lo crei con /init e ci scrivi le tue regole in italiano. Lo legge all\'inizio di ogni sessione. Ti ho aperto la guida.',go:2},
+{k:['differenza','cos\'è','cosa è','che cos','che cosa'],a:'Claude è l\'assistente con cui chatti nel browser o nell\'app. Claude Code lavora nel terminale, dentro la cartella del tuo progetto: legge i file, li modifica e lancia i comandi da solo.'},
+{k:['programmar','principiante','non so','zero','imparare','difficile'],a:'Non serve saper programmare: gli scrivi cosa vuoi in italiano. Il consiglio è chiedergli sempre di spiegarti cosa fa e di provare il risultato. Parti dalla guida "Installa Claude Code sul computer".'},
+{k:['prompt','copiare','esempi','frase'],a:'Ci sono più di 10 prompt gratis da copiare, divisi per categoria: Iniziare, Codice, Video e Lavoro. Ti porto alla sezione.',to:'#prompt'},
+{k:['app','applicazion','apk','sito','pagina web'],a:'Per creare un\'app usa il prompt "Crea un\'app e provala": chiede a Claude Code di fare prima un piano, poi scrivere il codice e provarlo da solo. Ti porto ai prompt.',to:'#prompt'},
+{k:['video','youtube','canale','iscriv','short','tutorial'],a:'Ogni settimana esce un tutorial lungo e due Short sul canale Massi AI.',link:[YT+'?sub_confirmation=1','Iscriviti al canale']},
+{k:['ottavio','peppino','pensieri','altri canali','scienza'],a:'Massi ha anche altri canali: Ottavio e Peppino (scienza a cartoni), Pensieri di Massi, AI Smontata e Fuori Servizio. Li trovi in fondo alla pagina.',to:'#canali'},
+{k:['contatt','scrivere a massi','parlare con massi','email','mail','messaggio','collabora','lavoro con','persona','umano'],a:'Per parlare direttamente con Massi lascia un commento sotto uno dei suoi video: li legge e risponde.',link:[YT+'/videos','Vai ai video']},
+{k:['grazie','gentile','perfetto','ottimo'],a:'Di niente! Se ti è stato utile, iscriviti al canale: ogni settimana ci sono guide nuove.'},
+{k:['installare questa app','scaricare il sito','app del sito','schermata home'],a:'Puoi mettere Massi AI sulla schermata Home: in Chrome apri il menu ⋮ e tocca "Installa app" o "Aggiungi a schermata Home".'}];
+const QR=['Come lo installo?','Sul telefono?','È gratis?','Ho un errore','Scrivere a Massi'];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const answer=t=>{const n=norm(t);let best=null,sc=0;
+for(const it of KB){let x=0;for(const k of it.k)if(n.includes(norm(k)))x+=k.length;if(x>sc){sc=x;best=it}}
+return best||{a:'Non sono sicuro di aver capito. Prova a chiedere in un altro modo, per esempio "come installo Claude Code" o "ho un errore". Se vuoi una risposta da Massi in persona, lasciagli un commento su YouTube.',link:[YT+'/videos','Vai ai video']}};
+const chat=document.getElementById('chat'),msgs=document.getElementById('msgs'),qr=document.getElementById('qr'),ci=document.getElementById('chatI'),fab=document.querySelector('.fab');
+const add=(txt,who,link)=>{const d=document.createElement('div');d.className='m '+who;d.textContent=txt;
+if(link){const a=document.createElement('a');a.href=link[0];a.target='_blank';a.rel='noopener';a.textContent=link[1]+' →';d.append('\n',a)}
+msgs.append(d);msgs.scrollTop=msgs.scrollHeight};
+const ask=t=>{t=t.trim();if(!t)return;add(t,'u');const r=answer(t);
+setTimeout(()=>{add(r.a,'b',r.link);
+if(r.go!=null){const g=document.querySelectorAll('details.g')[r.go];if(g){g.open=true;setTimeout(()=>g.scrollIntoView({behavior:'smooth'}),300)}}
+if(r.to)setTimeout(()=>document.querySelector(r.to).scrollIntoView({behavior:'smooth'}),300)},350)};
+qr.innerHTML=QR.map(x=>`<button type="button">${esc(x)}</button>`).join('');
+qr.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+const open=()=>{chat.classList.add('on');fab.style.display='none';if(!msgs.children.length)add(KB[0].a,'b');ci.focus()};
+document.querySelectorAll('[data-bot]').forEach(b=>b.addEventListener('click',open));
+document.getElementById('chatX').addEventListener('click',()=>{chat.classList.remove('on');fab.style.display=''});
+document.getElementById('chatF').addEventListener('submit',e=>{e.preventDefault();ask(ci.value);ci.value=''});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 </body>
