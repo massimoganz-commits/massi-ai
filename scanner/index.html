@@ -1008,22 +1008,46 @@ async function placesQuery(key,c){
     l=(j.elements||[]).map(e=>{const g=e.tags||{};const la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);
       return {lat:la,lon:lo,name:g.name||g.brand||g.operator||lab,addr:[g['addr:street']&&(g['addr:street']+(g['addr:housenumber']?' '+g['addr:housenumber']:'')),g['addr:city']].filter(Boolean).join(', '),hours:g.opening_hours||'',phone:(g.phone||g['contact:phone']||'').split(';')[0].trim(),spec:g['healthcare:speciality']||'',d:dist(c.lat,c.lon,la,lo)}}).filter(x=>x.lat!=null).sort((a,b)=>a.d-b.d);
     if(l.length>=3)break}
-  return {l,R,lab};
+  const cc={};(l.slice(0,10)).forEach(x=>{const m=x.addr.split(', ')[1];if(m)cc[m]=(cc[m]||0)+1});const city=Object.keys(cc).sort((a,b)=>cc[b]-cc[a])[0]||'';
+  return {l,R,lab,city};
 }
+// Aperto adesso? Legge gli orari OSM più comuni; null se non si capisce
+function isOpen(oh,now){
+  if(!oh)return null;oh=oh.trim();if(/^24\/7$/.test(oh))return true;now=now||new Date();
+  const D=['Su','Mo','Tu','We','Th','Fr','Sa'],today=now.getDay(),mins=now.getHours()*60+now.getMinutes();
+  let res=null;
+  for(let rule of oh.split(/\s*;\s*/)){rule=rule.trim();if(!rule)continue;
+    if(/^PH\b|^SH\b|week|[A-Z][a-z]{2}\s\d|easter|sunrise|sunset/i.test(rule)&&!/^[A-Z][a-z](-[A-Z][a-z])?[ ,]/.test(rule))continue;
+    let m=rule.match(/^((?:[A-Z][a-z](?:-[A-Z][a-z])?)(?:,(?:[A-Z][a-z](?:-[A-Z][a-z])?))*)?\s*(.*)$/);if(!m)return null;
+    let days=m[1],times=m[2].trim();
+    if(days){let ok=false;for(const part of days.split(',')){const [a,b]=part.split('-');const ia=D.indexOf(a),ib=b?D.indexOf(b):ia;if(ia<0||ib<0)return null;
+      for(let i=ia,n=0;n<8;i=(i+1)%7,n++){if(i===today){ok=true;break}if(i===ib)break}}
+      if(!ok)continue}
+    if(/^(off|closed)$/i.test(times)){res=false;continue}
+    if(/^24\/7$|^00:00-24:00$/.test(times)){res=true;continue}
+    const tr=times.split(/\s*,\s*/).map(x=>x.match(/^(\d\d):(\d\d)\s*-\s*(\d\d):(\d\d)$/));if(!tr.length||tr.some(x=>!x))return null;
+    res=tr.some(x=>{const a=+x[1]*60+ +x[2],b=+x[3]*60+ +x[4];return b>a?mins>=a&&mins<b:mins>=a||mins<b});
+  }
+  return res;
+}
+function openTag(x){const o=isOpen(x.hours);return o===true?'<span class="tag" style="background:#1e8e3e;color:#fff">Aperto ora</span>':o===false?'<span class="tag" style="background:#d64541;color:#fff">Chiuso ora</span>':''}
+let onlyOpen=false;
 const SPEC={general:'medico di base',paediatrics:'pediatra',cardiology:'cardiologo',dermatology:'dermatologo',ophthalmology:'oculista',gynaecology:'ginecologo',orthopaedics:'ortopedico',otolaryngology:'otorino',dentist:'dentista',psychiatry:'psichiatra',neurology:'neurologo',urology:'urologo'};
 async function placesHome(key){
   document.querySelectorAll('#nearG button').forEach(b=>b.classList.toggle('on',b.dataset.k===key));
   const box=$('#nearR');box.innerHTML='<div class="spin"></div>';
   let c;try{const p=await getPosFast();c={lat:p.latitude,lon:p.longitude}}catch(e){box.innerHTML='<p class="muted">Serve la posizione: permettila al browser e riprova.</p>';return null}
   let r;try{r=await placesQuery(key,c)}catch(e){box.innerHTML='<p class="muted">Ricerca non riuscita: controlla internet e riprova.</p>';return null}
-  const shown=r.l.slice(0,12);
-  box.innerHTML=`<div style="margin-top:12px"><b>${PL[key][1]} ${esc(r.lab)}</b> <span class="muted">entro ${r.R/1000} km</span></div>`+
-    (shown.length?shown.map((x,i)=>`<div class="shopx"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class="muted">${fmtD(x.d)}${x.addr?' · '+esc(x.addr):''}</div>${x.spec?`<div class="muted" style="font-size:.8rem">${esc(x.spec.split(';').map(s=>SPEC[s]||s).join(', '))}</div>`:''}${x.hours?`<div class="muted" style="font-size:.8rem">Orari: ${esc(x.hours)}</div>`:''}</div>${x.phone?`<a class="btn" href="tel:${esc(x.phone.replace(/[^+0-9]/g,''))}" aria-label="Chiama">📞</a>`:''}<button class="btn pri" data-go="${i}">🧭 Vai</button></div>`).join('')
-    :`<p class="muted">Nessun risultato entro 30 km sulla mappa libera (OpenStreetMap).</p>`)+
+  const shown=(onlyOpen?r.l.filter(x=>isOpen(x.hours)!==false):r.l).slice(0,12);
+  box.innerHTML=`<div class="row" style="margin-top:12px;align-items:center"><div style="flex:1"><b>${PL[key][1]} ${esc(r.lab)}</b> <span class="muted">entro ${r.R/1000} km</span></div><label class="muted" style="font-size:.85rem;white-space:nowrap"><input type="checkbox" id="onlyOpen" ${onlyOpen?'checked':''}> Solo aperti</label></div>`+
+    (key==='pharmacy'?`<a class="btn pri" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="https://www.google.com/search?hl=it&q=${encodeURIComponent('farmacie di turno oggi '+(r.city||'vicino a me'))}" target="_blank" rel="noopener">🌙 Farmacie di turno oggi${r.city?' a '+esc(r.city):''}</a>`:'')+
+    (shown.length?shown.map((x,i)=>`<div class="shopx"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class="muted">${fmtD(x.d)}${x.addr?' · '+esc(x.addr):''} ${openTag(x)}</div>${x.spec?`<div class="muted" style="font-size:.8rem">${esc(x.spec.split(';').map(s=>SPEC[s]||s).join(', '))}</div>`:''}${x.hours?`<div class="muted" style="font-size:.8rem">Orari: ${esc(x.hours)}</div>`:''}</div>${x.phone?`<a class="btn" href="tel:${esc(x.phone.replace(/[^+0-9]/g,''))}" aria-label="Chiama">📞</a>`:''}<button class="btn pri" data-go="${i}">🧭 Vai</button></div><div style="text-align:right;margin-top:-6px"><a class="muted" style="font-size:.78rem" href="https://www.openstreetmap.org/note/new?lat=${x.lat}&lon=${x.lon}#map=19/${x.lat}/${x.lon}" target="_blank" rel="noopener">✏️ Orari o numero sbagliati? Correggi per tutti</a></div>`).join('')
+    :`<p class="muted">Nessun risultato entro 30 km sulla mappa libera (OpenStreetMap).</p>`)+`<p class="muted" style="font-size:.78rem;margin:6px 0 0">Dati presi in diretta a ogni ricerca da OpenStreetMap, aggiornata ogni giorno da migliaia di persone.</p>`+
     `<div class="row" style="margin-top:8px"><a class="btn" style="flex:1;text-align:center;text-decoration:none" href="https://www.google.com/maps/search/${encodeURIComponent(r.lab)}/@${c.lat},${c.lon},14z" target="_blank" rel="noopener">🗺️ Cerca anche su Google Maps</a></div>`+
     (key==='guardia'?'<p class="muted" style="font-size:.8rem">Guardia medica: di notte e nei festivi chiama il 116117 (dove attivo) o il numero della tua ASL.</p>':'')+
     (/doctor|clinic|dentist/.test(key)?'<p class="muted" style="font-size:.8rem">Per un’urgenza chiama il 112. Gli orari sulla mappa possono non essere aggiornati: telefona prima.</p>':'');
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=async()=>{const x=shown[+b.dataset.go];show('map');await mapOpen();setDest(x.lat,x.lon,x.name)});
+  $('#onlyOpen').onchange=e=>{onlyOpen=e.target.checked;placesHome(key)};
   return shown;
 }
 function renderNearG(all){$('#nearG').className=all?'':'short';$('#nearG').innerHTML=PLACES.map(x=>`<button type="button" data-k="${x[0]}"><span>${x[1]}</span>${esc(x[2])}</button>`).join('')+(all?'':'')}
@@ -1034,7 +1058,7 @@ async function nearest(kind){
   const lab=PL[kind][2];toast('Cerco '+lab.toLowerCase()+' vicino…');
   try{const {l}=await placesQuery(kind,me);
     if(!l.length){toast('Nessun risultato entro 30 km');return}
-    showSug(l.slice(0,6).map(x=>({lat:x.lat,lon:x.lon,name:x.name,display_name:fmtD(x.d)+' da te'})),lab+' vicino a te');
+    showSug(l.slice(0,8).map(x=>{const o=isOpen(x.hours);return {lat:x.lat,lon:x.lon,name:x.name,display_name:fmtD(x.d)+' da te'+(o===true?' · aperto ora':o===false?' · chiuso ora':'')}}),lab+' vicino a te');
   }catch(e){toast('Ricerca non riuscita: controlla internet')}
 }
 /* luoghi salvati, auto parcheggiata, notte */
@@ -1433,7 +1457,7 @@ function command(t){
   if(on){const st=ONLINE.find(x=>x[0].toLowerCase().startsWith(on[2]));window.open(onlineUrl(st[1],on[3]),'_blank','noopener');return 'Apro '+st[0]+' con '+on[3]+'.'}
   const pv=s.match(/^(cerca|trova|trovami|cercami|dove (c'è|c'e|si trova|trovo)|mi serve|ho bisogno di|c'è)( un| una| uno| il| la| lo| l'| dei| delle| degli| i| le| gli| un')? ?(.+)$/);
   if(pv){const pf=placeFor(pv[4]);if(pf&&!/(su|in) (internet|web|google)/.test(s)){show('home');$('#nearCard').scrollIntoView({block:'start'});
-    placesHome(pf[0]).then(l=>{if(!l)return;const m=l.length?`Il più vicino: ${l[0].name}, a ${fmtD(l[0].d)}.${l[0].phone?' Ha il telefono.':''} Tocca Vai per andarci.`:'Non trovo niente qui vicino.';if(liveOn)lvShow(m);say(m,liveNext)});
+    placesHome(pf[0]).then(l=>{if(!l)return;const o0=l.length?isOpen(l[0].hours):null;const m=l.length?`Il più vicino: ${l[0].name}, a ${fmtD(l[0].d)}${o0===true?', adesso è aperto':o0===false?', adesso è chiuso':''}.${l[0].phone?' Ha il telefono.':''} Tocca Vai per andarci.`:'Non trovo niente qui vicino.';if(liveOn)lvShow(m);say(m,liveNext)});
     return 'Cerco '+pf[2].toLowerCase()+' vicino a te.'}}
   const ng=s.match(/^(cerca|trova|trovami)( i| un| una| dei| delle)? (negozi[o]?|supermercat[oi]|ferrament[ae]|farmaci[ae]|bar|ristorant[ei]|pizzeri[ae]) ?(di |che vend[ea]no |per )?(.*)$/);
   if(ng){const q=(ng[3].startsWith('negozi')?'':ng[3]+' ')+(ng[5]||'');const sc=/europa/.test(s)?'europa':/mondo/.test(s)?'mondo':/italia/.test(s)?'italia':/lontan/.test(s)?'lontano':'vicino';
