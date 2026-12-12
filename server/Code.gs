@@ -1,5 +1,5 @@
-// Ponte tra il sito Massi AI e Gemini. La chiave sta nelle Proprietà dello script (GEMINI_API_KEY), mai nel sito.
-const MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'];
+// Ponte tra il sito Massi AI (e le app Soraya/Melodia) e Gemini. Risposte veloci: niente 'ragionamento' lungo. La chiave sta nelle Proprietà dello script (GEMINI_API_KEY), mai nel sito.
+const MODELS = ['gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
 const SYSTEM = "Sei l'assistente del sito Massi AI, il canale YouTube di Massi con tutorial di intelligenza artificiale in italiano. " +
   "Rispondi sempre in italiano, in modo semplice, cordiale e breve (massimo 6-8 righe), come a un principiante. " +
   "Puoi parlare di qualsiasi argomento. Se la domanda riguarda l'AI, Claude, Claude Code o la programmazione, dai passaggi pratici, uno alla volta. " +
@@ -23,7 +23,8 @@ function doPost(e) {
     const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
     if (!key) return out({ error: 'chiave mancante' });
 
-    const payload = { systemInstruction: { parts: [{ text: SYSTEM }] }, contents: msgs, generationConfig: { maxOutputTokens: 600, temperature: 0.7 } };
+    const sys = (typeof body.system === 'string' && body.system.trim()) ? body.system.slice(0, 3000) : SYSTEM;
+    const payload = { systemInstruction: { parts: [{ text: sys }] }, contents: msgs, generationConfig: { maxOutputTokens: 700, temperature: 0.7, thinkingConfig: { thinkingBudget: 0 } } };
     for (const model of MODELS) {
       const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true,
