@@ -155,15 +155,19 @@ a{color:var(--brand2)}
 #mapSug{background:var(--card);border-radius:14px;margin-top:6px;box-shadow:0 2px 8px rgba(0,0,0,.2);max-height:45vh;overflow:auto}
 #mapSug div[data-i]{padding:11px 14px;border-top:1px solid var(--line);cursor:pointer;font-size:.95rem}#mapSug div[data-i]:first-child{border-top:0}
 #mapSug .sh{padding:8px 14px 2px;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase}
-#wxCard{border-radius:20px;color:#fff;margin:4px 0 14px;box-shadow:0 6px 20px rgba(0,0,0,.18);overflow:hidden;background:linear-gradient(160deg,#3d9be9,#1d6fc2)}
-.wxIn{padding:16px}.wxTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.wxCity{font-weight:700;opacity:.95;font-size:.95rem}.wxT{font-size:4rem;font-weight:300;line-height:1;margin:6px 0 2px;letter-spacing:-2px}.wxC{font-size:1.1rem;font-weight:600}.wxS{font-size:.82rem;opacity:.85;margin-top:2px}.wxBig{font-size:4.2rem;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+#wxCard{border-radius:18px;color:#fff;margin:2px 0 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);overflow:hidden;background:linear-gradient(160deg,#3d9be9,#1d6fc2)}
+.wxIn{padding:12px 14px}.wxTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.wxCity{font-weight:700;opacity:.95;font-size:.95rem}.wxT{font-size:2.5rem;font-weight:300;line-height:1;margin:2px 0 0;letter-spacing:-1px;display:inline-block;margin-right:8px}.wxC{font-size:1rem;font-weight:600;display:inline-block}.wxS{font-size:.82rem;opacity:.85;margin-top:2px}.wxBig{font-size:2.8rem;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .wxHs{display:flex;gap:4px;overflow-x:auto;margin:14px -16px 0;padding:10px 16px;background:rgba(255,255,255,.12);scrollbar-width:none}.wxHs::-webkit-scrollbar{display:none}.wxH{flex:none;width:46px;text-align:center;font-size:.78rem}.wxHi{font-size:1.4rem;margin:3px 0}.wxH b{font-size:.95rem}.wxP{font-size:.68rem;color:#bfe3ff;min-height:1em}
 .wxTiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.wxTl{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px}.wxTlH{font-size:.75rem;opacity:.85;text-transform:uppercase;letter-spacing:.03em}.wxTl b{display:block;font-size:1.15rem;margin-top:3px}.wxTlS{font-size:.75rem;opacity:.8}
 .wxDays{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;margin-top:8px}.wxD{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12);font-size:.9rem}.wxD:nth-child(2){border-top:0}.wxDn{width:58px;font-weight:600;text-transform:capitalize}.wxDi{font-size:1.25rem;width:30px;text-align:center}.wxMn{width:30px;text-align:right;opacity:.75}.wxMx{width:30px;font-weight:700}.wxBar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.2);position:relative}.wxBar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#7fd3ff,#ffd166,#ff8c42)}
-.wxBtns{display:flex;gap:6px;margin-top:12px}.wxBtns button{border:0;border-radius:12px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;padding:9px 12px;cursor:pointer}.wxBtns button:first-child{flex:1}.wxUp{font-size:.7rem;opacity:.7;margin-top:8px;text-align:right}
+.wxH,.wxD,.wxTl,.wxTop{cursor:pointer}.wxD.on{background:rgba(255,255,255,.12);border-radius:8px}.wxDx{font-size:.8rem;opacity:.9;padding:2px 4px 8px 64px;line-height:1.5}.wxH.on{background:rgba(255,255,255,.2);border-radius:10px}.wxSG{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wxSG a{color:#fff;text-decoration:none;background:rgba(255,255,255,.16);border-radius:10px;padding:8px 10px;font-weight:700;font-size:.82rem}
+.wxBtns{display:flex;gap:6px;margin-top:8px}.wxBtns button{border:0;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;padding:6px 10px;font-size:.82rem;cursor:pointer}.wxBtns button:first-child{flex:1}.wxUp{display:none}.wxMore .wxHs{margin:10px -14px 0}.wxMore[hidden],.wxSrc[hidden]{display:none}
 #navCh{position:fixed;inset:0;z-index:3000}#navCh[hidden]{display:none}.nchBg{position:absolute;inset:0;background:rgba(0,0,0,.45)}.nchBox{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}.nchBox .btn{padding:13px;font-size:1rem;text-align:left}
 .buyG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.buyB{display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px 6px;border-radius:12px;color:#fff;background:var(--c);box-shadow:0 2px 6px rgba(0,0,0,.15)}.payR{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.payR span{font-size:.75rem;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
 .payHead{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-weight:700}.payHead span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#payMsgs{display:flex;flex-direction:column}#payMsgs .m{margin:6px 0}#payChips{margin:8px 0}.payTxt{white-space:pre-wrap;font-size:.75rem;max-height:220px;overflow:auto;background:var(--bg);padding:8px;border-radius:8px}
+#hello{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 8px}#hello b{font-size:1.25rem}#hello span{font-size:.8rem;color:var(--muted)}
+.hub{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}.hub button{position:relative;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 2px 8px;font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:var(--shadow);cursor:pointer}.hub button span{font-size:1.45rem}.hub i{position:absolute;top:4px;right:6px;font-style:normal;background:var(--bad);color:#fff;border-radius:9px;min-width:18px;height:18px;line-height:18px;font-size:.68rem;padding:0 4px}.hub i:empty{display:none}.hub i.g{background:var(--brand);color:#fff}
+.tipC{display:flex;gap:12px;align-items:flex-start}.tipC .ti{font-size:1.8rem}.stG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stG div{background:var(--bg);border-radius:12px;padding:10px 4px;text-align:center}.stG b{display:block;font-size:1.3rem}.stG small{color:var(--muted);font-size:.72rem}
 #mapQuick{display:flex;gap:6px;overflow-x:auto;margin-top:6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}nav button{position:relative}.bdg{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:.7rem;font-weight:700;line-height:18px;text-align:center;padding:0 4px}#setScad .alert{margin:6px 0}#mapQuick button{flex:none;border:0;border-radius:999px;padding:8px 12px;background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
 #navBox{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:3;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none}
 #navBox.on{display:block}
@@ -225,7 +229,12 @@ body.talking #stopTalk{display:block}
 <main>
 <!-- HOME -->
 <section class="view on" id="v-home">
+  <div id="hello"></div>
   <div id="wxCard"></div>
+  <div class="hub" id="hub">
+    <button data-c="listCard"><span>🛒</span>Lista<i id="hbL"></i></button><button data-c="pantCard"><span>🏠</span>Dispensa<i id="hbP"></i></button><button data-c="nearCard"><span>📍</span>Vicino</button><button data-v="map"><span>🧭</span>Naviga</button>
+    <button data-c="payCard"><span>💼</span>Busta paga</button><button data-c="shopCard"><span>🛍️</span>Negozi</button><button data-c="zodCard"><span>✨</span>Oroscopo</button><button data-v="chat"><span>💬</span>Assistente</button>
+  </div>
   <button class="big" id="scanBtn">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
     Scansiona un prodotto
@@ -265,6 +274,8 @@ body.talking #stopTalk{display:block}
   <div class="card"><b>Cerca sul web</b><div class="muted">Un prodotto, un ingrediente, un additivo, qualsiasi cosa.</div>
     <form class="web" id="webF"><input id="webI" type="search" placeholder="es. ciclammati fanno male" autocomplete="off"><button class="btn pri">Cerca</button></form>
     <div id="webR"></div></div>
+  <div class="card" id="statCard" hidden></div>
+  <div class="card" id="tipCard"></div>
   <h2>Ultimi prodotti</h2>
   <ul class="list hist card" id="recent"></ul>
 </section>
@@ -424,7 +435,7 @@ function show(v){
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='hist')renderHist();
-  if(v==='home')renderRecent();
+  if(v==='home'){renderRecent();if(window.renderHome)renderHome()}
   if(v==='set'&&window.renderScad)renderScad();
   if(v==='map')mapOpen();
   window.scrollTo(0,0);
@@ -1582,7 +1593,7 @@ function listAdd(name,code,score){name=String(name||'').trim();if(!name)return;c
   const ex=l.find(x=>(code&&x.code===code)||x.name.toLowerCase()===name.toLowerCase());
   if(ex){ex.done=false;if(code){ex.code=code;ex.score=score}}else l.unshift({id:Date.now()+''+Math.random().toString(36).slice(2,6),name,code:code||'',score:score??null,done:false});
   store.set('ec_list',l);renderList()}
-function renderList(){const l=listGet();const ul=$('#listUl');if(!ul)return;
+function renderList(){setTimeout(()=>window.renderHub&&renderHub(),0);const l=listGet();const ul=$('#listUl');if(!ul)return;
   ul.innerHTML=l.length?l.map(x=>`<li class="${x.done?'done':''}" data-id="${esc(x.id)}"><input type="checkbox" ${x.done?'checked':''} aria-label="Preso"><span class="sn">${esc(x.name)}</span>${x.score!=null?`<span class="sc" style="background:${scCol(x.score)}">${x.score}</span>`:''}${x.code?'<button class="btn" data-o="1" aria-label="Apri">👁</button>':''}<button class="btn" data-d="1" aria-label="Elimina">✕</button></li>`).join(''):'<li class="muted">La lista è vuota.</li>';
   $('#listBar').hidden=!l.length}
 function listSpeak(){const l=listGet().filter(x=>!x.done);return l.length?'Devi ancora comprare: '+l.map(x=>x.name).join(', ')+'.':'La lista della spesa è vuota.'}
@@ -1875,21 +1886,36 @@ async function meteoLoad(force){const box=$('#wxCard');if(!box)return null;
 function wxBg(code,day){if(!day)return 'linear-gradient(160deg,#1b2a4a,#0d1426)';if(code>=95)return 'linear-gradient(160deg,#3b3f58,#1d2030)';if(code>=71&&code<=86&&!(code>=80&&code<=82))return 'linear-gradient(160deg,#8fa6bf,#5a7391)';if(code>=51)return 'linear-gradient(160deg,#4f6b8a,#2c3e55)';if(code>=45)return 'linear-gradient(160deg,#8a949c,#5b646b)';if(code>=2)return 'linear-gradient(160deg,#5b8fc9,#3a6798)';return 'linear-gradient(160deg,#3d9be9,#1d6fc2)'}
 function renderWx(){const box=$('#wxCard');if(!box||!wx)return;const {f,aq}=wx,c=f.current,d=f.daily,h=f.hourly;
   const hm=s=>s?s.slice(11,16):'';const now=c.time.slice(0,13);let i0=h.time.findIndex(t=>t.slice(0,13)===now);if(i0<0)i0=0;
-  const hrs=h.time.slice(i0,i0+24).map((t,k)=>{const j=i0+k;return `<div class="wxH"><div>${k?t.slice(11,13):'Ora'}</div><div class="wxHi">${wIc(h.weather_code[j],h.is_day[j])}</div><b>${Math.round(h.temperature_2m[j])}°</b><div class="wxP">${h.precipitation_probability[j]>=20?'💧'+h.precipitation_probability[j]+'%':'&nbsp;'}</div></div>`}).join('');
+  const hrs=h.time.slice(i0,i0+24).map((t,k)=>{const j=i0+k;return `<div class="wxH" data-h="${j}"><div>${k?t.slice(11,13):'Ora'}</div><div class="wxHi">${wIc(h.weather_code[j],h.is_day[j])}</div><b>${Math.round(h.temperature_2m[j])}°</b><div class="wxP">${h.precipitation_probability[j]>=20?'💧'+h.precipitation_probability[j]+'%':'&nbsp;'}</div></div>`}).join('');
   const gMin=Math.min(...d.temperature_2m_min),gMax=Math.max(...d.temperature_2m_max),sp=Math.max(1,gMax-gMin);
   const days=d.time.map((t,k)=>{const dn=k===0?'Oggi':k===1?'Domani':new Date(t+'T12:00').toLocaleDateString('it-IT',{weekday:'short'}).replace('.','');const l=(d.temperature_2m_min[k]-gMin)/sp*100,w=(d.temperature_2m_max[k]-d.temperature_2m_min[k])/sp*100;
-    return `<div class="wxD"><span class="wxDn">${dn}</span><span class="wxDi">${wIc(d.weather_code[k])}</span><span class="wxP" style="width:42px">${d.precipitation_probability_max[k]>=20?'💧'+d.precipitation_probability_max[k]+'%':''}</span><span class="wxMn">${Math.round(d.temperature_2m_min[k])}°</span><span class="wxBar"><i style="left:${l}%;width:${Math.max(w,6)}%"></i></span><span class="wxMx">${Math.round(d.temperature_2m_max[k])}°</span></div>`}).join('');
+    return `<div class="wxD" data-d="${k}"><span class="wxDn">${dn}</span><span class="wxDi">${wIc(d.weather_code[k])}</span><span class="wxP" style="width:42px">${d.precipitation_probability_max[k]>=20?'💧'+d.precipitation_probability_max[k]+'%':''}</span><span class="wxMn">${Math.round(d.temperature_2m_min[k])}°</span><span class="wxBar"><i style="left:${l}%;width:${Math.max(w,6)}%"></i></span><span class="wxMx">${Math.round(d.temperature_2m_max[k])}°</span></div>`}).join('');
   const q=aq?AQI(aq.european_aqi):null;
   const tiles=[['💨','Vento',Math.round(c.wind_speed_10m)+' km/h '+DIRS[Math.round(c.wind_direction_10m/45)%8],'raffiche '+Math.round(c.wind_gusts_10m)],['💧','Umidità',c.relative_humidity_2m+'%',''],['🌅','Alba',hm(d.sunrise[0]),'tramonto '+hm(d.sunset[0])],['☀️','UV',Math.round(d.uv_index_max[0]),UVT(d.uv_index_max[0])],['🧭','Pressione',Math.round(c.pressure_msl)+' hPa',''],['🌧️','Pioggia oggi',(d.precipitation_sum[0]||0).toString().replace('.',',')+' mm',d.precipitation_probability_max[0]+'% prob.'],
     q?['🍃','Aria',q[0],'indice '+Math.round(aq.european_aqi)+(aq.pm2_5!=null?' · PM2,5 '+Math.round(aq.pm2_5):'')]:null,['☁️','Nuvole',c.cloud_cover+'%','']].filter(Boolean);
   box.style.background=wxBg(c.weather_code,c.is_day);
   box.innerHTML=`<div class="wxIn"><div class="wxTop"><div><div class="wxCity">📍 ${esc(wx.city||'La tua posizione')}</div><div class="wxT">${Math.round(c.temperature_2m)}°</div><div class="wxC">${esc(wTx(c.weather_code))}</div><div class="wxS">Percepita ${Math.round(c.apparent_temperature)}° · Max ${Math.round(d.temperature_2m_max[0])}° Min ${Math.round(d.temperature_2m_min[0])}°</div></div><div class="wxBig">${wIc(c.weather_code,c.is_day)}</div></div>
-  <div class="wxHs">${hrs}</div>
-  <div class="wxMore" ${store.get('ec_wxOpen',false)?'':'hidden'}><div class="wxTiles">${tiles.map(x=>`<div class="wxTl"><div class="wxTlH">${x[0]} ${x[1]}</div><b>${esc(String(x[2]))}</b><div class="wxTlS">${esc(x[3])}</div></div>`).join('')}</div><div class="wxDays"><div class="wxTlH" style="margin-bottom:4px">📅 Prossimi 7 giorni</div>${days}</div></div>
-  <div class="wxBtns"><button type="button" id="wxTog">${store.get('ec_wxOpen',false)?'▲ Meno':'▼ Tutti i dettagli e 7 giorni'}</button><button type="button" id="wxSay" aria-label="Leggi il meteo">🔊</button><button type="button" id="wxRef" aria-label="Aggiorna">↻</button></div>
+  <div class="wxMore" ${store.get('ec_wxOpen',false)?'':'hidden'}><div class="wxHs">${hrs}</div><div class="wxTiles">${tiles.map(x=>`<div class="wxTl" data-t="${esc(x[1])}"><div class="wxTlH">${x[0]} ${x[1]}</div><b>${esc(String(x[2]))}</b><div class="wxTlS">${esc(x[3])}</div></div>`).join('')}</div><div class="wxDays"><div class="wxTlH" style="margin-bottom:4px">📅 Prossimi 7 giorni</div>${days}</div></div>
+  <div class="wxSrc" ${store.get('ec_wxOpen',false)?'':'hidden'}><div class="wxTlH" style="margin:10px 0 6px">🌐 Confronta con i siti meteo</div><div class="wxSG">${wxSites().map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</div></div>
+  <div class="wxBtns"><button type="button" id="wxTog">${store.get('ec_wxOpen',false)?'▲ Meno':'▼ Ore, dettagli e 7 giorni'}</button><button type="button" id="wxSay" aria-label="Leggi il meteo">🔊</button><button type="button" id="wxRef" aria-label="Aggiorna">↻</button></div>
   <div class="wxUp">Aggiornato alle ${new Date(wx.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · Open-Meteo</div></div>`;
+  wxBind(box);
   $('#wxTog').onclick=()=>{store.set('ec_wxOpen',!store.get('ec_wxOpen',false));renderWx()};
   $('#wxSay').onclick=()=>speak(meteoSpeak());$('#wxRef').onclick=()=>meteoLoad(true)}
+
+function wxSites(){const c=(wx&&wx.city)||'',sl=c.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');let la=45.46,lo=9.19;
+  try{la=wx.f.latitude.toFixed(3);lo=wx.f.longitude.toFixed(3)}catch(e){}
+  return [['✈️ Aeronautica Militare','https://www.meteoam.it/it/home'],['🌦️ 3BMeteo',sl?'https://www.3bmeteo.com/meteo/'+sl:'https://www.3bmeteo.com'],['⛅ iLMeteo',c?'https://www.ilmeteo.it/meteo/'+encodeURIComponent(c):'https://www.ilmeteo.it'],
+    ['🌍 Meteoblue',`https://www.meteoblue.com/it/tempo/settimana/${la}N${lo}E`],['💨 Windy (mappe e vento)',`https://www.windy.com/?${la},${lo},9`],['🌐 Weather.com',`https://weather.com/it-IT/tempo/oggi/l/${la},${lo}`],
+    ['📡 Radar pioggia',`https://www.rainviewer.com/map.html?loc=${la},${lo},8`],['⚠️ Allerte Protezione Civile','https://rischi.protezionecivile.gov.it/it/meteo-idro/allertamenti/']]}
+const WXTIP={'Vento':'La velocità media del vento a 10 metri da terra; le raffiche sono i picchi più forti.','Umidità':'Quanta acqua c\'è nell\'aria: sopra l\'80% l\'aria sembra più fredda d\'inverno e più afosa d\'estate.','Alba':'Ora dell\'alba e del tramonto di oggi nel punto in cui sei.','UV':'Indice dei raggi ultravioletti: da 3 in su serve protezione, da 6 è alto.','Pressione':'Pressione al livello del mare: sopra 1015 hPa di solito tempo stabile, sotto 1005 tempo variabile.','Pioggia oggi':'Millimetri di pioggia previsti oggi e probabilità più alta della giornata.','Aria':'Indice europeo della qualità dell\'aria: fino a 40 buona, oltre 60 meglio limitare lo sport all\'aperto.','Nuvole':'Percentuale di cielo coperto adesso.'};
+function wxBind(box){const {f}=wx,h=f.hourly,d=f.daily;
+  box.querySelector('.wxTop').onclick=()=>{store.set('ec_wxOpen',!store.get('ec_wxOpen',false));renderWx()};
+  box.querySelectorAll('[data-h]').forEach(el=>el.onclick=()=>{box.querySelectorAll('.wxH.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');const j=+el.dataset.h;
+    const m=`Alle ${h.time[j].slice(11,16)}: ${wTx(h.weather_code[j]).toLowerCase()}, ${Math.round(h.temperature_2m[j])} gradi, pioggia ${h.precipitation_probability[j]}%.`;toast(m)});
+  box.querySelectorAll('[data-d]').forEach(el=>el.onclick=()=>{const k=+el.dataset.d;const nx=el.nextElementSibling;if(nx&&nx.classList.contains('wxDx')){nx.remove();el.classList.remove('on');return}
+    const x=document.createElement('div');x.className='wxDx';x.innerHTML=`${esc(wTx(d.weather_code[k]))} · min ${Math.round(d.temperature_2m_min[k])}° max ${Math.round(d.temperature_2m_max[k])}°<br>🌧️ ${String(d.precipitation_sum[k]||0).replace('.',',')} mm (${d.precipitation_probability_max[k]}%) · 💨 fino a ${Math.round(d.wind_speed_10m_max[k])} km/h<br>☀️ UV ${Math.round(d.uv_index_max[k])} · 🌅 ${d.sunrise[k].slice(11,16)} · 🌇 ${d.sunset[k].slice(11,16)}`;el.after(x);el.classList.add('on')});
+  box.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>toast(WXTIP[el.dataset.t]||el.dataset.t))}
 function meteoSpeak(day){if(!wx)return 'Il meteo non è ancora pronto: permetti la posizione e riprova.';const {f}=wx,c=f.current,d=f.daily;
   if(day===1)return `Domani${wx.city?' a '+wx.city:''}: ${wTx(d.weather_code[1]).toLowerCase()}, minima ${Math.round(d.temperature_2m_min[1])} e massima ${Math.round(d.temperature_2m_max[1])} gradi`+(d.precipitation_probability_max[1]>=30?`, probabilità di pioggia ${d.precipitation_probability_max[1]} per cento`:'')+'.';
   return `Adesso${wx.city?' a '+wx.city:''} ci sono ${Math.round(c.temperature_2m)} gradi, ${wTx(c.weather_code).toLowerCase()}, percepiti ${Math.round(c.apparent_temperature)}. Oggi massima ${Math.round(d.temperature_2m_max[0])} e minima ${Math.round(d.temperature_2m_min[0])}`+(d.precipitation_probability_max[0]>=30?`, pioggia al ${d.precipitation_probability_max[0]} per cento`:'')+`. Vento a ${Math.round(c.wind_speed_10m)} chilometri orari.`+(d.uv_index_max[0]>=6?' Raggi UV alti: proteggiti dal sole.':'')}
@@ -1984,7 +2010,39 @@ $('#payIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   if(txt.replace(/\s/g,'').length<80){box.innerHTML='<p class="muted">Ho letto troppo poco testo. Prova con il PDF originale o una foto più nitida, dritta e senza ombre.</p>';return}
   payHist=[];store.set('ec_pay',{name:f.name.replace(/\.[a-z]+$/i,''),text:txt.slice(0,6500),t:Date.now(),chat:[]});payRender();
   payAsk('Spiegami questa busta paga in modo semplice: mese, datore di lavoro e CCNL se ci sono; lordo; trattenute (contributi INPS, IRPEF, addizionali regionale e comunale); detrazioni; netto in busta; ferie, permessi e TFR se indicati. Alla fine segnala le voci da controllare. Massimo 15 righe.',false,'📄 Spiegami questa busta paga')};
-renderPrefs();renderRecent();renderList();renderPant();payRender();meteoLoad(false);setTimeout(()=>pantNotify(false),2500);updBadges();
+
+// ===== SCHERMATA PRINCIPALE: saluto, scorciatoie, consiglio, statistiche =====
+const TIPS=[
+['🏷️','Leggi la lista ingredienti: sono in ordine di quantità, il primo è quello che c\'è di più.'],
+['🍬','Lo zucchero ha tanti nomi: sciroppo di glucosio-fruttosio, destrosio, maltodestrine, saccarosio.'],
+['🧂','Sale e sodio: 1 g di sodio corrisponde a circa 2,5 g di sale. L\'OMS consiglia meno di 5 g di sale al giorno.'],
+['📅','"Da consumarsi entro" è una scadenza di sicurezza; "preferibilmente entro" indica la qualità: dopo, spesso il prodotto è ancora buono.'],
+['🥫','Il gruppo NOVA 4 indica cibi ultra-processati: meglio non farne la base della dieta.'],
+['🌴','L\'olio di palma è ricco di grassi saturi: controlla la voce "di cui saturi" nella tabella nutrizionale.'],
+['🧪','Gli additivi devono essere autorizzati nell\'UE e scritti in etichetta con nome o codice E.'],
+['🐟','Sulle etichette di pesce trovi la zona di pesca FAO: la 37 è il Mediterraneo.'],
+['🥛','"Senza lattosio" non vuol dire senza latte: chi è allergico alle proteine del latte deve evitarlo comunque.'],
+['🍝','Il prezzo al chilo, scritto sul cartellino, è il modo più onesto per confrontare due confezioni.'],
+['❄️','Un cibo scongelato non va ricongelato da crudo: cuocilo prima.'],
+['🌾','"Integrale" conta solo se la farina integrale è il primo ingrediente.'],
+['🦗','Le farine di insetti autorizzate nell\'UE devono essere scritte in etichetta con il nome della specie.'],
+['🍫','Il Nutri-Score va da A (verde) a E (rosso) e confronta prodotti della stessa categoria.'],
+['🥚','Il primo numero sul codice delle uova dice l\'allevamento: 0 biologico, 1 all\'aperto, 2 a terra, 3 in gabbia.'],
+['♻️','L\'Eco-Score stima l\'impatto ambientale: conta anche l\'imballaggio e la provenienza.'],
+['🍎','Frutta e verdura di stagione costano meno e hanno più sapore.'],
+['🧴','Nei cosmetici gli ingredienti (INCI) sono in ordine di quantità, come nel cibo.']];
+function renderHello(){const h=new Date().getHours();const g=h<6?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
+  $('#hello').innerHTML=`<b>${g} 👋</b><span>${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</span>`}
+function renderHub(){const L=listGet().filter(x=>!x.done).length,P=pantSoon(1).length;$('#hbL').textContent=L||'';$('#hbL').className=L?'g':'';$('#hbP').textContent=P||''}
+$('#hub').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){if(b.dataset.v==='chat')openChat();else show(b.dataset.v);return}const el=$('#'+b.dataset.c);if(el){el.scrollIntoView({block:'start',behavior:'smooth'});el.animate([{boxShadow:'0 0 0 3px var(--brand)'},{boxShadow:'var(--shadow)'}],{duration:1200})}};
+function renderTip(){const d=Math.floor(Date.now()/864e5);const t=TIPS[d%TIPS.length];
+  $('#tipCard').innerHTML=`<div class="tipC"><div class="ti">${t[0]}</div><div style="flex:1"><b>💡 Lo sapevi?</b><div style="margin-top:4px">${esc(t[1])}</div></div></div><div class="row" style="margin-top:8px"><button class="btn" id="tipSay">🔊 Leggi</button><button class="btn" id="tipNext">Un altro</button></div>`;
+  let k=d;$('#tipSay').onclick=()=>speak(TIPS[k%TIPS.length][1]);$('#tipNext').onclick=()=>{k++;const n=TIPS[k%TIPS.length];$('#tipCard .ti').textContent=n[0];$('#tipCard .tipC div div').textContent=n[1]}}
+function renderStats(){const h=store.get('ec_hist',[]).filter(x=>typeof x.score==='number');const el=$('#statCard');if(h.length<3){el.hidden=true;return}
+  const avg=Math.round(h.reduce((a,x)=>a+x.score,0)/h.length),al=h.filter(x=>x.alarm).length,best=h.slice().sort((a,b)=>b.score-a.score)[0];
+  el.hidden=false;el.innerHTML=`<b>📊 La tua spesa</b><div class="muted">Calcolata sugli ultimi ${h.length} prodotti scansionati.</div><div class="stG"><div><b style="color:${scCol(avg)}">${avg}</b><small>punteggio medio</small></div><div><b>${h.length}</b><small>prodotti</small></div><div><b style="color:${al?'var(--bad)':'var(--ok)'}">${al}</b><small>con allarmi</small></div></div><div class="muted" style="font-size:.85rem;margin-top:8px">🏆 Il migliore: <b>${esc(best.name)}</b> (${best.score})</div>`}
+function renderHome(){renderHello();renderHub();renderTip();renderStats()}
+renderPrefs();renderRecent();renderList();renderPant();renderHome();payRender();meteoLoad(false);setTimeout(()=>pantNotify(false),2500);updBadges();
 const q=new URLSearchParams(location.search).get('codice');if(q)lookup(q);
 </script>
 </body>
