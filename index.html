@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Massi AI</title>
 <meta name="description" content="Sito del canale YouTube Massi AI: guide passo passo in italiano per iniziare con l'intelligenza artificiale e Claude Code, anche dal telefono Android. Prompt gratuiti da copiare.">
+<meta name="theme-color" content="#0b1433">
+<link rel="canonical" href="https://massimoganz-commits.github.io/massi-ai/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Massi AI · l'intelligenza artificiale spiegata a chi parte da zero">
+<meta property="og:description" content="Guide passo passo in italiano, prompt gratis da copiare e video su Claude e Claude Code, anche dal telefono Android.">
+<meta property="og:url" content="https://massimoganz-commits.github.io/massi-ai/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%233b4fd8' stroke='%234fc1c6' stroke-width='2'/%3E%3Ctext x='20' y='26' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='15' fill='%23fff'%3EAI%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -34,10 +43,12 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);fl
 nav .links{display:flex;gap:18px;margin-left:auto;overflow-x:auto}
 nav .links a{color:var(--mute);text-decoration:none;font-weight:500;white-space:nowrap;padding:8px 0}
 nav .links a:hover{color:var(--ink)}
+@media(max-width:600px){nav .wrap{flex-wrap:nowrap;gap:12px}.logo{font-size:0;gap:0}.logo svg{width:32px;height:32px;flex:none}nav .links{gap:14px}nav .links a{font-size:15px}}
+nav .links a{flex:none}
 </style>
 <nav><div class="wrap">
 <a class="logo" href="#top"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#3b4fd8"/><circle cx="20" cy="20" r="19" fill="none" stroke="#4fc1c6" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Red Hat Display" font-weight="800" font-size="13" fill="#fff">AI</text></svg>Massi AI</a>
-<div class="links"><a href="#guide">Guide</a><a href="#prompt">Prompt gratis</a><a href="#video">Video</a><a href="#canali">Canali</a></div>
+<div class="links"><a href="#guide">Guide</a><a href="#prompt">Prompt gratis</a><a href="#video">Video</a><a href="#faq">Domande</a><a href="#canali">Canali</a></div>
 </div></nav>
 
 <style>
@@ -60,7 +71,7 @@ nav .links a:hover{color:var(--ink)}
 <h1>L'intelligenza artificiale spiegata a chi parte da zero</h1>
 <p>Guide passo passo in italiano, prompt pronti da copiare e video pratici su Claude, Claude Code e gli strumenti AI che si usano davvero, anche dal telefono.</p>
 <div class="cta"><a class="btn p" href="#prompt">Prendi i prompt gratis</a><a class="btn s" href="https://www.youtube.com/@MassiAI-l2w">Guarda il canale</a></div>
-<div class="stats"><div><b id="nP">0</b><span>prompt da copiare</span></div><div><b>4</b><span>guide per iniziare</span></div><div><b>0 €</b><span>per usarle</span></div></div>
+<div class="stats"><div><b id="nP">0</b><span>prompt da copiare</span></div><div><b>4</b><span>guide per iniziare</span></div><div><b>0 €</b><span>guide e prompt</span></div></div>
 </div>
 <div class="art" aria-hidden="true">
 <svg viewBox="0 0 560 420">
@@ -178,6 +189,27 @@ details[open] .chev{transform:rotate(180deg)}
 </div></section>
 
 <style>
+.faq{display:grid;gap:12px;max-width:860px}
+.faq details{background:var(--bg2);border:1px solid var(--line);border-radius:14px}
+.faq summary{cursor:pointer;padding:18px 20px;font-weight:700;font-size:17px;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--teal);font:800 22px/1 "Red Hat Display"}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0;padding:0 20px 18px;color:var(--mute)}
+</style>
+<section class="band" id="faq"><div class="wrap">
+<h2>Domande frequenti</h2>
+<p class="lead">Le domande che arrivano più spesso nei commenti.</p>
+<div class="faq">
+<details><summary>Claude Code è gratis?</summary><p>No. Le guide e i prompt di questo sito sono gratis, ma per usare Claude Code serve un account Claude a pagamento oppure un account API di Anthropic. Al primo avvio ti chiede di accedere.</p></details>
+<details><summary>Devo saper programmare?</summary><p>No. Gli scrivi cosa vuoi in italiano e lui scrive il codice. Però conviene chiedergli sempre di spiegarti cosa fa e di provare il risultato prima di dirti che funziona: trovi il prompt giusto nella sezione "Prompt gratis".</p></details>
+<details><summary>Funziona davvero sul telefono?</summary><p>Sì, su Android con Termux e Ubuntu, come nella seconda guida. È più lento che sul computer e la tastiera è scomoda, ma per correggere un errore o lanciare un lavoro quando sei fuori casa va benissimo.</p></details>
+<details><summary>Che differenza c'è tra Claude e Claude Code?</summary><p>Claude è l'assistente con cui chatti nel browser o nell'app. Claude Code lavora nel terminale, dentro la cartella del tuo progetto: legge i file, li modifica e lancia i comandi da solo.</p></details>
+<details><summary>Ho un errore che non capisco, cosa faccio?</summary><p>Apri la guida "Quando qualcosa non funziona": prima riavvia il terminale, poi prova /doctor. Se non basta, copia l'errore intero e usa il prompt "Correggi questo errore".</p></details>
+</div>
+</div></section>
+
+<style>
 #canali{background:#081030}
 .ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
 .c{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);padding:20px;border-radius:16px;min-height:150px}
@@ -244,6 +276,8 @@ const P=[
 {k:'Lavoro',c:'#3b4fd8',t:'Email chiara e cortese',d:'Per richieste, reclami o risposte difficili.',p:'Scrivi un\'email a DESTINATARIO per CHIEDERE/SEGNALARE QUESTA COSA. Tono cortese ma deciso, massimo 8 righe, con oggetto. Fammi due versioni: una più formale e una più diretta.'},
 {k:'Lavoro',c:'#3b4fd8',t:'Riassunto di un documento',d:'Incolla un testo lungo e prendi l\'essenziale.',p:'Riassumi questo testo in 5 punti, poi dimmi le 3 cose che devo fare io e le scadenze, se ci sono. Se qualcosa non è chiaro, segnalamelo invece di inventare.\n\nINCOLLA IL TESTO'},
 {k:'Lavoro',c:'#3b4fd8',t:'Organizza la settimana',d:'Con i turni e gli impegni veri.',p:'Lavoro con questi turni: TURNI. Questa settimana devo fare: ELENCO COSE. Organizzami la settimana giorno per giorno, lasciando spazio per riposare, e dimmi cosa conviene fare prima.'},
+{k:'Iniziare',c:'#4fc1c6',t:'Migliora il mio prompt',d:'Quando le risposte escono generiche.',p:'Voglio ottenere QUESTO RISULTATO. Prima di rispondere, fammi 3 domande per capire meglio cosa mi serve. Poi riscrivi la mia richiesta come un prompt chiaro e completo, e solo dopo eseguilo.'},
+{k:'Codice',c:'#e8452c',t:'Il comando giusto per il terminale',d:'Per Linux, Mac o Termux sul telefono.',p:'Uso SISTEMA (es. Linux, Mac, Termux su Android). Voglio FARE QUESTA COSA dal terminale. Dammi il comando esatto, spiegami in una riga cosa fa ogni parte e dimmi se può cancellare o modificare qualcosa prima che lo lanci.'},
 {k:'Iniziare',c:'#4fc1c6',t:'Controlla se è vero',d:'Prima di fidarti di un video o di una notizia.',p:'Ho sentito questa affermazione: AFFERMAZIONE. Dimmi cosa è vero, cosa è esagerato e cosa non si può sapere. Indica su quali fonti affidabili posso verificarlo.'}];
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const store=[];
@@ -254,13 +288,16 @@ const chips=document.getElementById('chips'),list=document.getElementById('pList
 document.getElementById('nP').textContent=P.length;
 const draw=()=>{
 chips.innerHTML=cats.map(c=>`<button class="chip${c===cat?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+store.length=nG;
 const t=q.value.trim().toLowerCase();
 const f=P.filter(x=>(cat==='Tutti'||x.k===cat)&&(!t||(x.t+x.d+x.p).toLowerCase().includes(t)));
 list.innerHTML=f.length?f.map(x=>`<article class="pc"><span class="tag" style="background:${x.c}">${esc(x.k)}</span><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><pre>${esc(x.p)}</pre>${cp(x.p,x.t)}</article>`).join(''):'<p class="empty">Nessun prompt trovato. Prova un\'altra parola.</p>';
 };
+const nG=store.length;
 draw();
 q.addEventListener('input',draw);
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;draw()}});
+document.querySelectorAll('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
 document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;
 const txt=store[+b.dataset.i];
 try{await navigator.clipboard.writeText(txt);b.textContent='Copiato';}catch(err){
