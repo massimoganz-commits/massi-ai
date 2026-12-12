@@ -32,6 +32,8 @@ main{max-width:640px;margin:0 auto;padding:0 16px}
 .big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;padding:28px 16px;border:0;border-radius:20px;background:var(--brand);color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer}
 @media (prefers-color-scheme:dark){.big{color:#0e1511}}
 .big svg{width:54px;height:54px}
+.photo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:16px;border-radius:16px;border:2px solid var(--brand);background:var(--card);color:var(--brand);font-size:1.08rem;font-weight:700;cursor:pointer}
+.photo svg{width:26px;height:26px}
 .row{display:flex;gap:8px;align-items:center}
 input[type=text],input[inputmode]{flex:1;min-width:0;font-size:1.05rem;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 14px;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer}
@@ -110,6 +112,11 @@ a{color:var(--brand2)}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
     Scansiona un prodotto
   </button>
+  <label class="photo" for="photoIn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>
+    Leggi il codice da una foto
+  </label>
+  <input type="file" id="photoIn" accept="image/*" hidden>
   <div class="card">
     <div class="muted" style="margin-bottom:8px">Oppure scrivi il numero sotto il codice a barre</div>
     <form class="row" id="manual">
@@ -459,6 +466,39 @@ let torchOn=false;
 $('#torch').onclick=async()=>{try{torchOn=!torchOn;await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:torchOn}]})}catch(e){toast('Torcia non disponibile')}};
 $('#closeScan').onclick=stopScan;
 $('#scanBtn').onclick=startScan;
+/* ---------- Codice da foto ---------- */
+function canvasFrom(img,maxSide,rot){
+  const sc=Math.min(1,maxSide/Math.max(img.width,img.height));
+  const w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+  const c=document.createElement('canvas');
+  if(rot%180){c.width=h;c.height=w}else{c.width=w;c.height=h}
+  const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);x.drawImage(img,-w/2,-h/2,w,h);
+  return c;
+}
+async function decodePhoto(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+    if('BarcodeDetector' in window){
+      try{const d=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});const r=await d.detect(img);const c=r.find(x=>/^\d{8,14}$/.test(x.rawValue));if(c)return c.rawValue}catch(e){}
+    }
+    await loadZX();
+    const F=ZXingBrowser.BarcodeFormat;
+    const reader=new ZXingBrowser.BrowserMultiFormatReader(new Map([[2,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]],[3,true]]));
+    for(const side of [1600,1000,2400])for(const rot of [0,90,180,270]){
+      try{const res=reader.decodeFromCanvas(canvasFrom(img,side,rot));const t=res&&res.getText();if(t&&/^\d{8,14}$/.test(t))return t}catch(e){}
+    }
+    return null;
+  }finally{URL.revokeObjectURL(url)}
+}
+$('#photoIn').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';
+  if(!f)return;
+  show('res');$('#v-res').innerHTML='<div class="spin"></div><p class="muted" style="text-align:center">Leggo il codice dalla foto…</p>';
+  let code=null;try{code=await decodePhoto(f)}catch(err){}
+  if(code){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}lookup(code)}
+  else $('#v-res').innerHTML='<div class="card"><b>Codice non trovato nella foto</b><p class="muted">Fai una foto più vicina, dritta e a fuoco, con tutto il codice a barre visibile. Oppure scrivi i numeri a mano.</p><div class="row"><label class="btn pri" for="photoIn">Prova un\'altra foto</label><button class="btn" onclick="show(\'home\')">Indietro</button></div></div>';
+};
 $('#manual').onsubmit=e=>{e.preventDefault();const c=$('#code').value.trim();if(c){$('#code').blur();lookup(c)}};
 window.addEventListener('popstate',()=>{if(scanning)stopScan()});
 
