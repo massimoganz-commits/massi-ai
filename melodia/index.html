@@ -93,6 +93,7 @@ a{color:var(--ac)}
 
 <h2>Le mie canzoni</h2>
 <div id="lib"></div>
+<label style="display:block;text-align:center;margin:14px 0 0"><input type="file" id="imp" accept="audio/*" multiple hidden><span style="display:inline-block;border:1px solid currentColor;border-radius:12px;padding:10px 16px;opacity:.85;cursor:pointer">＋ Aggiungi una canzone dal telefono</span></label>
 <p id="stinfo" style="font-size:12px;opacity:.6;text-align:center;margin:12px 0"></p>
 </div>
 
@@ -231,6 +232,7 @@ $('#msave').onclick=()=>{LS.set('tok',$('#tok').value.trim());$('#mset').classLi
 $('#mset').onclick=e=>{if(e.target.id==='mset')$('#mset').classList.remove('on')};
 
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+$('#imp').onchange=async e=>{const fs=[...e.target.files];for(const f of fs){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);await put({id,t:Date.now(),title:f.name.replace(/\.[^.]+$/,'').slice(0,60)||'Canzone',lyrics:'',genre:'Importata',voice:'—',dur:0,desc:'',blob:f})}e.target.value='';await renderLib();toast(fs.length+(fs.length===1?' canzone aggiunta':' canzoni aggiunte'))};
 renderLib();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
