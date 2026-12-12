@@ -241,8 +241,7 @@ function lyrText(s){return s.title+'\n\n'+(s.lyrics?pretty(s.lyrics):'(testo non
 /* ---------- separazione voce / base (Hugging Face) ---------- */
 const SEP=[
  {url:'https://mcuo-vocal-separation.hf.space',api:'separate',extra:['BS-RoFormer']},
- {url:'https://tsi-org-music-separation-pixio.hf.space',api:'predict',extra:[]},
- {url:'https://kajise-demucs-v4-ft-2s.hf.space',api:'predict',extra:[]}];
+ {url:'https://tsi-org-music-separation-pixio.hf.space',api:'inference',extra:[]}];
 const sepJobs={};
 async function sepOne(sp,blob,onp){
  const tok=LS.get('tok','');const A=tok?{Authorization:'Bearer '+tok}:{};
