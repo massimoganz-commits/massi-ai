@@ -194,6 +194,8 @@ body.onmap #toast{bottom:auto;top:calc(180px + env(safe-area-inset-top))}
 body.talking #stopTalk{display:block}
 .where{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.where .btn{padding:12px 6px;font-size:.95rem}
 .shopx{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.shopx:first-child{border-top:0}.shopx .btn{padding:8px 10px;font-size:.88rem;text-decoration:none}
+#nearG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}#nearG button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 2px;font-size:.72rem;font-weight:600;cursor:pointer;line-height:1.15}#nearG button span{display:block;font-size:1.45rem;margin-bottom:2px}#nearG button.on{border-color:var(--brand);background:var(--brand);color:#fff}
+#nearG.short button:nth-child(n+13){display:none}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:30;max-width:90vw}
 </style>
 </head>
@@ -225,6 +227,8 @@ body.talking #stopTalk{display:block}
       <button class="btn pri">Cerca</button>
     </form>
   </div>
+  <div class="card" id="nearCard"><b>📍 Trova vicino a te</b><div class="muted">Medici, ospedali, farmacie, servizi e negozi: tocca e ti porto lì.</div>
+    <div id="nearG"></div><div id="nearR"></div></div>
   <div class="card" id="shopCard"><b>🛍️ Cerca negozi e prodotti</b><div class="muted">Negozi vicini, in Italia, in Europa, nel mondo e online (Amazon, AliExpress, Temu…).</div>
     <div id="shopSc"></div>
     <form class="web" id="shopF"><input id="shopI" type="search" placeholder="es. ferramenta, Decathlon, scarpe running" autocomplete="off"><button class="btn pri">Cerca</button></form>
@@ -274,7 +278,7 @@ body.talking #stopTalk{display:block}
   <div id="map"></div>
   <div id="mapTop"><form id="mapF"><input id="mapI" type="search" placeholder="Dove vuoi andare? (o tieni premuto sulla mappa)" autocomplete="off"><button class="btn pri">Cerca</button></form>
     <div id="mapSug" hidden></div>
-    <div id="mapQuick"><button data-p="gmaps">🗺️ Google Maps</button><button data-p="waze">🚙 Waze</button><button data-p="traffic">🚦 Traffico</button><button data-p="casa">🏠 Casa</button><button data-p="lavoro">💼 Lavoro</button><button data-p="car">🚗 La mia auto</button><button data-q="supermarket">🛒 Supermercato</button><button data-q="fuel">⛽ Benzina</button><button data-q="pharmacy">💊 Farmacia</button><button data-q="hospital">🏥 Ospedale</button><button data-q="parking">🅿️ Parcheggio</button><button data-q="atm">🏧 Bancomat</button><button data-p="park">📌 Ho parcheggiato qui</button><button data-p="shops">🛍️ Negozi</button><button data-p="night">🌙 Notte</button></div></div>
+    <div id="mapQuick"><button data-p="gmaps">🗺️ Google Maps</button><button data-p="waze">🚙 Waze</button><button data-p="traffic">🚦 Traffico</button><button data-p="casa">🏠 Casa</button><button data-p="lavoro">💼 Lavoro</button><button data-p="car">🚗 La mia auto</button><button data-q="supermarket">🛒 Supermercato</button><button data-q="fuel">⛽ Benzina</button><button data-q="pharmacy">💊 Farmacia</button><button data-q="hospital">🏥 Ospedale</button><button data-q="parking">🅿️ Parcheggio</button><button data-q="atm">🏧 Bancomat</button><button data-q="doctor">🩺 Medico</button><button data-q="guardia">🚑 Guardia medica</button><button data-q="dentist">🦷 Dentista</button><button data-q="vet">🐾 Veterinario</button><button data-q="police">🚓 Polizia</button><button data-q="charging">🔌 Ricarica</button><button data-q="mechanic">🔧 Meccanico</button><button data-q="restaurant">🍝 Ristorante</button><button data-q="bar">☕ Bar</button><button data-q="hotel">🛏️ Hotel</button><button data-p="park">📌 Ho parcheggiato qui</button><button data-p="shops">🛍️ Negozi</button><button data-p="night">🌙 Notte</button></div></div>
   <div id="navBox"><div id="navNext"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navTxt"></div><div id="navSub"></div></div></div>
     <div id="navStats"></div>
     <div id="navAlts"></div>
@@ -959,14 +963,77 @@ $('#mapI').onfocus=()=>{if(!$('#mapI').value.trim())showSaved()};
 $('#mapF').onsubmit=async e=>{e.preventDefault();const q=$('#mapI').value.trim();if(!q)return;$('#mapI').blur();try{const l=await geoSearch(q);if(l.length===1)setDest(+l[0].lat,+l[0].lon,l[0].name||q);else showSug(l)}catch(e){toast('Ricerca non riuscita: controlla internet')}};
 $('#mapI').oninput=()=>{clearTimeout(sugT);const q=$('#mapI').value.trim();if(q.length<3){if(!q)showSaved();else $('#mapSug').hidden=true;return}sugT=setTimeout(()=>geoSearch(q).then(l=>showSug(l)).catch(()=>{}),600)};
 document.addEventListener('click',e=>{if(!e.target.closest('#mapTop')&&!e.target.closest('#mapQuick'))$('#mapSug').hidden=true});
-const AMEN={supermarket:['shop','supermarket','Supermercato'],pharmacy:['amenity','pharmacy','Farmacia'],fuel:['amenity','fuel','Distributore'],hospital:['amenity','hospital','Ospedale'],parking:['amenity','parking','Parcheggio'],atm:['amenity','atm','Bancomat']};
+// [chiave, emoji, nome, filtri OSM, parole per la voce]
+const PLACES=[
+ ['doctor','🩺','Medico','[amenity=doctors];[healthcare=doctor]','medic|dottor|ambulatori'],
+ ['guardia','🚑','Guardia medica','[name~"guardia medica|continuit[aà] assistenziale",i]','guardia medica|continuit'],
+ ['hospital','🏥','Ospedale','[amenity=hospital]','ospedal|pronto soccorso'],
+ ['pharmacy','💊','Farmacia','[amenity=pharmacy]','farmaci'],
+ ['dentist','🦷','Dentista','[amenity=dentist];[healthcare=dentist]','dentist|odontoiatr'],
+ ['clinic','🏨','Clinica e poliambulatorio','[amenity=clinic];[healthcare=clinic];[healthcare=centre]','clinic|poliambulator|centro medico'],
+ ['lab','🧪','Analisi e laboratori','[healthcare=laboratory];[healthcare=sample_collection]','analisi|laborator|prelievi'],
+ ['vet','🐾','Veterinario','[amenity=veterinary]','veterinar'],
+ ['defib','❤️','Defibrillatore','[emergency=defibrillator]','defibrillator'],
+ ['police','🚓','Polizia e carabinieri','[amenity=police]','polizia|carabinier|questura|vigili'],
+ ['supermarket','🛒','Supermercato','[shop=supermarket]','supermercat'],
+ ['fuel','⛽','Benzina','[amenity=fuel]','benzin|distributor|carburant'],
+ ['charging','🔌','Ricarica auto','[amenity=charging_station]','colonnin|ricarica'],
+ ['parking','🅿️','Parcheggio','[amenity=parking]','parchegg'],
+ ['atm','🏧','Bancomat','[amenity=atm];[atm=yes]','bancomat|atm'],
+ ['bank','🏦','Banca','[amenity=bank]','banca|banche'],
+ ['post','📮','Posta','[amenity=post_office]','poste|ufficio postale'],
+ ['restaurant','🍝','Ristorante','[amenity=restaurant]','ristorant|trattori|osteri'],
+ ['pizza','🍕','Pizzeria','[amenity~"restaurant|fast_food"][cuisine~pizza]','pizzeri'],
+ ['bar','☕','Bar','[amenity=cafe];[amenity=bar]','\\bbar\\b|caff'],
+ ['hotel','🛏️','Hotel','[tourism~"hotel|guest_house|motel"]','hotel|albergh|b&b|bed and breakfast'],
+ ['mechanic','🔧','Meccanico e gommista','[shop=car_repair];[shop=tyres]','meccanic|officin|gommist|elettrauto'],
+ ['tobacco','🚬','Tabaccheria','[shop=tobacco]','tabacc'],
+ ['hair','💇','Parrucchiere','[shop=hairdresser];[shop=beauty]','parrucch|barbier|estetist'],
+ ['gym','🏋️','Palestra','[leisure=fitness_centre];[leisure=sports_centre]','palestr'],
+ ['station','🚉','Stazione e bus','[railway=station];[highway=bus_stop]','stazion|treno|fermata|autobus|pullman'],
+ ['taxi','🚕','Taxi','[amenity=taxi]','taxi'],
+ ['toilets','🚻','Bagni pubblici','[amenity=toilets]','bagn|toilet|wc'],
+ ['church','⛪','Chiesa','[amenity=place_of_worship]','chies|parrocchi'],
+ ['townhall','🏛️','Comune e uffici','[amenity=townhall];[office=government]','comune|municipio|anagrafe'],
+ ['school','🏫','Scuola','[amenity~"school|kindergarten"]','scuol|asilo'],
+ ['laundry','🧺','Lavanderia','[shop~"laundry|dry_cleaning"]','lavanderi|tintori']];
+const PL=Object.fromEntries(PLACES.map(x=>[x[0],x]));
+const AMEN=Object.fromEntries(PLACES.map(x=>[x[0],[0,0,x[2]]]));
+function placeFor(t){t=String(t||'').toLowerCase();return PLACES.find(x=>new RegExp(x[4]).test(t))}
+async function placesQuery(key,c){
+  const [, ,lab,flt]=PL[key];let l=[],R=0;
+  for(const r of [3000,10000,30000]){R=r;
+    const q=`[out:json][timeout:20];(${flt.split(';').map(f=>`nwr(around:${r},${c.lat},${c.lon})${f};`).join('')});out center 80;`;
+    const j=await overpass(q);
+    l=(j.elements||[]).map(e=>{const g=e.tags||{};const la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);
+      return {lat:la,lon:lo,name:g.name||g.brand||g.operator||lab,addr:[g['addr:street']&&(g['addr:street']+(g['addr:housenumber']?' '+g['addr:housenumber']:'')),g['addr:city']].filter(Boolean).join(', '),hours:g.opening_hours||'',phone:(g.phone||g['contact:phone']||'').split(';')[0].trim(),spec:g['healthcare:speciality']||'',d:dist(c.lat,c.lon,la,lo)}}).filter(x=>x.lat!=null).sort((a,b)=>a.d-b.d);
+    if(l.length>=3)break}
+  return {l,R,lab};
+}
+const SPEC={general:'medico di base',paediatrics:'pediatra',cardiology:'cardiologo',dermatology:'dermatologo',ophthalmology:'oculista',gynaecology:'ginecologo',orthopaedics:'ortopedico',otolaryngology:'otorino',dentist:'dentista',psychiatry:'psichiatra',neurology:'neurologo',urology:'urologo'};
+async function placesHome(key){
+  document.querySelectorAll('#nearG button').forEach(b=>b.classList.toggle('on',b.dataset.k===key));
+  const box=$('#nearR');box.innerHTML='<div class="spin"></div>';
+  let c;try{const p=await getPosFast();c={lat:p.latitude,lon:p.longitude}}catch(e){box.innerHTML='<p class="muted">Serve la posizione: permettila al browser e riprova.</p>';return null}
+  let r;try{r=await placesQuery(key,c)}catch(e){box.innerHTML='<p class="muted">Ricerca non riuscita: controlla internet e riprova.</p>';return null}
+  const shown=r.l.slice(0,12);
+  box.innerHTML=`<div style="margin-top:12px"><b>${PL[key][1]} ${esc(r.lab)}</b> <span class="muted">entro ${r.R/1000} km</span></div>`+
+    (shown.length?shown.map((x,i)=>`<div class="shopx"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class="muted">${fmtD(x.d)}${x.addr?' · '+esc(x.addr):''}</div>${x.spec?`<div class="muted" style="font-size:.8rem">${esc(x.spec.split(';').map(s=>SPEC[s]||s).join(', '))}</div>`:''}${x.hours?`<div class="muted" style="font-size:.8rem">Orari: ${esc(x.hours)}</div>`:''}</div>${x.phone?`<a class="btn" href="tel:${esc(x.phone.replace(/[^+0-9]/g,''))}" aria-label="Chiama">📞</a>`:''}<button class="btn pri" data-go="${i}">🧭 Vai</button></div>`).join('')
+    :`<p class="muted">Nessun risultato entro 30 km sulla mappa libera (OpenStreetMap).</p>`)+
+    `<div class="row" style="margin-top:8px"><a class="btn" style="flex:1;text-align:center;text-decoration:none" href="https://www.google.com/maps/search/${encodeURIComponent(r.lab)}/@${c.lat},${c.lon},14z" target="_blank" rel="noopener">🗺️ Cerca anche su Google Maps</a></div>`+
+    (key==='guardia'?'<p class="muted" style="font-size:.8rem">Guardia medica: di notte e nei festivi chiama il 116117 (dove attivo) o il numero della tua ASL.</p>':'')+
+    (/doctor|clinic|dentist/.test(key)?'<p class="muted" style="font-size:.8rem">Per un’urgenza chiama il 112. Gli orari sulla mappa possono non essere aggiornati: telefona prima.</p>':'');
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=async()=>{const x=shown[+b.dataset.go];show('map');await mapOpen();setDest(x.lat,x.lon,x.name)});
+  return shown;
+}
+function renderNearG(all){$('#nearG').className=all?'':'short';$('#nearG').innerHTML=PLACES.map(x=>`<button type="button" data-k="${x[0]}"><span>${x[1]}</span>${esc(x[2])}</button>`).join('')+(all?'':'')}
+
 async function overpass(q){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});return await r.json()}finally{clearTimeout(tm)}}
 async function nearest(kind){
   if(!me){toast('Aspetto la tua posizione…');locate(true);return}
-  const [k,v,lab]=AMEN[kind];toast('Cerco '+lab.toLowerCase()+' vicino…');
-  try{const j=await overpass(`[out:json][timeout:10];nwr(around:5000,${me.lat},${me.lon})[${k}=${v}];out center 20;`);
-    const l=(j.elements||[]).map(e=>({lat:e.lat??e.center.lat,lon:e.lon??e.center.lon,name:(e.tags&&(e.tags.name||e.tags.brand))||lab})).map(x=>({...x,d:dist(me.lat,me.lon,x.lat,x.lon)})).sort((a,b)=>a.d-b.d);
-    if(!l.length){toast('Nessun risultato entro 5 km');return}
+  const lab=PL[kind][2];toast('Cerco '+lab.toLowerCase()+' vicino…');
+  try{const {l}=await placesQuery(kind,me);
+    if(!l.length){toast('Nessun risultato entro 30 km');return}
     showSug(l.slice(0,6).map(x=>({lat:x.lat,lon:x.lon,name:x.name,display_name:fmtD(x.d)+' da te'})),lab+' vicino a te');
   }catch(e){toast('Ricerca non riuscita: controlla internet')}
 }
@@ -1131,7 +1198,7 @@ $('#navShare').onclick=async()=>{if(!dest)return;const t=route?(navOn?etaLeft(ro
   if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e.name==='AbortError')return}}location.href='https://wa.me/?text='+encodeURIComponent(txt)};
 async function navTo(q){show('map');await mapOpen();
   if(/^casa$|^a casa$/.test(q)){quick('casa');return}if(/lavoro/.test(q)){quick('lavoro');return}if(/(mia )?(auto|macchina)/.test(q)){quick('car');return}
-  const k=Object.keys(AMEN).find(k=>new RegExp({supermarket:'supermercat',pharmacy:'farmaci',fuel:'benzin|distributor|carburant',hospital:'ospedal|pronto soccorso',parking:'parchegg',atm:'bancomat'}[k]).test(q));
+  const pf=placeFor(q),k=pf&&pf[0];
   if(k){if(!me){locate(true);await new Promise(r=>setTimeout(r,2500))}nearest(k);return}
   $('#mapI').value=q;try{const l=await geoSearch(q);if(l.length)setDest(+l[0].lat,+l[0].lon,l[0].name||q);else toast('Non trovo '+q)}catch(e){toast('Ricerca non riuscita')}}
 
@@ -1171,6 +1238,10 @@ function renderScopes(){$('#shopSc').innerHTML=Object.entries(SCOPES).map(([k,[n
 $('#shopSc').onclick=e=>{const b=e.target.closest('button');if(!b)return;shopScope=b.dataset.s;renderScopes();const q=$('#shopI').value.trim();if(q)shopSearch(q)};
 $('#shopF').onsubmit=e=>{e.preventDefault();$('#shopI').blur();shopSearch($('#shopI').value)};
 renderScopes();
+renderNearG(false);
+$('#nearG').onclick=e=>{const b=e.target.closest('button');if(b)placesHome(b.dataset.k)};
+$('#nearCard').insertAdjacentHTML('beforeend','<button type="button" class="btn" id="nearMore" style="width:100%;margin-top:8px">Mostra tutte le categorie</button>');
+$('#nearMore').onclick=()=>{const all=$('#nearG').classList.contains('short');$('#nearG').classList.toggle('short',!all);$('#nearMore').textContent=all?'Mostra meno':'Mostra tutte le categorie'};
 
 /* ---------- Ricerca web ---------- */
 function openWeb(q){window.open('https://www.google.com/search?hl=it&q='+encodeURIComponent(q),'_blank','noopener')}
@@ -1360,6 +1431,10 @@ function command(t){
   const digits=s.replace(/[^0-9]/g,'');
   const on=s.match(/^cerca (su|in) (amazon|ebay|aliexpress|temu|alibaba|shein|zalando|subito|idealo|etsy|vinted|mediaworld)\s+(.+)/);
   if(on){const st=ONLINE.find(x=>x[0].toLowerCase().startsWith(on[2]));window.open(onlineUrl(st[1],on[3]),'_blank','noopener');return 'Apro '+st[0]+' con '+on[3]+'.'}
+  const pv=s.match(/^(cerca|trova|trovami|cercami|dove (c'è|c'e|si trova|trovo)|mi serve|ho bisogno di|c'è)( un| una| uno| il| la| lo| l'| dei| delle| degli| i| le| gli| un')? ?(.+)$/);
+  if(pv){const pf=placeFor(pv[4]);if(pf&&!/(su|in) (internet|web|google)/.test(s)){show('home');$('#nearCard').scrollIntoView({block:'start'});
+    placesHome(pf[0]).then(l=>{if(!l)return;const m=l.length?`Il più vicino: ${l[0].name}, a ${fmtD(l[0].d)}.${l[0].phone?' Ha il telefono.':''} Tocca Vai per andarci.`:'Non trovo niente qui vicino.';if(liveOn)lvShow(m);say(m,liveNext)});
+    return 'Cerco '+pf[2].toLowerCase()+' vicino a te.'}}
   const ng=s.match(/^(cerca|trova|trovami)( i| un| una| dei| delle)? (negozi[o]?|supermercat[oi]|ferrament[ae]|farmaci[ae]|bar|ristorant[ei]|pizzeri[ae]) ?(di |che vend[ea]no |per )?(.*)$/);
   if(ng){const q=(ng[3].startsWith('negozi')?'':ng[3]+' ')+(ng[5]||'');const sc=/europa/.test(s)?'europa':/mondo/.test(s)?'mondo':/italia/.test(s)?'italia':/lontan/.test(s)?'lontano':'vicino';
     shopScope=sc;renderScopes();show('home');$('#shopI').value=q.replace(/\b(vicin[oi]|in italia|in europa|nel mondo|lontan[oi])\b/g,'').trim()||ng[3];shopSearch($('#shopI').value,sc);setTimeout(()=>$('#shopCard').scrollIntoView({block:'start'}),300);return 'Cerco '+$('#shopI').value+'.'}
