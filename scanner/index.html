@@ -177,6 +177,10 @@ a{color:var(--brand2)}
 .carIc{font-size:22px}
 nav button{font-size:.7rem!important}
 body.onmap #toast{bottom:auto;top:calc(180px + env(safe-area-inset-top))}
+#shopSc{display:flex;gap:6px;overflow-x:auto;margin:8px 0 2px;scrollbar-width:none}#shopSc button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 11px;font-size:.88rem;cursor:pointer}
+#shopSc button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){#shopSc button.on{color:#0e1511}}
+.olist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.olist .btn{padding:8px 11px;font-size:.88rem;text-decoration:none}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:30;max-width:90vw}
 </style>
 </head>
@@ -208,6 +212,10 @@ body.onmap #toast{bottom:auto;top:calc(180px + env(safe-area-inset-top))}
       <button class="btn pri">Cerca</button>
     </form>
   </div>
+  <div class="card" id="shopCard"><b>🛍️ Cerca negozi e prodotti</b><div class="muted">Negozi vicini, in Italia, in Europa, nel mondo e online (Amazon, AliExpress, Temu…).</div>
+    <div id="shopSc"></div>
+    <form class="web" id="shopF"><input id="shopI" type="search" placeholder="es. ferramenta, Decathlon, scarpe running" autocomplete="off"><button class="btn pri">Cerca</button></form>
+    <div id="shopR" style="margin-top:10px"></div></div>
   <div class="card"><b>Cerca sul web</b><div class="muted">Un prodotto, un ingrediente, un additivo, qualsiasi cosa.</div>
     <form class="web" id="webF"><input id="webI" type="search" placeholder="es. ciclammati fanno male" autocomplete="off"><button class="btn pri">Cerca</button></form>
     <div id="webR"></div></div>
@@ -253,7 +261,7 @@ body.onmap #toast{bottom:auto;top:calc(180px + env(safe-area-inset-top))}
   <div id="map"></div>
   <div id="mapTop"><form id="mapF"><input id="mapI" type="search" placeholder="Dove vuoi andare? (o tieni premuto sulla mappa)" autocomplete="off"><button class="btn pri">Cerca</button></form>
     <div id="mapSug" hidden></div>
-    <div id="mapQuick"><button data-p="casa">🏠 Casa</button><button data-p="lavoro">💼 Lavoro</button><button data-p="car">🚗 La mia auto</button><button data-q="supermarket">🛒 Supermercato</button><button data-q="fuel">⛽ Benzina</button><button data-q="pharmacy">💊 Farmacia</button><button data-q="hospital">🏥 Ospedale</button><button data-q="parking">🅿️ Parcheggio</button><button data-q="atm">🏧 Bancomat</button><button data-p="park">📌 Ho parcheggiato qui</button><button data-p="night">🌙 Notte</button></div></div>
+    <div id="mapQuick"><button data-p="casa">🏠 Casa</button><button data-p="lavoro">💼 Lavoro</button><button data-p="car">🚗 La mia auto</button><button data-q="supermarket">🛒 Supermercato</button><button data-q="fuel">⛽ Benzina</button><button data-q="pharmacy">💊 Farmacia</button><button data-q="hospital">🏥 Ospedale</button><button data-q="parking">🅿️ Parcheggio</button><button data-q="atm">🏧 Bancomat</button><button data-p="park">📌 Ho parcheggiato qui</button><button data-p="shops">🛍️ Negozi</button><button data-p="night">🌙 Notte</button></div></div>
   <div id="navBox"><div id="navNext"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navTxt"></div><div id="navSub"></div></div></div>
     <div id="navStats"></div>
     <div id="navAlts"></div>
@@ -550,6 +558,7 @@ function renderResult(p,offline){
   // Alternative
   if(a.score<75&&(p.categories_tags||[]).length&&!offline)html+=`<div class="card" id="altBox"><h2 style="margin-top:0">Alternative migliori</h2><button class="btn" id="altBtn">Cerca prodotti simili più sani</button></div>`;
   html+=`<button class="btn" style="width:100%;margin-top:4px" onclick="openChat(true)">💬 Chiedi all'assistente su questo prodotto</button>`;
+  html+=`<div class="card"><h2 style="margin-top:0">Compralo online</h2>${onlineHtml([pname(p),p.brands&&p.brands.split(',')[0]].filter(Boolean).join(' '))}</div>`;
   html+=`<div class="card" id="webBox"><h2 style="margin-top:0">Dal web</h2><div id="webP"></div><button class="btn" id="webPBtn" style="width:100%">🔎 Cerca questo prodotto sul web</button></div>`;
   html+=`<div class="row" style="margin:12px 0 20px"><button class="btn pri" style="flex:1" onclick="startScan()">Scansiona un altro</button><button class="btn" id="shareBtn">📤 Invia</button></div>
   <p class="muted">Fonte: Open Food Facts. Controlla sempre l'etichetta sulla confezione.</p>`;
@@ -789,6 +798,7 @@ function quick(p){
   if(p==='casa'||p==='lavoro'){const x=P[p];if(x)setDest(x.lat,x.lon,p==='casa'?'Casa':'Lavoro');else toast(`Cerca il tuo indirizzo, poi premi ⭐ e "${p==='casa'?'Casa':'Lavoro'}"`);return}
   if(p==='park'){if(!me){locate(true);toast('Aspetto la posizione e riprova');return}store.set('ec_car',{lat:me.lat,lon:me.lon,t:Date.now()});showCar();toast('Ho segnato dove hai parcheggiato');return}
   if(p==='car'){const c=store.get('ec_car',null);if(!c){toast('Prima premi "Ho parcheggiato qui"');return}setMode('foot');setDest(c.lat,c.lon,'La tua auto');return}
+  if(p==='shops'){show('home');setTimeout(()=>{$('#shopCard').scrollIntoView({block:'start'});$('#shopI').focus()},200);return}
   if(p==='night'){const n=!$('#map').classList.contains('night');store.set('ec_night',n?'on':'off');$('#map').classList.toggle('night',n);return}
 }
 $('#mapQuick').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q)nearest(b.dataset.q);else quick(b.dataset.p)};
@@ -936,6 +946,43 @@ async function navTo(q){show('map');await mapOpen();
   const k=Object.keys(AMEN).find(k=>new RegExp({supermarket:'supermercat',pharmacy:'farmaci',fuel:'benzin|distributor|carburant',hospital:'ospedal|pronto soccorso',parking:'parchegg',atm:'bancomat'}[k]).test(q));
   if(k){if(!me){locate(true);await new Promise(r=>setTimeout(r,2500))}nearest(k);return}
   $('#mapI').value=q;try{const l=await geoSearch(q);if(l.length)setDest(+l[0].lat,+l[0].lon,l[0].name||q);else toast('Non trovo '+q)}catch(e){toast('Ricerca non riuscita')}}
+
+/* ---------- Negozi: fisici e online ---------- */
+const EU='it,fr,de,es,pt,at,ch,be,nl,lu,ie,gb,dk,se,no,fi,is,pl,cz,sk,hu,si,hr,ba,rs,me,mk,al,gr,bg,ro,md,ua,ee,lv,lt,mt,cy,sm,va,mc,ad,li';
+const SCOPES={vicino:['Vicino (5 km)',0.05],lontano:['Lontano (50 km)',0.5],italia:['Italia','it'],europa:['Europa',EU],mondo:['Mondo','']};
+let shopScope='vicino';
+const ONLINE=[
+ ['Google Shopping','https://www.google.com/search?tbm=shop&hl=it&q='],['Amazon','https://www.amazon.it/s?k='],['eBay','https://www.ebay.it/sch/i.html?_nkw='],
+ ['AliExpress','https://it.aliexpress.com/wholesale?SearchText='],['Temu','https://www.temu.com/search_result.html?search_key='],['Alibaba','https://www.alibaba.com/trade/search?SearchText='],
+ ['Shein','https://it.shein.com/pdsearch/'],['Idealo (confronta prezzi)','https://www.idealo.it/prechcat.html?q='],['Subito (usato)','https://www.subito.it/annunci-italia/vendita/usato/?q='],
+ ['Zalando','https://www.zalando.it/catalogo/?q='],['Etsy','https://www.etsy.com/it/search?q='],['MediaWorld','https://www.mediaworld.it/it/search.html?query='],['Vinted (usato)','https://www.vinted.it/catalog?search_text=']];
+function onlineUrl(u,q){return u.endsWith('/pdsearch/')?u+encodeURIComponent(q)+'/':u+encodeURIComponent(q)}
+function onlineHtml(q){return `<div class="olist">${ONLINE.map(([n,u])=>`<a class="btn" href="${esc(onlineUrl(u,q))}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div><div class="muted" style="font-size:.8rem;margin-top:6px">Si apre il sito (o la sua app) con la ricerca già fatta.</div>`}
+function getPosFast(){return me?Promise.resolve({latitude:me.lat,longitude:me.lon}):getPos()}
+async function shopSearch(q,scope){
+  q=String(q||'').trim();if(!q)return;scope=scope||shopScope;
+  const box=$('#shopR');box.innerHTML='<div class="spin"></div>';
+  let c=null;try{c=await getPosFast()}catch(e){}
+  if(!c&&(scope==='vicino'||scope==='lontano')){box.innerHTML='<p class="muted">Per i negozi vicini serve la posizione: permettila e riprova, oppure scegli Italia, Europa o Mondo.</p>'+onlineBlock(q);return}
+  let url=`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=25&accept-language=it&q=${encodeURIComponent(q)}`;
+  const sc=SCOPES[scope][1];
+  if(typeof sc==='number')url+=`&bounded=1&viewbox=${c.longitude-sc*1.4},${c.latitude+sc},${c.longitude+sc*1.4},${c.latitude-sc}`;
+  else if(sc)url+='&countrycodes='+sc;
+  let l=[];
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);l=await (await fetch(url,{signal:ctl.signal})).json();clearTimeout(tm)}
+  catch(e){box.innerHTML='<p class="muted">Ricerca non riuscita: controlla internet.</p>'+onlineBlock(q);return}
+  l=l.map(x=>{const a=x.address||{};return {lat:+x.lat,lon:+x.lon,name:x.name||x.display_name.split(',')[0],type:x.type,addr:[a.road&&(a.road+(a.house_number?' '+a.house_number:'')),a.city||a.town||a.village,a.country].filter(Boolean).join(', '),d:c?dist(c.latitude,c.longitude,+x.lat,+x.lon):null}});
+  if(c)l.sort((a,b)=>a.d-b.d);
+  const shown=l.slice(0,15);
+  box.innerHTML=`<b>Negozi e luoghi · ${esc(SCOPES[scope][0])}</b>`+(shown.length?shown.map((x,i)=>`<div class="pr" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class="muted">${esc(x.addr)}${x.d!=null?' · '+fmtD(x.d):''}</div></div><button class="btn" data-go="${i}" style="padding:8px 10px">🧭 Vai</button></div>`).join('')
+    :`<p class="muted">Nessun negozio trovato ${scope==='vicino'?'vicino a te: prova "Lontano" o "Italia"':'con questo nome'}. Per un tipo di negozio scrivi anche la città, es. "ferramenta Voghera".</p>`)+onlineBlock(q);
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=async()=>{const x=shown[+b.dataset.go];show('map');await mapOpen();if(x.d!=null&&x.d>300000)setMode('driving');setDest(x.lat,x.lon,x.name)});
+}
+function onlineBlock(q){return `<div style="margin-top:14px"><b>Online</b>${onlineHtml(q)}</div>`}
+function renderScopes(){$('#shopSc').innerHTML=Object.entries(SCOPES).map(([k,[n]])=>`<button type="button" data-s="${k}" class="${k===shopScope?'on':''}">${n}</button>`).join('')}
+$('#shopSc').onclick=e=>{const b=e.target.closest('button');if(!b)return;shopScope=b.dataset.s;renderScopes();const q=$('#shopI').value.trim();if(q)shopSearch(q)};
+$('#shopF').onsubmit=e=>{e.preventDefault();$('#shopI').blur();shopSearch($('#shopI').value)};
+renderScopes();
 
 /* ---------- Ricerca web ---------- */
 function openWeb(q){window.open('https://www.google.com/search?hl=it&q='+encodeURIComponent(q),'_blank','noopener')}
@@ -1096,6 +1143,11 @@ function resultSummary(){if(!curP)return 'Non hai ancora scansionato nessun prod
 function command(t){
   const s=t.toLowerCase().trim();
   const digits=s.replace(/[^0-9]/g,'');
+  const on=s.match(/^cerca (su|in) (amazon|ebay|aliexpress|temu|alibaba|shein|zalando|subito|idealo|etsy|vinted|mediaworld)\s+(.+)/);
+  if(on){const st=ONLINE.find(x=>x[0].toLowerCase().startsWith(on[2]));window.open(onlineUrl(st[1],on[3]),'_blank','noopener');return 'Apro '+st[0]+' con '+on[3]+'.'}
+  const ng=s.match(/^(cerca|trova|trovami)( i| un| una| dei| delle)? (negozi[o]?|supermercat[oi]|ferrament[ae]|farmaci[ae]|bar|ristorant[ei]|pizzeri[ae]) ?(di |che vend[ea]no |per )?(.*)$/);
+  if(ng){const q=(ng[3].startsWith('negozi')?'':ng[3]+' ')+(ng[5]||'');const sc=/europa/.test(s)?'europa':/mondo/.test(s)?'mondo':/italia/.test(s)?'italia':/lontan/.test(s)?'lontano':'vicino';
+    shopScope=sc;renderScopes();show('home');$('#shopI').value=q.replace(/\b(vicin[oi]|in italia|in europa|nel mondo|lontan[oi])\b/g,'').trim()||ng[3];shopSearch($('#shopI').value,sc);setTimeout(()=>$('#shopCard').scrollIntoView({block:'start'}),300);return 'Cerco '+$('#shopI').value+'.'}
   const nv=s.match(/^(portami|naviga|navigatore|andiamo|vai|guidami|come (si )?arrivo)( verso| fino| a| al| alla| allo| all'| in| da| dal| dalla)? (.+)/);
   if(nv&&!/^(alla )?home$|cronologia/.test(nv[4])){navTo(nv[4].replace(/^(a|al|alla|allo|all'|in|il|la|lo|più vicin[oa])\s+/,''));return 'Ti porto a '+nv[4]+'.'}
   if(/(ho )?parcheggiato|segna (dove ho parcheggiato|l'auto|la macchina)/.test(s)&&!/dove/.test(s)){show('map');mapOpen().then(()=>setTimeout(()=>quick('park'),2500));return 'Segno dove hai parcheggiato.'}
