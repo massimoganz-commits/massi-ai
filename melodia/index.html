@@ -151,6 +151,7 @@ $('#lib').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;
  if(b.dataset.act==='lyr'){const l=$('#l-'+id);const on=l.style.display!=='block';l.style.display=on?'block':'none';openLyr=on?id:null}
  if(b.dataset.act==='sh')shareSong(s);
  if(b.dataset.act==='cp'){try{await navigator.clipboard.writeText(s.title+'\n\n'+pretty(s.lyrics));toast('Testo copiato')}catch(_){toast('Non riesco a copiare')}}
+ if(b.dataset.act==='rm'&&!b.dataset.ok){b.dataset.ok=1;b.style.color='#e5484d';toast('Tocca di nuovo il cestino per eliminare');setTimeout(()=>{delete b.dataset.ok;b.style.color=''},3000);return}
  if(b.dataset.act==='rm'){if(cur===id){au.pause();$('#pl').classList.remove('on');cur=null}await del(id);renderLib()}};
 
 /* ---------- player ---------- */
@@ -228,6 +229,7 @@ $('#mx').onclick=()=>$('#mset').classList.remove('on');
 $('#msave').onclick=()=>{LS.set('tok',$('#tok').value.trim());$('#mset').classList.remove('on')};
 $('#mset').onclick=e=>{if(e.target.id==='mset')$('#mset').classList.remove('on')};
 
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 renderLib();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
