@@ -196,6 +196,8 @@ body.talking #stopTalk{display:block}
 .shopx{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.shopx:first-child{border-top:0}.shopx .btn{padding:8px 10px;font-size:.88rem;text-decoration:none}
 #nearG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}#nearG button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 2px;font-size:.72rem;font-weight:600;cursor:pointer;line-height:1.15}#nearG button span{display:block;font-size:1.45rem;margin-bottom:2px}#nearG button.on{border-color:var(--brand);background:var(--brand);color:#fff}
 #nearG.short button:nth-child(n+13){display:none}
+#zodG{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:10px}#zodG button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 0;font-size:.62rem;font-weight:600;cursor:pointer}#zodG button span{display:block;font-size:1.35rem}#zodG button.on{border-color:#7b4fd6;background:#7b4fd6;color:#fff}
+.zod{margin-top:12px;padding:12px;border-radius:14px;background:linear-gradient(140deg,rgba(123,79,214,.12),rgba(232,163,23,.12))}.zod p{margin:6px 0}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:30;max-width:90vw}
 </style>
 </head>
@@ -229,6 +231,8 @@ body.talking #stopTalk{display:block}
   </div>
   <div class="card" id="nearCard"><b>📍 Trova vicino a te</b><div class="muted">Medici, ospedali, farmacie, servizi e negozi: tocca e ti porto lì.</div>
     <div id="nearG"></div><div id="nearR"></div></div>
+  <div class="card" id="zodCard"><b>✨ Oroscopo del giorno</b><div class="muted">Scegli il tuo segno: ogni giorno un oroscopo nuovo, anche a voce.</div>
+    <div id="zodG"></div><div id="zodR"></div></div>
   <div class="card" id="shopCard"><b>🛍️ Cerca negozi e prodotti</b><div class="muted">Negozi vicini, in Italia, in Europa, nel mondo e online (Amazon, AliExpress, Temu…).</div>
     <div id="shopSc"></div>
     <form class="web" id="shopF"><input id="shopI" type="search" placeholder="es. ferramenta, Decathlon, scarpe running" autocomplete="off"><button class="btn pri">Cerca</button></form>
@@ -575,6 +579,7 @@ function renderResult(p,offline){
   const vtag=[ve.includes('en:vegan')?'Vegano':'',ve.includes('en:vegetarian')&&!ve.includes('en:vegan')?'Vegetariano':'',ve.includes('en:non-vegetarian')?'Non vegetariano':''].filter(Boolean);
   if(vtag.length)html+=`<div style="margin-top:6px">${vtag.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`;
   html+='</div>';}
+  if(!offline)html+=sourcesHtml(p,a);
   // Prezzi
   if(!offline)html+=`<div class="card" id="priceBox"><h2 style="margin-top:0">Prezzi</h2>
     <div id="priceRes"></div>
@@ -1267,6 +1272,74 @@ $('#nearG').onclick=e=>{const b=e.target.closest('button');if(b)placesHome(b.dat
 $('#nearCard').insertAdjacentHTML('beforeend','<button type="button" class="btn" id="nearMore" style="width:100%;margin-top:8px">Mostra tutte le categorie</button>');
 $('#nearMore').onclick=()=>{const all=$('#nearG').classList.contains('short');$('#nearG').classList.toggle('short',!all);$('#nearMore').textContent=all?'Mostra meno':'Mostra tutte le categorie'};
 
+/* ---------- Fonti e video ---------- */
+const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const SITE=(site,q)=>'https://www.google.com/search?hl=it&q='+encodeURIComponent('site:'+site+' '+q);
+const WIKI=q=>'https://it.wikipedia.org/w/index.php?search='+encodeURIComponent(q);
+// canali YouTube di enti e divulgatori seri
+const YT_TRUST=[['Ministero della Salute','Ministero della Salute'],['Istituto Superiore di Sanità','Istituto Superiore di Sanità ISS'],['EFSA','EFSA European Food Safety Authority'],['Fondazione Veronesi','Fondazione Umberto Veronesi'],['Altroconsumo','Altroconsumo'],['Il Fatto Alimentare','Il Fatto Alimentare'],['Humanitas','Humanitas Salute']];
+function srcRow(title,links){return `<div class="shopx"><div style="flex:1;min-width:0"><b>${esc(title)}</b></div>${links.map(([n,u,pri])=>`<a class="btn${pri?' pri':''}" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>`}
+function sourcesHtml(p,a){
+  const name=pname(p),topic=[name,p.brands&&p.brands.split(',')[0]].filter(Boolean).join(' ');
+  const host={food:'world.openfoodfacts.org',beauty:'world.openbeautyfacts.org',pet:'world.openpetfoodfacts.org',products:'world.openproductsfacts.org'}[a.src];
+  let rows='';
+  if(host)rows+=srcRow('Scheda del prodotto (dati di questa app)',[['Apri',`https://${host}/product/${encodeURIComponent(p.code)}`,1]]);
+  const risky=a.adds.filter(x=>x.livello==='alto'||x.livello==='moderato').slice(0,6);
+  risky.forEach(x=>{const q=x.codice+' '+(x.nome||'');rows+=srcRow(q,[['EFSA',SITE('efsa.europa.eu',q)],['Wiki',WIKI(q)],['▶',YT(q+' additivo fa male EFSA')]])});
+  if(a.alerts.some(x=>x.ic==='🦗'))rows+=srcRow('Farina di insetti',[['Min. Salute',SITE('salute.gov.it','insetti alimenti novel food')],['EFSA',SITE('efsa.europa.eu','insects novel food')],['▶',YT('farina di insetti etichetta Ministero della Salute')]]);
+  if(a.alerts.some(x=>x.ic==='🧫'))rows+=srcRow('Carne coltivata',[['Legge 172/2023',SITE('gazzettaufficiale.it','legge 1 dicembre 2023 n. 172')],['EFSA',SITE('efsa.europa.eu','cell culture-derived food')],['▶',YT('carne coltivata spiegazione scientifica')]]);
+  if(a.alerts.some(x=>x.ic==='🌴'))rows+=srcRow('Olio di palma',[['ISS',SITE('iss.it','olio di palma')],['EFSA',SITE('efsa.europa.eu','palm oil contaminants')],['▶',YT('olio di palma fa male ISS')]]);
+  if(a.food&&a.g)rows+=srcRow('Nutri-Score',[['Wiki',WIKI('Nutri-Score')],['▶',YT('Nutri-Score come si legge')]]);
+  if(a.food&&p.nova_group)rows+=srcRow('NOVA e cibi ultra-processati',[['Wiki',WIKI('NOVA classificazione alimenti')],['▶',YT('cibi ultraprocessati NOVA studi')]]);
+  return `<div class="card" id="srcBox"><h2 style="margin-top:0">📚 Fonti e video</h2>
+    <div class="muted" style="font-size:.85rem">Da dove vengono le informazioni, con fonti ufficiali e video per capire meglio.</div>${rows}
+    <div style="margin-top:12px"><b>▶ Video su YouTube da fonti attendibili</b><div class="olist">${YT_TRUST.slice(0,7).map(([n,c])=>`<a class="btn" href="${esc(YT(topic+' '+c))}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}<a class="btn pri" href="${esc(YT(topic+' recensione ingredienti'))}" target="_blank" rel="noopener">▶ Tutti i video</a></div></div>
+    <div class="muted" style="font-size:.78rem;margin-top:8px">I video si aprono come ricerca su YouTube: controlla sempre chi li ha pubblicati. Le fonti più sicure sono enti pubblici (Ministero, ISS, EFSA) e medici.</div></div>`;
+}
+
+/* ---------- Oroscopo ---------- */
+const ZOD=[['ariete','♈','Ariete','21/3','19/4','Fuoco','Marte','Coraggioso, diretto, impulsivo','Leone, Sagittario, Gemelli'],
+ ['toro','♉','Toro','20/4','20/5','Terra','Venere','Paziente, concreto, testardo','Vergine, Capricorno, Cancro'],
+ ['gemelli','♊','Gemelli','21/5','20/6','Aria','Mercurio','Curioso, socievole, volubile','Bilancia, Acquario, Ariete'],
+ ['cancro','♋','Cancro','21/6','22/7','Acqua','Luna','Sensibile, protettivo, lunatico','Scorpione, Pesci, Toro'],
+ ['leone','♌','Leone','23/7','22/8','Fuoco','Sole','Generoso, fiero, teatrale','Ariete, Sagittario, Bilancia'],
+ ['vergine','♍','Vergine','23/8','22/9','Terra','Mercurio','Preciso, pratico, critico','Toro, Capricorno, Cancro'],
+ ['bilancia','♎','Bilancia','23/9','22/10','Aria','Venere','Diplomatico, elegante, indeciso','Gemelli, Acquario, Leone'],
+ ['scorpione','♏','Scorpione','23/10','21/11','Acqua','Plutone e Marte','Intenso, leale, geloso','Cancro, Pesci, Vergine'],
+ ['sagittario','♐','Sagittario','22/11','21/12','Fuoco','Giove','Ottimista, libero, schietto','Ariete, Leone, Acquario'],
+ ['capricorno','♑','Capricorno','22/12','19/1','Terra','Saturno','Ambizioso, serio, tenace','Toro, Vergine, Pesci'],
+ ['acquario','♒','Acquario','20/1','18/2','Aria','Urano e Saturno','Originale, indipendente, distaccato','Gemelli, Bilancia, Sagittario'],
+ ['pesci','♓','Pesci','19/2','20/3','Acqua','Nettuno e Giove','Sognatore, empatico, sfuggente','Cancro, Scorpione, Capricorno']];
+function signOf(d,m){const v=m*100+d;const t=[[120,'capricorno'],[219,'acquario'],[321,'pesci'],[420,'ariete'],[521,'toro'],[621,'gemelli'],[723,'cancro'],[823,'leone'],[923,'vergine'],[1023,'bilancia'],[1122,'scorpione'],[1222,'sagittario'],[1300,'capricorno']];return t.find(x=>v<x[0])[1]}
+const todayKey=()=>new Date().toLocaleDateString('it-IT');
+async function horoscope(key){
+  const z=ZOD.find(x=>x[0]===key);const cache=store.get('ec_horo',{});const k=key+'|'+todayKey();
+  if(cache[k])return cache[k];
+  const sys='Sei un astrologo italiano simpatico. Scrivi l\'oroscopo di oggi per il segno richiesto: 4 righe brevi che iniziano esattamente con "Amore:", "Lavoro:", "Salute:", "Consiglio:", poi una riga "Voto: N/10" e una riga "Numero fortunato: N". Niente altro, niente markdown. Tono positivo ma vario, niente previsioni mediche o di soldi precise.';
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({system:sys,messages:[{role:'user',text:`Oroscopo di oggi, ${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}, per ${z[2]}.`}]}),signal:ctl.signal});clearTimeout(tm);
+  const j=await r.json();if(!j||!j.text)throw new Error('vuoto');
+  const keep={};Object.keys(cache).filter(x=>x.endsWith('|'+todayKey())).forEach(x=>keep[x]=cache[x]);keep[k]=j.text.trim();store.set('ec_horo',keep);
+  return keep[k];
+}
+async function showZod(key,speakIt){
+  store.set('ec_sign',key);renderZodG();
+  const z=ZOD.find(x=>x[0]===key);const box=$('#zodR');
+  box.innerHTML=`<div class="zod"><b style="font-size:1.1rem">${z[1]} ${z[2]}</b> <span class="muted">${z[3]} – ${z[4]}</span><div class="muted" style="font-size:.85rem">Elemento ${z[5]} · Pianeta ${z[6]}<br>${z[7]} · Va d'accordo con ${z[8]}</div><div id="zodT"><div class="spin"></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="zodSay" style="flex:1">🔊 Leggilo</button><button class="btn" id="zodShare">📤 Invia</button></div></div>
+    <p class="muted" style="font-size:.78rem;margin:6px 0 0">L'oroscopo è un gioco: non ha basi scientifiche.</p>`;
+  let t='';
+  try{t=await horoscope(key);$('#zodT').innerHTML=t.split('\n').filter(Boolean).map(l=>{const m=l.match(/^(\w[\w ]*?):\s*(.*)$/);return m?`<p><b>${esc(m[1])}:</b> ${esc(m[2])}</p>`:`<p>${esc(l)}</p>`}).join('')}
+  catch(e){$('#zodT').innerHTML='<p class="muted">Adesso non riesco a scaricare l\'oroscopo: controlla internet e riprova.</p>';return null}
+  $('#zodSay').onclick=()=>{speakOn=true;say(z[2]+'. '+t)};
+  $('#zodShare').onclick=async()=>{const txt=`${z[1]} ${z[2]} – oroscopo di oggi\n${t}\n\nda Etichetta Chiara`;if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e.name==='AbortError')return}}location.href='https://wa.me/?text='+encodeURIComponent(txt)};
+  if(speakIt){speakOn=true;const m=z[2]+'. '+t;if(liveOn)lvShow(m);say(m,liveNext)}
+  return t;
+}
+function renderZodG(){const cur=store.get('ec_sign','');$('#zodG').innerHTML=ZOD.map(z=>`<button type="button" data-z="${z[0]}" class="${z[0]===cur?'on':''}"><span>${z[1]}</span>${z[2]}</button>`).join('')}
+$('#zodG').onclick=e=>{const b=e.target.closest('button');if(b)showZod(b.dataset.z)};
+renderZodG();if(store.get('ec_sign',''))showZod(store.get('ec_sign',''));
+
 /* ---------- Ricerca web ---------- */
 function openWeb(q){window.open('https://www.google.com/search?hl=it&q='+encodeURIComponent(q),'_blank','noopener')}
 async function webSearch(q,box){
@@ -1449,16 +1522,26 @@ async function askAI(t){
 }
 function resultSummary(){if(!curP)return 'Non hai ancora scansionato nessun prodotto.';const {p,a}=curP;return `${pname(p)}: punteggio ${a.score} su 100, ${scoreLabel(a.score)}. `+(a.alerts.length?'Attenzione: '+a.alerts.map(x=>x.t).join('. ')+'.':'Nessun allarme.')}
 // Comandi vocali: ritorna la risposta se il comando è dell'app, altrimenti null
+const ASYNC='\u0001';
 function command(t){
   const s=t.toLowerCase().trim();
   if(/^(stop|basta|fermati|ferma|zitt[oa]|silenzio|smettila)\b/.test(s)&&!/navigazione/.test(s)){userStop();return ''}
   const digits=s.replace(/[^0-9]/g,'');
   const on=s.match(/^cerca (su|in) (amazon|ebay|aliexpress|temu|alibaba|shein|zalando|subito|idealo|etsy|vinted|mediaworld)\s+(.+)/);
   if(on){const st=ONLINE.find(x=>x[0].toLowerCase().startsWith(on[2]));window.open(onlineUrl(st[1],on[3]),'_blank','noopener');return 'Apro '+st[0]+' con '+on[3]+'.'}
+  if(/\b(fonti|video)\b/.test(s)&&curP&&!/oroscopo/.test(s)){show('res');setTimeout(()=>$('#srcBox')&&$('#srcBox').scrollIntoView({block:'start'}),300);return 'Ecco le fonti e i video su '+pname(curP.p)+'.'}
+  if(/oroscopo|segno zodiacale|zodiaco/.test(s)){
+    const zs=ZOD.find(z=>new RegExp('\\b'+z[0]+'\\b').test(s));
+    const bd=s.match(/nat[oa] (il )?(\d{1,2}) (gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)/);
+    let key=zs&&zs[0];
+    if(!key&&bd)key=signOf(+bd[2],['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'].indexOf(bd[3])+1);
+    key=key||store.get('ec_sign','');
+    if(!key){show('home');$('#zodCard').scrollIntoView({block:'start'});return 'Dimmi il tuo segno, per esempio: oroscopo del leone. Oppure: oroscopo, sono nato il 5 marzo.'}
+    show('home');$('#zodCard').scrollIntoView({block:'start'});showZod(key,true).then(t=>{if(t===null){const m='Adesso non riesco a scaricare l\'oroscopo.';if(liveOn)lvShow(m);say(m,liveNext)}});return ASYNC}
   const pv=s.match(/^(cerca|trova|trovami|cercami|dove (c'è|c'e|si trova|trovo)|mi serve|ho bisogno di|c'è)( un| una| uno| il| la| lo| l'| dei| delle| degli| i| le| gli| un')? ?(.+)$/);
   if(pv){const pf=placeFor(pv[4]);if(pf&&!/(su|in) (internet|web|google)/.test(s)){show('home');$('#nearCard').scrollIntoView({block:'start'});
-    placesHome(pf[0]).then(l=>{if(!l)return;const o0=l.length?isOpen(l[0].hours):null;const m=l.length?`Il più vicino: ${l[0].name}, a ${fmtD(l[0].d)}${o0===true?', adesso è aperto':o0===false?', adesso è chiuso':''}.${l[0].phone?' Ha il telefono.':''} Tocca Vai per andarci.`:'Non trovo niente qui vicino.';if(liveOn)lvShow(m);say(m,liveNext)});
-    return 'Cerco '+pf[2].toLowerCase()+' vicino a te.'}}
+    placesHome(pf[0]).then(l=>{if(!l){const m='Non riesco a cercare: controlla posizione e internet.';if(liveOn)lvShow(m);say(m,liveNext);return}const o0=l.length?isOpen(l[0].hours):null;const m=l.length?`Il più vicino: ${l[0].name}, a ${fmtD(l[0].d)}${o0===true?', adesso è aperto':o0===false?', adesso è chiuso':''}.${l[0].phone?' Ha il telefono.':''} Tocca Vai per andarci.`:'Non trovo niente qui vicino.';if(liveOn)lvShow(m);say(m,liveNext)});
+    toast('Cerco '+pf[2].toLowerCase()+' vicino a te…');if(liveOn)lvSet('','Cerco…');return ASYNC}}
   const ng=s.match(/^(cerca|trova|trovami)( i| un| una| dei| delle)? (negozi[o]?|supermercat[oi]|ferrament[ae]|farmaci[ae]|bar|ristorant[ei]|pizzeri[ae]) ?(di |che vend[ea]no |per )?(.*)$/);
   if(ng){const q=(ng[3].startsWith('negozi')?'':ng[3]+' ')+(ng[5]||'');const sc=/europa/.test(s)?'europa':/mondo/.test(s)?'mondo':/italia/.test(s)?'italia':/lontan/.test(s)?'lontano':'vicino';
     shopScope=sc;renderScopes();show('home');$('#shopI').value=q.replace(/\b(vicin[oi]|in italia|in europa|nel mondo|lontan[oi])\b/g,'').trim()||ng[3];shopSearch($('#shopI').value,sc);setTimeout(()=>$('#shopCard').scrollIntoView({block:'start'}),300);return 'Cerco '+$('#shopI').value+'.'}
@@ -1496,6 +1579,7 @@ async function handle(t,byVoice){
   t=String(t||'').trim();if(!t)return;
   if(byVoice)speakOn=true;
   const c=command(t);
+  if(c===ASYNC)return;
   if(c===''){if(liveOn)liveNext();return}
   if(c!=null){if($('#v-chat').classList.contains('on')){addMsg(t,'u');addMsg(c,'b')}else toast(c);if(liveOn)lvShow(c);say(c,liveNext);return}
   if(!$('#v-chat').classList.contains('on'))openChat();
