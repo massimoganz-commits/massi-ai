@@ -86,8 +86,8 @@ nav button.on{color:var(--brand);font-weight:700}
 .cmp{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed}.cmp td,.cmp th{padding:7px 4px;border-top:1px solid var(--line);text-align:center;overflow-wrap:anywhere}.cmp td:first-child,.cmp th:first-child{text-align:left;color:var(--muted,#777);width:34%}.cmp .w{background:var(--okbg);font-weight:700}
 .hist .hmain{display:flex;gap:10px;align-items:center;width:100%;min-width:0}
 .hist .hmain>div{flex:1;min-width:0}.hist .hmain b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hact{display:flex;gap:5px;width:100%}
-.hact button{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 1px;font-size:.74rem;line-height:1.25;font-weight:600;cursor:pointer;white-space:nowrap}
+.hact{display:flex;gap:3px;width:100%}
+.hact button{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 0;font-size:.64rem;line-height:1.25;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden}
 .hact button.del{color:var(--bad)}
 .hedit{display:flex;gap:6px;width:100%}.hedit input{flex:1;min-width:0;font-size:1rem;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #hSearch{width:100%;font-size:1rem;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:4px 0}
@@ -155,7 +155,7 @@ a{color:var(--brand2)}
 #mapSug{background:var(--card);border-radius:14px;margin-top:6px;box-shadow:0 2px 8px rgba(0,0,0,.2);max-height:45vh;overflow:auto}
 #mapSug div[data-i]{padding:11px 14px;border-top:1px solid var(--line);cursor:pointer;font-size:.95rem}#mapSug div[data-i]:first-child{border-top:0}
 #mapSug .sh{padding:8px 14px 2px;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase}
-#mapQuick{display:flex;gap:6px;overflow-x:auto;margin-top:6px;scrollbar-width:none}#mapQuick button{flex:none;border:0;border-radius:999px;padding:8px 12px;background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
+#mapQuick{display:flex;gap:6px;overflow-x:auto;margin-top:6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}nav button{position:relative}.bdg{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:.7rem;font-weight:700;line-height:18px;text-align:center;padding:0 4px}#setScad .alert{margin:6px 0}#mapQuick button{flex:none;border:0;border-radius:999px;padding:8px 12px;background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
 #navBox{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:3;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none}
 #navBox.on{display:block}
 #navNext{display:flex;gap:12px;align-items:center}#navArrow{font-size:2.2rem;width:48px;text-align:center}
@@ -235,7 +235,7 @@ body.talking #stopTalk{display:block}
   <div class="card" id="listCard"><b>🛒 Lista della spesa</b><div class="muted">Scrivi o di' "aggiungi latte alla lista". I prodotti scansionati mostrano il punteggio.</div>
     <form class="web" id="listF"><input id="listI" placeholder="es. pane, uova, detersivo" autocomplete="off"><button class="btn pri">Aggiungi</button></form>
     <ul class="list shop" id="listUl"></ul>
-    <div class="row" id="listBar" style="flex-wrap:wrap;margin-top:6px"><button class="btn" id="listClr">Togli spuntati</button><button class="btn" id="listSay">🔊 Leggi</button><button class="btn" id="listShare">📤 Invia</button></div></div>
+    <div class="row" id="listBar" style="flex-wrap:wrap;margin-top:6px"><button class="btn pri" id="listGo" style="flex:1 1 100%">🧭 Vai a fare la spesa</button><button class="btn" id="listPant">🏠 Spuntati in dispensa</button><button class="btn" id="listClr">Togli spuntati</button><button class="btn" id="listSay">🔊 Leggi</button><button class="btn" id="listShare">📤 Invia</button></div></div>
   <div class="card" id="pantCard"><b>🏠 Dispensa e scadenze</b><div class="muted">Segna cosa hai in casa e quando scade: l'app ti avvisa e ti propone cosa cucinare.</div>
     <form class="web" id="pantF"><input id="pantI" placeholder="es. yogurt" autocomplete="off"><input id="pantD" type="date" aria-label="Scadenza" style="flex:0 0 152px;min-width:0"><button class="btn pri">+</button></form>
     <ul class="list shop" id="pantUl"></ul>
@@ -270,6 +270,7 @@ body.talking #stopTalk{display:block}
 
 <!-- ALLARMI -->
 <section class="view" id="v-set">
+  <div id="setScad"></div>
   <h2>Cosa vuoi che ti segnali</h2>
   <div class="card" id="prefs"></div>
   <h2>Le tue allergie</h2>
@@ -292,9 +293,9 @@ body.talking #stopTalk{display:block}
 <!-- NAVIGATORE -->
 <section class="view" id="v-map">
   <div id="map"></div>
-  <div id="mapTop"><form id="mapF"><input id="mapI" type="search" placeholder="Dove vuoi andare? (o tieni premuto sulla mappa)" autocomplete="off"><button class="btn pri">Cerca</button></form>
+  <div id="mapTop"><form id="mapF"><input id="mapI" type="search" placeholder="Dove vuoi andare?" autocomplete="off"><button class="btn pri">Cerca</button></form>
     <div id="mapSug" hidden></div>
-    <div id="mapQuick"><button data-p="gmaps">🗺️ Google Maps</button><button data-p="waze">🚙 Waze</button><button data-p="traffic">🚦 Traffico</button><button data-p="casa">🏠 Casa</button><button data-p="lavoro">💼 Lavoro</button><button data-p="car">🚗 La mia auto</button><button data-q="supermarket">🛒 Supermercato</button><button data-q="fuel">⛽ Benzina</button><button data-q="pharmacy">💊 Farmacia</button><button data-q="hospital">🏥 Ospedale</button><button data-q="parking">🅿️ Parcheggio</button><button data-q="atm">🏧 Bancomat</button><button data-q="doctor">🩺 Medico</button><button data-q="guardia">🚑 Guardia medica</button><button data-q="dentist">🦷 Dentista</button><button data-q="vet">🐾 Veterinario</button><button data-q="police">🚓 Polizia</button><button data-q="charging">🔌 Ricarica</button><button data-q="mechanic">🔧 Meccanico</button><button data-q="restaurant">🍝 Ristorante</button><button data-q="bar">☕ Bar</button><button data-q="hotel">🛏️ Hotel</button><button data-p="park">📌 Ho parcheggiato qui</button><button data-p="shops">🛍️ Negozi</button><button data-p="night">🌙 Notte</button></div></div>
+    <div id="mapQuick"><button data-p="list">🛒 Lista</button><button data-p="pant">🏠 Dispensa</button><button data-p="gmaps">🗺️ Google Maps</button><button data-p="waze">🚙 Waze</button><button data-p="traffic">🚦 Traffico</button><button data-p="casa">🏠 Casa</button><button data-p="lavoro">💼 Lavoro</button><button data-p="car">🚗 La mia auto</button><button data-q="supermarket">🛒 Supermercato</button><button data-q="fuel">⛽ Benzina</button><button data-q="pharmacy">💊 Farmacia</button><button data-q="hospital">🏥 Ospedale</button><button data-q="parking">🅿️ Parcheggio</button><button data-q="atm">🏧 Bancomat</button><button data-q="doctor">🩺 Medico</button><button data-q="guardia">🚑 Guardia medica</button><button data-q="dentist">🦷 Dentista</button><button data-q="vet">🐾 Veterinario</button><button data-q="police">🚓 Polizia</button><button data-q="charging">🔌 Ricarica</button><button data-q="mechanic">🔧 Meccanico</button><button data-q="restaurant">🍝 Ristorante</button><button data-q="bar">☕ Bar</button><button data-q="hotel">🛏️ Hotel</button><button data-p="park">📌 Ho parcheggiato qui</button><button data-p="shops">🛍️ Negozi</button><button data-p="night">🌙 Notte</button></div></div>
   <div id="navBox"><div id="navNext"><div id="navArrow">⬆️</div><div style="min-width:0;flex:1"><div id="navTxt"></div><div id="navSub"></div></div></div>
     <div id="navStats"></div>
     <div id="navAlts"></div>
@@ -411,6 +412,7 @@ function show(v){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='hist')renderHist();
   if(v==='home')renderRecent();
+  if(v==='set'&&window.renderScad)renderScad();
   if(v==='map')mapOpen();
   window.scrollTo(0,0);
   document.body.style.overflow=v==='map'?'hidden':'';document.body.classList.toggle('onmap',v==='map');
@@ -547,7 +549,7 @@ let curP=null;
 function renderResult(p,offline){
   const hh=histGet(p.code);if(hh&&hh.renamed)p=Object.assign({},p,{product_name_it:hh.name});
   const a=analyze(p);if(!curP||curP.p.code!==p.code){chatHist=[];msgsEl.innerHTML=''}curP={p,a};
-  if(!offline)saveHist(p,a);
+  if(!offline){saveHist(p,a);setTimeout(()=>listTick(p,a),600)}
   const img=p.image_front_url||p.image_url||'';
   const nm=p.nutriments||{};
   const nlv=p.nutrient_levels||{};
@@ -608,7 +610,7 @@ function renderResult(p,offline){
   html+=`<div class="card" id="webBox"><h2 style="margin-top:0">Dal web</h2><div id="webP"></div><button class="btn" id="webPBtn" style="width:100%">🔎 Cerca questo prodotto sul web</button></div>`;
   html+=`<div class="row" style="margin:12px 0 20px"><button class="btn pri" style="flex:1" onclick="startScan()">Scansiona un altro</button><button class="btn" id="shareBtn">📤 Invia</button></div>
   <div class="row" style="margin:-8px 0 16px"><button class="btn" id="toListBtn" style="flex:1">🛒 Metti in lista</button><button class="btn" id="cmpBtn" style="flex:1">⚖️ Confronta</button></div>
-  <div class="row" style="margin:-8px 0 16px"><button class="btn" id="toPantBtn" style="flex:1">🏠 Metti in dispensa</button></div>
+  <div class="row" style="margin:-8px 0 16px"><button class="btn" id="toPantBtn" style="flex:1">🏠 Metti in dispensa</button><button class="btn" id="toListBtn" style="flex:1">🛒 Metti in lista</button></div>
   <form class="web" id="pantAdd" hidden style="margin:-8px 0 16px"><span style="align-self:center">Scade il</span><input type="date" id="pantAddD" required><button class="btn pri">Salva</button></form>
   <div class="card" id="cmpBox" hidden></div>
   <p class="muted">Fonte: Open Food Facts. Controlla sempre l'etichetta sulla confezione.</p>`;
@@ -629,6 +631,7 @@ function renderResult(p,offline){
   $('#shareBtn').onclick=()=>shareProduct(p,a);
   $('#toListBtn').onclick=()=>{listAdd(pname(p),p.code,a.score);toast('Aggiunto alla lista')};
   $('#cmpBtn').onclick=()=>cmpPick(p,a);
+  $('#toListBtn').onclick=()=>{const ex=listGet().find(x=>x.code===p.code);if(ex&&ex.done){toast('Già spuntato nella lista ✓');return}listAdd(pname(p),p.code,a.score);toast('Messo nella lista della spesa','Vedi',()=>{show('home');setTimeout(()=>$('#listCard').scrollIntoView({block:'start'}),200)})};
   $('#toPantBtn').onclick=()=>{const f=$('#pantAdd');f.hidden=false;$('#pantAddD').value=dPlus(7);$('#pantAddD').focus()};
   $('#pantAdd').onsubmit=e=>{e.preventDefault();pantAdd(pname(p),$('#pantAddD').value,p.code,a.score);$('#pantAdd').hidden=true;toast('In dispensa, scade il '+dFmt($('#pantAddD').value))};
   if(cmpBase&&cmpBase.p.code!==p.code){const b=cmpBase;cmpBase=null;setTimeout(()=>cmpShow(b.p,b.a,p,a),200)}
@@ -744,7 +747,7 @@ function histItems(n,full,filter){
   if(filter){const f=filter.toLowerCase();h=h.filter(x=>(x.name+' '+x.brand+' '+x.code).toLowerCase().includes(f))}
   h=h.slice(0,n);
   if(!h.length)return `<li class="muted" style="cursor:default">${filter?'Nessun prodotto trovato.':'Ancora nessun prodotto. Premi "Scansiona".'}</li>`;
-  return h.map(x=>`<li data-c="${esc(x.code)}"><div class="hmain">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="dot nd"></span>'}<div><b>${esc(x.name)}${x.alarm?' ⚠️':''}</b><div class="muted">${esc(x.brand)}${full&&x.shop?' · 📍 '+esc(x.shop.split(',')[0]):''}${full&&x.ts?' · '+new Date(x.ts).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):''}</div></div><span class="pill" style="background:${scoreColor(x.score)}">${x.score}</span></div>${full?`<div class="hact"><button data-a="chat">${ICO.chat}<br>Chiedi</button><button data-a="live">${ICO.live}<br>Live</button><button data-a="web">🔎<br>Web</button><button data-a="edit">${ICO.edit}<br>Modifica</button><button data-a="del" class="del">${ICO.del}<br>Elimina</button></div>`:''}</li>`).join('');
+  return h.map(x=>`<li data-c="${esc(x.code)}"><div class="hmain">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="dot nd"></span>'}<div><b>${esc(x.name)}${x.alarm?' ⚠️':''}</b><div class="muted">${esc(x.brand)}${full&&x.shop?' · 📍 '+esc(x.shop.split(',')[0]):''}${full&&x.ts?' · '+new Date(x.ts).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):''}</div></div><span class="pill" style="background:${scoreColor(x.score)}">${x.score}</span></div>${full?`<div class="hact"><button data-a="chat">${ICO.chat}<br>Chiedi</button><button data-a="live">${ICO.live}<br>Live</button><button data-a="web">🔎<br>Web</button><button data-a="list">🛒<br>Lista</button><button data-a="pant">🏠<br>In casa</button><button data-a="edit">${ICO.edit}<br>Modifica</button><button data-a="del" class="del">${ICO.del}<br>Elimina</button></div>`:''}</li>`).join('');
 }
 function histGet(code){return store.get('ec_hist',[]).find(x=>x.code===code)}
 function setCur(h){const p=Object.assign({code:h.code},h.p||{});if(h.renamed)p.product_name_it=h.name;const a=analyze(p);if(!curP||curP.p.code!==p.code){chatHist=[];msgsEl.innerHTML=''}curP={p,a}}
@@ -758,6 +761,8 @@ function bindHist(el){el.querySelectorAll('li[data-c]').forEach(li=>{
     const act=btn.dataset.a;
     if(act==='chat'){setCur(h);openChat()}
     else if(act==='live'){setCur(h);liveStart()}
+    else if(act==='list'){listAdd(h.name,h.code,h.score);toast('Messo nella lista: '+h.name)}
+    else if(act==='pant'){pantAdd(h.name,dPlus(7),h.code,h.score);toast('In dispensa: '+h.name+' (scadenza tra 7 giorni, puoi cambiarla)')}
     else if(act==='web'){openWeb([h.name,h.brand].filter(Boolean).join(' '))}
     else if(act==='del'){const all=store.get('ec_hist',[]);const i=all.findIndex(x=>x.code===code);const [gone]=all.splice(i,1);store.set('ec_hist',all);renderHist();
       toast('Eliminato: '+gone.name,'Annulla',()=>{const now=store.get('ec_hist',[]);now.splice(Math.min(i,now.length),0,gone);store.set('ec_hist',now);renderHist()})}
@@ -1095,6 +1100,8 @@ function quick(p){
   if(p==='casa'||p==='lavoro'){const x=P[p];if(x)setDest(x.lat,x.lon,p==='casa'?'Casa':'Lavoro');else toast(`Cerca il tuo indirizzo, poi premi ⭐ e "${p==='casa'?'Casa':'Lavoro'}"`);return}
   if(p==='park'){if(!me){locate(true);toast('Aspetto la posizione e riprova');return}store.set('ec_car',{lat:me.lat,lon:me.lon,t:Date.now()});showCar();toast('Ho segnato dove hai parcheggiato');return}
   if(p==='car'){const c=store.get('ec_car',null);if(!c){toast('Prima premi "Ho parcheggiato qui"');return}setMode('foot');setDest(c.lat,c.lon,'La tua auto');return}
+  if(p==='list'){mapList();return}
+  if(p==='pant'){mapPant();return}
   if(p==='gmaps'){gmapsOpen();return}
   if(p==='waze'){wazeNav();return}
   if(p==='traffic'){trafPanel();return}
@@ -1219,7 +1226,7 @@ function navTick(){
   repAhead(pos);
   for(const k of cams){const dk=dist(me.lat,me.lon,k.lat,k.lon);if(dk<(me.speed>22?600:350)&&!spoken['c'+k.id]){
     const kq=onRoute(k);if(kq.off<80&&kq.along>pos.along){spoken['c'+k.id]=1;speakNav('Autovelox tra '+sayD(dk)+(k.max?', limite '+parseInt(k.max):''));toast('📷 Autovelox tra '+fmtD(dk))}}}
-  if(nx.maneuver.type==='arrive'&&dist(me.lat,me.lon,dest.lat,dest.lon)<25){if(!spoken[key+'b'])speakNav('Sei arrivato a destinazione');navStop(true);$('#navArrow').textContent='🏁';$('#navTxt').textContent='Sei arrivato';$('#navSub').textContent=dest.name;return}
+  if(nx.maneuver.type==='arrive'&&dist(me.lat,me.lon,dest.lat,dest.lon)<25){if(!spoken[key+'b'])speakNav('Sei arrivato a destinazione');navStop(true);onArrive();$('#navArrow').textContent='🏁';$('#navTxt').textContent='Sei arrivato';$('#navSub').textContent=dest.name;return}
   if(pos.off>(navMode==='driving'?70:40)&&Date.now()-lastReroute>15000){lastReroute=Date.now();speakNav('Ricalcolo il percorso');calcRoute(false)}
 }
 function onRouteAt(k){const c=route.geometry.coordinates;let best=1e9,a=0;for(let i=0;i<c.length;i++){const d=dist(k.lat,k.lon,c[i][1],c[i][0]);if(d<best){best=d;a=cum[i]}}return a}
@@ -1537,7 +1544,7 @@ async function askAI(t){
   chatHist.push({role:'user',text:t});
   let reply=null;
   try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
-    const r=await fetch(API,{method:'POST',body:JSON.stringify({system:SYS+prodCtx(),messages:chatHist.slice(-10)}),signal:ctl.signal});clearTimeout(tm);
+    const r=await fetch(API,{method:'POST',body:JSON.stringify({system:SYS+prodCtx()+appCtx(),messages:chatHist.slice(-10)}),signal:ctl.signal});clearTimeout(tm);
     const j=await r.json();if(j&&j.text)reply=j.text}catch(e){}
   if(!reply){chatHist.pop();return 'Adesso non riesco a collegarmi all\'assistente. Controlla internet e riprova tra poco.'}
   chatHist.push({role:'model',text:reply});return reply;
@@ -1576,7 +1583,7 @@ function pantGet(){return store.get('ec_pant',[]).sort((a,b)=>(a.exp||'9999').lo
 function pantAdd(name,exp,code,score){name=String(name||'').trim();if(!name)return;const l=store.get('ec_pant',[]);
   l.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),name,exp:exp||'',code:code||'',score:score??null});store.set('ec_pant',l);renderPant()}
 function pantLbl(x){const n=dLeft(x.exp);if(!x.exp)return['senza data','var(--muted)'];if(n<0)return['scaduto','var(--bad)'];if(n===0)return['scade oggi','var(--bad)'];if(n===1)return['scade domani','var(--mid)'];if(n<=3)return['tra '+n+' giorni','var(--mid)'];return[dFmt(x.exp),'var(--ok)']}
-function renderPant(){const ul=$('#pantUl');if(!ul)return;const l=pantGet();
+function renderPant(){setTimeout(()=>window.updBadges&&updBadges(),0);const ul=$('#pantUl');if(!ul)return;const l=pantGet();
   ul.innerHTML=l.length?l.map(x=>{const[t,c]=pantLbl(x);return `<li data-id="${esc(x.id)}"><span class="sn">${esc(x.name)}</span><span class="sc" style="background:${c}">${esc(t)}</span>${x.code?'<button class="btn" data-o="1" aria-label="Apri">👁</button>':''}<button class="btn" data-d="1" aria-label="Consumato">✓</button></li>`}).join(''):'<li class="muted">La dispensa è vuota.</li>'}
 function pantSoon(days){return pantGet().filter(x=>x.exp&&dLeft(x.exp)<=days)}
 function pantSpeak(){const l=pantSoon(3);if(!pantGet().length)return 'La dispensa è vuota. Di\' per esempio: metti yogurt in dispensa, scade il 20 dicembre.';
@@ -1586,7 +1593,7 @@ async function pantCook(speakIt){const box=$('#pantR');const all=pantGet();
   if(!all.length){const m='Prima aggiungi qualcosa in dispensa.';box.innerHTML=`<p class="muted">${m}</p>`;return m}
   box.innerHTML='<p class="muted">Cerco una ricetta…</p>';
   const items=all.slice(0,15).map(x=>x.name+(x.exp?' (scade '+dFmt(x.exp)+')':'')).join(', ');
-  const sys='Sei uno chef italiano. Proponi UNA ricetta semplice e casalinga in italiano che usi soprattutto gli ingredienti che scadono prima. Puoi aggiungere solo ingredienti di base (olio, sale, pepe, acqua, farina, aglio, cipolla). Formato: titolo su una riga, poi "Ingredienti:" con un elenco breve, poi "Preparazione:" in al massimo 5 passaggi numerati, poi tempo totale. Niente markdown, niente asterischi.';
+  const sys='Sei uno chef italiano. Proponi UNA ricetta semplice e casalinga in italiano che usi soprattutto gli ingredienti che scadono prima. Puoi aggiungere solo ingredienti di base (olio, sale, pepe, acqua, farina, aglio, cipolla). Formato: titolo su una riga, poi "Ingredienti:" con un elenco breve, poi "Preparazione:" in al massimo 5 passaggi numerati, poi tempo totale. Niente markdown, niente asterischi.'+allergyTxt();
   let txt=null;try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
     const r=await fetch(API,{method:'POST',body:JSON.stringify({system:sys,messages:[{role:'user',text:'In dispensa ho: '+items}]}),signal:ctl.signal});clearTimeout(tm);const j=await r.json();if(j&&j.text)txt=j.text.replace(/[*#]/g,'')}catch(e){}
   if(!txt){box.innerHTML='<p class="muted">Adesso non riesco a trovare una ricetta. Controlla internet e riprova.</p>';return null}
@@ -1601,7 +1608,7 @@ async function pantNotify(force){const l=pantSoon(1);if(!l.length)return;const t
   try{if('Notification' in window&&Notification.permission==='granted'){const reg=await navigator.serviceWorker.ready;reg.showNotification('Etichetta Chiara · Scadenze',{body,icon:'icon-192.png',badge:'icon-192.png',tag:'ec-scad'})}}catch(e){}}
 $('#pantF').onsubmit=e=>{e.preventDefault();$('#pantI').value.split(/,| e /).forEach(n=>pantAdd(n,$('#pantD').value));$('#pantI').value=''};
 $('#pantUl').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const l=store.get('ec_pant',[]);const it=l.find(x=>x.id===li.dataset.id);if(!it)return;
-  if(e.target.dataset.d){store.set('ec_pant',l.filter(x=>x!==it));renderPant();toast('Tolto dalla dispensa');return}
+  if(e.target.dataset.d){store.set('ec_pant',l.filter(x=>x!==it));renderPant();toast('Finito: '+it.name,'🛒 In lista',()=>listAdd(it.name,it.code,it.score));return}
   if(e.target.dataset.o)lookup(it.code)};
 $('#pantCook').onclick=()=>pantCook(false);
 $('#pantSay').onclick=()=>say(pantSpeak());
@@ -1679,6 +1686,10 @@ function command(t){
   const ng=s.match(/^(cerca|trova|trovami)( i| un| una| dei| delle)? (negozi[o]?|supermercat[oi]|ferrament[ae]|farmaci[ae]|bar|ristorant[ei]|pizzeri[ae]) ?(di |che vend[ea]no |per )?(.*)$/);
   if(ng){const q=(ng[3].startsWith('negozi')?'':ng[3]+' ')+(ng[5]||'');const sc=/europa/.test(s)?'europa':/mondo/.test(s)?'mondo':/italia/.test(s)?'italia':/lontan/.test(s)?'lontano':'vicino';
     shopScope=sc;renderScopes();show('home');$('#shopI').value=q.replace(/\b(vicin[oi]|in italia|in europa|nel mondo|lontan[oi])\b/g,'').trim()||ng[3];shopSearch($('#shopI').value,sc);setTimeout(()=>$('#shopCard').scrollIntoView({block:'start'}),300);return 'Cerco '+$('#shopI').value+'.'}
+  if(/(vai|andiamo|portami) a fare (la )?spesa|supermercato più vicino/.test(s)){shopTrip();return 'Cerco il supermercato aperto più vicino.'}
+  const tk=s.match(/^(ho preso|spunta|ho comprato|preso) (.+?)( dalla lista)?$/);
+  if(tk){const n=listMark(tk[2]);return n?'Spuntato: '+n+'.':'Non trovo '+tk[2]+' nella lista.'}
+  if(/(cosa|che cosa) (sai|ricordi) di me|riepilogo|com'è la situazione/.test(s)){return summaryAll()}
   const nv=s.match(/^(portami|naviga|navigatore|andiamo|vai|guidami|come (si )?arrivo)( verso| fino| a| al| alla| allo| all'| in| da| dal| dalla)? (.+)/);
   if(nv&&!/^(alla )?home$|cronologia/.test(nv[4])){navTo(nv[4].replace(/^(a|al|alla|allo|all'|in|il|la|lo|più vicin[oa])\s+/,''));return 'Ti porto a '+nv[4]+'.'}
   if(/(ho )?parcheggiato|segna (dove ho parcheggiato|l'auto|la macchina)/.test(s)&&!/dove/.test(s)){show('map');mapOpen().then(()=>setTimeout(()=>quick('park'),2500));return 'Segno dove hai parcheggiato.'}
@@ -1759,7 +1770,59 @@ function liveEnd(){liveOn=false;bargeEnd();document.body.classList.remove('talki
 $('#liveBtn').onclick=liveStart;$('#lvEnd').onclick=liveEnd;$('#lvTalk').onclick=()=>{if(lvRec)lvRec.stop();else liveListen()};
 document.querySelector('nav button[data-v=chat]').addEventListener('click',()=>{setChips();if(!msgsEl.children.length)openChat()});
 
-renderPrefs();renderRecent();renderList();renderPant();setTimeout(()=>pantNotify(false),2500);
+
+// ===== TUTTO COLLEGATO =====
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+function allergyTxt(){const a=(prefs.allergeni||[]).map(k=>ALLERGENI[k]).filter(Boolean);return a.length?' L\'utente è allergico o intollerante a: '+a.join(', ')+'. Non usare mai questi ingredienti.':''}
+function appCtx(){
+  const L=listGet().filter(x=>!x.done).map(x=>x.name+(x.score!=null?' ('+x.score+')':'')).slice(0,25);
+  const P=pantGet().slice(0,25).map(x=>x.name+(x.exp?' scade '+x.exp+' ('+pantLbl(x)[0]+')':''));
+  const H=store.get('ec_hist',[]).slice(0,10).map(x=>x.name+' '+x.score+'/100'+(x.alarm?' ⚠':''));
+  const A=PREF_LABELS.filter(x=>prefs[x[0]]).map(x=>x[1]);
+  let nav='nessuna';try{if(typeof dest!=='undefined'&&dest)nav=dest.name+(route?', mancano '+fmtT(navOn?etaLeft(route.distance-onRoute().along):etaLeft(route.distance)):'')}catch(e){}
+  return `\n\nSITUAZIONE DELL'UTENTE NELL'APP (oggi ${new Date().toLocaleDateString('it-IT')}; usala quando serve, non elencarla se non richiesto):\nLista della spesa da comprare: ${L.join(', ')||'vuota'}\nDispensa: ${P.join('; ')||'vuota'}\nUltimi prodotti scansionati: ${H.join('; ')||'nessuno'}\nAllarmi attivi: ${A.join(', ')||'nessuno'}`+allergyTxt()+`\nNavigazione in corso verso: ${nav}\nNegozio dove si trova: ${(shopCache&&shopCache.shop&&shopCache.shop.name)||'n.d.'}`}
+// prodotto scansionato: se è nella lista la spunta da solo
+function listTick(p,a){const l=listGet();if(!l.length)return;const pn=norm(pname(p)+' '+(p.generic_name_it||'')+' '+(p.categories||''));
+  const it=l.find(x=>!x.done&&((x.code&&x.code===p.code)||(!x.code&&norm(x.name).length>=3&&norm(x.name).split(/\s+/).every(w=>pn.includes(w)))));
+  if(!it)return;it.done=true;it.code=p.code;it.score=a.score;store.set('ec_list',l);renderList();
+  toast('✓ Spuntato dalla lista: '+it.name+(a.score<50?' (punteggio basso: guarda le alternative)':''));if(navigator.vibrate)navigator.vibrate(40)}
+function listMark(n){const l=listGet();const q=norm(n);const it=l.find(x=>!x.done&&(norm(x.name)===q||norm(x.name).includes(q)||q.includes(norm(x.name))));if(!it)return null;it.done=true;store.set('ec_list',l);renderList();return it.name}
+// lista -> supermercato aperto più vicino nel navigatore
+let shopTripOn=false;
+async function shopTrip(){toast('Cerco il supermercato aperto più vicino…');
+  let c;try{const p=await getPosFast();c={lat:p.latitude,lon:p.longitude}}catch(e){toast('Serve la posizione: permettila e riprova');return}
+  let r;try{r=await placesQuery('supermarket',c)}catch(e){toast('Ricerca non riuscita: controlla internet');return}
+  const x=r.l.find(v=>isOpen(v.hours)!==false)||r.l[0];if(!x){toast('Nessun supermercato trovato vicino');return}
+  shopTripOn=true;show('map');await mapOpen();setDest(x.lat,x.lon,x.name);
+  const n=listGet().filter(v=>!v.done).length;toast(x.name+' a '+fmtD(x.d)+(n?' · '+n+' cose in lista':''))}
+function onArrive(){const n=listGet().filter(v=>!v.done);
+  const shop=shopTripOn||(dest&&/supermerc|market|coop|conad|esselunga|lidl|eurospin|carrefour|pam|despar|md\b|penny|aldi|iper|tigre|famila|crai|sigma|bennet|todis/i.test(dest.name));
+  shopTripOn=false;if(!shop||!n.length)return;
+  setTimeout(()=>{speakNav('Sei al negozio. '+listSpeak());toast('🛒 Sei arrivato: ecco la lista','Apri',mapList);mapList()},1500)}
+// lista e dispensa sopra la mappa
+function mapPanel(title,html,bind){const el=$('#mapSug');el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:default" data-i=""><b style="flex:1">${title}</b><button class="btn" data-x style="padding:4px 10px">✕</button></div>`+html;el.hidden=false;
+  el.querySelector('[data-x]').onclick=()=>{el.hidden=true};bind&&bind(el)}
+function mapList(){const l=listGet();
+  mapPanel('🛒 Lista della spesa',l.length?l.map(x=>`<label data-i="" data-id="${esc(x.id)}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);${x.done?'opacity:.5;text-decoration:line-through':''}"><input type="checkbox" ${x.done?'checked':''} style="width:22px;height:22px;flex:none;margin:0;padding:0"><span style="flex:1">${esc(x.name)}</span>${x.score!=null?`<span class="sc" style="background:${scCol(x.score)}">${x.score}</span>`:''}</label>`).join('')+`<div data-i="" style="padding:8px 12px;display:flex;gap:6px"><button class="btn pri" data-scan style="flex:1">📷 Scansiona</button><button class="btn" data-go style="flex:1">🧭 Supermercato</button></div>`:'<div data-i="" class="muted" style="padding:10px 12px">La lista è vuota. Di\' "aggiungi latte alla lista".</div>',
+    el=>{el.querySelectorAll('label[data-id] input').forEach(i=>i.onchange=()=>{const l=listGet();const it=l.find(x=>x.id===i.closest('label').dataset.id);if(it){it.done=i.checked;store.set('ec_list',l);renderList();mapList()}});
+      const s=el.querySelector('[data-scan]');if(s)s.onclick=()=>{el.hidden=true;startScan()};const g=el.querySelector('[data-go]');if(g)g.onclick=()=>{el.hidden=true;shopTrip()}})}
+function mapPant(){const l=pantGet();
+  mapPanel('🏠 Dispensa',l.length?l.map(x=>{const[t,c]=pantLbl(x);return `<div data-i="" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)"><span style="flex:1">${esc(x.name)}</span><span class="sc" style="background:${c}">${esc(t)}</span></div>`}).join(''):'<div data-i="" class="muted" style="padding:10px 12px">La dispensa è vuota.</div>')}
+// lista: spuntati in dispensa
+$('#listGo').onclick=shopTrip;
+$('#listPant').onclick=()=>{const l=listGet();const d=l.filter(x=>x.done);if(!d.length){toast('Prima spunta cosa hai comprato');return}
+  d.forEach(x=>pantAdd(x.name,'',x.code,x.score));store.set('ec_list',l.filter(x=>!x.done));renderList();toast(d.length+' in dispensa: aggiungi le scadenze','Vedi',()=>$('#pantCard').scrollIntoView({block:'start'}))};
+// allarmi: scadenze e badge
+function renderScad(){const el=$('#setScad');if(!el)return;const l=pantSoon(3);
+  el.innerHTML=l.length?`<h2>⏰ In scadenza</h2><div class="card">${l.map(x=>{const[t]=pantLbl(x);return `<div class="alert ${dLeft(x.exp)<=0?'':'mid'}"><b>${esc(x.name)}</b> — ${esc(t)}</div>`}).join('')}<div class="row" style="margin-top:8px"><button class="btn pri" id="scadCook" style="flex:1">🍳 Cosa cucino?</button><button class="btn" id="scadPant" style="flex:1">🏠 Dispensa</button></div></div>`:'';
+  const go=()=>{show('home');setTimeout(()=>$('#pantCard').scrollIntoView({block:'start'}),200)};
+  if(l.length){$('#scadPant').onclick=go;$('#scadCook').onclick=()=>{go();pantCook(false)}}}
+function updBadges(){const b=document.querySelector('nav button[data-v=set]');if(!b)return;let x=b.querySelector('.bdg');const n=pantSoon(1).length;
+  if(!n){x&&x.remove();return}if(!x){x=document.createElement('span');x.className='bdg';b.append(x)}x.textContent=n}
+// riepilogo di tutto
+function summaryAll(){const L=listGet().filter(x=>!x.done).length,S=pantSoon(3).length,P=pantGet().length;
+  return `In lista hai ${L||'nessuna'} ${L===1?'cosa':'cose'} da comprare. In dispensa ${P} prodott${P===1?'o':'i'}${S?', '+S+' in scadenza nei prossimi 3 giorni':''}. `+(curP?'Ultimo prodotto: '+pname(curP.p)+', '+curP.a.score+' su 100.':'')}
+renderPrefs();renderRecent();renderList();renderPant();setTimeout(()=>pantNotify(false),2500);updBadges();
 const q=new URLSearchParams(location.search).get('codice');if(q)lookup(q);
 </script>
 </body>
