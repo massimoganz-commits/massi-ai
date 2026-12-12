@@ -150,6 +150,7 @@ a{color:var(--brand2)}
     <p><b>Il punteggio (0-100)</b> è calcolato da questa app: 60% qualità nutrizionale (Nutri-Score), 30% additivi, 10% biologico. Con un additivo ad alto rischio il punteggio non supera 49. Non è il punteggio di Yuka.</p>
     <p><b>Il rischio degli additivi</b> è una valutazione prudenziale basata su pareri EFSA, classificazioni IARC e regole UE. Ogni additivo segnalato mostra il motivo.</p>
     <p><b>Insetti:</b> nell'UE le farine di insetti autorizzate (Acheta domesticus, Tenebrio molitor, Locusta migratoria, Alphitobius diaperinus) devono essere scritte in etichetta. L'app le cerca negli ingredienti con il nome italiano, inglese e scientifico. Segnala anche E120 (carminio) ed E904 (gommalacca), ricavati da insetti.</p>
+    <p><b>Carne coltivata (sintetica):</b> in Italia la legge 172/2023 vieta di produrla e venderla; nell'UE può arrivare solo dopo l'autorizzazione come nuovo alimento. L'app la cerca nel nome e negli ingredienti (carne o grasso coltivato, da cellule, in vitro, cultivated, lab-grown). Segnala anche le proteine animali fatte con la fermentazione di precisione.</p>
     <p class="muted">I dati di Open Food Facts sono inseriti da volontari e possono essere incompleti o vecchi. Controlla sempre l'etichetta vera. Le informazioni non sono un parere medico.</p>
   </div>
   <div class="card muted">Dati: Open Food Facts, licenza ODbL. Lettura codici: ZXing (licenza MIT). Funziona anche offline per la cronologia.</div>
@@ -180,10 +181,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- Preferenze ---------- */
-const PREF_DEF={insetti:true,conservanti:true,rischio:true,palma:true,ultra:false,zucchero:false,sale:false,buzz:true,allergeni:[]};
+const PREF_DEF={insetti:true,sintetica:true,conservanti:true,rischio:true,palma:true,ultra:false,zucchero:false,sale:false,buzz:true,allergeni:[]};
 let prefs=Object.assign({},PREF_DEF,store.get('ec_prefs',{}));
 const PREF_LABELS=[
   ['insetti','Insetti e farine di insetti','Anche additivi ricavati da insetti (E120, E904)'],
+  ['sintetica','Carne coltivata (sintetica) e proteine "senza animali"','Carne o grasso da cellule coltivate, proteine da fermentazione di precisione'],
   ['conservanti','Conservanti','Tutti gli additivi da E200 a E299'],
   ['rischio','Additivi a rischio','Alto e moderato secondo EFSA, IARC e regole UE'],
   ['palma','Olio di palma',''],
@@ -219,6 +221,9 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 
 /* ---------- Analisi ---------- */
 const INSECT_TAG=/insect|cricket|mealworm|acheta|tenebrio|locust|alphitobius|grasshopper|grillo|insett/;
+const LAB_TXT=/carne\s+(coltivata|sintetica|in\s+vitro|da\s+cellule)|grasso\s+coltivato|cellule\s+(animali\s+)?coltivate|da\s+coltura\s+cellulare|cultivated\s+(meat|fat|chicken|beef|pork)|cultured\s+meat|lab[-\s]?grown|cell[-\s]?(based|cultured|cultivated)/i;
+const LAB_TAG=/cultivated|cultured-meat|lab-grown|cell-based|cell-cultured/;
+const PF_TXT=/fermentazione\s+di\s+precisione|precision[-\s]fermentation|animal[-\s]free\s+(whey|dairy|protein|milk)|proteine?\s+del\s+(latte|siero)\s+senza\s+animali/i;
 const INSECT_TXT=/(farin[ae]|polvere|pasta)\s+(di\s+)?(insett[io]|grill[io]|larv[ae]|locust[ae]|camol[ae])|insett[io]|\bgrill[io]\b|acheta|tenebrio|locusta|alphitobius|cricket|mealworm|verm[ei] della farina|camola/i;
 function nutriGrade(p){const g=(p.nutriscore_grade||p.nutrition_grades||'').toLowerCase();return /^[a-e]$/.test(g)?g:null}
 function analyze(p){
@@ -234,6 +239,13 @@ function analyze(p){
   if(prefs.insetti){
     if(insetti)alerts.push({lv:'bad',ic:'🦗',t:'Contiene insetti o farina di insetti',s:'Trovati negli ingredienti. Chi è allergico a crostacei o acari può avere reazioni.'});
     if(addInsetti.length)alerts.push({lv:'mid',ic:'🐞',t:'Additivo ricavato da insetti',s:addInsetti.map(a=>a.codice+' '+a.nome).join(', ')});
+  }
+  // carne coltivata e proteine da fermentazione di precisione
+  const allTxt=[ingTxt,p.product_name_it,p.product_name,p.generic_name_it].filter(Boolean).join(' ');
+  const allTags=ingTags+' '+(p.categories_tags||[]).join(' ')+' '+(p.labels_tags||[]).join(' ');
+  if(prefs.sintetica){
+    if(LAB_TXT.test(allTxt)||LAB_TAG.test(allTags))alerts.push({lv:'bad',ic:'🧫',t:'Contiene carne coltivata (sintetica)',s:'Prodotta da cellule animali coltivate. In Italia è vietata dalla legge 172/2023.'});
+    if(PF_TXT.test(allTxt))alerts.push({lv:'mid',ic:'🧬',t:'Proteine da fermentazione di precisione',s:'Proteine animali (es. del latte) prodotte da microrganismi, senza animali.'});
   }
   // allergeni
   for(const k of prefs.allergeni){
@@ -303,6 +315,8 @@ const pname=p=>p.product_name_it||p.product_name||p.generic_name_it||'Prodotto s
 function highlight(txt,a){
   let h=esc(txt);
   h=h.replace(new RegExp(INSECT_TXT.source,'gi'),m=>`<mark>${m}</mark>`);
+  h=h.replace(new RegExp(LAB_TXT.source,'gi'),m=>`<mark>${m}</mark>`);
+  h=h.replace(new RegExp(PF_TXT.source,'gi'),m=>`<mark class="mid">${m}</mark>`);
   for(const ad of a.adds){if(ad.livello==='alto'||ad.livello==='moderato'){
     const re=new RegExp('\\b'+ad.codice.replace(/^E/,'E ?')+'\\b','gi');
     h=h.replace(re,m=>`<mark class="${ad.livello==='alto'?'':'mid'}">${m}</mark>`);}}
