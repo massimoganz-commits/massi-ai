@@ -288,6 +288,18 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 .chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
 .chat input{flex:1;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Red Hat Text"}
 .chat form button{min-width:64px;border-radius:12px;border:0;background:var(--teal);color:#0b1433;font-weight:800}
+.chat .lvb{width:auto!important;border-radius:999px!important;padding:0 12px;font:700 13px "Red Hat Text"!important;background:var(--teal)!important;color:#0b1433!important;height:34px!important;display:flex;align-items:center;gap:6px}
+.chat .lv{position:absolute;inset:66px 0 0;background:var(--bg2);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;z-index:2}
+.chat.live .lv{display:flex}
+.lv .orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6f86ff,#3b4fd8 55%,#1b2675);box-shadow:0 0 0 0 rgba(79,193,198,.5);transition:transform .2s}
+.lv.ls .orb{animation:orb 1.3s infinite;background:radial-gradient(circle at 35% 30%,#8ff0f2,#4fc1c6 55%,#1f6e73)}
+.lv.sp .orb{animation:orb .6s infinite}
+@keyframes orb{50%{transform:scale(1.07);box-shadow:0 0 0 16px rgba(79,193,198,0)}}
+.lv p{margin:0;color:var(--ink);font:600 16px "Red Hat Text";min-height:2.6em;max-width:300px}
+.lv small{color:var(--teal);font:600 14px "Red Hat Text"}
+.lv .row2{display:flex;gap:10px}
+.lv .row2 button{border:0;border-radius:999px;padding:12px 20px;font:700 15px "Red Hat Text";background:var(--card);color:var(--ink)}
+.lv .row2 .end{background:#e0626a;color:#fff}
 .chat form .mic{min-width:46px;width:46px;background:var(--card);color:var(--ink);border:2px solid var(--line);display:grid;place-items:center}
 .chat form .mic svg{width:22px;height:22px}
 .chat form .mic.rec{background:var(--red);border-color:var(--red);animation:pu 1.2s infinite}
@@ -295,7 +307,8 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 </style>
 <button class="fab" type="button" data-bot aria-label="Apri la chat con l'assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chiedi a Massi AI</button>
 <div class="chat" id="chat" role="dialog" aria-label="Chat con l'assistente Massi AI">
-<header><svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="19" fill="#3b4fd8" stroke="#4fc1c6" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Red Hat Display" font-weight="800" font-size="13" fill="#fff">AI</text></svg><b>Assistente Massi AI<small>Risponde in automatico con Gemini</small></b><button type="button" id="chatX" aria-label="Chiudi la chat">×</button></header>
+<header><svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="19" fill="#3b4fd8" stroke="#4fc1c6" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Red Hat Display" font-weight="800" font-size="13" fill="#fff">AI</text></svg><b>Assistente Massi AI<small>Risponde in automatico con Gemini</small></b><button type="button" class="lvb" id="lvB" aria-label="Chiama in Live, parla a voce con l'assistente" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>Live</button><button type="button" id="chatX" aria-label="Chiudi la chat">×</button></header>
+<div class="lv" id="lv"><small id="lvS">Chiamata Live</small><div class="orb"></div><p id="lvT">Parla pure, ti ascolto.</p><div class="row2"><button type="button" id="lvTap">Parla</button><button type="button" class="end" id="lvEnd">Chiudi</button></div></div>
 <div class="msgs" id="msgs" aria-live="polite"></div>
 <div class="qr" id="qr"></div>
 <form id="chatF"><button type="button" class="mic" id="mic" aria-label="Parla con l'assistente" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="chatI" autocomplete="off" placeholder="Scrivi una domanda…" aria-label="Scrivi una domanda"><button>Invia</button></form>
@@ -395,10 +408,11 @@ const add=(txt,who,link)=>{const d=document.createElement('div');d.className='m 
 if(link){const a=document.createElement('a');a.href=link[0];a.target='_blank';a.rel='noopener';a.textContent=link[1]+' →';d.append('\n',a)}
 msgs.append(d);msgs.scrollTop=msgs.scrollHeight};
 let voice=false;
-const say=t=>{if(!voice||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\/(\w)/g,'slash $1'));u.lang='it-IT';const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('it'));if(v)u.voice=v;speechSynthesis.speak(u)};
+let liveOn=false;
+const say=(t,done)=>{if((!voice&&!liveOn)||!('speechSynthesis' in window)){done&&done();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*#_`]/g,'').replace(/\/(\w)/g,'slash $1'));u.lang='it-IT';const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('it'));if(v)u.voice=v;u.onstart=()=>{if(liveOn){lvSet('sp','Sta rispondendo…');document.getElementById('lvT').textContent=t.length>160?t.slice(0,157)+'…':t}};u.onend=u.onerror=()=>{done&&done()};speechSynthesis.speak(u)};
 const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
 const hist=[];
-const local=r=>{add(r.a,'b',r.link);say(r.a);
+const local=r=>{add(r.a,'b',r.link);say(r.a,liveNext);
 if(r.go!=null){const g=document.querySelectorAll('details.g')[r.go];if(g){g.open=true;setTimeout(()=>g.scrollIntoView({behavior:'smooth'}),300)}}
 if(r.to)setTimeout(()=>document.querySelector(r.to).scrollIntoView({behavior:'smooth'}),300);return r.a};
 const ask=async(t,byVoice)=>{t=t.trim();if(!t)return;voice=!!byVoice;add(t,'u');hist.push({role:'user',text:t});
@@ -408,7 +422,7 @@ try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
 const res=await fetch(API,{method:'POST',body:JSON.stringify({messages:hist.slice(-10)}),signal:ctl.signal});clearTimeout(tm);
 const j=await res.json();if(j&&j.text)reply=j.text}catch(_){}
 wait.remove();
-if(reply){add(reply,'b');say(reply)}else{reply=local(answer(t))}
+if(reply){add(reply,'b');say(reply,liveNext)}else{reply=local(answer(t))}
 hist.push({role:'model',text:reply})};
 qr.innerHTML=QR.map(x=>`<button type="button">${esc(x)}</button>`).join('');
 qr.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
@@ -429,6 +443,23 @@ rec.onresult=e=>{const t=e.results[0][0].transcript;ask(t,true)};
 rec.onerror=e=>{if(e.error==='not-allowed')add('Per parlare devi permettere al browser di usare il microfono.','b')};
 rec.onend=()=>{rec=null;mic.classList.remove('rec');ci.placeholder='Scrivi una domanda…'};
 try{rec.start()}catch(_){rec=null;mic.classList.remove('rec')}});}
+/* chiamata Live */
+const lv=document.getElementById('lv');
+function lvSet(c,txt){lv.className='lv'+(c?' '+c:'');document.getElementById('lvS').textContent=txt}
+let lvRec=null;
+function liveListen(){if(!liveOn||lvRec||!SR)return;if('speechSynthesis' in window)speechSynthesis.cancel();
+lvRec=new SR();lvRec.lang='it-IT';lvRec.interimResults=true;let fin='';lvSet('ls','Ti ascolto…');
+lvRec.onresult=e=>{let it='';for(const r of e.results){if(r.isFinal)fin=r[0].transcript;else it+=r[0].transcript}document.getElementById('lvT').textContent=fin||it};
+lvRec.onerror=e=>{if(e.error==='not-allowed'){document.getElementById('lvT').textContent='Per la chiamata devi permettere l\'uso del microfono.';liveOn=false}};
+lvRec.onend=()=>{lvRec=null;if(!liveOn)return;if(fin.trim()){lvSet('','Sto pensando…');ask(fin,true)}else lvSet('','Tocca "Parla" quando vuoi')};
+try{lvRec.start()}catch(_){lvRec=null}}
+function liveNext(){if(liveOn)setTimeout(liveListen,250)}
+function liveStart(){liveOn=true;chat.classList.add('live');document.getElementById('lvT').textContent='Ciao! Sono l\'assistente di Massi AI. Dimmi pure.';lvSet('sp','Chiamata Live');voice=true;say('Ciao! Sono l\'assistente di Massi AI. Dimmi pure.',liveNext)}
+function liveEnd(){liveOn=false;if(lvRec)lvRec.abort();lvRec=null;if('speechSynthesis' in window)speechSynthesis.cancel();chat.classList.remove('live');voice=false}
+if(SR){const b=document.getElementById('lvB');b.hidden=false;b.addEventListener('click',()=>liveOn?liveEnd():liveStart())}
+document.getElementById('lvEnd').addEventListener('click',liveEnd);
+document.getElementById('lvTap').addEventListener('click',()=>{if(lvRec)lvRec.stop();else liveListen()});
+document.getElementById('chatX').addEventListener('click',liveEnd);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
