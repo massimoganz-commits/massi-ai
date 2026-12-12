@@ -226,6 +226,24 @@ a{color:var(--brand2)}
 <script src="additivi.js"></script>
 <script>
 const OFF='https://world.openfoodfacts.org';
+const SOURCES=[{k:'food',host:OFF},{k:'pet',host:'https://world.openpetfoodfacts.org'},{k:'beauty',host:'https://world.openbeautyfacts.org'},{k:'products',host:'https://world.openproductsfacts.org'}];
+const GS1=[[0,19,'Stati Uniti e Canada'],[20,29,'codice interno del negozio'],[30,39,'Stati Uniti'],[60,139,'Stati Uniti e Canada'],[200,299,'codice interno del negozio'],[300,379,'Francia e Monaco'],[380,380,'Bulgaria'],[383,383,'Slovenia'],[385,385,'Croazia'],[387,387,'Bosnia ed Erzegovina'],[400,440,'Germania'],[450,459,'Giappone'],[460,469,'Russia'],[471,471,'Taiwan'],[474,474,'Estonia'],[475,475,'Lettonia'],[477,477,'Lituania'],[479,479,'Sri Lanka'],[480,480,'Filippine'],[489,489,'Hong Kong'],[490,499,'Giappone'],[500,509,'Regno Unito'],[520,521,'Grecia'],[529,529,'Cipro'],[531,531,'Macedonia del Nord'],[535,535,'Malta'],[539,539,'Irlanda'],[540,549,'Belgio e Lussemburgo'],[560,560,'Portogallo'],[569,569,'Islanda'],[570,579,'Danimarca'],[590,590,'Polonia'],[594,594,'Romania'],[599,599,'Ungheria'],[600,601,'Sudafrica'],[611,611,'Marocco'],[613,613,'Algeria'],[619,619,'Tunisia'],[622,622,'Egitto'],[626,626,'Iran'],[628,628,'Arabia Saudita'],[629,629,'Emirati Arabi'],[640,649,'Finlandia'],[690,699,'Cina'],[700,709,'Norvegia'],[729,729,'Israele'],[730,739,'Svezia'],[750,750,'Messico'],[754,755,'Canada'],[760,769,'Svizzera e Liechtenstein'],[770,771,'Colombia'],[778,779,'Argentina'],[780,780,'Cile'],[789,790,'Brasile'],[800,839,'Italia, San Marino e Vaticano'],[840,849,'Spagna e Andorra'],[858,858,'Slovacchia'],[859,859,'Repubblica Ceca'],[860,860,'Serbia'],[868,869,'Turchia'],[870,879,'Paesi Bassi'],[880,880,'Corea del Sud'],[885,885,'Thailandia'],[888,888,'Singapore'],[890,890,'India'],[893,893,'Vietnam'],[899,899,'Indonesia'],[900,919,'Austria'],[930,939,'Australia'],[940,949,'Nuova Zelanda'],[955,955,'Malesia'],[977,977,'rivista o giornale (ISSN)'],[978,979,'libro (ISBN)']];
+function gs1(code){const c=code.length===12?'0'+code:code;if(c.length!==13)return null;const n=+c.slice(0,3);const g=GS1.find(([a,b])=>n>=a&&n<=b);return g?g[2]:null}
+async function bookLookup(code){
+  try{const r=await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${code}&format=json&jscmd=data`);const j=await r.json();const b=j['ISBN:'+code];if(!b)return null;
+    return {code,_src:'book',product_name:b.title+(b.subtitle?': '+b.subtitle:''),brands:(b.authors||[]).map(x=>x.name).join(', '),quantity:b.number_of_pages?b.number_of_pages+' pagine':'',image_front_url:(b.cover&&(b.cover.medium||b.cover.large))||'',
+      book:{editore:(b.publishers||[]).map(x=>x.name).join(', '),data:b.publish_date||'',temi:(b.subjects||[]).slice(0,8).map(x=>x.name)}}}catch(e){return null}
+}
+const SRC_LAB={book:'Libro',food:'Alimento',pet:'Cibo per animali',beauty:'Cosmetico e igiene',products:'Prodotto non alimentare',custom:'Salvato da te'};
+const INCI=[
+ [/butylphenyl\s+methylpropional|\blilial\b/i,'bad','Lilial (butylphenyl methylpropional)','Vietato nei cosmetici nell\'UE dal 2022: tossico per la riproduzione.'],
+ [/methylisothiazolinone|methylchloroisothiazolinone/i,'mid','Isotiazolinoni','Conservanti molto allergizzanti: nell\'UE vietati nei prodotti che restano sulla pelle.'],
+ [/dmdm\s+hydantoin|quaternium-15|imidazolidinyl\s+urea|diazolidinyl\s+urea|bronopol|2-bromo-2-nitropropane|sodium\s+hydroxymethylglycinate|\bformaldehyde\b/i,'mid','Rilasciano formaldeide','Possono irritare la pelle e dare allergie.'],
+ [/(iso)?propylparaben|(iso)?butylparaben|phenylparaben|benzylparaben|pentylparaben/i,'mid','Parabeni','Propil- e butilparabene sono ammessi con limiti; altri parabeni sono vietati nell\'UE dal 2014.'],
+ [/triclosan/i,'mid','Triclosan','Antibatterico ammesso nell\'UE solo con limiti stretti.'],
+ [/butylated\s+hydroxyanisole|\bbha\b/i,'mid','BHA','Classificato "possibile cancerogeno" (gruppo 2B) dalla IARC.'],
+ [/cyclotetrasiloxane|cyclopentasiloxane|\bd4\b|\bd5\b/i,'mid','Siliconi D4/D5','Limitati nell\'UE nei prodotti a risciacquo perché si accumulano nell\'ambiente.']
+];
 const FIELDS='code,product_name,product_name_it,generic_name_it,brands,image_front_url,image_front_small_url,image_url,quantity,nutriscore_grade,nutrition_grades,nova_group,additives_tags,allergens_tags,traces_tags,ingredients_text_it,ingredients_text,ingredients_tags,ingredients_analysis_tags,labels_tags,nutrient_levels,nutriments,categories_tags';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -316,6 +334,13 @@ function analyze(p){
   if(prefs.ultra&&+p.nova_group===4)alerts.push({lv:'mid',ic:'🏭',t:'Cibo ultra-processato (NOVA 4)',s:''});
   if(prefs.zucchero&&nl.sugars==='high')alerts.push({lv:'mid',ic:'🍬',t:'Molto zucchero',s:''});
   if(prefs.sale&&nl.salt==='high')alerts.push({lv:'mid',ic:'🧂',t:'Molto sale',s:''});
+  // cosmetici e igiene: ingredienti INCI
+  const src=p._src||'food';
+  if(src==='beauty'){
+    const t=ingTxt+' '+ingTags.replace(/-/g,' ');
+    if(prefs.insetti&&/ci\s*75470|\bcarmine\b/i.test(t))alerts.push({lv:'mid',ic:'🐞',t:'Colorante ricavato da insetti',s:'CI 75470 (carminio), dalla cocciniglia.'});
+    if(prefs.rischio)for(const [re,lv,n,why] of INCI)if(re.test(t))alerts.push({lv,ic:lv==='bad'?'⛔':'🟠',t:n,s:why});
+  }
   // punteggio
   const g=nutriGrade(p);
   let nutri=null;
@@ -326,7 +351,7 @@ function analyze(p){
   let score=nutri==null?Math.round(addScore*0.75+(bio?25:0)):Math.round(nutri*0.6+addScore*0.3+(bio?10:0));
   if(alti.length)score=Math.min(score,49);
   score=Math.max(0,Math.min(100,score));
-  return {adds,alerts,score,parziale:nutri==null,bio,insetti,palma,g,ingTxt};
+  return {adds,alerts,score,parziale:nutri==null,bio,insetti,palma,g,ingTxt,src,food:src==='food'||src==='pet'};
 }
 const scoreColor=s=>s>=75?'#1f9d55':s>=50?'#7cb342':s>=25?'#e8a317':'#d64541';
 const scoreLabel=s=>s>=75?'Eccellente':s>=50?'Buono':s>=25?'Mediocre':'Scarso';
@@ -340,24 +365,33 @@ async function lookup(code){
   show('res');
   $('#v-res').innerHTML='<div class="spin"></div><p class="muted" style="text-align:center">Cerco il prodotto '+esc(code)+'…</p>';
   let p=null;
-  try{
-    const r=await fetch(`${OFF}/api/v2/product/${code}.json?fields=${FIELDS}&lc=it`);
-    const j=await r.json();
-    if(j.status===1&&j.product)p=Object.assign({code},j.product);
+  if(/^97[89]\d{10}$/.test(code))p=await bookLookup(code);
+  if(!p)try{
+    for(const src of SOURCES){
+      let j=null;
+      try{const r=await fetch(`${src.host}/api/v2/product/${code}.json?fields=${FIELDS}&lc=it`);j=await r.json()}
+      catch(err){if(src.k==='food')throw err;continue}
+      if(j&&j.status===1&&j.product){p=Object.assign({code},j.product,{_src:src.k});break}
+    }
+    if(!p){const mine=store.get('ec_custom',{})[code];if(mine)p={code,product_name:mine,_src:'custom'}}
   }catch(e){
     const h=store.get('ec_hist',[]).find(x=>x.code===code);
     if(h){renderResult(h.p,true);return}
     $('#v-res').innerHTML=`<div class="card"><b>Nessuna connessione.</b><p class="muted">Controlla internet e riprova.</p><button class="btn pri" onclick="lookup('${code}')">Riprova</button></div>`;return;
   }
   if(!p){
-    $('#v-res').innerHTML=`<div class="card"><b>Prodotto non trovato</b><p class="muted">Il codice ${esc(code)} non è ancora nella banca dati Open Food Facts. Puoi aggiungerlo tu con l'app gratuita Open Food Facts: poi lo troverai anche qui.</p><div class="row"><button class="btn pri" onclick="startScan()">Scansiona un altro</button><a class="btn" href="https://it.openfoodfacts.org/prodotto/${esc(code)}" target="_blank" rel="noopener">Apri su Open Food Facts</a></div></div>`;
+    $('#v-res').innerHTML=`<div class="card"><b>Prodotto non trovato</b><p class="muted">Il codice ${esc(code)} non è in nessuna delle banche dati pubbliche (alimenti, cosmetici e igiene, cibo per animali, altri prodotti).</p>
+      <b>Dagli un nome</b><div class="muted">Così lo salvi, ci segni i prezzi e puoi chiedere all'assistente.</div>
+      <form class="addp" id="nameF"><input id="nameI" placeholder="Es. Filtri per sigarette 6 mm" required><button class="btn pri">Salva</button></form>
+      <div class="row" style="margin-top:12px"><button class="btn" onclick="startScan()">Scansiona un altro</button><a class="btn" href="https://it.openfoodfacts.org/prodotto/${esc(code)}" target="_blank" rel="noopener">Aggiungilo su Open Food Facts</a></div></div>`;
+    $('#nameF').onsubmit=e=>{e.preventDefault();const n=$('#nameI').value.trim();if(!n)return;const c=store.get('ec_custom',{});c[code]=n;store.set('ec_custom',c);renderResult({code,product_name:n,_src:'custom'})};
     return;
   }
   renderResult(p);
 }
 function saveHist(p,a){
   let h=store.get('ec_hist',[]).filter(x=>x.code!==p.code);
-  const keep={};FIELDS.split(',').forEach(f=>{if(p[f]!==undefined)keep[f]=p[f]});
+  const keep={};FIELDS.split(',').concat(['_src','book']).forEach(f=>{if(p[f]!==undefined)keep[f]=p[f]});
   h.unshift({code:p.code,name:pname(p),brand:p.brands||'',img:p.image_front_small_url||p.image_front_url||'',score:a.score,alarm:a.alerts.some(x=>x.lv==='bad'),ts:Date.now(),p:keep});
   store.set('ec_hist',h.slice(0,60));
 }
@@ -386,32 +420,35 @@ function renderResult(p,offline){
   let html=`<div class="card">
     <div class="ptop">${img?`<img src="${esc(img)}" alt="">`:'<div class="ph"></div>'}
       <div><p class="pname">${esc(pname(p))}</p><div class="muted">${esc(p.brands||'')}${p.quantity?' · '+esc(p.quantity):''}</div><div class="muted">Codice ${esc(p.code)}</div></div></div>
-    <div class="score"><div class="dial" style="background:${scoreColor(a.score)}">${a.score}</div>
-      <div><b style="font-size:1.1rem">${scoreLabel(a.score)}</b><div class="muted">Punteggio su 100${a.parziale?' (parziale: mancano i dati nutrizionali)':''}</div></div></div>
+    ${a.food?`<div class="score"><div class="dial" style="background:${scoreColor(a.score)}">${a.score}</div>
+      <div><b style="font-size:1.1rem">${scoreLabel(a.score)}</b><div class="muted">Punteggio su 100${a.parziale?' (parziale: mancano i dati nutrizionali)':''}</div></div></div>`:''}
+    <div style="margin-top:10px"><span class="tag">${SRC_LAB[a.src]||'Prodotto'}</span>${gs1(p.code)?` <span class="muted" style="font-size:.85rem">Codice registrato in: ${esc(gs1(p.code))}</span>`:''}</div>
+    ${gs1(p.code)&&!/codice interno|libro|rivista/.test(gs1(p.code))?'<div class="muted" style="font-size:.8rem;margin-top:4px">Il prefisso del codice indica dove l\'azienda ha registrato il codice, non sempre dove il prodotto è fatto: l\'origine vera è scritta in etichetta.</div>':''}
+    ${p.book?`<div style="margin-top:10px">${p.book.editore?'<b>Editore:</b> '+esc(p.book.editore)+'<br>':''}${p.book.data?'<b>Pubblicato:</b> '+esc(p.book.data)+'<br>':''}${p.book.temi.length?p.book.temi.map(x=>`<span class="tag">${esc(x)}</span>`).join(''):''}</div>`:''}
   </div>`;
   if(offline)html+=`<div class="alert mid"><span class="ic">📴</span><div>Dati salvati sul telefono<small>Sei offline: mostro l'ultima versione scaricata.</small></div></div>`;
   html+=a.alerts.map(x=>`<div class="alert ${x.lv}"><span class="ic">${x.ic}</span><div>${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:''}</div></div>`).join('');
-  if(!a.alerts.length)html+=`<div class="alert ok"><span class="ic">✅</span><div>Nessun allarme<small>Niente insetti, conservanti o additivi a rischio tra quelli che controlli.</small></div></div>`;
+  if(!a.alerts.length&&(a.food||(a.src==='beauty'&&a.ingTxt)))html+=`<div class="alert ok"><span class="ic">✅</span><div>Nessun allarme<small>Niente insetti, conservanti o additivi a rischio tra quelli che controlli.</small></div></div>`;
   // Nutrizione
   const g=a.g;
-  html+=`<div class="card"><h2 style="margin-top:0">Valori nutrizionali (100 g)</h2>
+  if(a.food)html+=`<div class="card"><h2 style="margin-top:0">Valori nutrizionali (100 g)</h2>
     <div style="margin:6px 0 8px">${g?`<span class="grade" style="background:${gradeColor[g]}">${g.toUpperCase()}</span> Nutri-Score`:'<span class="muted">Nutri-Score non disponibile</span>'}${p.nova_group?` · NOVA ${esc(p.nova_group)}`:''}${a.bio?' · <span class="tag">Biologico</span>':''}</div>
     <table class="nutr">${nm['energy-kcal_100g']!=null?`<tr><td>Energia</td><td>${fmt(nm['energy-kcal_100g'])} kcal</td></tr>`:''}
     ${nutrRow('Grassi','fat','fat')}${nutrRow('di cui saturi','saturated-fat','saturated-fat')}${nutrRow('Zuccheri','sugars','sugars')}${nutrRow('Sale','salt','salt')}
     ${nm['proteins_100g']!=null?`<tr><td>Proteine</td><td>${fmt(nm['proteins_100g'])} g</td></tr>`:''}${nm['fiber_100g']!=null?`<tr><td>Fibre</td><td>${fmt(nm['fiber_100g'])} g</td></tr>`:''}</table></div>`;
   // Additivi
-  html+=`<div class="card"><h2 style="margin-top:0">Additivi (${a.adds.length})</h2>`;
+  if(a.food||a.adds.length){html+=`<div class="card"><h2 style="margin-top:0">Additivi (${a.adds.length})</h2>`;
   if(!a.adds.length)html+='<div class="muted">Nessun additivo indicato.</div>';
   else html+='<ul class="list">'+a.adds.sort((x,y)=>({alto:0,moderato:1,basso:2,nd:3}[x.livello]-{alto:0,moderato:1,basso:2,nd:3}[y.livello])).map(ad=>`<li><span class="dot ${ad.livello}"></span><div><b>${ad.codice}</b> ${esc(ad.nome||'')}<div class="muted">${esc(ad.categoria)}${ad.livello!=='nd'?' · rischio '+ad.livello:' · non presente nella nostra lista'}</div>${ad.nota?`<div style="font-size:.9rem;margin-top:3px">${esc(ad.nota)}</div>`:''}</div></li>`).join('')+'</ul>';
-  html+='</div>';
+  html+='</div>';}
   // Ingredienti
-  html+=`<div class="card"><h2 style="margin-top:0">Ingredienti</h2><div class="ing">${a.ingTxt?highlight(a.ingTxt,a):'<span class="muted">Ingredienti non disponibili: controlla l\'etichetta.</span>'}</div>`;
+  if(a.food||a.ingTxt||a.src==='beauty'){html+=`<div class="card"><h2 style="margin-top:0">Ingredienti</h2><div class="ing">${a.ingTxt?highlight(a.ingTxt,a):'<span class="muted">Ingredienti non disponibili: controlla l\'etichetta.</span>'}</div>`;
   const al=(p.allergens_tags||[]).map(t=>ALLERGENI[t]).filter(Boolean);
   if(al.length)html+=`<div style="margin-top:10px"><b>Allergeni:</b> ${al.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`;
   const ve=(p.ingredients_analysis_tags||[]);
   const vtag=[ve.includes('en:vegan')?'Vegano':'',ve.includes('en:vegetarian')&&!ve.includes('en:vegan')?'Vegetariano':'',ve.includes('en:non-vegetarian')?'Non vegetariano':''].filter(Boolean);
   if(vtag.length)html+=`<div style="margin-top:6px">${vtag.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`;
-  html+='</div>';
+  html+='</div>';}
   // Prezzi
   if(!offline)html+=`<div class="card" id="priceBox"><h2 style="margin-top:0">Prezzi</h2>
     <div id="priceRes"></div>
@@ -611,6 +648,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 /* ---------- Assistente, comandi vocali e chiamata live ---------- */
 const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
 const SYS="Sei l'assistente dell'app Etichetta Chiara, che legge il codice a barre dei prodotti alimentari. Rispondi sempre in italiano, in modo semplice, cordiale e breve (massimo 5-7 righe). "+
+"Sai spiegare qualsiasi prodotto (alimenti, cosmetici, detersivi, elettronica, libri, farmaci da banco, materiali): di cosa è fatto, sostanze chimiche, sicurezza, studi scientifici, impatto ambientale e provenienza. Se conosci il prodotto solo dal nome, dillo e resta generale. "+
 "Parli di alimentazione, ingredienti, additivi (codici E), allergeni, insetti negli alimenti, carne coltivata, etichette, conservazione, spesa e risparmio, ma puoi rispondere anche ad altre domande. "+
 "Usa solo informazioni affidabili (EFSA, Ministero della Salute, IARC, regole UE). Se non sei sicuro o è un fatto recente, dillo invece di inventare. "+
 "Non fare diagnosi e non dare dosi di farmaci: per problemi di salute consiglia il medico o il farmacista. Non inventare prezzi o volantini: i prezzi veri sono nella sezione Prezzi dell'app.";
@@ -619,12 +657,12 @@ const msgsEl=$('#msgs');
 function addMsg(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;msgsEl.append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d}
 function prodCtx(){
   if(!curP)return '';const {p,a}=curP;const nm=p.nutriments||{};
-  return `\n\nPRODOTTO APPENA SCANSIONATO (dati Open Food Facts, usali per rispondere):\nNome: ${pname(p)}; marca: ${p.brands||'-'}; codice ${p.code}\nPunteggio app: ${a.score}/100 (${scoreLabel(a.score)}); Nutri-Score: ${a.g?a.g.toUpperCase():'n.d.'}; NOVA: ${p.nova_group||'n.d.'}\n`+
+  return `\n\nPRODOTTO APPENA SCANSIONATO (usa questi dati per rispondere):\nTipo: ${SRC_LAB[a.src]||'prodotto'}${a.src==='custom'?' (nome scritto dall\'utente, nessun dato dalla banca dati)':''}; codice registrato in: ${gs1(p.code)||'n.d.'}\nNome: ${pname(p)}; marca/autore: ${p.brands||'-'}; codice ${p.code}${p.book?'; editore '+p.book.editore+', '+p.book.data+', temi: '+p.book.temi.join(', '):''}\nPunteggio app: ${a.score}/100 (${scoreLabel(a.score)}); Nutri-Score: ${a.g?a.g.toUpperCase():'n.d.'}; NOVA: ${p.nova_group||'n.d.'}\n`+
   `Allarmi: ${a.alerts.map(x=>x.t+(x.s?' ('+x.s+')':'')).join('; ')||'nessuno'}\nAdditivi: ${a.adds.map(x=>x.codice+' '+(x.nome||'')+' [rischio '+x.livello+']').join(', ')||'nessuno'}\n`+
   `Per 100 g: kcal ${nm['energy-kcal_100g']??'-'}, grassi ${nm.fat_100g??'-'}, saturi ${nm['saturated-fat_100g']??'-'}, zuccheri ${nm.sugars_100g??'-'}, sale ${nm.salt_100g??'-'}, proteine ${nm.proteins_100g??'-'}\nIngredienti: ${(a.ingTxt||'n.d.').slice(0,900)}`;
 }
 function setChips(){
-  const q=curP?['Questo prodotto fa male?','Cosa sono questi additivi?','Va bene per i bambini?','Quanto posso mangiarne?','Trova i prezzi']:['Cos\'è la farina di insetti?','Quali additivi evitare?','Come leggo il Nutri-Score?','Cos\'è la carne coltivata?','Scansiona un prodotto'];
+  const q=curP&&!curP.a.food?['Cos\'è e di cosa è fatto?','È sicuro? Ci sono sostanze pericolose?','Da dove viene?','Cosa dicono gli studi?','Trova i prezzi']:curP?['Questo prodotto fa male?','Cosa sono questi additivi?','Va bene per i bambini?','Quanto posso mangiarne?','Trova i prezzi']:['Cos\'è la farina di insetti?','Quali additivi evitare?','Come leggo il Nutri-Score?','Cos\'è la carne coltivata?','Scansiona un prodotto'];
   $('#chips').innerHTML=q.map(x=>`<button type="button">${esc(x)}</button>`).join('');
   $('#ctx').textContent=curP?'Sto parlando di: '+pname(curP.p):'Chiedimi di cibo, ingredienti, additivi, etichette e spesa.';
 }
