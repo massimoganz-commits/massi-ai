@@ -217,12 +217,25 @@ details[open] .chev{transform:rotate(180deg)}
 .ctc{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
 .ctc h3{font-size:20px}.ctc p{margin:0;color:var(--mute)}
 .ctc .btn{align-self:flex-start;margin-top:auto}
+.cf{grid-column:1/-1;display:grid;gap:12px}
+.cf label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.cf input,.cf textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);font:16px "Red Hat Text"}
+.cf textarea{min-height:130px;resize:vertical}
+.cf .hp{position:absolute;left:-9999px}
+.cf .st{margin:0;font-weight:700}
+.cf .st.ok{color:var(--teal)}.cf .st.ko{color:#ff8a75}
 </style>
 <section class="band" id="contatti"><div class="wrap">
 <h2>Scrivi a Massi</h2>
-<p class="lead">Hai una domanda? L'assistente automatico risponde subito, a qualsiasi ora. Per tutto il resto scrivi a Massi.</p>
+<p class="lead">Hai una domanda? L'assistente automatico risponde subito, a qualsiasi ora. Per tutto il resto scrivi a Massi con il modulo qui sotto.</p>
 <div class="ct">
 <div class="ctc"><h3>Assistente automatico</h3><p>Risponde in automatico su installazione, telefono, errori, prompt e video.</p><button class="btn p" type="button" data-bot>Apri la chat</button></div>
+<form class="ctc cf" id="cf"><h3>Manda un messaggio a Massi</h3><p>Arriva direttamente a Massi, che ti risponde all'email che lasci qui.</p>
+<label>Il tuo nome<input name="nome" required maxlength="80" autocomplete="name"></label>
+<label>La tua email<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+<label>Messaggio<textarea name="messaggio" required maxlength="3000"></textarea></label>
+<input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn p" type="submit">Invia messaggio</button><p class="st" id="cfS" aria-live="polite"></p></form>
 <div class="ctc"><h3>Commenta sul canale</h3><p>Lascia un commento sotto un video: Massi legge e risponde, e la tua domanda può diventare un nuovo video.</p><a class="btn s" href="https://www.youtube.com/@MassiAI-l2w/videos">Vai ai video</a></div>
 </div>
 </div></section>
@@ -364,14 +377,14 @@ const KB=[
 {k:['app','applicazion','apk','sito','pagina web'],a:'Per creare un\'app usa il prompt "Crea un\'app e provala": chiede a Claude Code di fare prima un piano, poi scrivere il codice e provarlo da solo. Ti porto ai prompt.',to:'#prompt'},
 {k:['video','youtube','canale','iscriv','short','tutorial'],a:'Ogni settimana esce un tutorial lungo e due Short sul canale Massi AI.',link:[YT+'?sub_confirmation=1','Iscriviti al canale']},
 {k:['ottavio','peppino','pensieri','altri canali','scienza'],a:'Massi ha anche altri canali: Ottavio e Peppino (scienza a cartoni), Pensieri di Massi, AI Smontata e Fuori Servizio. Li trovi in fondo alla pagina.',to:'#canali'},
-{k:['contatt','scrivere a massi','parlare con massi','email','mail','messaggio','collabora','lavoro con','persona','umano'],a:'Per parlare direttamente con Massi lascia un commento sotto uno dei suoi video: li legge e risponde.',link:[YT+'/videos','Vai ai video']},
+{k:['contatt','scrivere a massi','parlare con massi','email','mail','messaggio','collabora','lavoro con','persona','umano'],a:'Puoi scrivere direttamente a Massi con il modulo "Manda un messaggio": ti risponde via email. Ti ci porto.',to:'#cf'},
 {k:['grazie','gentile','perfetto','ottimo'],a:'Di niente! Se ti è stato utile, iscriviti al canale: ogni settimana ci sono guide nuove.'},
 {k:['installare questa app','scaricare il sito','app del sito','schermata home'],a:'Puoi mettere Massi AI sulla schermata Home: in Chrome apri il menu ⋮ e tocca "Installa app" o "Aggiungi a schermata Home".'}];
 const QR=['Come lo installo?','Sul telefono?','È gratis?','Ho un errore','Scrivere a Massi'];
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const answer=t=>{const n=norm(t);let best=null,sc=0;
 for(const it of KB){let x=0;for(const k of it.k)if(n.includes(norm(k)))x+=k.length;if(x>sc){sc=x;best=it}}
-return best||{a:'Non sono sicuro di aver capito. Prova a chiedere in un altro modo, per esempio "come installo Claude Code" o "ho un errore". Se vuoi una risposta da Massi in persona, lasciagli un commento su YouTube.',link:[YT+'/videos','Vai ai video']}};
+return best||{a:'Non sono sicuro di aver capito. Prova a chiedere in un altro modo, per esempio "come installo Claude Code" o "ho un errore". Se vuoi una risposta da Massi in persona, scrivigli con il modulo dei contatti.',to:'#cf'}};
 const chat=document.getElementById('chat'),msgs=document.getElementById('msgs'),qr=document.getElementById('qr'),ci=document.getElementById('chatI'),fab=document.querySelector('.fab');
 const add=(txt,who,link)=>{const d=document.createElement('div');d.className='m '+who;d.textContent=txt;
 if(link){const a=document.createElement('a');a.href=link[0];a.target='_blank';a.rel='noopener';a.textContent=link[1]+' →';d.append('\n',a)}
@@ -386,6 +399,15 @@ const open=()=>{chat.classList.add('on');fab.style.display='none';if(!msgs.child
 document.querySelectorAll('[data-bot]').forEach(b=>b.addEventListener('click',open));
 document.getElementById('chatX').addEventListener('click',()=>{chat.classList.remove('on');fab.style.display=''});
 document.getElementById('chatF').addEventListener('submit',e=>{e.preventDefault();ask(ci.value);ci.value=''});
+const cf=document.getElementById('cf'),cfS=document.getElementById('cfS');
+cf.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(cf));if(d._honey)return;
+const bt=cf.querySelector('button');bt.disabled=true;cfS.className='st';cfS.textContent='Invio in corso…';
+const to=['massimo.ganz','gmail.com'].join('@');
+try{const res=await fetch('https://formsubmit.co/ajax/'+to,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Nuovo messaggio dal sito Massi AI',_template:'table',_captcha:'false',_replyto:d.email,nome:d.nome,email:d.email,messaggio:d.messaggio})});
+const j=await res.json().catch(()=>({}));if(!res.ok||j.success===false||j.success==='false')throw 0;
+cf.reset();cfS.className='st ok';cfS.textContent='Messaggio inviato! Massi ti risponderà via email.'}
+catch(_){cfS.className='st ko';cfS.textContent='Invio non riuscito. Riprova tra poco o lascia un commento su YouTube.'}
+bt.disabled=false});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
