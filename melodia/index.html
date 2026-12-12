@@ -49,7 +49,8 @@ h2{font:800 20px "Bricolage Grotesque",sans-serif;margin:26px 0 6px}
 .song .a{display:flex;gap:4px}.song .a button,.song .a a{background:none;border:0;color:var(--mut);padding:8px;display:grid;place-items:center;border-radius:10px}
 .song .a svg{width:20px;height:20px}
 .song.play{outline:1px solid var(--ac)}
-.lyr .lt{display:block;color:var(--fg,inherit);font-size:16px;margin-bottom:6px}.lyr .cp{display:block;margin-top:10px;background:none;border:1px solid currentColor;color:inherit;border-radius:10px;padding:8px 12px;font:inherit}#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:99}#toast.on{opacity:1}
+.lyr .lt{display:block;color:var(--tx);font-size:16px;margin-bottom:6px}.lyr .cp{display:block;margin-top:10px;background:none;border:1px solid currentColor;color:inherit;border-radius:10px;padding:8px 12px;font:inherit}#dlsh{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.2s;z-index:98}#dlsh.on{opacity:1;pointer-events:auto}#dlsh .box{background:var(--pan);color:var(--tx);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px 26px;display:grid;gap:10px}#dlsh .box b{font-size:16px;margin-bottom:4px}#dlsh button{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:0;border-radius:14px;padding:14px;text-align:left;font-size:15px}#dlsh button:disabled{opacity:.4}#dlsh .ann{text-align:center;background:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:99}#toast.on{opacity:1}
 .lyr{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;margin-top:8px;font-size:14px;color:var(--mut);display:none}
 .empty{color:var(--mut);text-align:center;padding:28px 10px}
 .player{position:fixed;left:0;right:0;bottom:0;background:rgba(18,12,28,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:none}
@@ -146,12 +147,13 @@ async function shareSong(s){const name=(s.title.replace(/[^\p{L}\p{N} _-]/gu,'')
  try{await navigator.clipboard.writeText(text);toast('Testo copiato. Per il file usa Scarica.')}catch(_){toast('Condivisione non disponibile qui')}}
 async function renderLib(){const L=await all();try{$('#stinfo').textContent=db?('Salvate su questo telefono: '+L.length+(L.length===1?' canzone':' canzoni')):'⚠️ Questo browser non salva le canzoni: scaricale subito dopo averle create.'}catch(_){}const el=$('#lib');
  if(!L.length){el.innerHTML='<div class="empty">Qui troverai le tue canzoni.</div>';return}
- el.innerHTML=L.map(s=>{if(!urls[s.id])urls[s.id]=URL.createObjectURL(s.blob);return `<div class="song${cur===s.id?' play':''}" data-id="${s.id}"><button class="cov" style="background:${grad(s.title)}" data-act="play" aria-label="Ascolta ${esc(s.title)}">${cur===s.id&&!au.paused?IC.pause:IC.play}</button><div class="i"><b>${esc(s.title)}</b><small>${esc(s.genre)} · ${esc(s.voice)} · ${new Date(s.t).toLocaleDateString('it-IT')}</small></div><div class="a"><button data-act="lyr" aria-label="Testo">${IC.tx}</button><button data-act="sh" aria-label="Condividi">${IC.sh}</button><a href="${urls[s.id]}" download="${esc(s.title.replace(/[^\p{L}\p{N} _-]/gu,''))||'canzone'}.wav" aria-label="Scarica">${IC.dl}</a><button data-act="rm" aria-label="Elimina">${IC.rm}</button></div></div><div class="lyr" data-id="${s.id}" id="l-${s.id}"${s.id===openLyr?' style="display:block"':''}><b class="lt">${esc(s.title)}</b>
+ el.innerHTML=L.map(s=>{if(!urls[s.id])urls[s.id]=URL.createObjectURL(s.blob);return `<div class="song${cur===s.id?' play':''}" data-id="${s.id}"><button class="cov" style="background:${grad(s.title)}" data-act="play" aria-label="Ascolta ${esc(s.title)}">${cur===s.id&&!au.paused?IC.pause:IC.play}</button><div class="i"><b>${esc(s.title)}</b><small>${esc(s.genre)} · ${esc(s.voice)} · ${new Date(s.t).toLocaleDateString('it-IT')}</small></div><div class="a"><button data-act="lyr" aria-label="Testo">${IC.tx}</button><button data-act="sh" aria-label="Condividi">${IC.sh}</button><button data-act="dl" aria-label="Scarica">${IC.dl}</button><button data-act="rm" aria-label="Elimina">${IC.rm}</button></div></div><div class="lyr" data-id="${s.id}" id="l-${s.id}"${s.id===openLyr?' style="display:block"':''}><b class="lt">${esc(s.title)}</b>
 ${esc(pretty(s.lyrics))}<button class="cp" data-act="cp">Copia il testo</button></div>`}).join('')}
 $('#lib').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id;const L=await all();const s=L.find(x=>x.id===id);
  if(b.dataset.act==='play')playSong(s);
  if(b.dataset.act==='lyr'){const l=$('#l-'+id);const on=l.style.display!=='block';l.style.display=on?'block':'none';openLyr=on?id:null}
  if(b.dataset.act==='sh')shareSong(s);
+ if(b.dataset.act==='dl')dlSheet(s);
  if(b.dataset.act==='cp'){try{await navigator.clipboard.writeText(s.title+'\n\n'+pretty(s.lyrics));toast('Testo copiato')}catch(_){toast('Non riesco a copiare')}}
  if(b.dataset.act==='rm'&&!b.dataset.ok){b.dataset.ok=1;b.style.color='#e5484d';toast('Tocca di nuovo il cestino per eliminare');setTimeout(()=>{delete b.dataset.ok;b.style.color=''},3000);return}
  if(b.dataset.act==='rm'){if(cur===id){au.pause();$('#pl').classList.remove('on');cur=null}await del(id);renderLib()}};
@@ -233,6 +235,17 @@ $('#mset').onclick=e=>{if(e.target.id==='mset')$('#mset').classList.remove('on')
 
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 $('#imp').onchange=async e=>{const fs=[...e.target.files];for(const f of fs){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);await put({id,t:Date.now(),title:f.name.replace(/\.[^.]+$/,'').slice(0,60)||'Canzone',lyrics:'',genre:'Importata',voice:'—',dur:0,desc:'',blob:f})}e.target.value='';await renderLib();toast(fs.length+(fs.length===1?' canzone aggiunta':' canzoni aggiunte'))};
+function fname(s){return(s.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'canzone')}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function lyrText(s){return s.title+'\n\n'+(s.lyrics?pretty(s.lyrics):'(testo non disponibile)')+'\n\nGenere: '+s.genre+' · Voce: '+s.voice+'\nCreata con Melodia il '+new Date(s.t).toLocaleString('it-IT')+'\n'}
+function dlSheet(s){let sh=$('#dlsh');if(!sh){sh=document.createElement('div');sh.id='dlsh';document.body.appendChild(sh);sh.onclick=e=>{if(e.target===sh)sh.classList.remove('on')}}
+ const ext=(s.blob.type||'').includes('mpeg')?'mp3':'wav';
+ sh.innerHTML=`<div class="box"><b>Scarica “${esc(s.title)}”</b><button data-k="all">🎵📝 Canzone e testo</button><button data-k="au">🎵 Solo audio (.${ext})</button><button data-k="tx"${s.lyrics?'':' disabled'}>📝 Solo testo (.txt)</button><button data-k="x" class="ann">Annulla</button></div>`;
+ sh.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const n=fname(s);
+  if(k==='au'||k==='all')save(s.blob,n+'.'+ext);
+  if(k==='tx'||k==='all')setTimeout(()=>save(new Blob([lyrText(s)],{type:'text/plain;charset=utf-8'}),n+' - testo.txt'),k==='all'?700:0);
+  if(k!=='x')toast(k==='all'?'Scarico canzone e testo':k==='au'?'Scarico l\'audio':'Scarico il testo');sh.classList.remove('on')});
+ requestAnimationFrame(()=>sh.classList.add('on'))}
 renderLib();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
