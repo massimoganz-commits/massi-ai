@@ -49,7 +49,7 @@ h2{font:800 20px "Bricolage Grotesque",sans-serif;margin:26px 0 6px}
 .song .a{display:flex;gap:4px}.song .a button,.song .a a{background:none;border:0;color:var(--mut);padding:8px;display:grid;place-items:center;border-radius:10px}
 .song .a svg{width:20px;height:20px}
 .song.play{outline:1px solid var(--ac)}
-.lyr .lt{display:block;color:var(--tx);font-size:16px;margin-bottom:6px}.lyr .cp{display:block;margin-top:10px;background:none;border:1px solid currentColor;color:inherit;border-radius:10px;padding:8px 12px;font:inherit}#dlsh{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.2s;z-index:98}#dlsh.on{opacity:1;pointer-events:auto}#dlsh .box{background:var(--pan);color:var(--tx);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px 26px;display:grid;gap:10px}#dlsh .box b{font-size:16px;margin-bottom:4px}#dlsh button{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:0;border-radius:14px;padding:14px;text-align:left;font-size:15px}#dlsh button:disabled{opacity:.4}#dlsh .ann{text-align:center;background:none}
+.lyr .lt{display:block;color:var(--tx);font-size:16px;margin-bottom:6px}.lyr .cp{display:block;margin-top:10px;background:none;border:1px solid currentColor;color:inherit;border-radius:10px;padding:8px 12px;font:inherit}#dlsh{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.2s;z-index:98}#dlsh.on{opacity:1;pointer-events:auto}#dlsh .box{background:var(--pan);color:var(--tx);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px 26px;display:grid;gap:10px}#dlsh .box b{font-size:16px;margin-bottom:4px}#dlsh button{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:0;border-radius:14px;padding:14px;text-align:left;font-size:15px}#dlsh button:disabled{opacity:.4}#dlsh .ann{text-align:center;background:none}#dlsh .sepst{font-size:13px;opacity:.8;padding:0 4px;line-height:1.4}#dlsh .sepst.on{opacity:1;animation:pu 1.4s ease-in-out infinite}@keyframes pu{50%{opacity:.5}}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:99}#toast.on{opacity:1}
 .lyr{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;margin-top:8px;font-size:14px;color:var(--mut);display:none}
 .empty{color:var(--mut);text-align:center;padding:28px 10px}
@@ -238,10 +238,58 @@ $('#imp').onchange=async e=>{const fs=[...e.target.files];for(const f of fs){con
 function fname(s){return(s.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'canzone')}
 function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function lyrText(s){return s.title+'\n\n'+(s.lyrics?pretty(s.lyrics):'(testo non disponibile)')+'\n\nGenere: '+s.genre+' · Voce: '+s.voice+'\nCreata con Melodia il '+new Date(s.t).toLocaleString('it-IT')+'\n'}
+/* ---------- separazione voce / base (Hugging Face) ---------- */
+const SEP=[
+ {url:'https://mcuo-vocal-separation.hf.space',api:'separate',extra:['BS-RoFormer']},
+ {url:'https://tsi-org-music-separation-pixio.hf.space',api:'predict',extra:[]},
+ {url:'https://kajise-demucs-v4-ft-2s.hf.space',api:'predict',extra:[]}];
+const sepJobs={};
+async function sepOne(sp,blob,onp){
+ const tok=LS.get('tok','');const A=tok?{Authorization:'Bearer '+tok}:{};
+ const cfg=await (await fetch(sp.url+'/config',{headers:A})).json();
+ const dep=(cfg.dependencies||[]).find(x=>x.api_name===sp.api);if(!dep)throw new Error('api');
+ const ext=(blob.type||'').includes('mpeg')?'mp3':'wav';
+ const fd=new FormData();fd.append('files',new File([blob],'canzone.'+ext,{type:blob.type||'audio/wav'}));
+ const ur=await fetch(sp.url+'/gradio_api/upload',{method:'POST',headers:A,body:fd});if(!ur.ok)throw new Error('upload '+ur.status);
+ const path=(await ur.json())[0];
+ const file={path,orig_name:'canzone.'+ext,mime_type:blob.type||'audio/wav',meta:{_type:'gradio.FileData'}};
+ const sh=Math.random().toString(36).slice(2,12);
+ const jr=await fetch(sp.url+'/gradio_api/queue/join',{method:'POST',headers:{...A,'Content-Type':'application/json'},body:JSON.stringify({data:[file,...sp.extra],fn_index:dep.id,session_hash:sh,event_data:null,trigger_id:null})});
+ if(!jr.ok)throw new Error('join '+jr.status);
+ const res=await fetch(sp.url+'/gradio_api/queue/data?session_hash='+sh,{headers:A});
+ const rd=res.body.getReader();const dec=new TextDecoder();let buf='';
+ while(true){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);const line=chunk.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;let m;try{m=JSON.parse(line.slice(5))}catch(_){continue}
+   if(m.msg==='estimation'&&m.rank>0)onp('in coda: '+m.rank+' prima di te');
+   if(m.msg==='process_starts')onp('separo voce e musica…');
+   if(m.msg==='process_completed'){
+    if(!m.success){const er=String((m.output&&m.output.error)||m.title||'errore');const e=new Error(er);e.quota=/quota/i.test(er);throw e}
+    const d=m.output&&m.output.data;if(!d||!d[0]||!d[1])throw new Error('vuoto');
+    const get=async o=>{const u=typeof o==='string'?o:(o.url||(sp.url+'/gradio_api/file='+o.path));const r=await fetch(u,{headers:u.startsWith('data:')?{}:A});if(!r.ok)throw new Error('file '+r.status);return r.blob()};
+    const [voc,bgm]=await Promise.all([get(d[0]),get(d[1])]);if(voc.size<1000||bgm.size<1000)throw new Error('file vuoto');return{voc,bgm}}}}
+ throw new Error('interrotto')}
+async function separate(s,onp){
+ if(s.voc&&s.bgm)return s;
+ if(sepJobs[s.id])return sepJobs[s.id];
+ return sepJobs[s.id]=(async()=>{let last=null;
+  for(const sp of SEP){try{onp('mi collego al separatore…');const r=await sepOne(sp,s.blob,onp);s.voc=r.voc;s.bgm=r.bgm;await put(s);return s}catch(e){last=e;if(e.quota)break}}
+  if(last&&last.quota){const w=(String(last.message).match(/Try again in ([\d:]+)/)||[])[1];throw new Error('Hai finito i minuti gratis di oggi su Hugging Face'+(w?' (si ricaricano tra '+w+')':'')+'. '+(LS.get('tok','')?'Riprova più tardi.':'Metti la tua chiave Hugging Face (⚙ in alto).'))}
+  throw new Error('Il separatore voce/musica non risponde adesso. Riprova tra qualche minuto.')})().finally(()=>delete sepJobs[s.id])}
+
 function dlSheet(s){let sh=$('#dlsh');if(!sh){sh=document.createElement('div');sh.id='dlsh';document.body.appendChild(sh);sh.onclick=e=>{if(e.target===sh)sh.classList.remove('on')}}
  const ext=(s.blob.type||'').includes('mpeg')?'mp3':'wav';
- sh.innerHTML=`<div class="box"><b>Scarica “${esc(s.title)}”</b><button data-k="all">🎵📝 Canzone e testo</button><button data-k="au">🎵 Solo audio (.${ext})</button><button data-k="tx"${s.lyrics?'':' disabled'}>📝 Solo testo (.txt)</button><button data-k="x" class="ann">Annulla</button></div>`;
- sh.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const n=fname(s);
+ const ready=s.voc&&s.bgm;
+ sh.innerHTML=`<div class="box"><b>Scarica “${esc(s.title)}”</b><button data-k="all">🎵📝 Canzone e testo</button><button data-k="au">🎵 Solo audio (.${ext})</button><button data-k="tx"${s.lyrics?'':' disabled'}>📝 Solo testo (.txt)</button><button data-k="voc">🎤 Solo voce, senza musica${ready?' (.wav)':''}</button><button data-k="bgm">🎸 Solo musica, senza voce${ready?' (.wav)':''}</button><small class="sepst" id="sepst">${ready?'Voce e musica già separate: scaricano subito.':'La prima volta la separazione richiede 1–3 minuti.'}</small><button data-k="x" class="ann">Annulla</button></div>`;
+ sh.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const k=b.dataset.k;const n=fname(s);
+  if(k==='voc'||k==='bgm'){
+   const st=$('#sepst');const btns=sh.querySelectorAll('button[data-k="voc"],button[data-k="bgm"]');
+   try{btns.forEach(x=>x.disabled=true);st.classList.add('on');st.textContent='⏳ Separo voce e musica…';
+    await separate(s,m=>{st.textContent='⏳ '+m.charAt(0).toUpperCase()+m.slice(1)});
+    save(k==='voc'?s.voc:s.bgm,n+(k==='voc'?' - solo voce.wav':' - solo musica.wav'));
+    toast(k==='voc'?'Scarico la voce':'Scarico la musica');st.classList.remove('on');st.textContent='✅ Pronte. Tocca l\'altra per scaricare anche quella.';
+    btns.forEach(x=>{x.disabled=false;if(!/\.wav/.test(x.textContent))x.textContent+=' (.wav)'})}
+   catch(e){st.classList.remove('on');st.textContent='⚠️ '+e.message;btns.forEach(x=>x.disabled=false)}
+   return}
   if(k==='au'||k==='all')save(s.blob,n+'.'+ext);
   if(k==='tx'||k==='all')setTimeout(()=>save(new Blob([lyrText(s)],{type:'text/plain;charset=utf-8'}),n+' - testo.txt'),k==='all'?700:0);
   if(k!=='x')toast(k==='all'?'Scarico canzone e testo':k==='au'?'Scarico l\'audio':'Scarico il testo');sh.classList.remove('on')});
