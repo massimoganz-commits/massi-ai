@@ -1015,20 +1015,20 @@ async function placesQuery(key,c){
 function isOpen(oh,now){
   if(!oh)return null;oh=oh.trim();if(/^24\/7$/.test(oh))return true;now=now||new Date();
   const D=['Su','Mo','Tu','We','Th','Fr','Sa'],today=now.getDay(),mins=now.getHours()*60+now.getMinutes();
-  let res=null;
+  let res=null,parsed=false;
   for(let rule of oh.split(/\s*;\s*/)){rule=rule.trim();if(!rule)continue;
     if(/^PH\b|^SH\b|week|[A-Z][a-z]{2}\s\d|easter|sunrise|sunset/i.test(rule)&&!/^[A-Z][a-z](-[A-Z][a-z])?[ ,]/.test(rule))continue;
     let m=rule.match(/^((?:[A-Z][a-z](?:-[A-Z][a-z])?)(?:,(?:[A-Z][a-z](?:-[A-Z][a-z])?))*)?\s*(.*)$/);if(!m)return null;
     let days=m[1],times=m[2].trim();
     if(days){let ok=false;for(const part of days.split(',')){const [a,b]=part.split('-');const ia=D.indexOf(a),ib=b?D.indexOf(b):ia;if(ia<0||ib<0)return null;
       for(let i=ia,n=0;n<8;i=(i+1)%7,n++){if(i===today){ok=true;break}if(i===ib)break}}
-      if(!ok)continue}
+      parsed=true;if(!ok)continue}
     if(/^(off|closed)$/i.test(times)){res=false;continue}
     if(/^24\/7$|^00:00-24:00$/.test(times)){res=true;continue}
     const tr=times.split(/\s*,\s*/).map(x=>x.match(/^(\d\d):(\d\d)\s*-\s*(\d\d):(\d\d)$/));if(!tr.length||tr.some(x=>!x))return null;
     res=tr.some(x=>{const a=+x[1]*60+ +x[2],b=+x[3]*60+ +x[4];return b>a?mins>=a&&mins<b:mins>=a||mins<b});
   }
-  return res;
+  return res===null&&parsed?false:res;
 }
 function openTag(x){const o=isOpen(x.hours);return o===true?'<span class="tag" style="background:#1e8e3e;color:#fff">Aperto ora</span>':o===false?'<span class="tag" style="background:#d64541;color:#fff">Chiuso ora</span>':''}
 let onlyOpen=false;
