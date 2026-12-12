@@ -359,6 +359,8 @@ $('#wipe').onclick=()=>{S.chats=[];newChat();dr.classList.remove('on')};
 
 if(!chat())newChat();else render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
+if('serviceWorker' in navigator){let _rl=false;const _had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(_had&&!_rl){_rl=true;location.reload()}});const _up=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)_up()});setInterval(_up,30*60*1000)}
+
 </script>
 </body>
 </html>
