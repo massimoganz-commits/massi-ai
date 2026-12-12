@@ -93,6 +93,7 @@ a{color:var(--ac)}
 
 <h2>Le mie canzoni</h2>
 <div id="lib"></div>
+<p id="stinfo" style="font-size:12px;opacity:.6;text-align:center;margin:12px 0"></p>
 </div>
 
 <div class="player" id="pl"><div class="in"><button class="pp" id="pp" aria-label="Play o pausa"></button><div class="m"><b id="pt"></b><input type="range" id="seek" min="0" max="100" value="0" aria-label="Posizione"><small id="ptime">0:00</small></div></div></div>
@@ -142,7 +143,7 @@ async function shareSong(s){const name=(s.title.replace(/[^\p{L}\p{N} _-]/gu,'')
  try{const f=new File([s.blob],name,{type:'audio/wav'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:s.title,text});return}}catch(e){if(e.name==='AbortError')return}
  try{if(navigator.share){await navigator.share({title:s.title,text});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text);toast('Testo copiato. Per il file usa Scarica.')}catch(_){toast('Condivisione non disponibile qui')}}
-async function renderLib(){const L=await all();const el=$('#lib');
+async function renderLib(){const L=await all();try{$('#stinfo').textContent=db?('Salvate su questo telefono: '+L.length+(L.length===1?' canzone':' canzoni')):'⚠️ Questo browser non salva le canzoni: scaricale subito dopo averle create.'}catch(_){}const el=$('#lib');
  if(!L.length){el.innerHTML='<div class="empty">Qui troverai le tue canzoni.</div>';return}
  el.innerHTML=L.map(s=>{if(!urls[s.id])urls[s.id]=URL.createObjectURL(s.blob);return `<div class="song${cur===s.id?' play':''}" data-id="${s.id}"><button class="cov" style="background:${grad(s.title)}" data-act="play" aria-label="Ascolta ${esc(s.title)}">${cur===s.id&&!au.paused?IC.pause:IC.play}</button><div class="i"><b>${esc(s.title)}</b><small>${esc(s.genre)} · ${esc(s.voice)} · ${new Date(s.t).toLocaleDateString('it-IT')}</small></div><div class="a"><button data-act="lyr" aria-label="Testo">${IC.tx}</button><button data-act="sh" aria-label="Condividi">${IC.sh}</button><a href="${urls[s.id]}" download="${esc(s.title.replace(/[^\p{L}\p{N} _-]/gu,''))||'canzone'}.wav" aria-label="Scarica">${IC.dl}</a><button data-act="rm" aria-label="Elimina">${IC.rm}</button></div></div><div class="lyr" data-id="${s.id}" id="l-${s.id}"${s.id===openLyr?' style="display:block"':''}><b class="lt">${esc(s.title)}</b>
 ${esc(pretty(s.lyrics))}<button class="cp" data-act="cp">Copia il testo</button></div>`}).join('')}
