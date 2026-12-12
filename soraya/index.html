@@ -356,7 +356,7 @@ $('#vr').value=String(S.opt.rate||1);$('#vr').onchange=e=>{S.opt.rate=+e.target.
 $('#wipe').onclick=()=>{S.chats=[];newChat();dr.classList.remove('on')};
 
 if(!chat())newChat();else render();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 </script>
 </body>
 </html>

@@ -356,7 +356,7 @@ function dlSheet(s){let sh=$('#dlsh');if(!sh){sh=document.createElement('div');s
   if(k!=='x')toast(k==='all'?'Scarico canzone e testo':k==='au'?'Scarico l\'audio':'Scarico il testo');sh.classList.remove('on')});
  requestAnimationFrame(()=>sh.classList.add('on'))}
 renderLib();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 </script>
 </body>
 </html>
