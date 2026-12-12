@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Melodia</title>
+<meta name="theme-color" content="#120c1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120c1c;--pan:#1c1429;--pan2:#261b37;--line:#352750;--tx:#f6effa;--mut:#a998bd;--ac:#ff8a5c;--ac2:#e0457b;--ok:#79d6a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,sans-serif;padding-bottom:110px}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;gap:10px;padding:16px 0 6px;padding-top:max(16px,env(safe-area-inset-top))}
+header h1{font:800 26px "Bricolage Grotesque",sans-serif;margin:0;flex:1;letter-spacing:-.5px}
+header h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ib{background:var(--pan);border:1px solid var(--line);border-radius:12px;width:40px;height:40px;display:grid;place-items:center;padding:0}
+.ib svg{width:20px;height:20px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px}
+label.t{display:block;font-weight:600;margin:0 0 8px}
+textarea,input[type=text],input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--tx);padding:12px 14px;font:inherit;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;color:var(--mut)}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#22101a;font-weight:600}
+.lbl{font-size:13px;color:var(--mut);margin:14px 0 2px}
+.tog{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:.2s;flex:none}
+.sw:checked{background:var(--ac)}.sw::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}.sw:checked::after{left:21px}
+#ownBox{display:none;margin-top:10px}#ownBox.on{display:block}
+.go{width:100%;margin-top:16px;border:0;border-radius:16px;padding:16px;font:800 18px "Bricolage Grotesque",sans-serif;color:#22101a;background:linear-gradient(90deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;gap:10px}
+.go:disabled{opacity:.6}
+.prog{display:none;margin-top:14px}.prog.on{display:block}
+.steps{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+.steps div::before{content:"○ ";}.steps .now{color:var(--tx)}.steps .now::before{content:"◌ ";animation:spin 1s linear infinite;display:inline-block}.steps .ok{color:var(--ok)}.steps .ok::before{content:"✓ "}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:6px;border-radius:3px;background:var(--pan2);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .5s}
+.err{background:#3a1626;border:1px solid #7a2a46;color:#ffd5e2;border-radius:14px;padding:12px 14px;margin-top:12px;display:none;font-size:14px}.err.on{display:block}
+h2{font:800 20px "Bricolage Grotesque",sans-serif;margin:26px 0 6px}
+.song{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--pan);border:1px solid var(--line);margin-top:10px}
+.cov{width:58px;height:58px;border-radius:12px;flex:none;display:grid;place-items:center;border:0;position:relative}
+.cov svg{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.song .i{flex:1;min-width:0}.song b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .a{display:flex;gap:4px}.song .a button,.song .a a{background:none;border:0;color:var(--mut);padding:8px;display:grid;place-items:center;border-radius:10px}
+.song .a svg{width:20px;height:20px}
+.song.play{outline:1px solid var(--ac)}
+.lyr{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;margin-top:8px;font-size:14px;color:var(--mut);display:none}
+.empty{color:var(--mut);text-align:center;padding:28px 10px}
+.player{position:fixed;left:0;right:0;bottom:0;background:rgba(18,12,28,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:none}
+.player.on{display:block}
+.player .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.player .pp{width:46px;height:46px;border-radius:50%;border:0;background:var(--tx);color:var(--bg);display:grid;place-items:center;flex:none}
+.player .pp svg{width:22px;height:22px}
+.player .m{flex:1;min-width:0}.player b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player input[type=range]{width:100%;accent-color:var(--ac)}
+.player small{color:var(--mut);font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.modal .box{background:var(--pan);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:720px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.modal h3{margin:0 0 6px;font:800 20px "Bricolage Grotesque",sans-serif}
+.modal p{color:var(--mut);font-size:14px;margin:6px 0 12px}
+.modal .row{display:flex;gap:8px;margin-top:12px}.modal .row button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:600;background:var(--pan2)}
+.modal .row .pri{background:var(--ac);color:#22101a}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1><span>Melodia</span></h1><button class="ib" id="setB" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<p style="color:var(--mut);margin:0">Descrivi una canzone: scrivo il testo e la faccio cantare.</p>
+
+<div class="card">
+<label class="t" for="desc">Di cosa parla la canzone?</label>
+<textarea id="desc" rows="3" placeholder="Es. una canzone allegra sul mio gatto Pandoro che ruba il cibo dal tavolo"></textarea>
+<div class="lbl">Genere</div>
+<div class="chips" id="gen"></div>
+<div class="lbl">Voce</div>
+<div class="chips" id="voc"></div>
+<div class="lbl">Durata</div>
+<div class="chips" id="dur"></div>
+<div class="tog"><span>Ho già il testo, uso il mio</span><input type="checkbox" class="sw" id="own"></div>
+<div id="ownBox"><textarea id="ownT" rows="7" placeholder="[verse]&#10;Prima strofa…&#10;&#10;[chorus]&#10;Ritornello…"></textarea></div>
+<button class="go" id="go"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Crea la canzone</button>
+<div class="prog" id="prog"><div class="steps"><div id="s1">Scrivo il testo</div><div id="s2">Compongo e canto la musica</div><div id="s3">Preparo la canzone</div></div><div class="bar"><i id="pb"></i></div></div>
+<div class="err" id="err"></div>
+</div>
+
+<h2>Le mie canzoni</h2>
+<div id="lib"></div>
+</div>
+
+<div class="player" id="pl"><div class="in"><button class="pp" id="pp" aria-label="Play o pausa"></button><div class="m"><b id="pt"></b><input type="range" id="seek" min="0" max="100" value="0" aria-label="Posizione"><small id="ptime">0:00</small></div></div></div>
+<audio id="au" preload="auto"></audio>
+
+<div class="modal" id="mset"><div class="box">
+<h3>Impostazioni</h3>
+<p>La musica la crea ACE-Step su Hugging Face, gratis. Senza chiave puoi fare circa una canzone al giorno; con la tua chiave gratuita di Hugging Face ne fai di più.</p>
+<label class="t" for="tok">Chiave Hugging Face (facoltativa)</label>
+<input type="password" id="tok" placeholder="hf_…" autocomplete="off">
+<p>La crei su <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">huggingface.co/settings/tokens</a> (tipo "Read"). Resta salvata solo su questo telefono.</p>
+<div class="row"><button id="mx">Chiudi</button><button class="pri" id="msave">Salva</button></div>
+</div></div>
+
+<script>
+const BRIDGE='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+const SPACE='https://victor-ace-step-jam.hf.space';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('melodia.'+k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem('melodia.'+k,JSON.stringify(v))}catch(_){}}};
+
+/* ---------- opzioni ---------- */
+const GEN=[['Pop','italian pop, catchy, modern production'],['Ballata','emotional ballad, piano, strings'],['Rock','rock, electric guitars, drums, energetic'],['Rap','italian rap, hip hop beat, 808'],['Dance','dance pop, edm, four on the floor, synth'],['Cantautore','italian singer-songwriter, acoustic guitar, intimate'],['Reggaeton','reggaeton, latin pop, dembow'],['Lo-fi','lofi hip hop, chill, mellow'],['Neomelodico','neapolitan pop, mandolin, romantic'],['Bambini','children song, cheerful, ukulele, simple']];
+const VOC=[['Donna','female vocals'],['Uomo','male vocals'],['Duetto','male and female duet vocals'],['Strumentale','instrumental']];
+const DUR=[['30 s',30],['1 min',60],['1 min e mezzo',90],['2 min',120]];
+const sel=LS.get('sel',{g:0,v:0,d:1});
+function chips(el,list,key){el.innerHTML=list.map((x,i)=>`<button type="button" class="chip${sel[key]===i?' on':''}" data-i="${i}">${x[0]}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sel[key]=+b.dataset.i;LS.set('sel',sel);chips(el,list,key)}}
+chips($('#gen'),GEN,'g');chips($('#voc'),VOC,'v');chips($('#dur'),DUR,'d');
+$('#own').onchange=e=>$('#ownBox').classList.toggle('on',e.target.checked);
+
+/* ---------- archivio canzoni (IndexedDB) ---------- */
+let db;const dbp=new Promise(r=>{try{const q=indexedDB.open('melodia',1);q.onupgradeneeded=()=>q.result.createObjectStore('songs',{keyPath:'id'});q.onsuccess=()=>{db=q.result;r(db)};q.onerror=()=>r(null)}catch(_){r(null)}});
+const tx=(m)=>db.transaction('songs',m).objectStore('songs');
+const all=async()=>{await dbp;if(!db)return mem;return new Promise(r=>{const q=tx('readonly').getAll();q.onsuccess=()=>r(q.result.sort((a,b)=>b.t-a.t));q.onerror=()=>r([])})};
+let mem=[];
+const put=async s=>{await dbp;if(!db){mem.unshift(s);return}return new Promise(r=>{const q=tx('readwrite').put(s);q.onsuccess=q.onerror=()=>r()})};
+const del=async id=>{await dbp;if(!db){mem=mem.filter(x=>x.id!==id);return}return new Promise(r=>{const q=tx('readwrite').delete(id);q.onsuccess=q.onerror=()=>r()})};
+
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',tx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 11h16M4 16h10"/></svg>',rm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>'};
+const grad=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `linear-gradient(135deg,hsl(${h} 80% 60%),hsl(${(h+70)%360} 70% 40%))`};
+const urls={};
+async function renderLib(){const L=await all();const el=$('#lib');
+ if(!L.length){el.innerHTML='<div class="empty">Qui troverai le tue canzoni.</div>';return}
+ el.innerHTML=L.map(s=>{if(!urls[s.id])urls[s.id]=URL.createObjectURL(s.blob);return `<div class="song${cur===s.id?' play':''}" data-id="${s.id}"><button class="cov" style="background:${grad(s.title)}" data-act="play" aria-label="Ascolta ${esc(s.title)}">${cur===s.id&&!au.paused?IC.pause:IC.play}</button><div class="i"><b>${esc(s.title)}</b><small>${esc(s.genre)} · ${esc(s.voice)} · ${new Date(s.t).toLocaleDateString('it-IT')}</small></div><div class="a"><button data-act="lyr" aria-label="Testo">${IC.tx}</button><a href="${urls[s.id]}" download="${esc(s.title.replace(/[^\p{L}\p{N} _-]/gu,''))||'canzone'}.wav" aria-label="Scarica">${IC.dl}</a><button data-act="rm" aria-label="Elimina">${IC.rm}</button></div></div><div class="lyr" id="l-${s.id}">${esc(s.lyrics||'')}</div>`}).join('')}
+$('#lib').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('.song').dataset.id;const L=await all();const s=L.find(x=>x.id===id);
+ if(b.dataset.act==='play')playSong(s);
+ if(b.dataset.act==='lyr'){const l=$('#l-'+id);l.style.display=l.style.display==='block'?'none':'block'}
+ if(b.dataset.act==='rm'){if(cur===id){au.pause();$('#pl').classList.remove('on');cur=null}await del(id);renderLib()}};
+
+/* ---------- player ---------- */
+const au=$('#au');let cur=null;
+function playSong(s){if(cur===s.id){au.paused?au.play():au.pause();return}cur=s.id;au.src=urls[s.id]||URL.createObjectURL(s.blob);au.play().catch(()=>{});$('#pt').textContent=s.title;$('#pl').classList.add('on');renderLib()}
+const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+au.ontimeupdate=()=>{$('#seek').value=au.duration?au.currentTime/au.duration*100:0;$('#ptime').textContent=fmt(au.currentTime)+' / '+fmt(au.duration)};
+au.onplay=au.onpause=()=>{$('#pp').innerHTML=au.paused?IC.play:IC.pause;renderLib()};
+$('#pp').onclick=()=>au.paused?au.play():au.pause();
+$('#seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration};
+
+/* ---------- creazione ---------- */
+const step=(id,st)=>{const e=$('#'+id);e.className=st||''};
+const bar=p=>$('#pb').style.width=p+'%';
+const showErr=t=>{const e=$('#err');e.textContent=t;e.classList.toggle('on',!!t)};
+
+async function writeLyrics(desc,g,v,d){
+ const lines=d<=30?'una strofa breve e un ritornello':d<=60?'una strofa e un ritornello':d<=90?'due strofe e un ritornello ripetuto':'due strofe, un ritornello ripetuto e un bridge';
+ const system=`Sei un paroliere italiano bravissimo. Scrivi il testo di una canzone in italiano, genere ${g[0]}, ${v[0]==='Strumentale'?'senza voce':'da cantare'}, durata circa ${d} secondi: ${lines}. Versi brevi, rime semplici, orecchiabile. Rispondi SOLO con JSON valido, senza altro testo, in questo formato: {"title":"titolo breve","lyrics":"[verse]\\n...\\n\\n[chorus]\\n..."}. Usa solo i tag [verse], [chorus], [bridge].`;
+ for(let a=0;a<2;a++){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
+  const r=await fetch(BRIDGE,{method:'POST',body:JSON.stringify({system,messages:[{role:'user',text:'Canzone su: '+desc}]}),signal:ctl.signal});clearTimeout(tm);
+  const j=await r.json();if(!j.text)continue;const m=j.text.match(/\{[\s\S]*\}/);if(!m)continue;const o=JSON.parse(m[0]);if(o.lyrics)return{title:String(o.title||'Senza titolo').slice(0,60),lyrics:String(o.lyrics)}}catch(_){}}
+ throw new Error('Non riesco a scrivere il testo adesso: controlla la connessione e riprova.')}
+
+async function makeMusic(tags,lyrics,d,onp){
+ const tok=LS.get('tok','');const H={'Content-Type':'application/json'};if(tok)H.Authorization='Bearer '+tok;
+ const sh=Math.random().toString(36).slice(2,12);
+ let fn=LS.get('fn',null);
+ if(fn==null){const cfg=await (await fetch(SPACE+'/config')).json();const dep=cfg.dependencies.find(x=>x.api_name==='generate');if(!dep)throw new Error('Il motore musicale è cambiato: riprova più tardi.');fn=dep.id}
+ const jr=await fetch(SPACE+'/gradio_api/queue/join',{method:'POST',headers:H,body:JSON.stringify({data:[tags,lyrics,d,8,7,-1,'',0.8],fn_index:fn,session_hash:sh,event_data:null,trigger_id:null})});
+ if(!jr.ok)throw new Error('Il motore musicale non risponde ('+jr.status+'). Riprova tra poco.');
+ const res=await fetch(SPACE+'/gradio_api/queue/data?session_hash='+sh,{headers:tok?{Authorization:'Bearer '+tok}:{}});
+ const rd=res.body.getReader();const dec=new TextDecoder();let buf='';
+ while(true){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);const line=chunk.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;let m;try{m=JSON.parse(line.slice(5))}catch(_){continue}
+   if(m.msg==='estimation'&&m.rank>0)onp('In coda: '+m.rank+' prima di te');
+   if(m.msg==='process_starts')onp('start');
+   if(m.msg==='process_completed'){
+    if(!m.success){const er=(m.output&&m.output.error)||m.title||'errore';
+     if(/quota/i.test(er)){const w=(er.match(/Try again in ([\d:]+)/)||[])[1];throw new Error('Hai finito le canzoni gratis di oggi su Hugging Face'+(w?' (si ricarica tra '+w.replace(/:\d+$/,'').replace(':',' ore e ')+' minuti)':'')+'. '+(tok?'':'Con la tua chiave gratuita di Hugging Face (⚙ in alto) ne fai di più.'))}
+     throw new Error('Il motore musicale ha dato un errore: '+String(er).slice(0,140))}
+    const out=m.output&&m.output.data&&m.output.data[0];if(typeof out!=='string'||!out.startsWith('data:audio'))throw new Error('Risposta inattesa dal motore musicale.');
+    const b=await (await fetch(out)).blob();LS.set('fn',fn);return b}}}
+ throw new Error('Il collegamento con il motore musicale si è interrotto. Riprova.')}
+
+let working=false;
+$('#go').onclick=async()=>{
+ if(working)return;const own=$('#own').checked;const desc=$('#desc').value.trim();const ownT=$('#ownT').value.trim();
+ const g=GEN[sel.g],v=VOC[sel.v],d=DUR[sel.d][1];
+ if(!desc&&!(own&&ownT)){showErr('Scrivi di cosa parla la canzone.');$('#desc').focus();return}
+ if(own&&!ownT&&v[0]!=='Strumentale'){showErr('Incolla il tuo testo, oppure togli "Ho già il testo".');return}
+ showErr('');working=true;$('#go').disabled=true;$('#prog').classList.add('on');['s1','s2','s3'].forEach(x=>step(x));bar(4);
+ $('#s2').textContent='Compongo e canto la musica';
+ try{
+  let title,lyrics;step('s1','now');
+  if(v[0]==='Strumentale'){lyrics='[instrumental]';title=desc?desc.split(/\s+/).slice(0,4).join(' '):'Strumentale'}
+  else if(own){lyrics=ownT;title=desc?desc.split(/\s+/).slice(0,5).join(' '):ownT.replace(/\[.*?\]/g,'').trim().split('\n')[0].slice(0,40)}
+  else{const r=await writeLyrics(desc,g,v,d);title=r.title;lyrics=r.lyrics}
+  title=title.charAt(0).toUpperCase()+title.slice(1);
+  step('s1','ok');step('s2','now');bar(25);
+  const tags=`${g[1]}, ${v[1]}, italian lyrics, high quality`;
+  let p=25;const ti=setInterval(()=>{p=Math.min(90,p+2.2);bar(p)},1000);
+  let blob;try{blob=await makeMusic(tags,lyrics,d,s=>{if(s!=='start')$('#s2').textContent='Compongo la musica — '+s;else $('#s2').textContent='Compongo e canto la musica'})}finally{clearInterval(ti)}
+  step('s2','ok');step('s3','now');bar(96);
+  const song={id:Date.now().toString(36),t:Date.now(),title,lyrics,genre:g[0],voice:v[0],dur:d,desc,blob};
+  await put(song);urls[song.id]=URL.createObjectURL(blob);step('s3','ok');bar(100);
+  await renderLib();playSong(song);
+  setTimeout(()=>{$('#prog').classList.remove('on')},1500);
+ }catch(e){showErr(e.message||'Qualcosa è andato storto. Riprova.');$('#prog').classList.remove('on')}
+ finally{working=false;$('#go').disabled=false}};
+
+/* ---------- impostazioni ---------- */
+$('#setB').onclick=()=>{$('#tok').value=LS.get('tok','');$('#mset').classList.add('on')};
+$('#mx').onclick=()=>$('#mset').classList.remove('on');
+$('#msave').onclick=()=>{LS.set('tok',$('#tok').value.trim());$('#mset').classList.remove('on')};
+$('#mset').onclick=e=>{if(e.target.id==='mset')$('#mset').classList.remove('on')};
+
+renderLib();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
