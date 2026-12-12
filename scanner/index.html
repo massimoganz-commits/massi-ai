@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Etichetta Chiara</title>
+<meta name="description" content="Inquadra il codice a barre e scopri subito se ci sono insetti, conservanti o additivi a rischio.">
+<meta name="theme-color" content="#0f5132">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f4f7f2;--card:#ffffff;--ink:#14211a;--muted:#5d6b62;--line:#dfe6dc;
+  --brand:#0f5132;--brand2:#1f8a55;--ok:#1f9d55;--mid:#e8a317;--bad:#d64541;--warnbg:#fff4e0;--badbg:#fde8e7;--okbg:#e4f5ea;
+  --shadow:0 2px 10px rgba(20,33,26,.08);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1511;--card:#17211b;--ink:#e8efe9;--muted:#9fb0a5;--line:#26332b;
+  --brand:#5fd394;--brand2:#3fb877;--warnbg:#3a2c10;--badbg:#3d1918;--okbg:#14301f;--shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top))}
+header img{width:34px;height:34px;border-radius:9px}
+header h1{font-size:1.2rem;margin:0;letter-spacing:-.01em}
+header button{margin-left:auto}
+main{max-width:640px;margin:0 auto;padding:0 16px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;padding:28px 16px;border:0;border-radius:20px;background:var(--brand);color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer}
+@media (prefers-color-scheme:dark){.big{color:#0e1511}}
+.big svg{width:54px;height:54px}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text],input[inputmode]{flex:1;min-width:0;font-size:1.05rem;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 14px;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#0e1511}}
+.muted{color:var(--muted);font-size:.9rem}
+h2{font-size:1.05rem;margin:18px 0 6px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:9px 4px 10px;font-size:.75rem;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--brand);font-weight:700}
+/* scanner */
+#scan{position:fixed;inset:0;background:#000;z-index:20;display:none}
+#scan.on{display:block}
+#scan video{width:100%;height:100%;object-fit:cover}
+#frame{position:absolute;left:50%;top:45%;width:min(78vw,340px);height:min(40vw,170px);transform:translate(-50%,-50%);border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+#frame:after{content:"";position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ff4d4d;animation:scanline 1.6s ease-in-out infinite}
+@keyframes scanline{0%,100%{transform:translateY(-55px)}50%{transform:translateY(55px)}}
+#scanmsg{position:absolute;left:16px;right:16px;top:calc(45% + 110px);text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 3px #000}
+.sbar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:16px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.sbar button{background:rgba(255,255,255,.92);color:#111;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:1rem}
+/* result */
+.ptop{display:flex;gap:14px;align-items:flex-start}
+.ptop img{width:92px;height:92px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line);flex:none}
+.ptop .ph{width:92px;height:92px;border-radius:12px;background:var(--line);flex:none}
+.pname{font-size:1.15rem;font-weight:700;margin:0 0 2px}
+.score{display:flex;align-items:center;gap:12px;margin-top:14px}
+.dial{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.3rem;color:#fff;flex:none}
+.alert{border-radius:14px;padding:12px 14px;margin:10px 0;display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.alert small{display:block;font-weight:400;margin-top:2px}
+.alert.bad{background:var(--badbg);border:1px solid var(--bad)}
+.alert.mid{background:var(--warnbg);border:1px solid var(--mid)}
+.alert.ok{background:var(--okbg);border:1px solid var(--ok)}
+.alert .ic{font-size:1.3rem;line-height:1.2}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.card.list{padding:4px 16px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:6px}
+.dot.alto{background:var(--bad)}.dot.moderato{background:var(--mid)}.dot.basso{background:var(--ok)}.dot.nd{background:var(--muted)}
+.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);margin:2px 4px 2px 0}
+.ing{font-size:.95rem}
+.ing mark{background:var(--badbg);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
+.ing mark.mid{background:var(--warnbg)}
+.grade{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#fff;font-weight:800;margin-right:6px}
+.hist li{cursor:pointer}
+.hist img{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);flex:none}
+.pill{margin-left:auto;font-weight:800;border-radius:999px;padding:4px 10px;color:#fff;font-size:.85rem;flex:none}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sw:first-child{border-top:0}
+.sw span{flex:1}
+.sw input{width:22px;height:22px;accent-color:var(--brand2)}
+.alg{display:flex;flex-wrap:wrap;gap:8px}
+.alg label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--bg);font-size:.95rem}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp 1s linear infinite;margin:30px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+a{color:var(--brand2)}
+.alt{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.alt img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.nutr td{padding:6px 4px;border-top:1px solid var(--line)}.nutr{width:100%;border-collapse:collapse;font-size:.95rem}
+.nutr td:last-child{text-align:right;font-weight:600}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:30;max-width:90vw}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <h1>Etichetta Chiara</h1>
+  <button class="btn" id="installBtn" hidden>Installa</button>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <button class="big" id="scanBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+    Scansiona un prodotto
+  </button>
+  <div class="card">
+    <div class="muted" style="margin-bottom:8px">Oppure scrivi il numero sotto il codice a barre</div>
+    <form class="row" id="manual">
+      <input inputmode="numeric" pattern="[0-9]*" id="code" placeholder="es. 8001505005707" autocomplete="off">
+      <button class="btn pri">Cerca</button>
+    </form>
+  </div>
+  <h2>Ultimi prodotti</h2>
+  <ul class="list hist card" id="recent"></ul>
+</section>
+
+<!-- RISULTATO -->
+<section class="view" id="v-res"></section>
+
+<!-- CRONOLOGIA -->
+<section class="view" id="v-hist">
+  <h2>Cronologia</h2>
+  <ul class="list hist card" id="histList"></ul>
+  <button class="btn" id="clearHist">Svuota cronologia</button>
+</section>
+
+<!-- ALLARMI -->
+<section class="view" id="v-set">
+  <h2>Cosa vuoi che ti segnali</h2>
+  <div class="card" id="prefs"></div>
+  <h2>Le tue allergie</h2>
+  <div class="card"><div class="muted" style="margin-bottom:10px">Se un prodotto contiene uno di questi, ricevi un allarme rosso.</div><div class="alg" id="allergens"></div></div>
+  <div class="card">
+    <div class="sw" style="border:0"><span>Vibrazione e suono quando c'è un allarme</span><input type="checkbox" id="p-buzz"></div>
+  </div>
+</section>
+
+<!-- INFO -->
+<section class="view" id="v-info">
+  <h2>Come funziona</h2>
+  <div class="card">
+    <p>Inquadri il codice a barre, l'app cerca il prodotto nella banca dati pubblica <a href="https://it.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> e controlla ingredienti, additivi e valori nutrizionali.</p>
+    <p><b>Il punteggio (0-100)</b> è calcolato da questa app: 60% qualità nutrizionale (Nutri-Score), 30% additivi, 10% biologico. Con un additivo ad alto rischio il punteggio non supera 49. Non è il punteggio di Yuka.</p>
+    <p><b>Il rischio degli additivi</b> è una valutazione prudenziale basata su pareri EFSA, classificazioni IARC e regole UE. Ogni additivo segnalato mostra il motivo.</p>
+    <p><b>Insetti:</b> nell'UE le farine di insetti autorizzate (Acheta domesticus, Tenebrio molitor, Locusta migratoria, Alphitobius diaperinus) devono essere scritte in etichetta. L'app le cerca negli ingredienti con il nome italiano, inglese e scientifico. Segnala anche E120 (carminio) ed E904 (gommalacca), ricavati da insetti.</p>
+    <p class="muted">I dati di Open Food Facts sono inseriti da volontari e possono essere incompleti o vecchi. Controlla sempre l'etichetta vera. Le informazioni non sono un parere medico.</p>
+  </div>
+  <div class="card muted">Dati: Open Food Facts, licenza ODbL. Lettura codici: ZXing (licenza MIT). Funziona anche offline per la cronologia.</div>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>Scansiona</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Cronologia</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Allarmi</button>
+  <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
+</nav>
+
+<div id="scan">
+  <video id="video" playsinline muted></video>
+  <div id="frame"></div>
+  <div id="scanmsg">Inquadra il codice a barre</div>
+  <div class="sbar"><button id="closeScan">Chiudi</button><button id="torch" hidden>Torcia</button></div>
+</div>
+<div id="toast"></div>
+
+<script src="additivi.js"></script>
+<script>
+const OFF='https://world.openfoodfacts.org';
+const FIELDS='code,product_name,product_name_it,generic_name_it,brands,image_front_url,image_front_small_url,image_url,quantity,nutriscore_grade,nutrition_grades,nova_group,additives_tags,allergens_tags,traces_tags,ingredients_text_it,ingredients_text,ingredients_tags,ingredients_analysis_tags,labels_tags,nutrient_levels,nutriments,categories_tags';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Preferenze ---------- */
+const PREF_DEF={insetti:true,conservanti:true,rischio:true,palma:true,ultra:false,zucchero:false,sale:false,buzz:true,allergeni:[]};
+let prefs=Object.assign({},PREF_DEF,store.get('ec_prefs',{}));
+const PREF_LABELS=[
+  ['insetti','Insetti e farine di insetti','Anche additivi ricavati da insetti (E120, E904)'],
+  ['conservanti','Conservanti','Tutti gli additivi da E200 a E299'],
+  ['rischio','Additivi a rischio','Alto e moderato secondo EFSA, IARC e regole UE'],
+  ['palma','Olio di palma',''],
+  ['ultra','Cibi ultra-processati','Gruppo NOVA 4'],
+  ['zucchero','Troppo zucchero','Più di 22,5 g ogni 100 g'],
+  ['sale','Troppo sale','Più di 1,5 g ogni 100 g']
+];
+const ALLERGENI={'en:gluten':'Glutine','en:milk':'Latte e lattosio','en:eggs':'Uova','en:nuts':'Frutta a guscio','en:peanuts':'Arachidi','en:soybeans':'Soia','en:fish':'Pesce','en:crustaceans':'Crostacei','en:molluscs':'Molluschi','en:celery':'Sedano','en:mustard':'Senape','en:sesame-seeds':'Sesamo','en:sulphur-dioxide-and-sulphites':'Solfiti','en:lupin':'Lupini'};
+function renderPrefs(){
+  $('#prefs').innerHTML=PREF_LABELS.map(([k,t,s])=>`<label class="sw"><span>${t}${s?`<br><small class="muted">${s}</small>`:''}</span><input type="checkbox" data-p="${k}" ${prefs[k]?'checked':''}></label>`).join('');
+  $('#allergens').innerHTML=Object.entries(ALLERGENI).map(([k,n])=>`<label><input type="checkbox" data-a="${k}" ${prefs.allergeni.includes(k)?'checked':''}>${n}</label>`).join('');
+  $('#p-buzz').checked=!!prefs.buzz;
+}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.p){prefs[t.dataset.p]=t.checked}
+  else if(t.dataset.a){prefs.allergeni=prefs.allergeni.filter(x=>x!==t.dataset.a);if(t.checked)prefs.allergeni.push(t.dataset.a)}
+  else if(t.id==='p-buzz'){prefs.buzz=t.checked}
+  else return;
+  store.set('ec_prefs',prefs);
+});
+
+/* ---------- Navigazione ---------- */
+function show(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='hist')renderHist();
+  if(v==='home')renderRecent();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
+
+/* ---------- Analisi ---------- */
+const INSECT_TAG=/insect|cricket|mealworm|acheta|tenebrio|locust|alphitobius|grasshopper|grillo|insett/;
+const INSECT_TXT=/(farin[ae]|polvere|pasta)\s+(di\s+)?(insett[io]|grill[io]|larv[ae]|locust[ae]|camol[ae])|insett[io]|\bgrill[io]\b|acheta|tenebrio|locusta|alphitobius|cricket|mealworm|verm[ei] della farina|camola/i;
+function nutriGrade(p){const g=(p.nutriscore_grade||p.nutrition_grades||'').toLowerCase();return /^[a-e]$/.test(g)?g:null}
+function analyze(p){
+  const adds=[...new Set(p.additives_tags||[])].map(infoAdditivo).filter(Boolean);
+  const ingTxt=p.ingredients_text_it||p.ingredients_text||'';
+  const ingTags=(p.ingredients_tags||[]).join(' ');
+  const ana=p.ingredients_analysis_tags||[];
+  const nl=p.nutrient_levels||{};
+  const alerts=[];
+  // insetti
+  const insetti=INSECT_TAG.test(ingTags)||INSECT_TXT.test(ingTxt);
+  const addInsetti=adds.filter(a=>a.daInsetto);
+  if(prefs.insetti){
+    if(insetti)alerts.push({lv:'bad',ic:'🦗',t:'Contiene insetti o farina di insetti',s:'Trovati negli ingredienti. Chi è allergico a crostacei o acari può avere reazioni.'});
+    if(addInsetti.length)alerts.push({lv:'mid',ic:'🐞',t:'Additivo ricavato da insetti',s:addInsetti.map(a=>a.codice+' '+a.nome).join(', ')});
+  }
+  // allergeni
+  for(const k of prefs.allergeni){
+    if((p.allergens_tags||[]).includes(k))alerts.push({lv:'bad',ic:'⚠️',t:'Contiene '+ALLERGENI[k].toLowerCase(),s:'È nella lista delle tue allergie.'});
+    else if((p.traces_tags||[]).includes(k))alerts.push({lv:'mid',ic:'⚠️',t:'Può contenere tracce di '+ALLERGENI[k].toLowerCase(),s:'È nella lista delle tue allergie.'});
+  }
+  // additivi
+  const alti=adds.filter(a=>a.livello==='alto'),mod=adds.filter(a=>a.livello==='moderato');
+  if(prefs.rischio&&alti.length)alerts.push({lv:'bad',ic:'⛔',t:'Additivi ad alto rischio',s:alti.map(a=>a.codice+' '+a.nome).join(', ')});
+  if(prefs.rischio&&mod.length)alerts.push({lv:'mid',ic:'🟠',t:'Additivi a rischio moderato',s:mod.map(a=>a.codice+' '+a.nome).join(', ')});
+  const cons=adds.filter(a=>a.conservante);
+  if(prefs.conservanti&&cons.length)alerts.push({lv:cons.some(a=>a.livello==='alto')?'bad':'mid',ic:'🧪',t:cons.length===1?'Contiene un conservante':'Contiene '+cons.length+' conservanti',s:cons.map(a=>a.codice+(a.nome?' '+a.nome:'')).join(', ')});
+  // palma
+  const palma=ana.includes('en:palm-oil')||/olio di palm|grasso di palm|palmist|palm oil|palm fat/i.test(ingTxt);
+  if(prefs.palma&&palma)alerts.push({lv:'mid',ic:'🌴',t:'Contiene olio di palma',s:''});
+  else if(prefs.palma&&ana.includes('en:may-contain-palm-oil'))alerts.push({lv:'mid',ic:'🌴',t:'Potrebbe contenere olio di palma',s:'Alcuni ingredienti non sono specificati.'});
+  if(prefs.ultra&&+p.nova_group===4)alerts.push({lv:'mid',ic:'🏭',t:'Cibo ultra-processato (NOVA 4)',s:''});
+  if(prefs.zucchero&&nl.sugars==='high')alerts.push({lv:'mid',ic:'🍬',t:'Molto zucchero',s:''});
+  if(prefs.sale&&nl.salt==='high')alerts.push({lv:'mid',ic:'🧂',t:'Molto sale',s:''});
+  // punteggio
+  const g=nutriGrade(p);
+  let nutri=null;
+  if(g)nutri={a:100,b:75,c:50,d:25,e:0}[g];
+  else if(Object.keys(nl).length){nutri=80;for(const v of Object.values(nl)){if(v==='high')nutri-=20;else if(v==='moderate')nutri-=7}nutri=Math.max(0,nutri)}
+  let addScore=100-40*alti.length-15*mod.length;addScore=Math.max(0,addScore);
+  const bio=(p.labels_tags||[]).some(l=>/organic|bio/.test(l));
+  let score=nutri==null?Math.round(addScore*0.75+(bio?25:0)):Math.round(nutri*0.6+addScore*0.3+(bio?10:0));
+  if(alti.length)score=Math.min(score,49);
+  score=Math.max(0,Math.min(100,score));
+  return {adds,alerts,score,parziale:nutri==null,bio,insetti,palma,g,ingTxt};
+}
+const scoreColor=s=>s>=75?'#1f9d55':s>=50?'#7cb342':s>=25?'#e8a317':'#d64541';
+const scoreLabel=s=>s>=75?'Eccellente':s>=50?'Buono':s>=25?'Mediocre':'Scarso';
+const gradeColor={a:'#038141',b:'#85bb2f',c:'#e6a800',d:'#ee8100',e:'#e63e11'};
+const NL={high:['Alto','alto'],moderate:['Moderato','moderato'],low:['Basso','basso']};
+
+/* ---------- Banca dati ---------- */
+async function lookup(code){
+  code=String(code).replace(/\D/g,'');
+  if(code.length<6){toast('Codice non valido');return}
+  show('res');
+  $('#v-res').innerHTML='<div class="spin"></div><p class="muted" style="text-align:center">Cerco il prodotto '+esc(code)+'…</p>';
+  let p=null;
+  try{
+    const r=await fetch(`${OFF}/api/v2/product/${code}.json?fields=${FIELDS}&lc=it`);
+    const j=await r.json();
+    if(j.status===1&&j.product)p=Object.assign({code},j.product);
+  }catch(e){
+    const h=store.get('ec_hist',[]).find(x=>x.code===code);
+    if(h){renderResult(h.p,true);return}
+    $('#v-res').innerHTML=`<div class="card"><b>Nessuna connessione.</b><p class="muted">Controlla internet e riprova.</p><button class="btn pri" onclick="lookup('${code}')">Riprova</button></div>`;return;
+  }
+  if(!p){
+    $('#v-res').innerHTML=`<div class="card"><b>Prodotto non trovato</b><p class="muted">Il codice ${esc(code)} non è ancora nella banca dati Open Food Facts. Puoi aggiungerlo tu con l'app gratuita Open Food Facts: poi lo troverai anche qui.</p><div class="row"><button class="btn pri" onclick="startScan()">Scansiona un altro</button><a class="btn" href="https://it.openfoodfacts.org/prodotto/${esc(code)}" target="_blank" rel="noopener">Apri su Open Food Facts</a></div></div>`;
+    return;
+  }
+  renderResult(p);
+}
+function saveHist(p,a){
+  let h=store.get('ec_hist',[]).filter(x=>x.code!==p.code);
+  const keep={};FIELDS.split(',').forEach(f=>{if(p[f]!==undefined)keep[f]=p[f]});
+  h.unshift({code:p.code,name:pname(p),brand:p.brands||'',img:p.image_front_small_url||p.image_front_url||'',score:a.score,alarm:a.alerts.some(x=>x.lv==='bad'),ts:Date.now(),p:keep});
+  store.set('ec_hist',h.slice(0,60));
+}
+const pname=p=>p.product_name_it||p.product_name||p.generic_name_it||'Prodotto senza nome';
+
+function highlight(txt,a){
+  let h=esc(txt);
+  h=h.replace(new RegExp(INSECT_TXT.source,'gi'),m=>`<mark>${m}</mark>`);
+  for(const ad of a.adds){if(ad.livello==='alto'||ad.livello==='moderato'){
+    const re=new RegExp('\\b'+ad.codice.replace(/^E/,'E ?')+'\\b','gi');
+    h=h.replace(re,m=>`<mark class="${ad.livello==='alto'?'':'mid'}">${m}</mark>`);}}
+  return h;
+}
+function renderResult(p,offline){
+  const a=analyze(p);
+  if(!offline)saveHist(p,a);
+  const img=p.image_front_url||p.image_url||'';
+  const nm=p.nutriments||{};
+  const nlv=p.nutrient_levels||{};
+  const fmt=v=>v==null||v===''?'–':(Math.round(+v*10)/10).toString().replace('.',',');
+  const nutrRow=(lab,key,lvKey)=>{const v=nm[key+'_100g'];if(v==null)return '';const lv=NL[nlv[lvKey]];return `<tr><td>${lv?`<span class="dot ${lv[1]}" style="display:inline-block;margin:0 8px 0 0"></span>`:''}${lab}</td><td>${fmt(v)} g${lv?` · ${lv[0]}`:''}</td></tr>`};
+  const bad=a.alerts.filter(x=>x.lv==='bad').length;
+  let html=`<div class="card">
+    <div class="ptop">${img?`<img src="${esc(img)}" alt="">`:'<div class="ph"></div>'}
+      <div><p class="pname">${esc(pname(p))}</p><div class="muted">${esc(p.brands||'')}${p.quantity?' · '+esc(p.quantity):''}</div><div class="muted">Codice ${esc(p.code)}</div></div></div>
+    <div class="score"><div class="dial" style="background:${scoreColor(a.score)}">${a.score}</div>
+      <div><b style="font-size:1.1rem">${scoreLabel(a.score)}</b><div class="muted">Punteggio su 100${a.parziale?' (parziale: mancano i dati nutrizionali)':''}</div></div></div>
+  </div>`;
+  if(offline)html+=`<div class="alert mid"><span class="ic">📴</span><div>Dati salvati sul telefono<small>Sei offline: mostro l'ultima versione scaricata.</small></div></div>`;
+  html+=a.alerts.map(x=>`<div class="alert ${x.lv}"><span class="ic">${x.ic}</span><div>${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:''}</div></div>`).join('');
+  if(!a.alerts.length)html+=`<div class="alert ok"><span class="ic">✅</span><div>Nessun allarme<small>Niente insetti, conservanti o additivi a rischio tra quelli che controlli.</small></div></div>`;
+  // Nutrizione
+  const g=a.g;
+  html+=`<div class="card"><h2 style="margin-top:0">Valori nutrizionali (100 g)</h2>
+    <div style="margin:6px 0 8px">${g?`<span class="grade" style="background:${gradeColor[g]}">${g.toUpperCase()}</span> Nutri-Score`:'<span class="muted">Nutri-Score non disponibile</span>'}${p.nova_group?` · NOVA ${esc(p.nova_group)}`:''}${a.bio?' · <span class="tag">Biologico</span>':''}</div>
+    <table class="nutr">${nm['energy-kcal_100g']!=null?`<tr><td>Energia</td><td>${fmt(nm['energy-kcal_100g'])} kcal</td></tr>`:''}
+    ${nutrRow('Grassi','fat','fat')}${nutrRow('di cui saturi','saturated-fat','saturated-fat')}${nutrRow('Zuccheri','sugars','sugars')}${nutrRow('Sale','salt','salt')}
+    ${nm['proteins_100g']!=null?`<tr><td>Proteine</td><td>${fmt(nm['proteins_100g'])} g</td></tr>`:''}${nm['fiber_100g']!=null?`<tr><td>Fibre</td><td>${fmt(nm['fiber_100g'])} g</td></tr>`:''}</table></div>`;
+  // Additivi
+  html+=`<div class="card"><h2 style="margin-top:0">Additivi (${a.adds.length})</h2>`;
+  if(!a.adds.length)html+='<div class="muted">Nessun additivo indicato.</div>';
+  else html+='<ul class="list">'+a.adds.sort((x,y)=>({alto:0,moderato:1,basso:2,nd:3}[x.livello]-{alto:0,moderato:1,basso:2,nd:3}[y.livello])).map(ad=>`<li><span class="dot ${ad.livello}"></span><div><b>${ad.codice}</b> ${esc(ad.nome||'')}<div class="muted">${esc(ad.categoria)}${ad.livello!=='nd'?' · rischio '+ad.livello:' · non presente nella nostra lista'}</div>${ad.nota?`<div style="font-size:.9rem;margin-top:3px">${esc(ad.nota)}</div>`:''}</div></li>`).join('')+'</ul>';
+  html+='</div>';
+  // Ingredienti
+  html+=`<div class="card"><h2 style="margin-top:0">Ingredienti</h2><div class="ing">${a.ingTxt?highlight(a.ingTxt,a):'<span class="muted">Ingredienti non disponibili: controlla l\'etichetta.</span>'}</div>`;
+  const al=(p.allergens_tags||[]).map(t=>ALLERGENI[t]).filter(Boolean);
+  if(al.length)html+=`<div style="margin-top:10px"><b>Allergeni:</b> ${al.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`;
+  const ve=(p.ingredients_analysis_tags||[]);
+  const vtag=[ve.includes('en:vegan')?'Vegano':'',ve.includes('en:vegetarian')&&!ve.includes('en:vegan')?'Vegetariano':'',ve.includes('en:non-vegetarian')?'Non vegetariano':''].filter(Boolean);
+  if(vtag.length)html+=`<div style="margin-top:6px">${vtag.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`;
+  html+='</div>';
+  // Alternative
+  if(a.score<75&&(p.categories_tags||[]).length&&!offline)html+=`<div class="card" id="altBox"><h2 style="margin-top:0">Alternative migliori</h2><button class="btn" id="altBtn">Cerca prodotti simili più sani</button></div>`;
+  html+=`<div class="row" style="margin:12px 0 20px"><button class="btn pri" style="flex:1" onclick="startScan()">Scansiona un altro</button>${navigator.share?'<button class="btn" id="shareBtn">Condividi</button>':''}</div>
+  <p class="muted">Fonte: Open Food Facts. Controlla sempre l'etichetta sulla confezione.</p>`;
+  $('#v-res').innerHTML=html;
+  show('res');
+  if(bad&&prefs.buzz)buzz();
+  const ab=$('#altBtn');if(ab)ab.onclick=()=>findAlt(p,a.score);
+  const sb=$('#shareBtn');if(sb)sb.onclick=()=>navigator.share({title:pname(p),text:`${pname(p)}: ${a.score}/100 (${scoreLabel(a.score)})${a.alerts.length?' – '+a.alerts.map(x=>x.t).join('; '):''}`,url:location.href.split('#')[0]}).catch(()=>{});
+}
+async function findAlt(p,cur){
+  const box=$('#altBox');box.innerHTML='<h2 style="margin-top:0">Alternative migliori</h2><div class="spin"></div>';
+  const cats=(p.categories_tags||[]).slice(-2).reverse();
+  const found=new Map();
+  try{
+    for(const cat of cats){
+      for(const g of ['a','b']){
+        if(found.size>=4)break;
+        const r=await fetch(`${OFF}/api/v2/search?categories_tags=${encodeURIComponent(cat)}&nutrition_grades_tags=${g}&countries_tags_en=italy&page_size=10&sort_by=unique_scans_n&fields=${FIELDS}`);
+        const j=await r.json();
+        for(const q of j.products||[]){if(q.code&&q.code!==p.code&&!found.has(q.code)){const s=analyze(q).score;if(s>cur)found.set(q.code,{q,s})}}
+      }
+      if(found.size>=2)break;
+    }
+  }catch(e){box.innerHTML='<h2 style="margin-top:0">Alternative migliori</h2><p class="muted">Ricerca non riuscita, riprova più tardi.</p>';return}
+  const list=[...found.values()].sort((x,y)=>y.s-x.s).slice(0,6);
+  box.innerHTML='<h2 style="margin-top:0">Alternative migliori</h2>'+(list.length?list.map(({q,s})=>`<div class="alt" data-c="${esc(q.code)}">${q.image_front_small_url?`<img src="${esc(q.image_front_small_url)}" alt="">`:''}<div><b>${esc(pname(q))}</b><div class="muted">${esc(q.brands||'')}</div></div><span class="pill" style="background:${scoreColor(s)}">${s}</span></div>`).join(''):'<p class="muted">Nessuna alternativa migliore trovata in questa categoria.</p>');
+  box.querySelectorAll('.alt').forEach(el=>el.onclick=()=>lookup(el.dataset.c));
+}
+function buzz(){
+  try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,0.28].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.18,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.22);o.start(c.currentTime+t);o.stop(c.currentTime+t+.23)})}catch(e){}
+}
+
+/* ---------- Cronologia ---------- */
+function histItems(n){
+  const h=store.get('ec_hist',[]).slice(0,n);
+  if(!h.length)return '<li class="muted" style="cursor:default">Ancora nessun prodotto. Premi "Scansiona".</li>';
+  return h.map(x=>`<li data-c="${esc(x.code)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="dot nd"></span>'}<div style="min-width:0"><b>${esc(x.name)}</b>${x.alarm?' ⚠️':''}<div class="muted">${esc(x.brand)}</div></div><span class="pill" style="background:${scoreColor(x.score)}">${x.score}</span></li>`).join('');
+}
+function bindHist(el){el.querySelectorAll('li[data-c]').forEach(li=>li.onclick=()=>{const h=store.get('ec_hist',[]).find(x=>x.code===li.dataset.c);if(navigator.onLine===false&&h)renderResult(h.p,true);else lookup(li.dataset.c)})}
+function renderRecent(){const el=$('#recent');el.innerHTML=histItems(5);bindHist(el)}
+function renderHist(){const el=$('#histList');el.innerHTML=histItems(60);bindHist(el)}
+$('#clearHist').onclick=()=>{if(confirmClear()){store.set('ec_hist',[]);renderHist();toast('Cronologia svuotata')}};
+let clearArmed=0;function confirmClear(){if(Date.now()-clearArmed<4000)return true;clearArmed=Date.now();toast('Premi di nuovo per confermare');return false}
+
+/* ---------- Scanner ---------- */
+let stream=null,scanning=false,zxControls=null,detector=null;
+async function startScan(){
+  $('#scan').classList.add('on');$('#scanmsg').textContent='Inquadra il codice a barre';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  }catch(e){
+    stopScan();
+    toast(e.name==='NotAllowedError'?'Permesso fotocamera negato: abilitalo nelle impostazioni del browser':'Fotocamera non disponibile: scrivi il codice a mano');
+    return;
+  }
+  const v=$('#video');v.srcObject=stream;await v.play().catch(()=>{});
+  scanning=true;
+  const track=stream.getVideoTracks()[0];
+  try{const cap=track.getCapabilities&&track.getCapabilities();$('#torch').hidden=!(cap&&cap.torch)}catch(e){$('#torch').hidden=true}
+  let native=false;
+  if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13')){detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});native=true}}catch(e){}}
+  if(native)nativeLoop();else zxingStart();
+}
+async function nativeLoop(){
+  const v=$('#video');
+  while(scanning){
+    try{if(v.readyState>=2){const r=await detector.detect(v);const c=r.find(x=>/^\d{8,14}$/.test(x.rawValue));if(c){found(c.rawValue);return}}}catch(e){}
+    await new Promise(r=>setTimeout(r,120));
+  }
+}
+function loadZX(){return window.ZXingBrowser?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/zxing-browser.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function zxingStart(){
+  try{await loadZX()}catch(e){toast('Impossibile avviare il lettore');stopScan();return}
+  if(!scanning)return;
+  const F=ZXingBrowser.BarcodeFormat;
+  const hints=new Map([[2,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]]]);
+  const reader=new ZXingBrowser.BrowserMultiFormatReader(hints,{delayBetweenScanAttempts:100});
+  try{
+    zxControls=await reader.decodeFromStream(stream,$('#video'),(res)=>{if(res&&scanning&&/^\d{8,14}$/.test(res.getText()))found(res.getText())});
+  }catch(e){toast('Errore del lettore: scrivi il codice a mano');stopScan()}
+}
+function found(code){
+  if(!scanning)return;
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  stopScan();lookup(code);
+}
+function stopScan(){
+  scanning=false;
+  try{zxControls&&zxControls.stop()}catch(e){}zxControls=null;
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  $('#video').srcObject=null;
+  $('#scan').classList.remove('on');
+}
+let torchOn=false;
+$('#torch').onclick=async()=>{try{torchOn=!torchOn;await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:torchOn}]})}catch(e){toast('Torcia non disponibile')}};
+$('#closeScan').onclick=stopScan;
+$('#scanBtn').onclick=startScan;
+$('#manual').onsubmit=e=>{e.preventDefault();const c=$('#code').value.trim();if(c){$('#code').blur();lookup(c)}};
+window.addEventListener('popstate',()=>{if(scanning)stopScan()});
+
+/* ---------- Installazione ---------- */
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
+$('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('#installBtn').hidden=true};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+renderPrefs();renderRecent();
+const q=new URLSearchParams(location.search).get('codice');if(q)lookup(q);
+</script>
+</body>
+</html>
