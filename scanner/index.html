@@ -163,6 +163,7 @@ a{color:var(--brand2)}
 .wxBtns{display:flex;gap:6px;margin-top:12px}.wxBtns button{border:0;border-radius:12px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;padding:9px 12px;cursor:pointer}.wxBtns button:first-child{flex:1}.wxUp{font-size:.7rem;opacity:.7;margin-top:8px;text-align:right}
 #navCh{position:fixed;inset:0;z-index:3000}#navCh[hidden]{display:none}.nchBg{position:absolute;inset:0;background:rgba(0,0,0,.45)}.nchBox{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}.nchBox .btn{padding:13px;font-size:1rem;text-align:left}
 .buyG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.buyB{display:block;text-align:center;text-decoration:none;font-weight:700;padding:12px 6px;border-radius:12px;color:#fff;background:var(--c);box-shadow:0 2px 6px rgba(0,0,0,.15)}.payR{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.payR span{font-size:.75rem;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+.payHead{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-weight:700}.payHead span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#payMsgs{display:flex;flex-direction:column}#payMsgs .m{margin:6px 0}#payChips{margin:8px 0}.payTxt{white-space:pre-wrap;font-size:.75rem;max-height:220px;overflow:auto;background:var(--bg);padding:8px;border-radius:8px}
 #mapQuick{display:flex;gap:6px;overflow-x:auto;margin-top:6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}nav button{position:relative}.bdg{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:.7rem;font-weight:700;line-height:18px;text-align:center;padding:0 4px}#setScad .alert{margin:6px 0}#mapQuick button{flex:none;border:0;border-radius:999px;padding:8px 12px;background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
 #navBox{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:3;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none}
 #navBox.on{display:block}
@@ -252,6 +253,9 @@ body.talking #stopTalk{display:block}
     <div id="pantR"></div></div>
   <div class="card" id="nearCard"><b>📍 Trova vicino a te</b><div class="muted">Medici, ospedali, farmacie, servizi e negozi: tocca e ti porto lì.</div>
     <div id="nearG"></div><div id="nearR"></div></div>
+  <div class="card" id="payCard"><b>💼 Busta paga</b><div class="muted">Carica la busta paga (PDF o foto): l'AI ti spiega ogni voce con le fonti ufficiali e risponde alle tue domande.</div>
+    <label class="btn pri" for="payIn" style="display:block;text-align:center;margin-top:10px;cursor:pointer">📄 Carica la busta paga</label><input type="file" id="payIn" accept="application/pdf,image/*" hidden>
+    <div id="payR"></div></div>
   <div class="card" id="zodCard"><b>✨ Oroscopo del giorno</b><div class="muted">Scegli il tuo segno: ogni giorno un oroscopo nuovo, anche a voce.</div>
     <div id="zodG"></div><div id="zodR"></div></div>
   <div class="card" id="shopCard"><b>🛍️ Cerca negozi e prodotti</b><div class="muted">Negozi vicini, in Italia, in Europa, nel mondo e online (Amazon, AliExpress, Temu…).</div>
@@ -1706,6 +1710,7 @@ function command(t){
   if(ng){const q=(ng[3].startsWith('negozi')?'':ng[3]+' ')+(ng[5]||'');const sc=/europa/.test(s)?'europa':/mondo/.test(s)?'mondo':/italia/.test(s)?'italia':/lontan/.test(s)?'lontano':'vicino';
     shopScope=sc;renderScopes();show('home');$('#shopI').value=q.replace(/\b(vicin[oi]|in italia|in europa|nel mondo|lontan[oi])\b/g,'').trim()||ng[3];shopSearch($('#shopI').value,sc);setTimeout(()=>$('#shopCard').scrollIntoView({block:'start'}),300);return 'Cerco '+$('#shopI').value+'.'}
   if(/(compra|comprarlo|acquista|ordina)(lo|re)? ?(online|su internet)?/.test(s)&&curP&&!/(su|in) (amazon|ebay|aliexpress|temu)/.test(s)){show('res');setTimeout(()=>$('#buyBox')&&$('#buyBox').scrollIntoView({block:'start',behavior:'smooth'}),300);return 'Ecco dove comprare '+pname(curP.p)+' online. Tocca un negozio e paghi dal telefono.'}
+  if(/busta paga|cedolino|stipendio/.test(s)){show('home');setTimeout(()=>$('#payCard').scrollIntoView({block:'start'}),300);if(store.get('ec_pay',null)&&s.length>14&&!/^(apri|mostra|vai)/.test(s)){payAsk(t).then(a=>{if(liveOn)lvShow(a||'');if(a)say(a,liveNext)});return ASYNC}return 'Carica la busta paga in PDF o foto: te la spiego voce per voce.'}
   if(/che tempo|meteo|temperatura|quanti gradi|piove|pioverà|nevica|ombrello/.test(s)){show('home');window.scrollTo(0,0);const dm=/domani/.test(s)?1:0;meteoLoad(false).then(()=>{const m=meteoSpeak(dm);if($('#v-chat').classList.contains('on'))addMsg(m,'b');else toast(m.split('. ')[0]+'.');if(liveOn)lvShow(m);say(m,liveNext)});return ASYNC}
   if(/(vai|andiamo|portami) a fare (la )?spesa|supermercato più vicino/.test(s)){shopTrip();return 'Cerco il supermercato aperto più vicino.'}
   const tk=s.match(/^(ho preso|spunta|ho comprato|preso) (.+?)( dalla lista)?$/);
@@ -1914,7 +1919,72 @@ function goTo(x){const def=store.get('ec_navApp','');if(def){openNav(def,x);retu
 // scelta salvata, modificabile in Allarmi
 (function(){const c=document.createElement('div');c.className='card';c.innerHTML=`<b>🧭 Navigatore preferito</b><div class="muted" style="margin-bottom:8px">Quale app aprire quando tocchi "Vai".</div><select id="navPref" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="">Chiedi ogni volta</option>${Object.entries(NAPPS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>`;
   $('#v-set').append(c);$('#navPref').value=store.get('ec_navApp','');$('#navPref').onchange=e=>{store.set('ec_navApp',e.target.value);toast('Salvato')}})();
-renderPrefs();renderRecent();renderList();renderPant();meteoLoad(false);setTimeout(()=>pantNotify(false),2500);updBadges();
+
+// ===== BUSTA PAGA =====
+const PAY_SYS="Sei un esperto di buste paga italiane (consulente del lavoro). Sotto c'è il testo letto da una busta paga: può avere errori di lettura. Rispondi in italiano semplice, senza markdown né asterischi. Basati su fonti ufficiali (INPS, Agenzia delle Entrate e TUIR, Ministero del Lavoro, il CCNL indicato) e scrivi la fonte tra parentesi. Non inventare cifre: se un valore non si legge, dillo. Non dare per certo un errore: consiglia di verificarlo con l'ufficio paghe, un consulente del lavoro, un CAF o un patronato. Non ripetere dati personali.";
+const PAY_Q=['Perché il netto è diverso dal lordo?','Le detrazioni sono giuste?','Come si calcola il TFR?','Cosa sono le addizionali?','Quante ferie e permessi mi restano?','Gli straordinari sono pagati bene?'];
+let payHist=[];
+function payClean(t){return String(t||'')
+  .replace(/\b[A-Z]{6}\s?\d{2}\s?[A-Z]\s?\d{2}\s?[A-Z]\s?\d{3}\s?[A-Z]\b/gi,'[codice fiscale omesso]')
+  .replace(/IBAN\W{0,3}[A-Z0-9 ]{15,40}/gi,'IBAN [omesso]').replace(/IT\s?\d{2}\s?[A-Z]\s?(?:\d\s?){10}(?:[A-Z0-9]\s?){12}/gi,'[IBAN omesso]')
+  .replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim()}
+async function payPdf(file,prog){const pdfjs=await import('./lib/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('lib/pdfjs/pdf.worker.min.mjs',location.href).href;
+  const doc=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;let out='';const N=Math.min(doc.numPages,4);
+  for(let i=1;i<=N;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();const rows={};
+    tc.items.forEach(it=>{if(!it.str||!it.str.trim())return;const y=Math.round(it.transform[5]/3);(rows[y]=rows[y]||[]).push([it.transform[4],it.str])});
+    out+=Object.keys(rows).sort((a,b)=>b-a).map(y=>rows[y].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ')).join('\n')+'\n'}
+  if(out.replace(/\s/g,'').length>150)return out;
+  // PDF scansionato: lo leggo come immagine
+  const imgs=[];for(let i=1;i<=N;i++){const pg=await doc.getPage(i);const v=pg.getViewport({scale:2.2});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;imgs.push(c)}
+  let t='';for(let i=0;i<imgs.length;i++)t+=await payOcr(imgs[i],p=>prog(Math.round((i+p)/imgs.length*100)))+'\n';return t}
+function loadScript(src){return new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.append(s)})}
+let ocrW=null;
+async function payOcr(img,prog){await loadScript('lib/tess/tesseract.min.js');
+  if(!ocrW)ocrW=await Tesseract.createWorker('ita',1,{workerPath:new URL('lib/tess/worker.min.js',location.href).href,corePath:new URL('lib/tess/core',location.href).href,langPath:new URL('lib/tess/lang',location.href).href,logger:m=>{if(m.status==='recognizing text'&&prog)prog(m.progress)}});
+  const r=await ocrW.recognize(img);return r.data.text}
+async function payAI(q){
+  const t=store.get('ec_pay',null);if(!t)return null;const txt=t.text;
+  const sys=PAY_SYS+'\n\nBUSTA PAGA ('+(t.name||'')+'):\n'+txt.slice(0,2300);
+  const pre=[];for(let i=2300,k=2;i<txt.length&&k<=4;i+=1400,k++){pre.push({role:'user',text:'Parte '+k+' della busta paga:\n'+txt.slice(i,i+1400)},{role:'model',text:'Ricevuto.'})}
+  payHist.push({role:'user',text:q});
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
+    const r=await fetch(API,{method:'POST',body:JSON.stringify({system:sys,messages:pre.concat(payHist.slice(-4))}),signal:ctl.signal});clearTimeout(tm);
+    const j=await r.json();if(j&&j.text){const a=j.text.replace(/[*#]/g,'');payHist.push({role:'model',text:a});return a}}catch(e){}
+  payHist.pop();return null}
+function payRender(){const box=$('#payR');const t=store.get('ec_pay',null);if(!t){box.innerHTML='';return}
+  box.innerHTML=`<div class="payHead"><span>📄 ${esc(t.name||'Busta paga')}</span><button class="btn" id="payDel" style="padding:5px 10px">🗑️ Cancella</button></div>
+  <div id="payMsgs"></div>
+  <div class="chips" id="payChips">${PAY_Q.map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div>
+  <form class="web" id="payF"><input id="payI" placeholder="Chiedi su una voce (es. cos'è il rateo 13ª?)" autocomplete="off"><button type="button" class="btn" id="payMic" aria-label="Parla">🎤</button><button class="btn pri">Chiedi</button></form>
+  <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">📑 Fonti ufficiali e a chi rivolgersi</summary><div class="olist" style="margin-top:8px">
+  <a class="btn" href="https://www.inps.it" target="_blank" rel="noopener">INPS</a><a class="btn" href="https://www.agenziaentrate.gov.it/portale/cittadini" target="_blank" rel="noopener">Agenzia delle Entrate</a><a class="btn" href="https://www.lavoro.gov.it" target="_blank" rel="noopener">Ministero del Lavoro</a><a class="btn" href="https://www.cnel.it/Archivio-Contratti" target="_blank" rel="noopener">Contratti CCNL (CNEL)</a><a class="btn" href="https://www.consulentidellavoro.it" target="_blank" rel="noopener">Consulenti del lavoro</a>
+  <a class="btn pri" href="https://www.google.com/maps/search/consulente+del+lavoro" target="_blank" rel="noopener">📍 Consulente del lavoro vicino</a><a class="btn pri" href="https://www.google.com/maps/search/CAF+patronato" target="_blank" rel="noopener">📍 CAF e patronati vicini</a><a class="btn" href="https://www.google.com/maps/search/commercialista" target="_blank" rel="noopener">📍 Commercialista vicino</a></div></details>
+  <details style="margin-top:6px"><summary class="muted" style="cursor:pointer">🔍 Testo letto dalla busta</summary><pre class="payTxt">${esc(t.text)}</pre></details>
+  <div class="muted" style="font-size:.76rem;margin-top:6px">Codice fiscale e IBAN vengono tolti prima di chiedere all'AI. La busta resta solo su questo telefono finché non la cancelli. Le risposte sono una spiegazione, non una consulenza: per contestare una voce rivolgiti all'ufficio paghe, a un consulente del lavoro o a un patronato.</div>`;
+  const msgs=$('#payMsgs');(t.chat||[]).forEach(m=>payMsg(m.t,m.w,true));
+  $('#payDel').onclick=()=>{store.set('ec_pay',null);payHist=[];payRender();toast('Busta paga cancellata dal telefono')};
+  $('#payChips').onclick=e=>{const b=e.target.closest('button');if(b)payAsk(b.textContent)};
+  $('#payF').onsubmit=e=>{e.preventDefault();const v=$('#payI').value.trim();if(v){$('#payI').value='';payAsk(v)}};
+  $('#payMic').onclick=()=>{if(!SR){toast('Microfono non disponibile');return}const r=new SR();r.lang='it-IT';r.onresult=e=>payAsk(e.results[0][0].transcript,true);try{r.start();toast('Ti ascolto…')}catch(e){}}}
+function payMsg(t,w,noSave){const d=document.createElement('div');d.className='m '+w;d.style.whiteSpace='pre-wrap';d.textContent=t;
+  if(w==='b'){const s=document.createElement('button');s.className='btn';s.textContent='🔊';s.style.cssText='padding:2px 8px;margin-left:6px';s.onclick=()=>speak(t);d.append(s)}
+  $('#payMsgs').append(d);if(!noSave){const p=store.get('ec_pay',null);if(p){p.chat=(p.chat||[]).concat({t,w}).slice(-12);store.set('ec_pay',p)}}return d}
+async function payAsk(q,voice,lab){payMsg(lab||q,'u');const w=payMsg('Sto leggendo la busta…','b',true);
+  const a=await payAI(q);w.firstChild.textContent=a||'Adesso non riesco a collegarmi all\'AI. Controlla internet e riprova.';
+  if(a){const p=store.get('ec_pay',null);if(p){p.chat=(p.chat||[]).concat({t:a,w:'b'}).slice(-12);store.set('ec_pay',p)}if(voice||speakOn)say(a)}
+  w.scrollIntoView({block:'nearest',behavior:'smooth'});return a}
+$('#payIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const box=$('#payR');
+  const st=m=>{box.innerHTML=`<div class="row" style="align-items:center;gap:10px;margin-top:10px"><div class="spin" style="margin:0;width:26px;height:26px"></div><div class="muted">${m}</div></div>`};
+  st('Leggo la busta paga…');let txt='';
+  try{if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name))txt=await payPdf(f,p=>st('Leggo la busta scansionata… '+p+'%'));
+    else{st('Leggo la foto… 0%');const bm=await createImageBitmap(f);const sc=Math.min(1,2600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=bm.width*sc;c.height=bm.height*sc;const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(bm,0,0,c.width,c.height);
+      txt=await payOcr(c,p=>st('Leggo la foto… '+Math.round(p*100)+'%'))}}
+  catch(err){box.innerHTML='<p class="muted">Non riesco a leggere questo file. Prova con il PDF originale o una foto dritta e ben illuminata.</p>';return}
+  txt=payClean(txt);
+  if(txt.replace(/\s/g,'').length<80){box.innerHTML='<p class="muted">Ho letto troppo poco testo. Prova con il PDF originale o una foto più nitida, dritta e senza ombre.</p>';return}
+  payHist=[];store.set('ec_pay',{name:f.name.replace(/\.[a-z]+$/i,''),text:txt.slice(0,6500),t:Date.now(),chat:[]});payRender();
+  payAsk('Spiegami questa busta paga in modo semplice: mese, datore di lavoro e CCNL se ci sono; lordo; trattenute (contributi INPS, IRPEF, addizionali regionale e comunale); detrazioni; netto in busta; ferie, permessi e TFR se indicati. Alla fine segnala le voci da controllare. Massimo 15 righe.',false,'📄 Spiegami questa busta paga')};
+renderPrefs();renderRecent();renderList();renderPant();payRender();meteoLoad(false);setTimeout(()=>pantNotify(false),2500);updBadges();
 const q=new URLSearchParams(location.search).get('codice');if(q)lookup(q);
 </script>
 </body>
