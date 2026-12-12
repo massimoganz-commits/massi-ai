@@ -190,6 +190,10 @@ body.onmap #toast{bottom:auto;top:calc(180px + env(safe-area-inset-top))}
 #shopSc button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
 @media (prefers-color-scheme:dark){#shopSc button.on{color:#0e1511}}
 .olist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.olist .btn{padding:8px 11px;font-size:.88rem;text-decoration:none}
+#stopTalk{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:none;border:0;border-radius:999px;padding:14px 26px;background:#d64541;color:#fff;font-weight:800;font-size:1.1rem;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+body.talking #stopTalk{display:block}
+.where{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.where .btn{padding:12px 6px;font-size:.95rem}
+.shopx{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.shopx:first-child{border-top:0}.shopx .btn{padding:8px 10px;font-size:.88rem;text-decoration:none}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:30;max-width:90vw}
 </style>
 </head>
@@ -316,6 +320,7 @@ body.onmap #toast{bottom:auto;top:calc(180px + env(safe-area-inset-top))}
   <div id="scanmsg">Inquadra il codice a barre</div>
   <div class="sbar"><button id="closeScan">Chiudi</button><button id="torch" hidden>Torcia</button></div>
 </div>
+<button id="stopTalk" type="button">⏹ Stop voce</button>
 <div id="live"><div id="orb"></div><div id="lvS">Chiamata live</div><div id="lvT"></div><div class="lb"><button id="lvTalk">Parla</button><button id="lvEnd">Chiudi</button></div></div>
 <div id="sos"><div class="sh"><h2 style="margin-top:0">Emergenza</h2>
   <a class="call" href="tel:112">📞<span>Chiama 112<small>Numero unico di emergenza</small></span></a>
@@ -541,6 +546,11 @@ function renderResult(p,offline){
   if(offline)html+=`<div class="alert mid"><span class="ic">📴</span><div>Dati salvati sul telefono<small>Sei offline: mostro l'ultima versione scaricata.</small></div></div>`;
   html+=a.alerts.map(x=>`<div class="alert ${x.lv}"><span class="ic">${x.ic}</span><div>${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:''}</div></div>`).join('');
   if(!a.alerts.length&&(a.food||(a.src==='beauty'&&a.ingTxt)))html+=`<div class="alert ok"><span class="ic">✅</span><div>Nessun allarme<small>Niente insetti, conservanti o additivi a rischio tra quelli che controlli.</small></div></div>`;
+  const qn=[pname(p),p.brands&&p.brands.split(',')[0]].filter(Boolean).join(' ');
+  if(!offline)html+=`<div class="card" id="whereBox"><h2 style="margin-top:0">📍 Dove trovarlo</h2>
+    <div class="where"><button class="btn pri" id="wShops">🏪 Negozi vicini</button><button class="btn" id="wPrices">💶 Prezzi</button>
+    <a class="btn" href="https://www.google.com/maps/search/${encodeURIComponent(qn)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">🗺️ Cerca su Google Maps</a><button class="btn" id="wOnline">🛒 Siti online</button></div>
+    <div id="wRes"></div></div>`;
   // Nutrizione
   const g=a.g;
   if(a.food)html+=`<div class="card"><h2 style="margin-top:0">Valori nutrizionali (${isLiquid(p)?'100 ml':'100 g'})</h2>
@@ -572,7 +582,7 @@ function renderResult(p,offline){
   // Alternative
   if(a.score<75&&(p.categories_tags||[]).length&&!offline)html+=`<div class="card" id="altBox"><h2 style="margin-top:0">Alternative migliori</h2><button class="btn" id="altBtn">Cerca prodotti simili più sani</button></div>`;
   html+=`<button class="btn" style="width:100%;margin-top:4px" onclick="openChat(true)">💬 Chiedi all'assistente su questo prodotto</button>`;
-  html+=`<div class="card"><h2 style="margin-top:0">Compralo online</h2>${onlineHtml([pname(p),p.brands&&p.brands.split(',')[0]].filter(Boolean).join(' '))}</div>`;
+  html+=`<div class="card" id="onlineBox"><h2 style="margin-top:0">🛒 Compralo online</h2>${onlineHtml(qn)}</div>`;
   html+=`<div class="card" id="webBox"><h2 style="margin-top:0">Dal web</h2><div id="webP"></div><button class="btn" id="webPBtn" style="width:100%">🔎 Cerca questo prodotto sul web</button></div>`;
   html+=`<div class="row" style="margin:12px 0 20px"><button class="btn pri" style="flex:1" onclick="startScan()">Scansiona un altro</button><button class="btn" id="shareBtn">📤 Invia</button></div>
   <p class="muted">Fonte: Open Food Facts. Controlla sempre l'etichetta sulla confezione.</p>`;
@@ -591,6 +601,48 @@ function renderResult(p,offline){
       $('#pVal').value='';renderMyPrices(p.code);toast('Prezzo salvato')};
   }
   $('#shareBtn').onclick=()=>shareProduct(p,a);
+  if($('#whereBox')){
+    $('#wShops').onclick=()=>nearShopsFor(p,a);
+    $('#wPrices').onclick=()=>{$('#priceBox').scrollIntoView({block:'start',behavior:'smooth'});findPrices(p.code,false)};
+    $('#wOnline').onclick=()=>$('#onlineBox').scrollIntoView({block:'start',behavior:'smooth'});
+  }
+}
+/* Negozi vicini adatti al tipo di prodotto */
+function shopKinds(p,a){
+  const t=((p.categories_tags||[]).join(' ')+' '+pname(p)+' '+(p.brands||'')).toLowerCase();
+  const K=[[/sigar|tabac|filtr|cartin|tobacco|cigar/,'tobacco|kiosk|newsagent','Tabaccherie'],
+    [/telefon|smartphone|phone|cellular/,'mobile_phone|electronics|computer','Negozi di telefonia ed elettronica'],
+    [/computer|notebook|laptop|tablet|stampant|printer|mouse|tastier|monitor|usb|cavo|cable|hdmi/,'computer|electronics','Negozi di informatica'],
+    [/fotocamer|camera|obiettiv|tv|televis|cuffi|headphone|speaker|elettron|electron|batteri|caricator/,'electronics|computer|mobile_phone','Negozi di elettronica'],
+    [/scarp|shoe|sneaker|stival/,'shoes|sports|clothes','Negozi di scarpe'],
+    [/giubbott|giacc|jacket|maglia|pantalon|abbigliam|cloth|vestit|t-shirt/,'clothes|sports|department_store','Negozi di abbigliamento'],
+    [/giocattol|toy|lego/,'toys|department_store','Negozi di giocattoli'],
+    [/vernic|attrezz|trapan|vite|bullon|colla|ferrament|tool|bricol/,'hardware|doityourself','Ferramenta e bricolage'],
+    [/detersiv|detergent|candegg|pulizia|cleaning|chimic/,'chemist|supermarket|household_linen|doityourself','Drogherie e supermercati'],
+    [/farmac|medicin|integrator|supplement|vitamin/,'chemist','Farmacie e parafarmacie']];
+  for(const [re,shop,lab] of K)if(re.test(t))return {shop,lab,pharm:lab.startsWith('Farmacie')};
+  if(a.src==='book')return {shop:'books|newsagent|stationery|kiosk',lab:'Librerie ed edicole'};
+  if(a.src==='pet')return {shop:'pet|supermarket|agrarian',lab:'Negozi per animali e supermercati'};
+  if(a.src==='beauty')return {shop:'chemist|cosmetics|perfumery|supermarket',lab:'Profumerie, drogherie e supermercati',pharm:true};
+  if(a.src==='food'||a.food)return {shop:'supermarket|convenience|greengrocer|deli|bakery',lab:'Supermercati e alimentari'};
+  return {shop:'department_store|supermarket|variety_store|mall|general',lab:'Grandi magazzini e supermercati'};
+}
+async function nearShopsFor(p,a){
+  const box=$('#wRes');box.innerHTML='<div class="spin"></div>';
+  let c;try{c=await getPosFast()}catch(e){box.innerHTML='<p class="muted">Per i negozi vicini serve la posizione: permettila al browser e riprova.</p>';return}
+  const k=shopKinds(p,a);let l=[],R=0;
+  for(const r of [3000,10000,30000]){R=r;
+    const q=`[out:json][timeout:15];(nwr(around:${r},${c.latitude},${c.longitude})[shop~"^(${k.shop})$"];${k.pharm?`nwr(around:${r},${c.latitude},${c.longitude})[amenity=pharmacy];`:''});out center 60;`;
+    try{const j=await overpass(q);l=(j.elements||[]).map(e=>{const g=e.tags||{};const la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);
+      return {lat:la,lon:lo,name:g.name||g.brand||'Negozio',addr:[g['addr:street']&&(g['addr:street']+(g['addr:housenumber']?' '+g['addr:housenumber']:'')),g['addr:city']].filter(Boolean).join(', '),hours:g.opening_hours||'',d:dist(c.latitude,c.longitude,la,lo)}}).filter(x=>x.lat!=null).sort((x,y)=>x.d-y.d)}
+    catch(e){box.innerHTML='<p class="muted">Ricerca non riuscita: controlla internet e riprova.</p>';return}
+    if(l.length>=3)break}
+  const shown=l.slice(0,12);
+  box.innerHTML=`<div style="margin-top:12px"><b>${esc(k.lab)}</b> <span class="muted">entro ${R/1000} km</span></div>`+
+    (shown.length?shown.map((x,i)=>`<div class="shopx"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class="muted">${fmtD(x.d)}${x.addr?' · '+esc(x.addr):''}</div>${x.hours?`<div class="muted" style="font-size:.8rem">Orari: ${esc(x.hours)}</div>`:''}</div><button class="btn pri" data-go="${i}">🧭 Vai</button><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name+' '+x.lat+','+x.lon)}" target="_blank" rel="noopener">Maps</a></div>`).join('')
+    :'<p class="muted">Nessun negozio di questo tipo entro 30 km. Prova "Cerca su Google Maps" o i siti online.</p>')+
+    '<p class="muted" style="font-size:.8rem;margin:8px 0 0">Sono i negozi che vendono questo tipo di prodotto: se hanno proprio questo articolo non si può sapere da internet, chiama o controlla prima.</p>';
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=async()=>{const x=shown[+b.dataset.go];show('map');await mapOpen();setDest(x.lat,x.lon,x.name)});
 }
 async function findAlt(p,cur){
   const box=$('#altBox');box.innerHTML='<h2 style="margin-top:0">Alternative migliori</h2><div class="spin"></div>';
@@ -1021,7 +1073,7 @@ function stepText(st){const m=st.maneuver,mod=m.modifier||'straight',via=st.name
     default:return mod==='straight'?'Prosegui dritto'+via:mod==='uturn'?'Fai inversione a U'+via:'Gira '+(DIR[mod]||'')+via;
   }}
 let voiceOn=store.get('ec_navvoice',true);
-function speakNav(t){if(!voiceOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('it'));if(v)u.voice=v;speechSynthesis.speak(u)}
+function speakNav(t){if(!voiceOn)return;speak(t,null,true)}
 const sayD=d=>fmtD(d).replace(' km',' chilometri').replace(' m',' metri');
 // posizione sul percorso: distanza dalla linea e metri già fatti
 function onRoute(P){P=P||me;const c=route.geometry.coordinates,k=111320,kx=k*Math.cos(P.lat*Math.PI/180);let best=1e9,along=0;
@@ -1259,11 +1311,37 @@ function setChips(){
 }
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b)handle(b.textContent,false)};
 function openChat(){show('chat');setChips();if(!msgsEl.children.length)addMsg(curP?`Ciao! Chiedimi pure qualcosa su "${pname(curP.p)}".`:'Ciao! Sono l\'assistente di Etichetta Chiara. Puoi scrivermi o parlarmi col microfono.','b')}
+const STOPW=/\b(stop|basta|fermati|ferma|zitt[oa]|silenzio|smettila|alt)\b/i;
+let talkId=0,userStopped=false,bargeRec=null;
+function bargeEnd(){if(bargeRec){const r=bargeRec;bargeRec=null;try{r.abort()}catch(e){}}}
+// Ascolta mentre l'app parla: se dici "stop" la voce si ferma
+function bargeStart(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R||bargeRec||store.get('ec_nobarge',false)||!speechSynthesis.speaking)return;
+  const r=new R();r.lang='it-IT';r.interimResults=true;r.continuous=true;bargeRec=r;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(STOPW.test(e.results[i][0].transcript)){userStop();return}};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')store.set('ec_nobarge',true)};
+  r.onend=()=>{if(bargeRec===r){bargeRec=null;if(speechSynthesis.speaking)setTimeout(bargeStart,200)}};
+  try{r.start()}catch(e){bargeRec=null}
+}
+function userStop(){userStopped=true;bargeEnd();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.remove('talking');toast('Voce fermata')}
+$('#stopTalk').onclick=userStop;
+function speak(txt,done,noBarge){
+  if(!('speechSynthesis' in window)){done&&done();return}
+  const my=++talkId;userStopped=false;bargeEnd();speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';
+  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('it'));if(v)u.voice=v;
+  let st=0;
+  u.onstart=()=>{st=Date.now();document.body.classList.add('talking');if(!noBarge)setTimeout(()=>{if(my===talkId)bargeStart()},400)};
+  u.onend=u.onerror=()=>{if(my!==talkId)return;document.body.classList.remove('talking');bargeEnd();
+    // se il microfono ha spento la voce da solo (alcuni telefoni), riparla senza ascolto e ricordalo
+    if(!noBarge&&!userStopped&&st&&Date.now()-st<1500&&txt.length>60){store.set('ec_nobarge',true);speak(txt,done,true);return}
+    done&&done()};
+  speechSynthesis.speak(u);
+}
 function say(t,done){
   if(!(speakOn||liveOn)||!('speechSynthesis' in window)){done&&done();return}
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*#_`]/g,'').replace(/\bE ?(\d{3})/g,'E $1'));u.lang='it-IT';
-  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('it'));if(v)u.voice=v;
-  u.onend=u.onerror=()=>done&&done();speechSynthesis.speak(u);
+  speak(String(t).replace(/[*#_`]/g,'').replace(/\bE ?(\d{3})/g,'E $1'),done);
 }
 async function askAI(t){
   chatHist.push({role:'user',text:t});
@@ -1278,6 +1356,7 @@ function resultSummary(){if(!curP)return 'Non hai ancora scansionato nessun prod
 // Comandi vocali: ritorna la risposta se il comando è dell'app, altrimenti null
 function command(t){
   const s=t.toLowerCase().trim();
+  if(/^(stop|basta|fermati|ferma|zitt[oa]|silenzio|smettila)\b/.test(s)&&!/navigazione/.test(s)){userStop();return ''}
   const digits=s.replace(/[^0-9]/g,'');
   const on=s.match(/^cerca (su|in) (amazon|ebay|aliexpress|temu|alibaba|shein|zalando|subito|idealo|etsy|vinted|mediaworld)\s+(.+)/);
   if(on){const st=ONLINE.find(x=>x[0].toLowerCase().startsWith(on[2]));window.open(onlineUrl(st[1],on[3]),'_blank','noopener');return 'Apro '+st[0]+' con '+on[3]+'.'}
@@ -1318,6 +1397,7 @@ async function handle(t,byVoice){
   t=String(t||'').trim();if(!t)return;
   if(byVoice)speakOn=true;
   const c=command(t);
+  if(c===''){if(liveOn)liveNext();return}
   if(c!=null){if($('#v-chat').classList.contains('on')){addMsg(t,'u');addMsg(c,'b')}else toast(c);if(liveOn)lvShow(c);say(c,liveNext);return}
   if(!$('#v-chat').classList.contains('on'))openChat();
   addMsg(t,'u');const w=addMsg('Sto pensando…','b');if(liveOn)lvSet('','Sto pensando…');
@@ -1330,7 +1410,7 @@ let rec=null;
 function listenOnce(btn){
   if(!SR){toast('Il riconoscimento vocale non è disponibile in questo browser: usa Chrome');return}
   if(rec){rec.stop();return}
-  if('speechSynthesis' in window)speechSynthesis.cancel();
+  talkId++;bargeEnd();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.remove('talking');
   rec=new SR();rec.lang='it-IT';rec.interimResults=false;rec.maxAlternatives=1;btn.classList.add('rec');
   rec.onresult=e=>handle(e.results[0][0].transcript,true);
   rec.onerror=e=>{if(e.error==='not-allowed')toast('Permetti al browser di usare il microfono')};
@@ -1344,21 +1424,21 @@ let lvRec=null;
 function lvSet(c,t){$('#live').className='on'+(c?' '+c:'');$('#lvS').textContent=t}
 function lvShow(t){$('#lvT').textContent=t.length>220?t.slice(0,217)+'…':t;lvSet('sp','Sta rispondendo…')}
 function liveListen(){
-  if(!liveOn||lvRec||!SR)return;if('speechSynthesis' in window)speechSynthesis.cancel();
+  if(!liveOn||lvRec||!SR)return;talkId++;bargeEnd();if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.remove('talking');
   lvRec=new SR();lvRec.lang='it-IT';lvRec.interimResults=true;let fin='';lvSet('ls','Ti ascolto…');
   lvRec.onresult=e=>{let it='';for(const r of e.results){if(r.isFinal)fin=r[0].transcript;else it+=r[0].transcript}$('#lvT').textContent=fin||it};
   lvRec.onerror=e=>{if(e.error==='not-allowed'){$('#lvT').textContent='Per la chiamata devi permettere l\'uso del microfono.';liveOn=false}};
   lvRec.onend=()=>{lvRec=null;if(!liveOn)return;if(fin.trim())handle(fin,true);else lvSet('','Tocca "Parla" quando vuoi')};
   try{lvRec.start()}catch(e){lvRec=null}
 }
-function liveNext(){if(liveOn)setTimeout(liveListen,250)}
+function liveNext(){if(liveOn)setTimeout(liveListen,450)}
 function liveStart(){
   if(!SR){toast('La chiamata live funziona con Chrome sul telefono');return}
   liveOn=true;speakOn=true;if(!$('#v-chat').classList.contains('on'))openChat();
   const hi=curP?`Ciao! Parliamo di ${pname(curP.p)}. Dimmi pure.`:'Ciao! Sono l\'assistente di Etichetta Chiara. Dimmi pure.';
   lvShow(hi);say(hi,liveNext);
 }
-function liveEnd(){liveOn=false;if(lvRec)lvRec.abort();lvRec=null;if('speechSynthesis' in window)speechSynthesis.cancel();$('#live').className=''}
+function liveEnd(){liveOn=false;bargeEnd();document.body.classList.remove('talking');if(lvRec)lvRec.abort();lvRec=null;if('speechSynthesis' in window)speechSynthesis.cancel();$('#live').className=''}
 $('#liveBtn').onclick=liveStart;$('#lvEnd').onclick=liveEnd;$('#lvTalk').onclick=()=>{if(lvRec)lvRec.stop();else liveListen()};
 document.querySelector('nav button[data-v=chat]').addEventListener('click',()=>{setChips();if(!msgsEl.children.length)openChat()});
 
