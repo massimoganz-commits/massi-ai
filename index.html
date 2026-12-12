@@ -230,7 +230,8 @@ details[open] .chev{transform:rotate(180deg)}
 <p class="lead">Hai una domanda? L'assistente automatico risponde subito, a qualsiasi ora. Per tutto il resto scrivi a Massi con il modulo qui sotto.</p>
 <div class="ct">
 <div class="ctc"><h3>Assistente automatico</h3><p>Risponde in automatico su installazione, telefono, errori, prompt e video.</p><button class="btn p" type="button" data-bot>Apri la chat</button></div>
-<form class="ctc cf" id="cf"><h3>Manda un messaggio a Massi</h3><p>Arriva direttamente a Massi, che ti risponde all'email che lasci qui.</p>
+<form class="ctc cf" id="cf" method="POST" action="https://formsubmit.co/d390c3135fa1e8b48659df37ad3d1357">
+<input type="hidden" name="_subject" value="Nuovo messaggio dal sito Massi AI"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_next" value="https://massimoganz-commits.github.io/massi-ai/?inviato=1#contatti"><h3>Manda un messaggio a Massi</h3><p>Arriva direttamente a Massi, che ti risponde all'email che lasci qui.</p>
 <label>Il tuo nome<input name="nome" required maxlength="80" autocomplete="name"></label>
 <label>La tua email<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
 <label>Messaggio<textarea name="messaggio" required maxlength="3000"></textarea></label>
@@ -406,14 +407,8 @@ document.querySelectorAll('[data-bot]').forEach(b=>b.addEventListener('click',op
 document.getElementById('chatX').addEventListener('click',()=>{chat.classList.remove('on');fab.style.display=''});
 document.getElementById('chatF').addEventListener('submit',e=>{e.preventDefault();ask(ci.value);ci.value=''});
 const cf=document.getElementById('cf'),cfS=document.getElementById('cfS');
-cf.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(cf));if(d._honey)return;
-const bt=cf.querySelector('button');bt.disabled=true;cfS.className='st';cfS.textContent='Invio in corso…';
-const to=['massimo.ganz','gmail.com'].join('@');
-try{const res=await fetch('https://formsubmit.co/ajax/'+to,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Nuovo messaggio dal sito Massi AI',_template:'table',_captcha:'false',_replyto:d.email,nome:d.nome,email:d.email,messaggio:d.messaggio})});
-const j=await res.json().catch(()=>({}));if(!res.ok||j.success===false||j.success==='false')throw 0;
-cf.reset();cfS.className='st ok';cfS.textContent='Messaggio inviato! Massi ti risponderà via email.'}
-catch(_){cfS.className='st ko';cfS.textContent='Invio non riuscito. Riprova tra poco o lascia un commento su YouTube.'}
-bt.disabled=false});
+if(new URLSearchParams(location.search).has('inviato')){cfS.className='st ok';cfS.textContent='Messaggio inviato! Massi ti risponderà via email.';history.replaceState(null,'',location.pathname+'#contatti')}
+cf.addEventListener('submit',e=>{if(cf._honey&&cf._honey.value){e.preventDefault();return}const bt=cf.querySelector('button[type=submit]');bt.disabled=true;cfS.className='st';cfS.textContent='Invio in corso…'});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic');
 if(SR){mic.hidden=false;let rec=null;
 mic.addEventListener('click',()=>{if(rec){rec.stop();return}
