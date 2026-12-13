@@ -455,7 +455,7 @@ async function manda(testo,{vocale}={}){const pezzi=testo.split('||').map(x=>x.t
   else{scrive=true;stato();render();await sleep(Math.min(3500,600+p.length*45));scrive=false;S.m.push({id,da:'lei',tipo:'testo',t:p,ts:Date.now()})}
   S.ultimoLei=Date.now();if(!inChat()||document.visibilityState!=='visible')S.nonLetti=(S.nonLetti||0)+1;save();render();suono();if(document.visibilityState!=='visible')notifica(voce?'🎤 Messaggio vocale':p);await sleep(500)}
  stato()}
-function suono(){/* niente beep: un suono prende l'audio e fa staccare chiamate e altre app. Solo vibrazione */try{document.visibilityState==='visible'&&navigator.vibrate&&navigator.vibrate([30,60,30])}catch(_){}}
+function suono(){/* niente suoni né vibrazioni */}
 async function fotoDaLei(){const libere=S.album.map((_,i)=>i).filter(i=>!S.inviate.includes(i));if(!libere.length){S.inviate=[];return false}
  const i=libere[Math.floor(Math.random()*libere.length)];S.inviate.push(i);
  let cap='Pensavo a te 😘';try{cap=await chiedi(`(Gli mandi una tua foto. Scrivi solo la didascalia, breve e maliziosa ma non volgare, max 12 parole.)`)}catch(_){}
@@ -510,7 +510,7 @@ $('#bEmo').onclick=()=>$('#stick').classList.toggle('on');
 $('#stick').onclick=e=>{const b=e.target.closest('[data-stk]');if(!b)return;$('#stick').classList.remove('on');mio(b.dataset.stk,{tipo:'sticker'});rispondi(b.dataset.stk)};
 /* menu messaggio: reazioni, rispondi, copia, elimina (stile Telegram) */
 let rispA=null,mSel=null;
-function premiLungo(el){let t=null;const apri=(x,y)=>{mSel=S.m.find(m=>m.id===el.dataset.mid);if(!mSel)return;navigator.vibrate&&navigator.vibrate(15);const mm=$('#menuMsg');mm.classList.add('on');$('#velo').classList.add('on');
+function premiLungo(el){let t=null;const apri=(x,y)=>{mSel=S.m.find(m=>m.id===el.dataset.mid);if(!mSel)return;const mm=$('#menuMsg');mm.classList.add('on');$('#velo').classList.add('on');
   mm.style.left=Math.max(8,Math.min(innerWidth-258,x-125))+'px';mm.style.top=Math.max(8,Math.min(innerHeight-mm.offsetHeight-8,y-40))+'px'};
  el.addEventListener('contextmenu',e=>{e.preventDefault();apri(e.clientX,e.clientY)});
  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;t=setTimeout(()=>apri(e.clientX,e.clientY),450)});
@@ -675,7 +675,7 @@ function renderLista(){const tutte=CONTATTI.map(c=>c.id===S.id?S:leggi(c.id));co
  $('#elenco').innerHTML=nuovaH+(q&&!ord.length&&!nuovaH?'<div class="vuoto">Nessun contatto</div>':'')+ord.map(d=>{const u=d.m.at(-1);const tit=rub(d)&&!sez&&!q&&cartella==='tutte'?(sez=true,`<div class="sez">Rubrica · ${RUBRICA.length} ragazze da conoscere</div>`):'';const sta=occupata&&d.id===S.id&&(scrive||registra);const n=d.nonLetti||0;
   return tit+`<button class="am${n?' nuovo':''}" data-apri="${d.id}"><img src="${fotoDi(d)}" alt="Foto di ${esc(d.opt.lei)}" data-vedi="${d.id}"><div class="c"><div class="n">${esc(d.opt.lei)} <span class="chip">${NOMI_T[d.opt.tono]||''}</span>${d.opt.rel==='amica'?'<span class="chip">Amica</span>':d.opt.rel==='ex'?'<span class="chip">Ex</span>':''}</div><div class="p${sta?' w':''}">${sta?(registra?'sta registrando un audio…':'sta scrivendo…'):u?esc(anteprima(u)):d.opt.eta+' anni · '+esc(d.opt.bio)}</div></div><div class="r"><span>${G.pin.includes(d.id)?'<span class="fissa">📌</span> ':''}${quando(u&&u.ts)}</span>${n?`<span class="badge">${n}</span>`:''}</div></button>`}).join('');
  document.querySelectorAll('#elenco [data-apri]').forEach(b=>{b.onclick=()=>{if(b._lungo){b._lungo=0;return}apri(b.dataset.apri)};let t;
-  const fissa=e=>{e&&e.preventDefault();b._lungo=1;const id=b.dataset.apri;G.pin=G.pin.includes(id)?G.pin.filter(x=>x!==id):[id,...G.pin].slice(0,5);saveG();navigator.vibrate&&navigator.vibrate(15);toast(G.pin.includes(id)?'📌 Chat fissata in alto':'Chat non più fissata');renderLista()};
+  const fissa=e=>{e&&e.preventDefault();b._lungo=1;const id=b.dataset.apri;G.pin=G.pin.includes(id)?G.pin.filter(x=>x!==id):[id,...G.pin].slice(0,5);saveG();toast(G.pin.includes(id)?'📌 Chat fissata in alto':'Chat non più fissata');renderLista()};
   b.addEventListener('contextmenu',fissa);b.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')t=setTimeout(()=>fissa(),550)});['pointerup','pointercancel','pointerleave'].forEach(k=>b.addEventListener(k,()=>clearTimeout(t)))});
  if(!ord.length&&!nuovaH&&!q)$('#elenco').innerHTML='<div class="vuoto">Nessuna chat qui</div>';
  const bc=$('#bCrea');if(bc)bc.onclick=()=>creaContatto(($('#q').value||'').trim());
@@ -708,7 +708,7 @@ async function giro(){if(occupata||call||!G.reg)return;if(!libero()&&(usati()>=L
   const f=+d.opt.freq,min=(Date.now()-(d.ultimoLei||0))/6e4;if(d.m.length&&min<f*.7)continue;if(!d.m.length&&!BASE.includes(id))continue;carica(id);await forseScrive();return}}
 setInterval(giro,3*6e4);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(inChat()){S.nonLetti=0;segnaLetti()}giro()}});
-async function notifica(t){if(!('Notification' in window)||Notification.permission!=='granted')return;try{const r=await navigator.serviceWorker?.ready;const o={body:t,icon:'icon-192.png',tag:'amiche-'+S.id,renotify:true};r?r.showNotification(S.opt.lei,o):new Notification(S.opt.lei,o)}catch(_){}}
+async function notifica(t){if(!('Notification' in window)||Notification.permission!=='granted')return;try{const r=await navigator.serviceWorker?.ready;const o={body:t,icon:'icon-192.png',tag:'amiche-'+S.id,silent:true};r?r.showNotification(S.opt.lei,o):new Notification(S.opt.lei,o)}catch(_){}}
 
 /* impostazioni e profilo */
 const f=$('#f');
