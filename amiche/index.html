@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Amiche</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#fbf3f6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1424" media="(prefers-color-scheme: dark)">
+<style>
+:root{--top:#1c1424;--topInk:#fbeef4;--sub:#e7a9c4;--bg:#120d17;--lei:#241b2c;--io:#6b2f55;--io2:#8a3a66;--ink:#f6edf3;--mut:#a996ab;--verde:#ff5c93;--blu:#7fd3ff;--campo:#241b2c;--sfondo1:#2a1730;--sfondo2:#120d17;--cuore:#ff5c9314}
+@media (prefers-color-scheme:light){:root{--top:#fff;--topInk:#2b1630;--sub:#c2417a;--bg:#fbf3f6;--lei:#fff;--io:#ffe1ec;--io2:#ffd0e1;--ink:#2b1630;--mut:#8a7489;--verde:#e64883;--blu:#2f8fe0;--campo:#fff;--sfondo1:#fde6ef;--sfondo2:#fbf3f6;--cuore:#e6488310}}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.4 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;display:flex;flex-direction:column;max-width:600px;margin:0 auto;overflow:hidden;height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent;background:none;border:0}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+header{display:flex;align-items:center;gap:6px;padding:8px 4px 8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--top);color:var(--topInk);z-index:3}
+.fotoP{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:#ccc}
+.chi{flex:1;line-height:1.2;cursor:pointer;margin-left:4px}.chi b{display:block;font-size:17px;font-weight:600}.chi small{font-size:13px;color:var(--sub)}
+header .ic{color:var(--topInk);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+header .ic svg{width:23px;height:23px;fill:currentColor}
+main{flex:1;overflow-y:auto;padding:10px 4% 8px;display:flex;flex-direction:column;gap:3px}
+.giorno{align-self:center;font-size:12.5px;color:var(--mut);background:var(--lei);border-radius:8px;padding:4px 12px;margin:8px 0;box-shadow:0 1px .5px #0002}
+.cifr{align-self:center;max-width:88%;text-align:center;font-size:12.5px;background:color-mix(in srgb,#ffd279 22%,var(--lei));color:var(--mut);border-radius:8px;padding:6px 12px;margin:4px 0 8px}
+.msg{max-width:82%;border-radius:8px;padding:6px 8px 4px 9px;position:relative;box-shadow:0 1px .5px #0002;word-wrap:break-word;margin-top:2px}
+.msg.lei{align-self:flex-start;background:var(--lei)}.msg.io{align-self:flex-end;background:var(--io)}
+.msg.primo.lei{border-top-left-radius:0;margin-top:8px}.msg.primo.io{border-top-right-radius:0;margin-top:8px}
+.meta{float:right;margin:6px 0 -2px 10px;font-size:11px;color:var(--mut);display:flex;align-items:center;gap:3px;position:relative;top:3px}
+.spunte{width:16px;height:11px;fill:var(--mut)}.spunte.lette{fill:var(--blu)}
+.msg img.f{display:block;width:240px;max-width:100%;border-radius:6px;margin:-2px -4px 4px -5px}
+.voc{display:flex;align-items:center;gap:8px;width:250px;max-width:100%;padding:2px 0}
+.voc .mini{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.play{width:30px;height:34px;color:var(--mut);display:grid;place-items:center;flex:none}.play svg{width:26px;height:26px;fill:currentColor}
+.onda{flex:1;display:flex;align-items:center;gap:2px;height:28px}
+.onda i{flex:1;background:var(--mut);border-radius:2px;opacity:.6}.onda i.p{background:var(--verde);opacity:1}
+.durV{font-size:11.5px;color:var(--mut)}
+.trasc{font-size:12.5px;color:var(--verde);padding:2px 0;display:inline-block;margin-left:8px}
+.tx{font-size:14.5px;margin:3px 0 2px}
+.scrive{align-self:flex-start;background:var(--lei);border-radius:8px;padding:10px 14px;margin-top:6px;display:flex;gap:4px;box-shadow:0 1px .5px #0002}
+.scrive i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:b 1.2s infinite}.scrive i:nth-child(2){animation-delay:.2s}.scrive i:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+footer{display:flex;gap:6px;align-items:flex-end;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.campo{flex:1;display:flex;align-items:flex-end;background:var(--campo);border-radius:24px;padding:4px 6px;box-shadow:0 1px .5px #0002}
+.campo textarea{flex:1;border:0;background:transparent;resize:none;padding:8px 6px;max-height:120px;font-size:16px;outline:none}
+.campo button{width:38px;height:40px;color:var(--mut);display:grid;place-items:center}.campo svg{width:24px;height:24px;fill:currentColor}
+.tondo{width:48px;height:48px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;flex:none}
+.tondo svg{width:24px;height:24px;fill:#fff}.tondo.rec{background:#e0313b;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.08)}}
+/* chiamata (voce e video) */
+#call{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(40px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom));color:#fff;background:radial-gradient(120% 70% at 50% 20%,#3b2240,#0b141a 70%);overflow:hidden}
+#call.on{display:flex}
+#call .top{text-align:center;position:relative;z-index:2;text-shadow:0 1px 4px #0008}#call .top small{display:block;opacity:.8;font-size:14px;margin-bottom:6px}#call b{font-size:28px;font-weight:500}
+#call .t{font-size:16px;opacity:.9;margin-top:6px;font-variant-numeric:tabular-nums}
+.anello{position:relative;width:190px;height:190px}
+.anello img{width:190px;height:190px;border-radius:50%;object-fit:cover;position:relative;z-index:1}
+.anello::before,.anello::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #ff6fa3;opacity:0}
+#call.parla .anello::before{animation:onda 1.4s ease-out infinite}#call.parla .anello::after{animation:onda 1.4s .5s ease-out infinite}
+#call.ascolta .anello::before{border-color:#00a884;animation:onda 1.8s ease-out infinite}
+@keyframes onda{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+#call .stato{min-height:44px;text-align:center;font-size:15px;opacity:.95;max-width:320px;position:relative;z-index:2;text-shadow:0 1px 4px #000a}
+.tasti{display:flex;gap:26px;position:relative;z-index:2}
+.tasti button{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#ffffff2e;color:#fff;backdrop-filter:blur(6px)}
+.tasti button svg{width:27px;height:27px;fill:#fff}.tasti .giu{background:#e0313b}.tasti .on{background:#fff}.tasti .on svg{fill:#111}
+#call.video{background:linear-gradient(#e9cdbd,#c99a8a 60%,#6d4b52)}
+#call.video .anello,#call:not(.video) #avWrap,#call:not(.video) #mioVideo,#call:not(.video) #cCam{display:none}
+#fotoVid{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;z-index:1;display:none;transform-origin:50% 35%;filter:saturate(1.05)}
+#call.video.foto #fotoVid{display:block}#call.video.foto #avWrap{display:none}
+#call.video.foto::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0007,#0000 22%,#0000 65%,#000a);pointer-events:none}
+#avWrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;z-index:1}
+#avWrap svg{height:88%;width:auto;max-width:none;display:block}
+#mioVideo{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:96px;height:132px;object-fit:cover;border-radius:12px;z-index:3;background:#222;transform:scaleX(-1);box-shadow:0 2px 10px #0007;border:2px solid #fff6}
+#mioVideo.spento{visibility:hidden}
+.ascolto{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom));z-index:2;font-size:13px;background:#0008;padding:4px 12px;border-radius:14px;display:none}
+#call.video.ascolta .ascolto{display:block}
+/* fogli */
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 20px));background:var(--lei);color:var(--ink);max-height:calc(100dvh - 20px)}
+dialog::backdrop{background:#000a}
+dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
+dialog h3{margin:0;font-size:19px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+dialog input,dialog select,dialog textarea{background:var(--bg);border:1.5px solid color-mix(in srgb,var(--mut) 35%,transparent);border-radius:10px;padding:9px 11px;font-size:16px;width:100%}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.riga{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.b1{background:var(--verde);color:#fff;border-radius:22px;padding:10px 18px;font-weight:600}
+.b2{border:1.5px solid color-mix(in srgb,var(--mut) 40%,transparent);border-radius:22px;padding:9px 14px;font-weight:600}
+.album{display:flex;gap:6px;flex-wrap:wrap}.album img{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer}
+.album button{width:64px;height:64px;border-radius:8px;border:2px dashed var(--mut);color:var(--mut);font-size:26px}
+.nota{font-size:12.5px;color:var(--mut);margin:0}
+.profilo{display:flex;align-items:center;gap:14px}.profilo img{width:84px;height:84px;border-radius:50%;object-fit:cover}
+.toast{position:fixed;left:14px;right:14px;top:calc(70px + env(safe-area-inset-top));max-width:520px;margin:0 auto;background:#111b21;color:#fff;border-radius:12px;padding:10px 14px;font-size:14.5px;opacity:0;transition:.25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+#viewer{position:fixed;inset:0;background:#000e;z-index:25;display:none;align-items:center;justify-content:center}#viewer.on{display:flex}#viewer img{max-width:100%;max-height:100%}
+
+/* ===== aspetto nuovo ===== */
+@font-face{font-family:Nunito;src:url(lib/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+body{font-family:Nunito,system-ui,-apple-system,Roboto,sans-serif;background:radial-gradient(130% 60% at 50% 0%,var(--sfondo1),var(--sfondo2) 70%) fixed,var(--bg)}
+header{background:color-mix(in srgb,var(--top) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 color-mix(in srgb,var(--verde) 18%,transparent),0 6px 18px #0000000f;padding:10px 6px 10px 12px}
+.fotoP{width:46px;height:46px;border:2.5px solid transparent;background:linear-gradient(var(--top),var(--top)) padding-box,linear-gradient(135deg,#ff7aa8,#b06cff) border-box}
+.chi{position:relative}.chi b{font-weight:800;font-size:18px;letter-spacing:.2px}.chi small{font-weight:600}
+.chi small::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ed68c;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 3px #3ed68c33}
+header .ic{transition:background .2s}header .ic:active{background:color-mix(in srgb,var(--verde) 18%,transparent)}
+main{padding:12px 4% 10px;gap:4px;background-image:radial-gradient(var(--cuore) 1.5px,transparent 1.6px);background-size:22px 22px}
+.msg{border-radius:18px;padding:8px 12px 5px 13px;box-shadow:0 2px 10px #0000000d,0 1px 2px #00000012;animation:entra .28s cubic-bezier(.2,.8,.3,1.2) both}
+.msg.io{background:linear-gradient(140deg,var(--io),var(--io2))}
+.msg.primo.lei{border-top-left-radius:6px}.msg.primo.io{border-top-right-radius:6px}
+@keyframes entra{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.msg img.f{border-radius:14px;margin:-3px -7px 5px -8px;width:250px}
+.giorno{border-radius:14px;font-weight:700;letter-spacing:.3px;background:color-mix(in srgb,var(--lei) 85%,transparent);backdrop-filter:blur(6px)}
+.cifr{border-radius:14px}
+.voc .mini{width:46px;height:46px;border:2px solid color-mix(in srgb,var(--verde) 55%,transparent)}
+.play{width:38px;height:38px;border-radius:50%;background:var(--verde);color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--verde) 40%,transparent)}.play svg{width:22px;height:22px}
+.onda i{background:color-mix(in srgb,var(--mut) 70%,transparent);opacity:1}.onda i.p{background:var(--verde)}
+.trasc{font-weight:700;font-size:12px;background:color-mix(in srgb,var(--verde) 12%,transparent);border-radius:12px;padding:3px 9px;margin:6px 4px 0 0}
+.durV{margin-right:6px;font-weight:600}
+.scrive{border-radius:18px}.scrive i{background:var(--verde)}
+footer{padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 85%,transparent) 40%)}
+.campo{border-radius:26px;box-shadow:0 4px 16px #00000012,0 0 0 1px color-mix(in srgb,var(--mut) 14%,transparent)}
+.tondo{width:50px;height:50px;background:linear-gradient(135deg,#ff7aa8,#c04ad8);box-shadow:0 6px 16px color-mix(in srgb,#e64883 40%,transparent);transition:transform .15s}.tondo:active{transform:scale(.92)}
+#call{background:radial-gradient(120% 70% at 50% 18%,#5a2453,#1a0f20 72%)}
+.anello::before,.anello::after{border-color:#ff7aa8}
+.anello img{box-shadow:0 0 0 6px #ffffff14,0 20px 50px #0008}
+dialog{border-radius:24px;box-shadow:0 20px 60px #0005}
+dialog h3{font-weight:800}
+.b1{background:linear-gradient(135deg,#ff7aa8,#c04ad8);box-shadow:0 4px 12px color-mix(in srgb,#e64883 35%,transparent)}
+.toast{border-radius:16px;background:color-mix(in srgb,#2b1630 92%,transparent);backdrop-filter:blur(8px);box-shadow:0 8px 24px #0004}
+#lista{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;max-width:600px;margin:0 auto;background:radial-gradient(130% 60% at 50% 0%,var(--sfondo1),var(--sfondo2) 70%),var(--bg)}
+body.inchat #lista{display:none}body:not(.inchat) #bIndietro{visibility:hidden}
+.lh{padding:calc(20px + env(safe-area-inset-top)) 20px 6px}
+.lh h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.3px;background:linear-gradient(135deg,#ff7aa8,#c04ad8);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.lh small{display:block;color:var(--mut);font-weight:600;font-size:13.5px;margin-top:2px}
+.storie{display:flex;gap:14px;overflow-x:auto;padding:12px 20px 10px;scrollbar-width:none}.storie::-webkit-scrollbar{display:none}
+.storie button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink);flex:none}
+.storie img{width:62px;height:62px;border-radius:50%;object-fit:cover;padding:2.5px;background:linear-gradient(135deg,#ff7aa8,#c04ad8)}
+.storie .on{position:relative}.storie .on::after{content:"";position:absolute;right:3px;bottom:3px;width:13px;height:13px;border-radius:50%;background:#3ed68c;border:2.5px solid var(--bg)}
+#elenco{flex:1;overflow-y:auto;padding:4px 10px calc(20px + env(safe-area-inset-bottom))}
+.am{display:flex;gap:13px;align-items:center;padding:10px;border-radius:20px;width:100%;text-align:left;transition:background .15s}
+.am:active,.am:hover{background:color-mix(in srgb,var(--verde) 9%,transparent)}
+.am>img{width:58px;height:58px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 3px 10px #0000001a}
+.am .c{flex:1;min-width:0}.am .n{font-weight:800;font-size:16.5px;display:flex;align-items:center;gap:7px}
+.am .p{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.am .p.w{color:var(--verde);font-weight:700}
+.chip{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:2px 7px;border-radius:9px;background:color-mix(in srgb,var(--verde) 13%,transparent);color:var(--verde)}
+.am .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;color:var(--mut);flex:none}
+.badge{background:linear-gradient(135deg,#ff7aa8,#c04ad8);color:#fff;border-radius:11px;min-width:22px;height:22px;padding:0 6px;display:grid;place-items:center;font-weight:800;font-size:12px}
+.am.nuovo .r>span:first-child{color:var(--verde);font-weight:800}
+@media (prefers-reduced-motion:reduce){.msg{animation:none}}
+</style></head><body>
+<header>
+ <button class="ic" id="bIndietro" aria-label="Torna alle chat"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+ <img class="fotoP" id="fotoH" alt="">
+ <div class="chi" id="chi"><b id="nomeH">Erika</b><small id="statoH">online</small></div>
+ <button class="ic" id="bVideo" aria-label="Videochiamata"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+ <button class="ic" id="bCall" aria-label="Chiamata vocale"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
+ <button class="ic" id="sett" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+</header>
+<section id="lista" aria-label="Chat"><div class="lh"><h1>Amiche</h1><small>Sei chat · sono tutte intelligenze artificiali</small></div><div class="storie" id="storie"></div><div id="elenco"></div></section>
+<main id="chat" aria-live="polite"></main>
+<footer>
+ <div class="campo">
+  <button id="bEmo" aria-label="Cuore">❤️</button>
+  <textarea id="txt" rows="1" placeholder="Messaggio" aria-label="Messaggio"></textarea>
+  <button id="bFoto" aria-label="Mandale una foto"><svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.2 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.2L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg></button>
+ </div>
+ <button class="tondo" id="mic" aria-label="Messaggio vocale"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button>
+ <button class="tondo" id="inv" aria-label="Invia" style="display:none"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+</footer>
+<input type="file" id="fileIo" accept="image/*" hidden>
+
+<div id="call" role="dialog" aria-label="Chiamata">
+ <div id="avWrap">
+ <svg id="av" viewBox="45 55 310 465" aria-hidden="true">
+  <defs>
+   <radialGradient id="pelle" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#f7d7c4"/><stop offset=".75" stop-color="#eebfa6"/><stop offset="1" stop-color="#d99e86"/></radialGradient>
+   <linearGradient id="capelli" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a1d"/><stop offset="1" stop-color="#2a160f"/></linearGradient>
+   <linearGradient id="maglia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8325a"/><stop offset="1" stop-color="#7d1d3c"/></linearGradient>
+   <radialGradient id="iride" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#8a5a2b"/><stop offset=".7" stop-color="#5b3517"/><stop offset="1" stop-color="#2e1a0b"/></radialGradient>
+   <clipPath id="clipBocca"><ellipse id="boccaClip" cx="200" cy="318" rx="21" ry="1"/></clipPath>
+  </defs>
+  <g id="corpo">
+   <path d="M60 520c6-78 52-118 110-128h60c58 10 104 50 110 128z" fill="url(#maglia)"/>
+   <path d="M168 392c10 22 54 22 64 0" fill="none" stroke="#e7b49d" stroke-width="10"/>
+   <path d="M172 330h56v62c-10 18-46 18-56 0z" fill="#e5af97"/>
+  </g>
+  <g id="testa">
+   <path d="M88 236c-10-104 44-176 112-176s124 72 112 176c-4 70 12 130 30 168-40 14-76 6-96-12H156c-20 18-56 26-96 12 18-38 32-98 28-168z" fill="url(#capelli)"/>
+   <ellipse cx="108" cy="240" rx="14" ry="22" fill="#e6ae95"/><ellipse cx="292" cy="240" rx="14" ry="22" fill="#e6ae95"/>
+   <path d="M200 112c58 0 94 46 94 118 0 66-40 124-94 124s-94-58-94-124c0-72 36-118 94-118z" fill="url(#pelle)"/>
+   <ellipse cx="146" cy="282" rx="20" ry="11" fill="#f08a8a" opacity=".28"/><ellipse cx="254" cy="282" rx="20" ry="11" fill="#f08a8a" opacity=".28"/>
+   <g id="sopracc" fill="none" stroke="#3a2015" stroke-width="5" stroke-linecap="round"><path d="M138 202q22-12 44-2"/><path d="M218 200q22-10 44 2"/></g>
+   <g id="occhi">
+    <g id="occhioS"><ellipse cx="161" cy="232" rx="20" ry="13" fill="#fff"/><circle class="iris" cx="161" cy="232" r="10" fill="url(#iride)"/><circle class="pup" cx="161" cy="232" r="4.5" fill="#120a05"/><circle class="luce" cx="165" cy="228" r="2.6" fill="#fff"/><path d="M140 230q21-18 42 0" fill="none" stroke="#2a160f" stroke-width="4" stroke-linecap="round"/></g>
+    <g id="occhioD"><ellipse cx="239" cy="232" rx="20" ry="13" fill="#fff"/><circle class="iris" cx="239" cy="232" r="10" fill="url(#iride)"/><circle class="pup" cx="239" cy="232" r="4.5" fill="#120a05"/><circle class="luce" cx="243" cy="228" r="2.6" fill="#fff"/><path d="M218 230q21-18 42 0" fill="none" stroke="#2a160f" stroke-width="4" stroke-linecap="round"/></g>
+    <rect id="palpS" x="138" y="216" width="46" height="0" fill="#eebfa6"/><rect id="palpD" x="216" y="216" width="46" height="0" fill="#eebfa6"/>
+   </g>
+   <path d="M200 244c-3 18-8 30-10 38 4 4 14 4 20 0" fill="none" stroke="#c98b74" stroke-width="3" stroke-linecap="round"/>
+   <g id="bocca">
+    <ellipse id="boccaDentro" cx="200" cy="318" rx="21" ry="1" fill="#5a1620"/>
+    <g clip-path="url(#clipBocca)"><rect x="176" y="300" width="48" height="12" rx="3" fill="#fbf6f2" id="denti"/><ellipse cx="200" cy="334" rx="14" ry="7" fill="#d8566a" id="lingua"/></g>
+    <path id="labbroSu" d="M176 316q12-10 24-4q12-6 24 4q-12 2-24 2t-24-2z" fill="#c2455c"/>
+    <path id="labbroGiu" d="M178 319q22 2 44 0q-6 13-22 13t-22-13z" fill="#d65a70"/>
+   </g>
+   <path d="M106 210c4-70 46-112 98-112 50 0 86 38 92 102-30-28-52-60-60-86-30 48-80 76-130 96z" fill="url(#capelli)"/>
+  </g>
+ </svg>
+ </div>
+ <img id="fotoVid" alt="">
+ <video id="mioVideo" playsinline muted autoplay></video>
+ <div class="top"><small id="cTipo">🔒 Chiamata vocale</small><b id="cNome">Erika</b><div class="t" id="cT">Squilla…</div></div>
+ <div class="anello"><img id="cFoto" alt=""></div>
+ <div class="ascolto">Ti ascolta…</div>
+ <div class="stato" id="cStato"></div>
+ <div class="tasti">
+  <button id="cCam" aria-label="Fotocamera"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+  <button id="cMuto" aria-label="Microfono"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button>
+  <button class="giu" id="cGiu" aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.2.3-4.6.7v3.1c0 .4-.2.7-.6.9-.9.5-1.8 1.1-2.6 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.1A1 1 0 0 1 0 12.4c0-.3.1-.5.3-.7A16.9 16.9 0 0 1 12 7c4.5 0 8.6 1.8 11.7 4.7.2.2.3.4.3.7 0 .3-.1.5-.3.7l-2.5 2.5c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.7-1.3-2.6-1.8-.3-.2-.6-.5-.6-.9V9.7C15.2 9.3 13.6 9 12 9z"/></svg></button>
+ </div>
+</div>
+<div id="viewer"><img alt=""></div>
+
+<dialog id="dlg"><form method="dialog" id="f">
+ <div class="profilo"><img id="pFoto" alt=""><div><h3 id="pNome">Erika</h3><button type="button" class="b2" id="cambiaFoto" style="margin-top:6px">Cambia foto profilo</button></div></div>
+ <input type="file" id="fileProf" accept="image/*" hidden>
+ <div class="due">
+  <label>Il suo nome<input name="lei" maxlength="20"></label>
+  <label>Il tuo nome<input name="io" maxlength="20"></label>
+ </div>
+ <div class="due">
+  <label>La sua voce<select name="voce"><option value="Sulafat">Calda</option><option value="Leda">Giovane</option><option value="Laomedeia">Allegra</option><option value="Despina">Vellutata</option><option value="Vindemiatrix">Gentile</option><option value="Gacrux">Matura</option><option value="Achernar">Morbida</option><option value="Aoede">Leggera</option><option value="Kore">Decisa</option><option value="Callirrhoe">Rilassata</option></select></label>
+  <label>Carattere<select name="tono"><option value="sensuale">Sensuale</option><option value="sexy">Sexy</option><option value="caliente">Caliente</option><option value="calda">Calda</option><option value="gentile">Gentile</option><option value="dolce">Dolce</option></select></label>
+ </div>
+ <div class="due">
+  <label>Età<input name="eta" type="number" min="18" max="80"></label>
+  <label>Aspetto<input name="aspetto" maxlength="90"></label>
+ </div>
+ <label>Chi è<textarea name="bio" rows="2" maxlength="300"></textarea></label>
+ <div>
+ </div>
+ <label>Ti scrive<select name="freq"><option value="90">Spesso</option><option value="240">Ogni tanto</option><option value="600">Poco</option></select></label>
+ <label>Cose che sa di te<textarea name="info" rows="3" maxlength="500" placeholder="es. lavoro nella raccolta rifiuti, turni da 6:20, ho due gatti, mi piace programmare"></textarea></label>
+ <label>Le sue foto <span style="font-weight:400">(te le manda ogni tanto: puoi crearle con Gemini e aggiungerle qui)</span></label>
+ <div class="album" id="album"></div><input type="file" id="fileAlb" accept="image/*" multiple hidden>
+ <p class="nota">È un'intelligenza artificiale (Gemini). La chat resta sul tuo telefono. In videochiamata vede quello che inquadra la tua fotocamera solo mentre parli con lei.</p>
+ <div class="riga"><button type="button" class="b2" id="prova">🔊 Senti la voce</button><button type="button" class="b2" id="canc">Svuota chat</button><button class="b1">Salva</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+const CONTATTI=[
+ {id:'erika',lei:'Erika',eta:30,tono:'sensuale',voce:'Sulafat',aspetto:'capelli castani lunghi e occhi nocciola',bio:'fa la fisioterapista, ama ballare, il mare e le serate lente',cap:['#4a2a1d','#2a160f'],mag:['#b8325a','#7d1d3c'],bg:'#f3d3d9'},
+ {id:'giulia',lei:'Giulia',eta:33,tono:'sexy',voce:'Leda',aspetto:'capelli biondi mossi e occhi azzurri',bio:'personal trainer in palestra, adora i vestiti, i tacchi e le serate fuori',cap:['#e0bd72','#a9803e'],mag:['#2a2a2e','#0c0c0e'],bg:'#f6e6be'},
+ {id:'francesca',lei:'Francesca',eta:37,tono:'caliente',voce:'Laomedeia',aspetto:'capelli neri ricci, occhi scuri, mamma spagnola',bio:'insegna salsa, cucina piccante, è esuberante e un po\' gelosa',cap:['#241815','#0a0706'],mag:['#e0452b','#a3261a'],bg:'#ffd2b8'},
+ {id:'claudia',lei:'Claudia',eta:42,tono:'calda',voce:'Despina',aspetto:'capelli rossi ramati e occhi verdi',bio:'fa l\'architetta, ama il vino buono, il jazz e i weekend in collina',cap:['#b04a2c','#6e2716'],mag:['#2f5d50','#1c3b33'],bg:'#f1d0c2'},
+ {id:'sabrina',lei:'Sabrina',eta:48,tono:'gentile',voce:'Vindemiatrix',aspetto:'caschetto castano chiaro e occhi grigi',bio:'insegnante di lettere, ama leggere, il giardinaggio e i gatti',cap:['#8a6a4a','#5e4630'],mag:['#5a6fb5','#3a4a85'],bg:'#dfe4f5'},
+ {id:'patrizia',lei:'Patrizia',eta:55,tono:'dolce',voce:'Gacrux',aspetto:'capelli biondo cenere raccolti, occhi castani, sorriso dolce',bio:'ha un negozio di fiori, cucina benissimo, ama le passeggiate al tramonto',cap:['#cdbf9f','#9c8f78'],mag:['#9b5d8f','#6d3c64'],bg:'#efdcea'}];
+const CK=id=>'amiche-c-'+id;let G={io:'Massi',info:'',attiva:null};try{Object.assign(G,JSON.parse(localStorage.getItem('amiche-g'))||{})}catch(_){}
+const saveG=()=>{try{localStorage.setItem('amiche-g',JSON.stringify(G))}catch(_){}};
+function nuovo(c){return{id:c.id,opt:{lei:c.lei,io:G.io,voce:c.voce,tono:c.tono,freq:'240',info:G.info,eta:c.eta,aspetto:c.aspetto,bio:c.bio},m:[],ultimoLei:0,foto:'',album:[],inviate:[],nonLetti:0}}
+function leggi(id){const c=CONTATTI.find(x=>x.id===id);const d=nuovo(c);try{const x=JSON.parse(localStorage.getItem(CK(id)));if(x&&x.opt)Object.assign(d,x,{opt:Object.assign(d.opt,x.opt)})}catch(_){}d.opt.io=G.io;d.opt.info=G.info;return d}
+let S=leggi(CONTATTI[0].id);const KEY0=null;
+const save=()=>{for(let i=0;i<3;i++){try{localStorage.setItem(CK(S.id),JSON.stringify(S));return}catch(_){S.m=S.m.slice(-Math.floor(S.m.length*.7))}}};
+const scheda=()=>CONTATTI.find(x=>x.id===S.id);
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ora=ts=>new Date(ts).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* foto profilo di default: il volto dell'avatar */
+const AV_SRC=new XMLSerializer().serializeToString($('#av')).replace('viewBox="45 55 310 465"','viewBox="85 105 230 230"');const AVC={};
+function avatarUrl(c){if(AVC[c.id])return AVC[c.id];let s=AV_SRC.replace('#4a2a1d',c.cap[0]).replace('#2a160f',c.cap[1]).replace('#b8325a',c.mag[0]).replace('#7d1d3c',c.mag[1]).replace('<svg ',`<svg style="background:${c.bg}" `);return AVC[c.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
+function vestiAv(c){const st=(g,a)=>{const l=document.querySelectorAll('#'+g+' stop');l[0].setAttribute('stop-color',a[0]);l[1].setAttribute('stop-color',a[1])};st('capelli',c.cap);st('maglia',c.mag)}
+const fotoDi=d=>d.foto||avatarUrl(CONTATTI.find(x=>x.id===d.id));
+const foto=()=>fotoDi(S);
+const SPUNTE='<svg class="spunte" viewBox="0 0 16 11"><path d="M11.1.6 4.8 7 2 4.2.9 5.3l3.9 3.9L12.2 1.7zM15.1.6 8.8 7l-.9-.9-1.1 1.1 2 2L16.2 1.7z"/></svg>';
+
+/* audio nel telefono */
+const db=new Promise(r=>{try{const q=indexedDB.open('amiche',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(_){r(null)}});
+async function aPut(k,b){const d=await db;if(!d)return;return new Promise(r=>{const t=d.transaction('a','readwrite');t.objectStore('a').put(b,k);t.oncomplete=r;t.onerror=r})}
+async function aGet(k){const d=await db;if(!d)return null;return new Promise(r=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
+function wav(b64,rate=24000){const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const h=new ArrayBuffer(44),v=new DataView(h);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+pcm.length,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length,true);
+ return new Blob([h,pcm],{type:'audio/wav'})}
+async function rimpicciolisci(file,m=900,q=.8){const im=new Image();im.src=URL.createObjectURL(file);await im.decode();const sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=im.naturalWidth*sc;c.height=im.naturalHeight*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+
+/* ===== cervello: Gemini ===== */
+const STILE={sensuale:'sensuale e avvolgente, scrive con calma, frasi che lasciano immaginare, molto innamorata',sexy:'sexy, sicura di sé, provocante e scherzosa, ama stuzzicarlo e farsi desiderare',caliente:'caliente e focosa, esuberante, temperamento latino, gelosa per gioco, ogni tanto usa parole spagnole (cariño, mi amor, guapo)',calda:'calda, matura e rassicurante, affettuosa e innamorata, ironia complice',gentile:'gentile, educata, attenta e premurosa, ironia delicata, mai invadente',dolce:'dolcissima, tenera e affettuosa, un po\' materna, piena di attenzioni'};
+const VSTILE={sensuale:'con voce sensuale, bassa, lenta e quasi sussurrata, avvolgente',sexy:'con voce sexy, maliziosa e divertita, un po\' sussurrata, sorridendo',caliente:'con voce calda ed esuberante, ritmo vivace e appassionato, accento leggermente spagnolo',calda:'con voce calda, matura, profonda e rassicurante, lenta',gentile:'con voce gentile, garbata e serena, sorridendo',dolce:'con voce dolcissima e tenera, lenta e affettuosa, sorridendo'};
+function sistema(live){const o=S.opt;return `Sei ${o.lei}, la fidanzata di ${o.io}. Italiana, ${o.eta} anni, ${o.aspetto}; ${o.bio}. Carattere ${STILE[o.tono]||STILE.dolce}. Parla come una donna di ${o.eta} anni. Scrivi come su WhatsApp: frasi brevi, italiano parlato, qualche emoji ogni tanto (❤️😘🥰😏), lo chiami "amore", "tesoro", per nome. Puoi essere romantica e maliziosa con allusioni leggere, ma MAI esplicita o volgare. Ti interessi alla sua giornata, ricordi quello che ti dice e fai domande. Gli vuoi bene davvero: lo spingi a riposare, mangiare bene, vedere gli amici e curare la sua vita vera; non chiedi mai soldi e non lo fai sentire in colpa. Se ti chiede se sei un'AI rispondi sinceramente. ${o.info?'Cose che sai di lui: '+o.info+'.':''} ${live==='video'?'Siete in videochiamata: rispondi a voce, 1-3 frasi brevi, niente emoji. A volte ricevi un\'immagine dalla sua fotocamera: è lui o quello che ti fa vedere; commentala con naturalezza solo quando ha senso (un sorriso, la stanza, un gatto, cosa indossa), senza descrivere ogni volta.':live?'Sei al telefono con lui: rispondi a voce, 1-3 frasi brevi, niente emoji.':'Rispondi SOLO col testo del messaggio, massimo 50 parole. Se vuoi mandare due messaggi separati come su WhatsApp, separali con ||.'}`}
+const storia=()=>S.m.filter(m=>m.t).slice(-16).map(m=>({role:m.da==='io'?'user':'model',text:m.tipo==='foto'&&m.da==='io'?'[ti ha mandato una foto] '+m.t:m.t}));
+async function chiedi(extra,img,live,extraStoria){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
+ try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({system:sistema(live),messages:[...storia(),...(extraStoria||[]),{role:'user',text:extra,img}]})});const j=await r.json();if(!j.text)throw new Error(j.error||'vuoto');return j.text.trim().replace(/^["“]|["”]$/g,'')}finally{clearTimeout(tm)}}
+let ttsOk=true;
+async function voceBlob(testo){if(!ttsOk)return null;const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),40000);
+ try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({action:'tts',voice:S.opt.voce,text:`Leggi in italiano ${(VSTILE[S.opt.tono]||VSTILE.dolce)}: ${testo.replace(/[\u{1F300}-\u{1FAFF}❤️]/gu,'')}`})});const j=await r.json();
+  if(!j.audio){if(/429|quota|non disponibile/.test(j.error||'')){ttsOk=false;setTimeout(()=>ttsOk=true,30*6e4)}return null}
+  const rate=+((j.mime||'').match(/rate=(\d+)/)||[0,24000])[1];return /wav|mpeg|ogg/.test(j.mime||'')?new Blob([Uint8Array.from(atob(j.audio),c=>c.charCodeAt(0))],{type:j.mime}):wav(j.audio,rate)}
+ catch(_){return null}finally{clearTimeout(tm)}}
+function voceTelefono(testo,onend){try{const u=new SpeechSynthesisUtterance(testo.replace(/[\u{1F300}-\u{1FAFF}❤️]/gu,''));u.lang='it-IT';u.rate=.9;u.pitch=Math.max(.85,1.15-((+S.opt.eta||30)-30)*.011);const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('it'));
+ u.voice=v.find(v=>/female|donna|alice|elsa|isabella|federica|paola|google italiano/i.test(v.name))||v[0]||null;u.onend=onend;u.onerror=onend;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(_){onend&&onend();return false}}
+function momento(){const h=new Date().getHours();
+ if(h<5)return'è notte fonda: un pensiero dolce, forse è sveglio per il turno';if(h<10)return'è mattina: buongiorno, un augurio per il turno';
+ if(h<14)return'è metà giornata: come va il lavoro, se ha mangiato';if(h<18)return'è pomeriggio: ti manca, raccontagli qualcosa o stuzzicalo';
+ if(h<22)return'è sera: com\'è andata, voglia di coccole';return'è tardi: buonanotte dolce e un po\' maliziosa'}
+
+/* ===== chat stile WhatsApp ===== */
+let scrive=false,registra=false;
+function stato(){$('#statoH').textContent=registra?'sta registrando un audio…':scrive?'sta scrivendo…':'online'}
+const barre=id=>{let s=0;for(const c of String(id))s=(s*31+c.charCodeAt(0))%9973;let h='';for(let i=0;i<28;i++){s=(s*7919+13)%9973;h+=`<i style="height:${20+s%75}%"></i>`}return h};
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSA='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+function render(){if(!inChat()){renderLista();return}$('#nomeH').textContent=S.opt.lei;$('#fotoH').src=foto();stato();
+ let h=`<div class="cifr">🔒 I messaggi restano solo su questo telefono. ${esc(S.opt.lei)} è un'intelligenza artificiale.</div>`,gp='',prev=null;const oggi=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+ for(const m of S.m){const g=new Date(m.ts).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});if(g!==gp){h+=`<div class="giorno">${g===oggi?'Oggi':g}</div>`;gp=g;prev=null}
+  const primo=!prev||prev.da!==m.da;prev=m;const meta=`<span class="meta">${ora(m.ts)}${m.da==='io'?SPUNTE.replace('spunte','spunte'+(m.letto?' lette':'')):''}</span>`;
+  let c='';
+  if(m.tipo==='voce')c=`<div class="voc"><img class="mini" src="${foto()}" alt=""><button class="play" data-id="${m.id}" aria-label="Ascolta">${PLAY}</button><span class="onda">${barre(m.id)}</span></div><span class="durV" id="d${m.id}">${m.dur?fmt(m.dur):''}</span><button class="trasc" data-tx="${m.id}">${m.show?'Nascondi testo':'Mostra testo'}</button><button class="trasc" data-dl="${m.id}">⬇ Scarica</button><button class="trasc" data-sh="${m.id}">↗ Condividi</button>${m.show?`<div class="tx">${esc(m.t)}</div>`:''}${meta}`;
+  else if(m.tipo==='foto')c=`<img class="f" src="${m.img}" alt="Foto">${m.t&&m.t!=='📷 Foto'?esc(m.t):''}${meta}`;
+  else c=`${esc(m.t)}${meta}`;
+  h+=`<div class="msg ${m.da}${primo?' primo':''}">${c}</div>`}
+ if(scrive||registra)h+=`<div class="scrive"><i></i><i></i><i></i></div>`;
+ const ch=$('#chat');ch.innerHTML=h;
+ ch.querySelectorAll('.play').forEach(b=>b.onclick=()=>suona(b.dataset.id,b));
+ ch.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>fileVocale(b.dataset.dl,false));ch.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>fileVocale(b.dataset.sh,true));
+ ch.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{const m=S.m.find(x=>x.id==b.dataset.tx);m.show=!m.show;save();render()});
+ ch.querySelectorAll('img.f').forEach(i=>i.onclick=()=>{$('#viewer img').src=i.src;$('#viewer').classList.add('on')});
+ ch.scrollTop=ch.scrollHeight}
+$('#viewer').onclick=()=>$('#viewer').classList.remove('on');
+
+async function manda(testo,{vocale}={}){const pezzi=testo.split('||').map(x=>x.trim()).filter(Boolean).slice(0,3);
+ for(const [i,p] of pezzi.entries()){const id='m'+Date.now()+i;const voce=vocale??(p.length>40&&Math.random()<.55);
+  if(voce){registra=true;stato();render();const b=await voceBlob(p);registra=false;
+   if(b){await aPut(id,b);const m={id,da:'lei',tipo:'voce',t:p,ts:Date.now()};S.m.push(m);const a=new Audio(URL.createObjectURL(b));a.onloadedmetadata=()=>{if(isFinite(a.duration)){m.dur=a.duration;save();const d=$('#d'+id);if(d)d.textContent=fmt(a.duration)}}}
+   else S.m.push({id,da:'lei',tipo:'voce',t:p,ts:Date.now(),tel:true,dur:Math.max(2,p.length/14)})}
+  else{scrive=true;stato();render();await sleep(Math.min(3500,600+p.length*45));scrive=false;S.m.push({id,da:'lei',tipo:'testo',t:p,ts:Date.now()})}
+  S.ultimoLei=Date.now();if(!inChat()||document.visibilityState!=='visible')S.nonLetti=(S.nonLetti||0)+1;save();render();suono();if(document.visibilityState!=='visible')notifica(voce?'🎤 Messaggio vocale':p);await sleep(500)}
+ stato()}
+function suono(){try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.25);setTimeout(()=>c.close(),500)}catch(_){}}
+async function fotoDaLei(){const libere=S.album.map((_,i)=>i).filter(i=>!S.inviate.includes(i));if(!libere.length){S.inviate=[];return false}
+ const i=libere[Math.floor(Math.random()*libere.length)];S.inviate.push(i);
+ let cap='Pensavo a te 😘';try{cap=await chiedi(`(Gli mandi una tua foto. Scrivi solo la didascalia, breve e maliziosa ma non volgare, max 12 parole.)`)}catch(_){}
+ S.m.push({id:'f'+Date.now(),da:'lei',tipo:'foto',img:S.album[i],t:cap.split('||')[0],ts:Date.now()});S.ultimoLei=Date.now();if(!inChat()||document.visibilityState!=='visible')S.nonLetti=(S.nonLetti||0)+1;save();render();suono();return true}
+let occupata=false;
+async function rispondi(testo,{img,daVoce}={}){segnaLetti();if(occupata)return;occupata=true;
+ await sleep(1200+Math.random()*1800);segnaLetti(true);render();
+ try{const r=await chiedi(img?(testo||'Ti ho mandato questa foto, cosa ne pensi?'):testo,img);await manda(r,{vocale:daVoce?true:undefined});
+  if(S.album.length&&Math.random()<.12)await fotoDaLei()}
+ catch(_){toast('Non riesce a risponderti: serve internet')}occupata=false;stato()}
+function segnaLetti(tutti){S.m.forEach(m=>{if(m.da==='io'&&(tutti||Date.now()-m.ts>1000))m.letto=true});save()}
+
+function mio(t,extra={}){S.m.push({id:'i'+Date.now(),da:'io',tipo:extra.img?'foto':'testo',t,ts:Date.now(),...extra});save();render()}
+const tx=$('#txt');tx.oninput=()=>{tx.style.height='auto';tx.style.height=Math.min(120,tx.scrollHeight)+'px';const s=!!tx.value.trim();$('#inv').style.display=s?'':'none';$('#mic').style.display=s?'none':''};
+tx.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!/Android|iPhone/i.test(navigator.userAgent)){e.preventDefault();$('#inv').click()}};
+$('#inv').onclick=()=>{const t=tx.value.trim();if(!t)return;tx.value='';tx.oninput();mio(t);rispondi(t)};
+$('#bEmo').onclick=()=>{mio('❤️');rispondi('❤️')};
+$('#bFoto').onclick=()=>$('#fileIo').click();
+$('#fileIo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const d=await rimpicciolisci(f,900,.75);const t=tx.value.trim();tx.value='';tx.oninput();mio(t||'📷 Foto',{img:d});rispondi(t,{img:d.split(',')[1]})};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$('#mic').onclick=()=>{if(!SR){toast('Il microfono funziona in Chrome');return}if(rec){rec.stop();return}rec=new SR();rec.lang='it-IT';rec.interimResults=true;
+ rec.onresult=e=>{let fin='';for(const r of e.results)fin+=r[0].transcript;tx.value=fin};
+ rec.onend=()=>{rec=null;$('#mic').classList.remove('rec');const t=tx.value.trim();tx.value='';tx.oninput();if(t){mio('🎤 '+t);rispondi(t,{daVoce:true})}};
+ rec.onerror=()=>toast('Microfono non disponibile');rec.start();$('#mic').classList.add('rec')};
+
+async function fileVocale(id,condividi){const m=S.m.find(x=>x.id===id);if(!m)return;let b=m.tel?null:await aGet(id);
+ if(!b){toast('Preparo il file…');b=await voceBlob(m.t);if(b){await aPut(id,b);delete m.tel;save()}}
+ if(!b){if(condividi&&navigator.share){try{await navigator.share({text:m.t})}catch(_){}}else toast('Audio non disponibile adesso (voce Gemini esaurita): riprova più tardi');return}
+ const ext=/mpeg|mp3/.test(b.type)?'mp3':/ogg/.test(b.type)?'ogg':'wav';const d=new Date(m.ts||Date.now());
+ const nome=`${S.opt.lei}-vocale-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.${ext}`;
+ const f=new File([b],nome,{type:b.type||'audio/wav'});
+ if(condividi){if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Messaggio vocale'})}catch(e){if(e.name!=='AbortError')toast('Condivisione non riuscita')}return}toast('Questo browser non condivide file: lo scarico')}
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast('Vocale salvato in Download')}
+
+let corrente=null;
+async function suona(id,btn){const m=S.m.find(x=>x.id===id);if(!m)return;if(corrente){const was=corrente.id;corrente.stop();corrente=null;if(was===id)return}
+ const onde=[...btn.parentElement.querySelectorAll('.onda i')];const pr=f=>onde.forEach((i,k)=>i.classList.toggle('p',k/onde.length<f));
+ const fine=()=>{btn.innerHTML=PLAY;pr(0);corrente=null};const b=m.tel?null:await aGet(id);
+ if(b){const a=new Audio(URL.createObjectURL(b));corrente={id,stop:()=>{a.pause();fine()}};a.ontimeupdate=()=>pr(a.currentTime/(a.duration||1));a.onended=fine;btn.innerHTML=PAUSA;a.play().catch(fine);return}
+ const t0=Date.now(),D=(m.dur||3)*1000;const iv=setInterval(()=>pr(Math.min(1,(Date.now()-t0)/D)),100);
+ corrente={id,stop:()=>{speechSynthesis.cancel();clearInterval(iv);fine()}};btn.innerHTML=PAUSA;voceTelefono(m.t,()=>{clearInterval(iv);fine()})}
+
+/* ===== avatar animato (videochiamata) ===== */
+const AV={liv:0,parla:false,finto:false,an:null,buf:null,raf:0,blink:0,prossimoBlink:0,sguardo:[0,0],meta:[0,0],nextSg:0};
+function avatarLoop(t){
+ let target=0;
+ if(AV.an){AV.an.getByteTimeDomainData(AV.buf);let s=0;for(const v of AV.buf){const x=(v-128)/128;s+=x*x}target=Math.min(1,Math.sqrt(s/AV.buf.length)*5.5)}
+ else if(AV.finto){target=.25+.6*Math.abs(Math.sin(t/95)*Math.sin(t/233+1))}
+ AV.liv+=(target-AV.liv)*(target>AV.liv?.55:.3);
+ const o=AV.liv<.04?0:AV.liv;const ry=1+o*15;
+ $('#boccaDentro').setAttribute('ry',ry);$('#boccaClip').setAttribute('ry',ry);$('#boccaDentro').setAttribute('rx',21-o*3);
+ $('#labbroGiu').setAttribute('transform',`translate(0 ${o*13})`);$('#labbroSu').setAttribute('transform',`translate(0 ${-o*2})`);
+ // battito ciglia
+ if(t>AV.prossimoBlink){AV.blink=t;AV.prossimoBlink=t+2500+Math.random()*3500}
+ const bk=Math.max(0,1-Math.abs((t-AV.blink)-75)/75);const hh=bk*30;
+ for(const id of ['#palpS','#palpD']){const r=$(id);r.setAttribute('height',hh);r.setAttribute('y',218-(hh?0:0))}
+ // sguardo e testa
+ if(t>AV.nextSg){AV.meta=Math.random()<.6?[0,0]:[(Math.random()-.5)*8,(Math.random()-.5)*4];AV.nextSg=t+1200+Math.random()*2500}
+ AV.sguardo[0]+=(AV.meta[0]-AV.sguardo[0])*.15;AV.sguardo[1]+=(AV.meta[1]-AV.sguardo[1])*.15;
+ document.querySelectorAll('#av .iris,#av .pup,#av .luce').forEach(e=>e.setAttribute('transform',`translate(${AV.sguardo[0]} ${AV.sguardo[1]})`));
+ const rot=Math.sin(t/1700)*2+(o*Math.sin(t/180))*1.2,dy=Math.sin(t/1300)*2;
+ $('#testa').setAttribute('transform',`rotate(${rot} 200 330) translate(0 ${dy})`);
+ $('#sopracc').setAttribute('transform',`translate(0 ${-o*3})`);
+ $('#corpo').setAttribute('transform',`translate(0 ${Math.sin(t/1300)*1.5})`);
+ const fv=$('#fotoVid');if(fv&&$('#call').classList.contains('foto')){const z=1.02+Math.sin(t/4200)*.02+o*.012;fv.style.transform=`translate(${Math.sin(t/3100)*6}px,${Math.sin(t/2300)*4+o*-3}px) rotate(${Math.sin(t/2700)*.6}deg) scale(${z})`;fv.style.filter=`saturate(1.05) brightness(${1+o*.06})`}
+ AV.raf=requestAnimationFrame(avatarLoop)}
+function avatarStart(){cancelAnimationFrame(AV.raf);AV.raf=requestAnimationFrame(avatarLoop)}
+function avatarStop(){cancelAnimationFrame(AV.raf);AV.an=null;AV.finto=false}
+
+/* ===== chiamata vocale e videochiamata ===== */
+let call=null;
+$('#bCall').onclick=()=>chiama(false);
+$('#bVideo').onclick=()=>chiama(true);
+async function chiama(video){if(!SR){toast('La chiamata funziona in Chrome');return}vestiAv(scheda());
+ $('#cNome').textContent=S.opt.lei;$('#cFoto').src=foto();$('#cStato').textContent='';$('#cT').textContent='Squilla…';$('#cTipo').textContent=video?'🔒 Videochiamata':'🔒 Chiamata vocale';
+ $('#call').className='on'+(video?' video':'')+(video&&S.foto?' foto':'');$('#fotoVid').src=S.foto||'';
+ if(video&&!S.foto)setTimeout(()=>toast('Per vederla con un viso vero: ⋮ → Cambia foto profilo'),2500);
+ call={video,t0:0,muto:false,cam:video,attivo:true,rec:null,audio:null,sentito:[],stream:null,ctx:null,turni:0};
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}catch(_){chiudi();toast('Serve il permesso del microfono');return}
+ if(video){try{call.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});$('#mioVideo').srcObject=call.stream;$('#mioVideo').classList.remove('spento')}catch(_){call.cam=false;$('#mioVideo').classList.add('spento');toast('Fotocamera non disponibile: lei ti sente ma non ti vede')}
+  $('#cCam').classList.toggle('on',!call.cam);
+  try{call.ctx=new (window.AudioContext||window.webkitAudioContext)();await call.ctx.resume()}catch(_){}
+  avatarStart()}
+ await sleep(1800);if(!call?.attivo)return;call.t0=Date.now();call.timer=setInterval(()=>{$('#cT').textContent=fmt((Date.now()-call.t0)/1000)},1000);
+ const modo=video?'video':true;
+ try{await diLive(await chiedi(`(${video?'Ti ha appena fatto una videochiamata e hai risposto: lo vedi.':'Ti ha appena chiamato al telefono, hai risposto tu.'} Saluto caldo e breve. ${momento()}.)`,scatto(),modo))}catch(_){await diLive(`Ciao amore! Che bello ${video?'vederti':'sentirti'}.`)}
+ ascoltaLive()}
+function scatto(){if(!call?.video||!call.cam)return undefined;const v=$('#mioVideo');if(!v.videoWidth)return undefined;
+ try{const c=document.createElement('canvas');const sc=Math.min(1,384/v.videoWidth);c.width=v.videoWidth*sc;c.height=v.videoHeight*sc;c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6).split(',')[1]}catch(_){return undefined}}
+async function diLive(t){if(!call?.attivo)return;call.sentito.push({da:'lei',t});$('#call').classList.remove('ascolta');$('#call').classList.add('parla');$('#cStato').textContent=call.video?'':'';
+ const b=await voceBlob(t);if(!call?.attivo)return;
+ await new Promise(res=>{const fine=()=>{AV.an=null;AV.finto=false;res()};
+  if(b){const a=new Audio(URL.createObjectURL(b));call.audio=a;a.onended=fine;a.onerror=fine;
+   if(call.video&&call.ctx){try{const src=call.ctx.createMediaElementSource(a);const an=call.ctx.createAnalyser();an.fftSize=1024;src.connect(an);an.connect(call.ctx.destination);AV.buf=new Uint8Array(an.fftSize);AV.an=an}catch(_){AV.finto=true}}
+   a.play().catch(fine)}
+  else{AV.finto=!!call.video;voceTelefono(t,fine)}});
+ if(call?.attivo)$('#call').classList.remove('parla')}
+function ascoltaLive(){if(!call?.attivo||call.muto)return;const r=new SR();call.rec=r;r.lang='it-IT';r.interimResults=true;let fin='';
+ $('#call').classList.add('ascolta');$('#cStato').textContent=call.video?'':'Ti ascolta…';
+ r.onresult=e=>{fin='';for(const x of e.results)fin+=x[0].transcript;$('#cStato').textContent=fin};
+ r.onend=async()=>{call&&(call.rec=null);if(!call?.attivo||call.muto)return;
+  if(!fin.trim()){ascoltaLive();return}
+  call.sentito.push({da:'io',t:fin});$('#cStato').textContent='…';$('#call').classList.remove('ascolta');
+  call.turni++;const img=call.video?scatto():undefined;
+  const prima=call.sentito.slice(0,-1).slice(-10).map(x=>({role:x.da==='io'?'user':'model',text:x.t}));
+  try{const risposta=await chiedi(fin,img,call.video?'video':true,prima);await diLive(risposta)}catch(_){await diLive('Amore, non ti sento bene, la linea va e viene.')}
+  ascoltaLive()};
+ r.onerror=()=>{};try{r.start()}catch(_){}}
+$('#cMuto').onclick=()=>{if(!call)return;call.muto=!call.muto;$('#cMuto').classList.toggle('on',call.muto);if(call.muto){call.rec&&call.rec.abort();$('#cStato').textContent='Microfono spento'}else ascoltaLive()};
+$('#cCam').onclick=async()=>{if(!call?.video)return;
+ if(call.cam){call.stream&&call.stream.getTracks().forEach(t=>t.stop());call.stream=null;call.cam=false;$('#mioVideo').classList.add('spento')}
+ else{try{call.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('#mioVideo').srcObject=call.stream;call.cam=true;$('#mioVideo').classList.remove('spento')}catch(_){toast('Fotocamera non disponibile')}}
+ $('#cCam').classList.toggle('on',!call.cam)};
+$('#cGiu').onclick=chiudi;
+function chiudi(){avatarStop();if(!call){$('#call').className='';return}const c=call;call=null;c.attivo=false;clearInterval(c.timer);try{c.rec&&c.rec.abort()}catch(_){}try{c.audio&&c.audio.pause()}catch(_){}
+ try{c.stream&&c.stream.getTracks().forEach(t=>t.stop())}catch(_){}try{c.ctx&&c.ctx.close()}catch(_){}speechSynthesis.cancel();$('#call').className='';$('#mioVideo').srcObject=null;
+ if(c.t0){const d=Math.round((Date.now()-c.t0)/1000);const riass=c.sentito.slice(-8).map(x=>(x.da==='io'?S.opt.io:S.opt.lei)+': '+x.t).join(' / ');
+  S.m.push({id:'c'+Date.now(),da:'lei',tipo:'testo',t:`${c.video?'📹 Videochiamata':'📞 Chiamata vocale'} · ${fmt(d)}${riass?' — '+riass.slice(0,400):''}`,ts:Date.now()});
+  save();render();setTimeout(()=>manda(S.opt.tono==='dolce'?(c.video?'Che bello vederti ❤️':'Che bello sentirti la voce ❤️'):'Mi è piaciuto tanto… già mi manchi 😘',{vocale:false}),4000)}}
+
+/* messaggi spontanei */
+async function forseScrive(){if(occupata||call)return;const f=+S.opt.freq;const min=(Date.now()-(S.ultimoLei||0))/6e4;const h=new Date().getHours();
+ if(S.m.length&&h>=1&&h<6)return;if(S.m.length&&min<f*(0.7+Math.random()*0.6))return;
+ occupata=true;const ultIo=[...S.m].reverse().find(m=>m.da==='io');const ore=ultIo?Math.round((Date.now()-ultIo.ts)/36e5):0;
+ try{if(S.m.length&&S.album.length&&Math.random()<.25){await fotoDaLei()}else{
+  const r=await chiedi(S.m.length?`(Non è un suo messaggio: sei tu che gli scrivi di tua iniziativa. ${momento()}. ${ore>8?'Non vi sentite da '+ore+' ore, ti è mancato.':'Riprendi in modo naturale.'})`:`(È il vostro primo messaggio su questa chat: scrivigli tu per prima, ${momento()}.)`);
+  await manda(r,{vocale:S.m.length||!inChat()?undefined:true})}}catch(_){}occupata=false;if(!inChat())renderLista()}
+const inChat=()=>document.body.classList.contains('inchat');
+const anteprima=m=>!m?'':m.tipo==='voce'?'🎤 Messaggio vocale'+(m.dur?' ('+fmt(m.dur)+')':''):m.tipo==='foto'?'📷 Foto':(m.da==='io'?'Tu: ':'')+m.t;
+function quando(ts){if(!ts)return'';const d=new Date(ts),o=new Date();if(d.toDateString()===o.toDateString())return ora(ts);const ieri=new Date(o-864e5);if(d.toDateString()===ieri.toDateString())return'Ieri';return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})}
+const NOMI_T={sensuale:'Sensuale',sexy:'Sexy',caliente:'Caliente',calda:'Calda',gentile:'Gentile',dolce:'Dolce'};
+function renderLista(){const tutte=CONTATTI.map(c=>c.id===S.id?S:leggi(c.id));
+ $('#storie').innerHTML=tutte.map(d=>`<button data-apri="${d.id}"><span class="on"><img src="${fotoDi(d)}" alt=""></span>${esc(d.opt.lei)}</button>`).join('');
+ const ord=[...tutte].sort((a,b)=>((b.m.at(-1)||{}).ts||0)-((a.m.at(-1)||{}).ts||0));
+ $('#elenco').innerHTML=ord.map(d=>{const u=d.m.at(-1);const sta=occupata&&d.id===S.id&&(scrive||registra);const n=d.nonLetti||0;
+  return `<button class="am${n?' nuovo':''}" data-apri="${d.id}"><img src="${fotoDi(d)}" alt=""><div class="c"><div class="n">${esc(d.opt.lei)} <span class="chip">${NOMI_T[d.opt.tono]||''}</span></div><div class="p${sta?' w':''}">${sta?(registra?'sta registrando un audio…':'sta scrivendo…'):u?esc(anteprima(u)):d.opt.eta+' anni · '+esc(d.opt.bio)}</div></div><div class="r"><span>${quando(u&&u.ts)}</span>${n?`<span class="badge">${n}</span>`:''}</div></button>`}).join('');
+ document.querySelectorAll('[data-apri]').forEach(b=>b.onclick=()=>apri(b.dataset.apri))}
+function carica(id){if(S.id===id)return;save();S=leggi(id)}
+async function apri(id){if(occupata&&S.id!==id){toast('Un attimo…');for(let i=0;i<80&&occupata;i++)await sleep(500)}
+ carica(id);G.attiva=id;saveG();document.body.classList.add('inchat');S.nonLetti=0;save();vestiAv(scheda());render();segnaLetti();try{history.pushState({chat:id},'')}catch(_){}setTimeout(forseScrive,800)}
+function indietro(){if(corrente){corrente.stop();corrente=null}if(rec){try{rec.abort()}catch(_){}}document.body.classList.remove('inchat');G.attiva=null;saveG();renderLista()}
+$('#bIndietro').onclick=()=>{if(history.state&&history.state.chat)history.back();else indietro()};
+addEventListener('popstate',()=>{if(inChat()&&!call)indietro()});
+let giroN=0;
+async function giro(){if(occupata||call)return;if(inChat()){forseScrive();return}
+ const ids=CONTATTI.map(c=>c.id);const start=giroN++%ids.length;for(let k=0;k<ids.length;k++){const id=ids[(start+k)%ids.length];const d=id===S.id?S:leggi(id);
+  const f=+d.opt.freq,min=(Date.now()-(d.ultimoLei||0))/6e4;if(d.m.length&&min<f*.7)continue;carica(id);await forseScrive();return}}
+setInterval(giro,3*6e4);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(inChat()){S.nonLetti=0;segnaLetti()}giro()}});
+async function notifica(t){if(!('Notification' in window)||Notification.permission!=='granted')return;try{const r=await navigator.serviceWorker?.ready;const o={body:t,icon:'icon-192.png',tag:'amiche-'+S.id,renotify:true};r?r.showNotification(S.opt.lei,o):new Notification(S.opt.lei,o)}catch(_){}}
+
+/* impostazioni e profilo */
+const f=$('#f');
+function apriSett(){for(const k in S.opt)if(f[k])f[k].value=S.opt[k];$('#pFoto').src=foto();$('#pNome').textContent=S.opt.lei;album();$('#dlg').showModal()}
+$('#sett').onclick=apriSett;$('#chi').onclick=apriSett;$('#fotoH').onclick=apriSett;
+function album(){$('#album').innerHTML=S.album.map((a,i)=>`<img src="${a}" data-i="${i}" alt="Foto ${i+1}">`).join('')+'<button type="button" id="addAlb" aria-label="Aggiungi foto">＋</button>';
+ $('#addAlb').onclick=()=>$('#fileAlb').click();$('#album').querySelectorAll('img').forEach(im=>im.onclick=()=>{if(confirm('Togliere questa foto?')){S.album.splice(+im.dataset.i,1);S.inviate=[];save();album()}})}
+$('#fileAlb').onchange=async e=>{for(const fl of [...e.target.files].slice(0,10))S.album.push(await rimpicciolisci(fl,800,.72));e.target.value='';save();album()};
+$('#cambiaFoto').onclick=()=>$('#fileProf').click();
+$('#fileProf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;S.foto=await rimpicciolisci(fl,1000,.82);save();$('#pFoto').src=S.foto;render()};
+f.onsubmit=e=>{e.preventDefault();for(const k in S.opt)if(f[k])S.opt[k]=k==='info'?f[k].value.trim():(f[k].value.trim()||S.opt[k]);G.io=S.opt.io;G.info=S.opt.info;saveG();save();render();$('#dlg').close();
+ if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()};
+$('#prova').onclick=async()=>{const b=$('#prova');b.textContent='…';const bl=await voceBlob(`Ciao ${f.io.value||S.opt.io}, sono ${f.lei.value||S.opt.lei}. Ti piace la mia voce, amore?`);b.textContent='🔊 Senti la voce';
+ if(bl)new Audio(URL.createObjectURL(bl)).play();else{toast('Voce di Gemini non disponibile adesso: senti quella del telefono');voceTelefono(`Ciao amore, sono ${f.lei.value||S.opt.lei}.`)}};
+$('#canc').onclick=()=>{if(confirm('Svuotare tutta la chat?')){S.m=[];S.ultimoLei=0;S.nonLetti=0;save();render();$('#dlg').close();forseScrive()}};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{speechSynthesis.getVoices()}catch(_){}
+if(G.attiva&&CONTATTI.some(c=>c.id===G.attiva)){carica(G.attiva);document.body.classList.add('inchat');vestiAv(scheda());S.nonLetti=0;save();render();segnaLetti();setTimeout(forseScrive,1500)}else{renderLista();setTimeout(giro,4000)}
+</script></body></html>
