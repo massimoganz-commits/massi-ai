@@ -59,6 +59,9 @@ footer{display:flex;gap:6px;align-items:flex-end;padding:6px 6px calc(6px + env(
 .tasti button svg{width:27px;height:27px;fill:#fff}.tasti .giu{background:#e0313b}.tasti .on{background:#fff}.tasti .on svg{fill:#111}
 #call.video{background:linear-gradient(#e9cdbd,#c99a8a 60%,#6d4b52)}
 #call.video .anello,#call:not(.video) #avWrap,#call:not(.video) #mioVideo,#call:not(.video) #cCam{display:none}
+#fotoVid{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;z-index:1;display:none;transform-origin:50% 35%;filter:saturate(1.05)}
+#call.video.foto #fotoVid{display:block}#call.video.foto #avWrap{display:none}
+#call.video.foto::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0007,#0000 22%,#0000 65%,#000a);pointer-events:none}
 #avWrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;z-index:1}
 #avWrap svg{height:88%;width:auto;max-width:none;display:block}
 #mioVideo{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:96px;height:132px;object-fit:cover;border-radius:12px;z-index:3;background:#222;transform:scaleX(-1);box-shadow:0 2px 10px #0007;border:2px solid #fff6}
@@ -140,6 +143,7 @@ dialog input,dialog select,dialog textarea{background:var(--bg);border:1.5px sol
   </g>
  </svg>
  </div>
+ <img id="fotoVid" alt="">
  <video id="mioVideo" playsinline muted autoplay></video>
  <div class="top"><small id="cTipo">🔒 Chiamata vocale</small><b id="cNome">Erika</b><div class="t" id="cT">Squilla…</div></div>
  <div class="anello"><img id="cFoto" alt=""></div>
@@ -307,6 +311,7 @@ function avatarLoop(t){
  $('#testa').setAttribute('transform',`rotate(${rot} 200 330) translate(0 ${dy})`);
  $('#sopracc').setAttribute('transform',`translate(0 ${-o*3})`);
  $('#corpo').setAttribute('transform',`translate(0 ${Math.sin(t/1300)*1.5})`);
+ const fv=$('#fotoVid');if(fv&&$('#call').classList.contains('foto')){const z=1.02+Math.sin(t/4200)*.02+o*.012;fv.style.transform=`translate(${Math.sin(t/3100)*6}px,${Math.sin(t/2300)*4+o*-3}px) rotate(${Math.sin(t/2700)*.6}deg) scale(${z})`;fv.style.filter=`saturate(1.05) brightness(${1+o*.06})`}
  AV.raf=requestAnimationFrame(avatarLoop)}
 function avatarStart(){cancelAnimationFrame(AV.raf);AV.raf=requestAnimationFrame(avatarLoop)}
 function avatarStop(){cancelAnimationFrame(AV.raf);AV.an=null;AV.finto=false}
@@ -317,7 +322,8 @@ $('#bCall').onclick=()=>chiama(false);
 $('#bVideo').onclick=()=>chiama(true);
 async function chiama(video){if(!SR){toast('La chiamata funziona in Chrome');return}
  $('#cNome').textContent=S.opt.lei;$('#cFoto').src=foto();$('#cStato').textContent='';$('#cT').textContent='Squilla…';$('#cTipo').textContent=video?'🔒 Videochiamata':'🔒 Chiamata vocale';
- $('#call').className='on'+(video?' video':'');
+ $('#call').className='on'+(video?' video':'')+(video&&S.foto?' foto':'');$('#fotoVid').src=S.foto||'';
+ if(video&&!S.foto)setTimeout(()=>toast('Per vederla con un viso vero: ⋮ → Cambia foto profilo'),2500);
  call={video,t0:0,muto:false,cam:video,attivo:true,rec:null,audio:null,sentito:[],stream:null,ctx:null,turni:0};
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}catch(_){chiudi();toast('Serve il permesso del microfono');return}
  if(video){try{call.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});$('#mioVideo').srcObject=call.stream;$('#mioVideo').classList.remove('spento')}catch(_){call.cam=false;$('#mioVideo').classList.add('spento');toast('Fotocamera non disponibile: lei ti sente ma non ti vede')}
@@ -380,7 +386,7 @@ function album(){$('#album').innerHTML=S.album.map((a,i)=>`<img src="${a}" data-
  $('#addAlb').onclick=()=>$('#fileAlb').click();$('#album').querySelectorAll('img').forEach(im=>im.onclick=()=>{if(confirm('Togliere questa foto?')){S.album.splice(+im.dataset.i,1);S.inviate=[];save();album()}})}
 $('#fileAlb').onchange=async e=>{for(const fl of [...e.target.files].slice(0,10))S.album.push(await rimpicciolisci(fl,800,.72));e.target.value='';save();album()};
 $('#cambiaFoto').onclick=()=>$('#fileProf').click();
-$('#fileProf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;S.foto=await rimpicciolisci(fl,400,.8);save();$('#pFoto').src=S.foto;render()};
+$('#fileProf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;S.foto=await rimpicciolisci(fl,1000,.82);save();$('#pFoto').src=S.foto;render()};
 f.onsubmit=e=>{e.preventDefault();for(const k in S.opt)if(f[k])S.opt[k]=f[k].value.trim()||S.opt[k];save();render();$('#dlg').close();
  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()};
 $('#prova').onclick=async()=>{const b=$('#prova');b.textContent='…';const bl=await voceBlob(`Ciao ${f.io.value||S.opt.io}, sono ${f.lei.value||S.opt.lei}. Ti piace la mia voce, amore?`);b.textContent='🔊 Senti la voce';
