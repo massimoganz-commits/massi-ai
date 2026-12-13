@@ -5,15 +5,33 @@
  "title": "Pacco in giacenza? 4 segnali della truffa",
  "voice": "Charon",
  "words": 5,
- "outro": 2.5,
- "outroText": "Ti è arrivato un SMS strano? Scrivilo nei commenti 👇",
+ "outro": 5,
+ "outroText": "Controlla i pacchi solo dall'app o dal sito ufficiale. Hai già messo la carta? Chiama subito la banca.",
  "scenes": [
-  {"say": "A Natale arrivano tanti pacchi. E arrivano anche gli SMS truffa: il tuo pacco è in giacenza, clicca qui.", "pan": 1, "file": "A Christmas tree with gifts underneath.jpg"},
-  {"say": "Primo segnale: il messaggio non dice da quale negozio arriva il pacco, e ti mette fretta. Quarantotto ore, poi torna indietro.", "pan": -1, "file": "HTC Desire - front with dark screen.jpg"},
-  {"say": "Secondo: ti chiede pochi euro per sbloccare la consegna. I corrieri non ti fanno pagare con un link in un SMS.", "pan": 1, "file": "Damaged fragile parcel delivered to doorstep.jpg"},
-  {"say": "Terzo: il link apre una pagina uguale a quella vera, che chiede i dati della carta. È lì che ti svuotano il conto.", "pan": -1, "file": "Close-up of a woman looking at a credit card while working on her laptop.jpg"},
-  {"say": "Quarto: dopo l'SMS può arrivare la telefonata della finta banca. Non dare mai codici o PIN, a nessuno.", "pan": 1, "file": "Moto Q9h (1717694043).jpg"},
-  {"say": "Cosa fare? Controlla la spedizione solo dall'app o dal sito ufficiale del negozio o del corriere, scrivendo tu l'indirizzo.", "pan": -1, "file": "Mini shopping cart placed on a table next to a laptop in a modern office setting.jpg"},
-  {"say": "Se hai già messo la carta, chiama subito la banca e bloccala. E manda questo video a chi compra online.", "pan": 1, "file": "Padlock with chain.jpg"}
+  {
+   "say": "A Natale arrivano tanti pacchi. E arrivano anche gli SMS truffa: il tuo pacco è in giacenza, clicca qui.",
+   "pan": 1,
+   "file": "A Christmas tree with gifts underneath.jpg"
+  },
+  {
+   "say": "Primo segnale: il messaggio non dice da quale negozio arriva il pacco, e ti mette fretta. Quarantotto ore, poi torna indietro.",
+   "pan": -1,
+   "file": "HTC Desire - front with dark screen.jpg"
+  },
+  {
+   "say": "Secondo: ti chiede pochi euro per sbloccare la consegna. I corrieri non ti fanno pagare con un link in un SMS.",
+   "pan": 1,
+   "file": "Damaged fragile parcel delivered to doorstep.jpg"
+  },
+  {
+   "say": "Terzo: il link apre una pagina uguale a quella vera, che chiede i dati della carta. È lì che ti svuotano il conto.",
+   "pan": -1,
+   "file": "Close-up of a woman looking at a credit card while working on her laptop.jpg"
+  },
+  {
+   "say": "Quarto: dopo l'SMS può arrivare la telefonata della finta banca. Non dare mai codici o PIN, a nessuno.",
+   "pan": 1,
+   "file": "Moto Q9h (1717694043).jpg"
+  }
  ]
 }
