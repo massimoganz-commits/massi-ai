@@ -40,42 +40,28 @@ function strip_(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/&am
 function cerca_(q) {
   const ua = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36', 'Accept-Language': 'it-IT,it;q=0.9' };
   const web = [], news = [];
+  const reqs = [
+    { url: 'https://search.brave.com/search?source=web&q=' + encodeURIComponent(q), muteHttpExceptions: true, headers: ua },
+    { url: 'https://news.google.com/rss/search?hl=it&gl=IT&ceid=IT:it&q=' + encodeURIComponent(q), muteHttpExceptions: true, headers: ua }
+  ];
+  let res = [];
+  try { res = UrlFetchApp.fetchAll(reqs); } catch (err) {}
   try {
-    const h = UrlFetchApp.fetch('https://search.brave.com/search?source=web&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
-    h.split('data-type="web"').slice(1).forEach(b => {
-      if (web.length >= 6) return;
-      const a = b.match(/<a[^>]+href="(https?:\/\/[^"]+)"/); if (!a || /brave\.com/.test(a[1])) return;
-      const t = b.match(/search-snippet-title[^"]*"[^>]*title="([^"]+)"/) || b.match(/search-snippet-title[^>]*>([\s\S]*?)<\/div>/);
-      const s = b.match(/class="content[^"]*"[^>]*>([\s\S]*?)<\/div>/);
-      web.push({ t: strip_(t ? t[1] : a[1]), u: a[1].replace(/&amp;/g, '&'), s: strip_(s ? s[1] : '').replace(/<!--[\s\S]*?-->/g, '').slice(0, 400) });
-    });
-  } catch (err) {}
-  if (web.length < 3) try {
-    const h = UrlFetchApp.fetch('https://html.duckduckgo.com/html/?kl=it-it&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
-    const re = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g; let m;
-    while ((m = re.exec(h)) && web.length < 6) {
-      let u = m[1]; const g = u.match(/uddg=([^&]+)/); if (g) u = decodeURIComponent(g[1]); if (u.indexOf('//') === 0) u = 'https:' + u;
-      if (/duckduckgo\.com\/y\.js/.test(u)) continue;
-      web.push({ t: strip_(m[2]), u: u, s: strip_(m[3]) });
+    const h = res[0] ? res[0].getContentText() : '';
+    const parts = h.split('data-type="web"');
+    for (let i = 1; i < parts.length && web.length < 6; i++) {
+      const b = parts[i].slice(0, 6000);
+      const ia = b.indexOf('href="http'); if (ia < 0) continue;
+      const u = b.slice(ia + 6, b.indexOf('"', ia + 6)).replace(/&amp;/g, '&'); if (/brave\.com/.test(u)) continue;
+      let t = ''; const it = b.indexOf('search-snippet-title');
+      if (it >= 0) { const tt = b.indexOf('title="', it); if (tt >= 0 && tt - it < 300) t = b.slice(tt + 7, b.indexOf('"', tt + 7)); }
+      let sn = ''; const ic = b.indexOf('class="content');
+      if (ic >= 0) { const st = b.indexOf('>', ic) + 1; sn = b.slice(st, b.indexOf('</div>', st)); }
+      web.push({ t: strip_(t || u), u: u, s: strip_(sn).slice(0, 400) });
     }
   } catch (err) {}
-  if (web.length < 3) try {
-    const h = UrlFetchApp.fetch('https://www.bing.com/search?setlang=it&cc=IT&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
-    const blocks = h.split('<li class="b_algo"').slice(1);
-    blocks.forEach(b => { if (web.length >= 6) return;
-      const a = b.match(/<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/); if (!a) return;
-      const p = b.match(/<p[^>]*>([\s\S]*?)<\/p>/) || b.match(/class="b_caption"[^>]*>([\s\S]*?)<\/div>/);
-      let u = a[1].replace(/&amp;/g, '&'); const g = u.match(/[?&]u=a1([^&]+)/); if (g) { try { u = Utilities.newBlob(Utilities.base64DecodeWebSafe(g[1] + '==='.slice((g[1].length + 3) % 4))).getDataAsString(); } catch (err) {} }
-      web.push({ t: strip_(a[2]), u: u, s: strip_(p ? p[1] : '') });
-    });
-  } catch (err) {}
-  if (web.length < 3) try {
-    const h = UrlFetchApp.fetch('https://www.mojeek.com/search?lb=it&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
-    const re = /<a class="ob" href="([^"]+)"[^>]*>[\s\S]*?<h2><a[^>]*>([\s\S]*?)<\/a><\/h2>[\s\S]*?<p class="s">([\s\S]*?)<\/p>/g; let m;
-    while ((m = re.exec(h)) && web.length < 6) web.push({ t: strip_(m[2]), u: m[1], s: strip_(m[3]) });
-  } catch (err) {}
   try {
-    const x = UrlFetchApp.fetch('https://news.google.com/rss/search?hl=it&gl=IT&ceid=IT:it&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
+    const x = res[1] ? res[1].getContentText() : '';
     const items = XmlService.parse(x).getRootElement().getChild('channel').getChildren('item').slice(0, 6);
     items.forEach(it => news.push({ t: strip_(it.getChildText('title')), u: it.getChildText('link'), d: it.getChildText('pubDate'), f: it.getChildText('source') }));
   } catch (err) {}
