@@ -56,7 +56,7 @@ input{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid va
 #mic{border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;padding:8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;width:104px;flex:none}
 #mic span{font-size:26px;line-height:1}#mic.rec{background:var(--fes);animation:pul 1s infinite}@keyframes pul{50%{opacity:.7}}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.tools button{font-size:13px;padding:7px 10px;flex:1 1 auto}
-button.st{text-align:left;position:relative;width:100%}button.st em{position:absolute;right:10px;top:8px;font-style:normal;color:var(--mut);font-size:18px}
+button.st{text-align:left;position:relative;width:100%;padding-right:24px}button.st em{position:absolute;right:10px;top:8px;font-style:normal;color:var(--mut);font-size:18px}
 .vt{font-size:17px;min-height:64px}.vr{list-style:none;padding:0;margin:10px 0}.vr li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:8px}.vr li span{color:var(--mut);width:92px;flex:none}
 .irow{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:14px}.irow i{font-style:normal;color:var(--mut);font-size:12px}
 .tot{font-weight:700;margin:8px 0 2px}
@@ -347,7 +347,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 function ascolta(){if(!SR){$('#vStato').textContent='Il riconoscimento vocale non c\'è su questo telefono: scrivi la frase e premi Capisci.';$('#vTxt').focus();return}
  try{rec&&rec.abort()}catch(_){}rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=false;let fin='';
  rec.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;$('#vTxt').value=t;if(e.results[e.results.length-1].isFinal)fin=t};
- rec.onerror=e=>{$('#mic').classList.remove('rec');$('#vStato').textContent=e.error==='not-allowed'?'Permesso del microfono negato: attivalo nelle impostazioni dell\'app, oppure scrivi.':e.error==='no-speech'?'Non ho sentito niente. Premi 🎤 Parla e riprova.':'Errore microfono ('+e.error+'). Puoi scrivere la frase.'};
+ rec.onerror=e=>{$('#mic').classList.remove('rec');$('#vStato').textContent=e.error==='not-allowed'?'Permesso del microfono negato: attivalo nelle impostazioni dell\'app, oppure scrivi.':e.error==='no-speech'?'Non ho sentito niente. Premi 🎤 Parla e riprova.':e.error==='audio-capture'?'Il microfono è occupato da un\'altra app (es. Claude in modalità vocale): chiudila e premi 🎤 Parla, oppure scrivi.':'Errore microfono ('+e.error+'). Puoi scrivere la frase.'};
  rec.onend=()=>{$('#mic').classList.remove('rec');$('#vPar').textContent='🎤 Parla';if(fin.trim())vai()};
  $('#mic').classList.add('rec');$('#vPar').textContent='⏺ Ti ascolto…';$('#vStato').textContent='Ti ascolto… parla adesso.';try{rec.start()}catch(_){}}
 async function vai(){const f=$('#vTxt').value.trim();if(!f){ascolta();return}$('#vStato').textContent='Sto capendo…';$('#vCap').disabled=true;
