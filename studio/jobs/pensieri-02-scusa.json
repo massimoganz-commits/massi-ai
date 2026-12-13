@@ -6,7 +6,7 @@
  "voice": "Algieba",
  "words": 5,
  "outro": 2.5,
- "outroText": "Un pensiero ogni settimana. Seguimi ❤️",
+ "outroText": "Un pensiero ogni settimana ❤️",
  "scenes": [
   {
    "say": "Ci vuole più coraggio a dire scusa che ad avere ragione.",
@@ -44,11 +44,23 @@
    "file": "Black smartphone in hand (Unsplash).jpg"
   },
   {
+   "say": "Uno studio dell'Università dell'Ohio ha scoperto che una scusa funziona davvero quando dici: è colpa mia, e come posso rimediare?",
+   "pan": 1,
+   "q": "two cups coffee table",
+   "prompt": "cinematic vertical photo, two cups of coffee on a small table, morning light, calm mood, no text"
+  },
+  {
    "say": "Non serve un discorso. Basta dire: mi dispiace, ci tengo a te.",
    "prompt": "cinematic vertical photo, two old friends hugging warmly outside a small Italian cafe at sunset, seen from a distance, warm golden light, film grain, no text",
    "pan": -1,
    "q": "friends hugging",
    "file": "Walking into the sunset with you - Flickr - jh tan84.jpg"
+  },
+  {
+   "say": "E tu? Qual è la scusa che non hai mai fatto? Scrivila qui sotto, se ti va.",
+   "pan": 1,
+   "q": "sunset sea horizon",
+   "prompt": "cinematic vertical photo, calm sea at sunset, horizon, warm light, no text"
   }
  ]
 }

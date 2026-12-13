@@ -1,0 +1,55 @@
+{
+ "file": "pensieri-03-relazioni-harvard",
+ "channel": "Pensieri di Massi",
+ "accent": "#ffd08a",
+ "title": "Lo studio più lungo sulla felicità",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Un pensiero ogni settimana ❤️",
+ "scenes": [
+  {
+   "say": "Nel 1938 l'Università di Harvard ha iniziato a seguire 268 ragazzi. Per tutta la vita.",
+   "pan": 1,
+   "q": "old university library",
+   "prompt": "cinematic vertical photo, old university library, warm light, no text"
+  },
+  {
+   "say": "Volevano capire una sola cosa: che cosa rende una vita felice e sana.",
+   "pan": -1,
+   "q": "old man smiling portrait",
+   "prompt": "cinematic vertical photo, elderly man smiling, soft light, no text"
+  },
+  {
+   "say": "Dopo più di ottant'anni la risposta non è i soldi. Non è la fama. Non sono nemmeno i geni.",
+   "pan": 1,
+   "q": "empty road fog",
+   "prompt": "cinematic vertical photo, empty road in fog, no text"
+  },
+  {
+   "say": "Chi a cinquant'anni era più soddisfatto delle sue relazioni, a ottanta era il più sano.",
+   "pan": -1,
+   "q": "elderly couple holding hands",
+   "prompt": "cinematic vertical photo, elderly couple holding hands on a bench, seen from behind, no text"
+  },
+  {
+   "say": "Uno dei ricercatori l'ha detto così: la chiave è nelle relazioni. Relazioni, relazioni, relazioni.",
+   "pan": 1,
+   "q": "family dinner table",
+   "prompt": "cinematic vertical photo, family dinner table warm light, no faces, no text"
+  },
+  {
+   "say": "Ci ho ripensato: l'amore che dà senso alla vita non è solo quello di coppia. È un amico che chiami, un genitore che ascolti, un caffè con chi ti vuole bene.",
+   "pan": -1,
+   "q": "coffee cups friends",
+   "prompt": "cinematic vertical photo, two cups of coffee, friends, no faces, no text"
+  },
+  {
+   "say": "E tu? Chi è la persona che ti fa sentire a casa? Scrivi il suo nome qui sotto.",
+   "pan": 1,
+   "q": "house window warm light night",
+   "prompt": "cinematic vertical photo, lit window of a house at night, warm, no text"
+  }
+ ],
+ "fonti": "Harvard Gazette, 11/04/2017: Over nearly 80 years, Harvard study has been showing how to live a healthy and happy life"
+}
