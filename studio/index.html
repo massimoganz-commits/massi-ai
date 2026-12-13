@@ -26,7 +26,7 @@ async function tts(text,voice,style){let last;for(let k=0;k<4;k++){try{
 
 /* immagini: URL diretto o prompt (Pollinations, gratis) */
 async function image(sc,i,W,H){const u=sc.img||(sc.prompt?`https://image.pollinations.ai/prompt/${encodeURIComponent(sc.prompt)}?width=${W}&height=${H}&nologo=true&model=flux&seed=${sc.seed||(1000+i)}`:null);
- if(!u)return null;for(let k=0;k<3;k++){try{const b=await fetch(u,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()});return await createImageBitmap(b)}catch(e){log('  immagine '+(i+1)+' tentativo '+(k+1)+' fallito: '+e.message);await sleep(3000)}}return null}
+ if(!u)return null;for(let k=0;k<7;k++){try{const b=await fetch(u,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()});return await createImageBitmap(b)}catch(e){log('  immagine '+(i+1)+' tentativo '+(k+1)+' fallito: '+e.message);await sleep(16000)}}return null}
 
 function resample(p,from,to){if(from===to)return p;const n=Math.floor(p.length*to/from),o=new Float32Array(n),k=from/to;for(let i=0;i<n;i++){const x=i*k,a=Math.floor(x),f=x-a;o[i]=(p[a]||0)*(1-f)+(p[a+1]||0)*f}return o}
 function chunks(t,max){const w=t.split(/\s+/).filter(Boolean),out=[];let c=[];for(const x of w){c.push(x);if(c.length>=max||/[.!?;:,]$/.test(x)&&c.length>=3){out.push(c.join(' '));c=[]}}if(c.length)out.push(c.join(' '));return out}
@@ -35,9 +35,11 @@ function wrap(ctx,t,maxW){const w=t.split(' '),L=[];let l='';for(const x of w){c
 async function render(job){
  const W=job.w||1080,H=job.h||1920,FPS=job.fps||30,SR=48000,PAD=job.pad??0.35;
  $('#log').textContent='';st('Preparo voce e immagini…',0);
- const sc=job.scenes;const items=[];
- for(let i=0;i<sc.length;i++){st(`Voce e immagine ${i+1} di ${sc.length}…`,i/sc.length*.45);
-  const [a,img]=await Promise.all([tts(sc[i].say,sc[i].voice||job.voice,sc[i].style||job.style),image(sc[i],i,W,H)]);
+ const sc=job.scenes;const items=[];const imgs=[];
+ for(let i=0;i<sc.length;i++){st(`Immagine ${i+1} di ${sc.length}…`,i/sc.length*.3);imgs[i]=await image(sc[i],i,W,H);log(`Immagine ${i+1}: ${imgs[i]?'ok':'non arrivata'}`);if(i<sc.length-1)await sleep(6000)}
+ if(job.needImages!==false&&imgs.filter(Boolean).length<Math.ceil(sc.length*.8))throw new Error('Troppe immagini non arrivate: riprovo più tardi');
+ for(let i=0;i<sc.length;i++){st(`Voce ${i+1} di ${sc.length}…`,.3+i/sc.length*.15);
+  const a=await tts(sc[i].say,sc[i].voice||job.voice,sc[i].style||job.style),img=imgs[i];
   const pcm=resample(a.pcm,a.rate,SR);items.push({...sc[i],pcm,img,dur:pcm.length/SR+PAD});log(`Scena ${i+1}: ${(pcm.length/SR).toFixed(1)} s${img?'':' (senza immagine)'}`)}
  let t=0;items.forEach(x=>{x.t0=t;t+=x.dur;x.t1=t});const END=(job.outro||0),TOT=t+END;
  /* audio completo */
