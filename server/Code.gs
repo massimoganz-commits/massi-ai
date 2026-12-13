@@ -14,6 +14,7 @@ function doPost(e) {
     cache.put('n', String(n + 1), 3600);
 
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.action) return out(pro(body));
     const msgs = (body.messages || []).slice(-10).map(m => ({
       role: m.role === 'user' ? 'user' : 'model',
       parts: [{ text: String(m.text || '').slice(0, 1500) }]
@@ -48,3 +49,82 @@ function doGet() { return out({ ok: true }); }
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
+
+// ================= MELODIA PRO =================
+// Crediti per codice (1 credito = 1 canzone Lyria). Proprietà dello script usate:
+//   GEMINI_API_KEY  — chiave Gemini con fatturazione attiva (Lyria è a pagamento: circa 0,08 $ a canzone)
+//   STRIPE_SECRET   — chiave segreta Stripe (sk_live_... o sk_test_...) per verificare i pagamenti
+// I codici stanno nelle proprietà come  PRO_<codice> = crediti rimasti.
+const PACKS = { 199: 10, 499: 40, 999: 100 }; // centesimi pagati -> canzoni
+const LYRIA = ['lyria-3-pro-preview', 'lyria-3.5'];
+
+function pro(b) {
+  const P = PropertiesService.getScriptProperties();
+  const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
+  if (b.action === 'credits') {
+    const c = code && P.getProperty('PRO_' + code);
+    return c == null ? { error: 'codice non valido' } : { credits: Number(c) };
+  }
+  if (b.action === 'redeem') return redeem(P, String(b.session || ''));
+  if (b.action === 'lyria') {
+    const lock = LockService.getScriptLock(); lock.waitLock(10000);
+    let c;
+    try {
+      c = code ? Number(P.getProperty('PRO_' + code)) : NaN;
+      if (!(c > 0)) return { error: code && !isNaN(c) ? 'crediti finiti' : 'codice non valido' };
+      P.setProperty('PRO_' + code, String(c - 1));
+    } finally { lock.releaseLock(); }
+    const r = lyria(P.getProperty('GEMINI_API_KEY'), String(b.prompt || '').slice(0, 4000));
+    if (r.error) { P.setProperty('PRO_' + code, String(Number(P.getProperty('PRO_' + code)) + 1)); return r; } // credito restituito
+    r.credits = c - 1; return r;
+  }
+  return { error: 'azione sconosciuta' };
+}
+
+function lyria(key, prompt) {
+  if (!key) return { error: 'chiave mancante' };
+  let last = '';
+  for (const model of LYRIA) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-goog-api-key': key }, payload: JSON.stringify({ model: model, input: prompt })
+    });
+    last = r.getResponseCode() + ' ' + r.getContentText().slice(0, 200);
+    if (r.getResponseCode() !== 200) continue;
+    const found = findAudio(JSON.parse(r.getContentText()));
+    if (found) return { audio: found.data, mime: found.mime || 'audio/mpeg', model: model };
+  }
+  return { error: 'Lyria non risponde: ' + last };
+}
+
+function findAudio(o) {
+  if (!o || typeof o !== 'object') return null;
+  if (o.type === 'audio' && typeof o.data === 'string') return { data: o.data, mime: o.mime_type || o.mimeType };
+  if (o.inlineData && /audio/.test(o.inlineData.mimeType || '')) return { data: o.inlineData.data, mime: o.inlineData.mimeType };
+  for (const k in o) { const f = findAudio(o[k]); if (f) return f; }
+  return null;
+}
+
+function redeem(P, session) {
+  if (!/^cs_[A-Za-z0-9_]+$/.test(session)) return { error: 'pagamento non trovato' };
+  const done = P.getProperty('SES_' + session);
+  if (done) return { code: done, credits: Number(P.getProperty('PRO_' + done)) };
+  const sk = P.getProperty('STRIPE_SECRET'); if (!sk) return { error: 'pagamenti non ancora attivi' };
+  const r = UrlFetchApp.fetch('https://api.stripe.com/v1/checkout/sessions/' + session, { headers: { Authorization: 'Bearer ' + sk }, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { error: 'pagamento non trovato' };
+  const s = JSON.parse(r.getContentText());
+  if (s.payment_status !== 'paid') return { error: 'pagamento non completato' };
+  const n = PACKS[s.amount_total] || Math.floor(s.amount_total / 10);
+  const code = newCode(P);
+  P.setProperty('PRO_' + code, String(n)); P.setProperty('SES_' + session, code);
+  return { code: code, credits: n };
+}
+
+function newCode(P) {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c;
+  do { c = ''; for (let i = 0; i < 8; i++) c += A[Math.floor(Math.random() * A.length)]; } while (P.getProperty('PRO_' + c));
+  return c;
+}
+
+// Da lanciare a mano dall'editor per regalare canzoni (es. a Massi stesso): scrive il codice nel registro.
+function creaCodiceRegalo() { const P = PropertiesService.getScriptProperties(); const c = newCode(P); P.setProperty('PRO_' + c, '20'); Logger.log('Codice Melodia Pro: ' + c + ' (20 canzoni)'); }

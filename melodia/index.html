@@ -74,6 +74,9 @@ a{color:var(--ac)}
 .lyr .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lyr .row2 .cp{margin-top:0}
 .go2{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--pan2);font-weight:600}
 .srch{margin-top:8px}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}.cmp td,.cmp th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}.cmp th{color:var(--mut);font-weight:500}.cmp .me td{color:var(--ok);font-weight:700}
+.packs{display:grid;gap:8px;margin:6px 0 10px}.pack{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--pan2);color:var(--tx);border-radius:14px;padding:13px 14px;font:inherit;text-align:left;position:relative}.pack b{flex:1}.pack span{font-weight:800;color:var(--ac)}.pack i{position:absolute;top:-8px;right:12px;font-style:normal;font-size:11px;background:var(--ac2);color:#fff;border-radius:8px;padding:1px 7px}.pack.best{border-color:var(--ac)}
+#eng .chip[data-e=pro].on{background:linear-gradient(90deg,var(--ac),var(--ac2))}
 </style>
 </head>
 <body>
@@ -96,6 +99,9 @@ a{color:var(--ac)}
 <input type="text" id="extra" placeholder="Es. sax, anni 80, voce roca, molto lenta">
 <div class="tog"><span>Ho già il testo, uso il mio</span><input type="checkbox" class="sw" id="own"></div>
 <div id="ownBox"><textarea id="ownT" rows="9" placeholder="[verse]&#10;Prima strofa…&#10;&#10;[chorus]&#10;Ritornello…"></textarea></div>
+<div class="lbl">Qualità</div>
+<div class="chips" id="eng"><button type="button" class="chip" data-e="free">Gratis</button><button type="button" class="chip" data-e="pro">✦ Pro · qualità alta</button></div>
+<p id="proInfo" style="font-size:13px;color:var(--mut);margin:6px 0 0"></p>
 <button class="go" id="go"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Crea la canzone</button>
 <button class="go2" id="onlyT" type="button">📝 Scrivi solo il testo, lo correggo io</button>
 <div class="prog" id="prog"><div class="steps"><div id="s1">Scrivo il testo</div><div id="s2">Compongo e canto la musica</div><div id="s3">Preparo la canzone</div></div><div class="bar"><i id="pb"></i></div></div>
@@ -117,6 +123,24 @@ a{color:var(--ac)}
 <input type="text" id="gq" placeholder="🔎 Cerca: thailandese, tango, napoletana…">
 <div id="glist" style="overflow:auto;flex:1;margin-top:4px"></div>
 <div class="row"><button id="gx">Chiudi</button></div>
+</div></div>
+<div class="modal" id="mpro"><div class="box" style="max-height:88vh;overflow:auto">
+<h3>✦ Melodia Pro</h3>
+<p>Canzoni con Google Lyria: voce più vera, musica più ricca, fino a circa 3 minuti. Paghi solo le canzoni che fai: nessun abbonamento.</p>
+<table class="cmp"><tr><th></th><th>Prezzo</th><th>Abbonamento</th></tr>
+<tr class="me"><td>Melodia Pro</td><td>da 1,99 €</td><td>No</td></tr>
+<tr><td>Suno Pro</td><td>10 $ al mese</td><td>Sì</td></tr>
+</table>
+<div class="packs">
+<button class="pack" data-p="199"><b>10 canzoni</b><span>1,99 €</span></button>
+<button class="pack best" data-p="499"><b>40 canzoni</b><span>4,99 €</span><i>Il più scelto</i></button>
+<button class="pack" data-p="999"><b>100 canzoni</b><span>9,99 €</span><i>0,10 € a canzone</i></button>
+</div>
+<p style="font-size:12px;opacity:.7">Pagamento sicuro con carta, Google Pay o Apple Pay. Dopo il pagamento torni qui e il codice Pro si attiva da solo.</p>
+<label class="t" for="pcode">Hai già un codice Pro?</label>
+<input type="text" id="pcode" placeholder="Es. K7QM2XPA" autocomplete="off" style="text-transform:uppercase">
+<p style="font-size:12px;opacity:.7">Se una canzone non riesce, il credito ti viene restituito.</p>
+<div class="row"><button id="px">Chiudi</button><button class="pri" id="psave">Usa il codice</button></div>
 </div></div>
 <div class="modal" id="mset"><div class="box">
 <h3>Impostazioni</h3>
@@ -243,6 +267,33 @@ async function makeMusic(tags,lyrics,d,onp){
     const b=await (await fetch(out)).blob();LS.set('fn',fn);return b}}}
  throw new Error('Il collegamento con il motore musicale si è interrotto. Riprova.')}
 
+/* ---------- Pro ---------- */
+// Link di pagamento Stripe (Payment Links). Da compilare quando Massi apre l'account Stripe; vuoti = pagamenti non ancora attivi.
+const PAY={199:'',499:'',999:''};
+let eng=LS.get('eng','free');
+function proUI(){document.querySelectorAll('#eng .chip').forEach(b=>b.classList.toggle('on',b.dataset.e===eng));const c=LS.get('pcode',''),n=LS.get('pcred',null);
+ $('#proInfo').innerHTML=eng!=='pro'?'Gratis con Hugging Face. Per una qualità molto più alta prova <a href="#" id="proL">✦ Pro</a>.':c?`Codice Pro <b>${esc(c)}</b> · canzoni rimaste: <b>${n==null?'…':n}</b> · <a href="#" id="proL">ricarica</a>`:'Per usare Pro <a href="#" id="proL">compra un pacchetto</a> (da 1,99 €).';
+ const l=$('#proL');if(l)l.onclick=e=>{e.preventDefault();openPro()}}
+function openPro(){$('#pcode').value=LS.get('pcode','');$('#mpro').classList.add('on')}
+document.querySelectorAll('#eng .chip').forEach(b=>b.onclick=()=>{eng=b.dataset.e;LS.set('eng',eng);proUI();if(eng==='pro'&&!LS.get('pcode',''))openPro()});
+$('#px').onclick=()=>$('#mpro').classList.remove('on');
+async function bridge(o){const r=await fetch(BRIDGE,{method:'POST',body:JSON.stringify(o)});return r.json()}
+async function refreshCred(){const c=LS.get('pcode','');if(!c)return proUI();try{const j=await bridge({action:'credits',code:c});if(j.credits!=null)LS.set('pcred',j.credits);else if(j.error)toast('Codice Pro: '+j.error)}catch(_){}proUI()}
+$('#psave').onclick=async()=>{const c=$('#pcode').value.trim().toUpperCase();if(!c)return;try{const j=await bridge({action:'credits',code:c});if(j.credits==null){toast('Codice non valido');return}LS.set('pcode',c);LS.set('pcred',j.credits);eng='pro';LS.set('eng','pro');$('#mpro').classList.remove('on');proUI();toast('Pro attivo: '+j.credits+' canzoni')}catch(_){toast('Controlla la connessione')}};
+document.querySelectorAll('.pack').forEach(b=>b.onclick=()=>{const u=PAY[b.dataset.p];if(!u){toast('I pagamenti si attivano a breve');return}location.href=u});
+(async()=>{const sid=new URLSearchParams(location.search).get('session_id');if(!sid)return refreshCred();history.replaceState(null,'',location.pathname);toast('Attivo il tuo pacchetto Pro…');
+ for(let a=0;a<3;a++){try{const j=await bridge({action:'redeem',session:sid});if(j.code){LS.set('pcode',j.code);LS.set('pcred',j.credits);eng='pro';LS.set('eng','pro');proUI();toast('Pro attivo: '+j.credits+' canzoni. Il tuo codice è '+j.code);return}if(j.error&&a===2)toast(j.error)}catch(_){}await new Promise(r=>setTimeout(r,2500))}})();
+async function makePro(tags,lyrics,d){
+ const c=LS.get('pcode','');if(!c){openPro();throw new Error('Per la qualità Pro serve un pacchetto o un codice Pro.')}
+ const L=LG()[1],inst=lyrics==='[instrumental]';
+ const prompt=`Crea una canzone completa di circa ${Math.max(d,60)} secondi. Stile: ${tags}. ${inst?'Solo strumentale, senza voce.':`Cantata in ${L}, con pronuncia naturale, usando esattamente questo testo:\n\n${lyrics}`}`;
+ let j;try{j=await bridge({action:'lyria',code:c,prompt})}catch(_){throw new Error('Il collegamento si è interrotto. Il credito non è stato usato: riprova.')}
+ if(!j.audio){if(/finiti/.test(j.error||'')){LS.set('pcred',0);proUI();openPro();throw new Error('Hai finito le canzoni Pro: ricarica per continuare.')}throw new Error('Pro non disponibile adesso ('+String(j.error||'errore').slice(0,120)+'). Il credito ti è stato restituito.')}
+ LS.set('pcred',j.credits);proUI();
+ const bin=atob(j.audio),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:j.mime||'audio/mpeg'})}
+function music(tags,lyrics,d,onp){return eng==='pro'?makePro(tags,lyrics,d):makeMusic(tags,lyrics,d,onp)}
+proUI();
+
 let working=false;
 $('#go').onclick=async()=>{
  if(working)return;const own=$('#own').checked;const desc=$('#desc').value.trim();const ownT=$('#ownT').value.trim();
@@ -260,7 +311,7 @@ $('#go').onclick=async()=>{
   step('s1','ok');step('s2','now');bar(25);
   const ex=$('#extra').value.trim();const tags=`${g[1]}, ${v[1]}${ex?', '+ex:''}${', '+LG()[2]+' lyrics'}, high quality`;
   let p=25;const ti=setInterval(()=>{p=Math.min(90,p+2.2);bar(p)},1000);
-  let blob;try{blob=await makeMusic(tags,lyrics,d,s=>{if(s!=='start')$('#s2').textContent='Compongo la musica — '+s;else $('#s2').textContent='Compongo e canto la musica'})}finally{clearInterval(ti)}
+  let blob;try{blob=await music(tags,lyrics,d,s=>{if(s!=='start')$('#s2').textContent='Compongo la musica — '+s;else $('#s2').textContent='Compongo e canto la musica'})}finally{clearInterval(ti)}
   step('s2','ok');step('s3','now');bar(96);
   const _nid=Date.now().toString(36);openLyr=_nid;const song={id:_nid,t:Date.now(),title,lyrics,genre:g[0],voice:v[0],lang:LG()[0],dur:d,desc,blob};
   await put(song);urls[song.id]=URL.createObjectURL(blob);step('s3','ok');bar(100);
@@ -273,7 +324,7 @@ async function remake(s,lyrics){if(working){toast('Aspetta, sto già creando una
  const g=GEN.find(x=>x[0]===s.genre)||GEN[0],v=VOC.find(x=>x[0]===s.voice)||VOC[0],d=s.dur||60;
  working=true;$('#go').disabled=true;showErr('');scrollTo({top:0,behavior:'smooth'});$('#prog').classList.add('on');step('s1','ok');step('s2','now');step('s3');bar(25);$('#s2').textContent='Nuova versione: compongo la musica';
  let p=25;const ti=setInterval(()=>{p=Math.min(90,p+2.2);bar(p)},1000);
- try{const ex=$('#extra').value.trim();const blob=await makeMusic(`${g[1]}, ${v[1]}${ex?', '+ex:''}${', '+LG()[2]+' lyrics'}, high quality`,lyrics,d,m=>{if(m!=='start')$('#s2').textContent='Nuova versione — '+m});
+ try{const ex=$('#extra').value.trim();const blob=await music(`${g[1]}, ${v[1]}${ex?', '+ex:''}${', '+LG()[2]+' lyrics'}, high quality`,lyrics,d,m=>{if(m!=='start')$('#s2').textContent='Nuova versione — '+m});
   step('s2','ok');step('s3','now');bar(96);const nid=Date.now().toString(36);const n=Object.assign({},s,{id:nid,t:Date.now(),title:s.title.replace(/ \(v\d+\)$/,'')+' (v'+((+((s.title.match(/\(v(\d+)\)$/)||[])[1])||1)+1)+')',blob,voc:null,bgm:null});
   delete n.voc;delete n.bgm;await put(n);urls[nid]=URL.createObjectURL(blob);openLyr=nid;step('s3','ok');bar(100);await renderLib();playSong(n);setTimeout(()=>$('#prog').classList.remove('on'),1500)}
  catch(e){showErr(e.message||'Qualcosa è andato storto. Riprova.');$('#prog').classList.remove('on')}
