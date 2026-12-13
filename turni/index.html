@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Turni</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--fg:#14201d;--mut:#5d6b67;--line:#dde3e1;--acc:#0f766e;--accs:#d7efea;
+--lav:#0f766e;--fer:#d97706;--rip:#94a3b8;--per:#7c3aed;--fes:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1412;--card:#17201d;--fg:#e8efec;--mut:#9aaba6;--line:#26332f;--acc:#2dd4bf;--accs:#123a34;--lav:#14b8a6;--rip:#64748b}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,sans-serif}
+body{padding:14px 14px calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;overflow-x:hidden}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:22px;margin:0}button{font:inherit;color:inherit;cursor:pointer}
+.ib{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+#inst{display:none;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:600}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
+.nav b{font-size:18px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:12px;color:var(--mut);padding-bottom:2px}
+.d{aspect-ratio:1;border-radius:10px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;padding:0;position:relative}
+.d small{font-size:10px;line-height:1;margin-top:2px;opacity:.9}
+.d.oggi{outline:2px solid var(--acc);outline-offset:-2px}
+.d.L{background:var(--lav);color:#fff;border-color:transparent}.d.F{background:var(--fer);color:#fff;border-color:transparent}
+.d.R{background:var(--rip);color:#fff;border-color:transparent}.d.P{background:var(--per);color:#fff;border-color:transparent}
+.d.X{background:var(--fes);color:#fff;border-color:transparent}.d .so{position:absolute;top:3px;right:4px;font-size:9px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.st span{display:block;color:var(--mut);font-size:12px}.st b{font-size:22px}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--fer)}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:var(--mut)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1}
+dialog{border:0;border-radius:18px;padding:16px;background:var(--card);color:var(--fg);width:min(92vw,380px)}
+dialog::backdrop{background:#0007}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.opts button{border:0;border-radius:12px;padding:12px;color:#fff;font-weight:600}
+label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
+input{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.muted{color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>🗓️ Turni</h1><div><button id="inst">Installa</button> <button class="ib" id="setBtn">⚙️</button></div></header>
+
+<div class="nav"><button class="ib" id="prev">‹</button><b id="mese"></b><button class="ib" id="next">›</button></div>
+<div class="cal" id="cal"></div>
+<div class="leg"><span><i style="background:var(--lav)"></i>Lavoro</span><span><i style="background:var(--fer)"></i>Ferie</span><span><i style="background:var(--rip)"></i>Riposo</span><span><i style="background:var(--per)"></i>Permesso</span><span><i style="background:var(--fes)"></i>Festivo</span></div>
+
+<div class="stats">
+ <div class="st"><span>Ore lavorate nel mese</span><b id="sOre">0</b></div>
+ <div class="st"><span>Giorni di lavoro nel mese</span><b id="sGg">0</b></div>
+ <div class="st"><span>Straordinari nel mese</span><b id="sStr">0</b></div>
+ <div class="st"><span>Ore lavorate nell'anno</span><b id="sOreA">0</b></div>
+ <div class="st" style="grid-column:1/3"><span>Ferie <b id="anno"></b>: usate <b id="fUs" style="font-size:15px">0</b> · restano <b id="fRe" style="font-size:15px">0</b></span><div class="bar"><i id="fBar"></i></div></div>
+</div>
+
+<div class="row"><button class="ib" id="auto">Riempi la settimana tipo</button></div>
+<div class="row"><button class="ib" id="exp">⬇️ Salva copia</button><button class="ib" id="imp">⬆️ Ripristina</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p class="muted">I dati restano solo su questo telefono. Ogni tanto fai "Salva copia".</p>
+
+<dialog id="dlg"><b id="dTit"></b>
+ <div class="opts">
+  <button data-t="L" style="background:var(--lav)">Lavoro</button><button data-t="F" style="background:var(--fer)">Ferie</button>
+  <button data-t="R" style="background:var(--rip)">Riposo</button><button data-t="P" style="background:var(--per)">Permesso</button>
+  <button data-t="X" style="background:var(--fes)">Festivo</button><button data-t="" style="background:#555">Cancella</button>
+ </div>
+ <div class="two"><div><label>Ore turno (h:mm)</label><input id="dOre" placeholder="6:20"></div><div><label>Straordinario (h:mm)</label><input id="dStr" placeholder="0:00"></div></div>
+ <div class="row"><button class="ib" id="dOk">Salva</button><button class="ib" id="dNo">Chiudi</button></div>
+</dialog>
+
+<dialog id="set"><b>Impostazioni</b>
+ <label>Ore di un turno normale (h:mm)</label><input id="cOre">
+ <label>Giorni di ferie all'anno</label><input id="cFer" type="number" min="0">
+ <label>Giorno di riposo fisso nella settimana tipo</label>
+ <select id="cRip" style="font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);margin-top:4px">
+  <option value="0">Domenica</option><option value="1">Lunedì</option><option value="2">Martedì</option><option value="3">Mercoledì</option><option value="4">Giovedì</option><option value="5">Venerdì</option><option value="6">Sabato</option></select>
+ <div class="row"><button class="ib" id="cOk">Salva</button><button class="ib" id="cNo">Chiudi</button></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEY='turni-massi-v1';
+let D={conf:{ore:380,ferie:26,riposo:0},giorni:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.giorni)D=Object.assign(D,s)}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){}};
+const hm=m=>{m=Math.round(m||0);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const toMin=s=>{s=String(s||'').trim().replace('.',':').replace(',',':');if(!s)return null;const [h,mm]=s.split(':');const v=(+h||0)*60+(+mm||0);return isNaN(v)?null:v};
+const key=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const oggi=new Date();let Y=oggi.getFullYear(),M=oggi.getMonth(),sel=null;
+
+/* festività nazionali italiane (Pasquetta calcolata) */
+function pasqua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+function festivi(y){const f=new Set(['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'].map(x=>y+'-'+x));const p=pasqua(y);p.setDate(p.getDate()+1);f.add(key(y,p.getMonth(),p.getDate()));return f}
+
+function oreGiorno(g){return g.o!=null?g.o:D.conf.ore}
+function render(){
+ $('#mese').textContent=new Date(Y,M,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ const c=$('#cal');c.innerHTML='';['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].forEach(x=>c.insertAdjacentHTML('beforeend',`<div class="dow">${x}</div>`));
+ const first=(new Date(Y,M,1).getDay()+6)%7,n=new Date(Y,M+1,0).getDate(),fest=festivi(Y);
+ for(let i=0;i<first;i++)c.insertAdjacentHTML('beforeend','<div></div>');
+ let ore=0,gg=0,str=0;
+ for(let d=1;d<=n;d++){const k=key(Y,M,d),g=D.giorni[k]||{},t=g.t||'';
+  if(t==='L'){ore+=oreGiorno(g);gg++}str+=g.s||0;
+  const b=document.createElement('button');b.className='d '+t+(k===key(oggi.getFullYear(),oggi.getMonth(),oggi.getDate())?' oggi':'');
+  b.innerHTML=`${d}${t==='L'?`<small>${hm(oreGiorno(g))}</small>`:''}${g.s?'<span class="so">+</span>':''}${!t&&fest.has(k)?'<small>festa</small>':''}`;
+  b.onclick=()=>apri(k,d);c.appendChild(b)}
+ $('#sOre').textContent=hm(ore+str);$('#sGg').textContent=gg;$('#sStr').textContent=hm(str);
+ let oreA=0,fer=0;for(const [k,g] of Object.entries(D.giorni)){if(!k.startsWith(Y+'-'))continue;if(g.t==='L')oreA+=oreGiorno(g);oreA+=g.s||0;if(g.t==='F')fer++}
+ $('#sOreA').textContent=hm(oreA);$('#anno').textContent=Y;$('#fUs').textContent=fer;$('#fRe').textContent=Math.max(0,D.conf.ferie-fer);
+ $('#fBar').style.width=Math.min(100,D.conf.ferie?fer/D.conf.ferie*100:0)+'%';
+}
+function apri(k,d){sel=k;const g=D.giorni[k]||{};$('#dTit').textContent=new Date(Y,M,d).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+ $('#dOre').value=hm(oreGiorno(g));$('#dStr').value=g.s?hm(g.s):'';$('#dlg').showModal()}
+function scrivi(t){const g=D.giorni[sel]||{};if(t!==undefined)g.t=t;const o=toMin($('#dOre').value),s=toMin($('#dStr').value);
+ g.o=(o!=null&&o!==D.conf.ore)?o:undefined;g.s=s||undefined;
+ if(!g.t&&!g.s)delete D.giorni[sel];else D.giorni[sel]=JSON.parse(JSON.stringify(g));save();render()}
+document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{scrivi(b.dataset.t);$('#dlg').close()});
+$('#dOk').onclick=()=>{scrivi();$('#dlg').close()};$('#dNo').onclick=()=>$('#dlg').close();
+$('#prev').onclick=()=>{if(--M<0){M=11;Y--}render()};$('#next').onclick=()=>{if(++M>11){M=0;Y++}render()};
+$('#auto').onclick=()=>{const fest=festivi(Y),n=new Date(Y,M+1,0).getDate();let c=0;
+ for(let d=1;d<=n;d++){const k=key(Y,M,d);if(D.giorni[k]&&D.giorni[k].t)continue;const w=new Date(Y,M,d).getDay();
+  D.giorni[k]=Object.assign(D.giorni[k]||{},{t:fest.has(k)?'X':(w==D.conf.riposo?'R':'L')});c++}
+ save();render();$('#auto').textContent=`Fatto: ${c} giorni riempiti`;setTimeout(()=>$('#auto').textContent='Riempi la settimana tipo',2500)};
+$('#setBtn').onclick=()=>{$('#cOre').value=hm(D.conf.ore);$('#cFer').value=D.conf.ferie;$('#cRip').value=D.conf.riposo;$('#set').showModal()};
+$('#cNo').onclick=()=>$('#set').close();
+$('#cOk').onclick=()=>{const o=toMin($('#cOre').value);if(o)D.conf.ore=o;D.conf.ferie=Math.max(0,+$('#cFer').value||0);D.conf.riposo=+$('#cRip').value;save();render();$('#set').close()};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='turni-copia-'+key(oggi.getFullYear(),oggi.getMonth(),oggi.getDate())+'.json';a.click()};
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.giorni)throw 0;D=j;save();render();alert('Dati ripristinati')}catch(_){alert('File non valido')}};
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').style.display='inline-block'});
+$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').style.display='none'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script></body></html>
