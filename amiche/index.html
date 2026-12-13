@@ -708,7 +708,7 @@ async function giro(){if(occupata||call||!G.reg)return;if(!libero()&&(usati()>=L
   const f=+d.opt.freq,min=(Date.now()-(d.ultimoLei||0))/6e4;if(d.m.length&&min<f*.7)continue;if(!d.m.length&&!BASE.includes(id))continue;carica(id);await forseScrive();return}}
 setInterval(giro,3*6e4);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(inChat()){S.nonLetti=0;segnaLetti()}giro()}});
-async function notifica(t){if(!('Notification' in window)||Notification.permission!=='granted')return;try{const r=await navigator.serviceWorker?.ready;const o={body:t,icon:'icon-192.png',tag:'amiche-'+S.id,silent:true};r?r.showNotification(S.opt.lei,o):new Notification(S.opt.lei,o)}catch(_){}}
+async function notifica(t){return;/* niente notifiche sulla barra: i messaggi si vedono solo aprendo l'app */}async function _notificaVecchia(t){if(!('Notification' in window)||Notification.permission!=='granted')return;try{const r=await navigator.serviceWorker?.ready;const o={body:t,icon:'icon-192.png',tag:'amiche-'+S.id,silent:true};r?r.showNotification(S.opt.lei,o):new Notification(S.opt.lei,o)}catch(_){}}
 
 /* impostazioni e profilo */
 const f=$('#f');
