@@ -186,8 +186,15 @@ $('#cOk').onclick=()=>{const o=toMin($('#cOre').value);if(o)D.conf.ore=o;D.conf.
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='turni-copia-'+key(oggi.getFullYear(),oggi.getMonth(),oggi.getDate())+'.json';a.click()};
 $('#imp').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.giorni)throw 0;D=Object.assign({conf:{ore:380,ferie:26,riposo:0},giorni:{},timer:null},j);save();render();tick();$('#msg').textContent='✅ Dati ripristinati'}catch(_){$('#msg').textContent='❌ File non valido'}e.target.value=''};
-let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').style.display='inline-block'});
-$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').style.display='none'};
+
+let dp;const giaInst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!giaInst)$('#inst').style.display='inline-block';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>{$('#inst').style.display='none'});
+function guidaInst(){let g=document.getElementById('guida');if(!g){g=document.createElement('div');g.id='guida';g.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99;background:#111;color:#fff;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.45;box-shadow:0 8px 30px #0007';document.body.appendChild(g)}
+ const inApp=/; wv\)|FBAN|FBAV|Instagram|Claude/i.test(navigator.userAgent);
+ g.innerHTML=(inApp?'<b>Apri prima il link in Chrome</b><br>Tocca i tre puntini in alto e scegli "Apri in Chrome" (o nel browser). Poi:<br>':'<b>Per installare:</b><br>')+'Tocca i <b>tre puntini ⋮</b> in alto a destra di Chrome → <b>"Installa app"</b> oppure <b>"Aggiungi a schermata Home"</b>.<br><button style="margin-top:10px;background:#fff;color:#111;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600">Ho capito</button>';
+ g.querySelector('button').onclick=()=>g.remove()}
+$('#inst').onclick=async()=>{if(dp){try{dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted'){$('#inst').style.display='none';return}}catch(_){} }guidaInst()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* timer turno */
 const oggiK=()=>{const t=new Date();return key(t.getFullYear(),t.getMonth(),t.getDate())};

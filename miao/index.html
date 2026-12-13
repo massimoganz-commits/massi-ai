@@ -156,8 +156,15 @@ $('#fIn').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.targ
   $('#pF').onclick=()=>parla(j.frase);parla(j.frase);annota('f',j.emoji||'🐱',j.stato,j.frase)}
  catch(e){r.innerHTML='<p>📶 Non riesco a leggere la foto adesso (serve internet). Riprova tra poco.</p>'}};
 
-let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').style.display='inline-block'});
-$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').style.display='none'};
+
+let dp;const giaInst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!giaInst)$('#inst').style.display='inline-block';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>{$('#inst').style.display='none'});
+function guidaInst(){let g=document.getElementById('guida');if(!g){g=document.createElement('div');g.id='guida';g.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99;background:#111;color:#fff;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.45;box-shadow:0 8px 30px #0007';document.body.appendChild(g)}
+ const inApp=/; wv\)|FBAN|FBAV|Instagram|Claude/i.test(navigator.userAgent);
+ g.innerHTML=(inApp?'<b>Apri prima il link in Chrome</b><br>Tocca i tre puntini in alto e scegli "Apri in Chrome" (o nel browser). Poi:<br>':'<b>Per installare:</b><br>')+'Tocca i <b>tre puntini ⋮</b> in alto a destra di Chrome → <b>"Installa app"</b> oppure <b>"Aggiungi a schermata Home"</b>.<br><button style="margin-top:10px;background:#fff;color:#111;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600">Ho capito</button>';
+ g.querySelector('button').onclick=()=>g.remove()}
+$('#inst').onclick=async()=>{if(dp){try{dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted'){$('#inst').style.display='none';return}}catch(_){} }guidaInst()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 gatti();diario();
 </script></body></html>
