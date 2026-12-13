@@ -12,37 +12,37 @@
    "say": "Ci vuole più coraggio a dire scusa che ad avere ragione.",
    "prompt": "cinematic vertical photo, a man standing alone by a window on a rainy evening, looking outside, soft blue light, reflective mood, film grain, no text",
    "pan": 1,
-   "q": "man window rain"
+   "q": "window rain"
   },
   {
    "say": "Perché avere ragione ci fa sentire forti. Chiedere scusa, invece, ci fa sentire piccoli.",
    "prompt": "cinematic vertical photo, two people sitting at opposite ends of a long wooden bench in a park, autumn, distance between them, muted colors, film grain, no text",
    "pan": -1,
-   "q": "bench park autumn"
+   "q": "park bench autumn"
   },
   {
    "say": "Ma quante persone abbiamo perso per orgoglio? Un amico, un fratello, un amore. Solo per non dire due parole.",
    "prompt": "cinematic vertical photo, old printed photographs of friends scattered on a wooden table, warm lamp light, nostalgic mood, shallow depth of field, no text",
    "pan": 1,
-   "q": "old photographs table"
+   "q": "old photographs"
   },
   {
    "say": "Una scusa sincera non ti rende più debole. Ti rende più libero.",
    "prompt": "cinematic vertical photo, a man walking towards sunrise on a path in green Italian hills, light breaking through clouds, hopeful mood, film grain, no text",
    "pan": -1,
-   "q": "sunrise hills path"
+   "q": "sunrise Tuscany hills"
   },
   {
    "say": "E se c'è una persona che ti viene in mente adesso, mentre ascolti, forse è il momento giusto.",
    "prompt": "cinematic vertical photo, close-up of a hand holding a smartphone near a window at golden hour, soft bokeh lights, no readable text",
    "pan": 1,
-   "q": "phone hand window"
+   "q": "smartphone hand"
   },
   {
    "say": "Non serve un discorso. Basta dire: mi dispiace, ci tengo a te.",
    "prompt": "cinematic vertical photo, two old friends hugging warmly outside a small Italian cafe at sunset, seen from a distance, warm golden light, film grain, no text",
    "pan": -1,
-   "q": "friends hug"
+   "q": "friends hugging"
   }
  ]
 }
