@@ -41,6 +41,16 @@ function cerca_(q) {
   const ua = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36', 'Accept-Language': 'it-IT,it;q=0.9' };
   const web = [], news = [];
   try {
+    const h = UrlFetchApp.fetch('https://search.brave.com/search?source=web&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
+    h.split('data-type="web"').slice(1).forEach(b => {
+      if (web.length >= 6) return;
+      const a = b.match(/<a[^>]+href="(https?:\/\/[^"]+)"/); if (!a || /brave\.com/.test(a[1])) return;
+      const t = b.match(/search-snippet-title[^"]*"[^>]*title="([^"]+)"/) || b.match(/search-snippet-title[^>]*>([\s\S]*?)<\/div>/);
+      const s = b.match(/class="content[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+      web.push({ t: strip_(t ? t[1] : a[1]), u: a[1].replace(/&amp;/g, '&'), s: strip_(s ? s[1] : '').replace(/<!--[\s\S]*?-->/g, '').slice(0, 400) });
+    });
+  } catch (err) {}
+  if (web.length < 3) try {
     const h = UrlFetchApp.fetch('https://html.duckduckgo.com/html/?kl=it-it&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
     const re = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g; let m;
     while ((m = re.exec(h)) && web.length < 6) {
