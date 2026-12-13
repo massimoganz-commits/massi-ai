@@ -65,9 +65,11 @@ input{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid va
  <div class="st" style="grid-column:1/3"><span>Ferie <b id="anno"></b>: usate <b id="fUs" style="font-size:15px">0</b> · restano <b id="fRe" style="font-size:15px">0</b></span><div class="bar"><i id="fBar"></i></div></div>
 </div>
 
+<div class="det" id="ban" style="display:none"></div>
 <div class="tim"><div class="t"><span id="tLab">Timer turno di oggi</span><b id="tVal">0:00:00</b></div><button id="tBtn">▶ Inizia</button></div>
 <p class="muted" id="tInfo" style="margin:6px 2px 0"></p>
 <div class="row"><button class="ib" id="auto">Riempi la settimana tipo</button><button class="ib" id="clr">🗑️ Svuota il mese</button></div>
+<div class="row"><button class="ib" id="shr">📤 Riepilogo del mese</button><button class="ib" id="ntf">🔔 Attiva avvisi</button></div>
 <div class="row"><button class="ib" id="exp">⬇️ Salva copia</button><button class="ib" id="imp">⬆️ Ripristina</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <p class="muted" id="msg">I dati restano solo su questo telefono. Ogni tanto fai "Salva copia".</p>
@@ -186,5 +188,35 @@ $('#cSi').onclick=()=>{const pre=Y+'-'+String(M+1).padStart(2,'0')+'-';let c=0;f
 let pt;const mE=$('#mese');mE.style.userSelect='none';mE.style.webkitUserSelect='none';
 mE.addEventListener('pointerdown',()=>{pt=setTimeout(chiediSvuota,600)});['pointerup','pointerleave','pointercancel'].forEach(e=>mE.addEventListener(e,()=>clearTimeout(pt)));
 mE.addEventListener('contextmenu',e=>e.preventDefault());
+/* avvisi */
+const avvisiOn=()=>'Notification' in window&&Notification.permission==='granted';
+function notifica(t,b){if(!avvisiOn())return;const o={body:b,icon:'icon-192.png',badge:'icon-192.png',tag:'turni-'+t};
+ navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{try{new Notification(t,o)}catch(_){}})}
+function aggNtf(){$('#ntf').textContent=avvisiOn()?'🔔 Avvisi attivi':('Notification' in window?'🔔 Attiva avvisi':'🔕 Avvisi non supportati')}
+$('#ntf').onclick=async()=>{if(!('Notification' in window))return;if(Notification.permission!=='granted')await Notification.requestPermission();aggNtf();
+ if(avvisiOn())notifica('Avvisi attivi','Ti avviso quando il turno arriva a '+hm(D.conf.ore)+' e quando dimentichi di segnare un giorno.')};
+/* avviso fine turno dal timer */
+setInterval(()=>{const tm=D.timer;if(!tm)return;const min=(Date.now()-tm.start)/60000;
+ if(min>=D.conf.ore&&!tm.av){tm.av=1;save();notifica('Turno finito ✅','Hai fatto '+hm(D.conf.ore)+'. Da adesso è straordinario. Ricordati di premere Fine.')}
+ if(min>=D.conf.ore+60&&!tm.av2){tm.av2=1;save();notifica('Timer ancora acceso ⏱️','Sei a '+hm(min)+'. Se hai finito, premi Fine.')}},20000);
+/* promemoria giorno dimenticato */
+function promemoria(){const t=new Date();t.setDate(t.getDate()-1);const k=key(t.getFullYear(),t.getMonth(),t.getDate());
+ if(!D.giorni[k]){const txt='Ieri ('+t.toLocaleDateString('it-IT',{weekday:'long',day:'numeric'})+') non è segnato. Toccalo nel calendario.';
+  $('#ban').style.display='block';$('#ban').textContent='📝 '+txt;
+  const oggi=key(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());if(D.avvisoGiorno!==oggi){D.avvisoGiorno=oggi;save();notifica('Turno da segnare',txt)}}
+ else $('#ban').style.display='none'}
+/* riepilogo */
+function riepilogo(){const pre=Y+'-'+String(M+1).padStart(2,'0')+'-';const gs=Object.entries(D.giorni).filter(([k])=>k.startsWith(pre)).sort();
+ let ore=0,str=0,gg=0,fer=0,per=0;const cnt={co:{},ma:{},cm:{}};
+ for(const [,g] of gs){if(g.t==='L'){gg++;ore+=oreGiorno(g)}str+=g.s||0;if(g.t==='F')fer++;if(g.t==='P')per++;
+  if(g.co)cnt.co[g.co]=(cnt.co[g.co]||0)+1;if(g.cm)cnt.cm[g.cm]=(cnt.cm[g.cm]||0)+1;(g.ma||[]).forEach(m=>cnt.ma[m]=(cnt.ma[m]||0)+1)}
+ const lista=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'  · '+k+': '+v+(v==1?' giorno':' giorni')).join('\n');
+ let t='🗓️ Turni '+$('#mese').textContent+'\nGiorni di lavoro: '+gg+'\nOre: '+hm(ore+str)+' (straordinari '+hm(str)+')\nFerie: '+fer+' · Permessi: '+per;
+ if(Object.keys(cnt.co).length)t+='\n\nComuni:\n'+lista(cnt.co);if(Object.keys(cnt.ma).length)t+='\n\nMateriale:\n'+lista(cnt.ma);if(Object.keys(cnt.cm).length)t+='\n\nCamion:\n'+lista(cnt.cm);
+ const det=gs.filter(([,g])=>g.t==='L').map(([k,g])=>k.slice(8)+': '+[hm(oreGiorno(g)+(g.s||0)),g.co,(g.ma||[]).join(' '),g.cm,g.cn&&'con '+g.cn].filter(Boolean).join(' · ')).join('\n');
+ if(det)t+='\n\nGiorno per giorno:\n'+det;return t}
+$('#shr').onclick=async()=>{const t=riepilogo();try{if(navigator.share){await navigator.share({title:'Turni',text:t});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t);$('#msg').textContent='📋 Riepilogo copiato: incollalo dove vuoi'}catch(_){$('#msg').textContent=t}};
+aggNtf();promemoria();const _r=render;render=function(){_r();promemoria()};
 render();tick();
 </script></body></html>
