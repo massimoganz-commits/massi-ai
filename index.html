@@ -460,7 +460,8 @@ if(SR){const b=document.getElementById('lvB');b.hidden=false;b.addEventListener(
 document.getElementById('lvEnd').addEventListener('click',liveEnd);
 document.getElementById('lvTap').addEventListener('click',()=>{if(lvRec)lvRec.stop();else liveListen()});
 document.getElementById('chatX').addEventListener('click',liveEnd);
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(location.pathname.endsWith('/'))history.replaceState(null,'',location.pathname+'index.html'+location.search+location.hash);
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(new URL(r.scope).pathname.endsWith('/massi-ai/')||new URL(r.scope).pathname==='/')r.unregister()})).catch(()=>{});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./index.html'}).catch(()=>{}));}
 }
 </script>
 </body>
