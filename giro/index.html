@@ -131,11 +131,13 @@ dialog h3{margin:0;font-size:20px}
 
 <dialog id="dlg"><form method="dialog" id="f">
  <h3 id="dTit"></h3>
+ <div class="due"><label>Via<input id="dVia" placeholder="cerco la via…" autocomplete="off"></label><label>Civico<input id="dCiv" inputmode="numeric" maxlength="8" placeholder="es. 12"></label></div>
+ <small class="nota" id="dGps" style="display:block;margin:-4px 0 8px"></small>
  <img class="foto" id="dImg" alt="Foto della segnalazione">
  <div class="riga"><button type="button" class="btn2" id="dFoto">📷 Foto</button><button type="button" class="btn2 mic" id="dMic">🎙️ Detta nota</button></div>
  <input type="file" id="dFile" accept="image/*" capture="environment" hidden>
  <label>Nota<textarea id="dNota" rows="2" maxlength="200" placeholder="es. civico 12, sacco con vetro dentro"></textarea></label>
- <div class="riga" style="justify-content:flex-end"><button type="button" class="btn2" id="dNo">Annulla</button><button class="big" style="width:auto;padding:12px 22px" id="dOk">Salva</button></div>
+ <div class="riga" style="justify-content:flex-end"><button type="button" class="btn2" id="dNo">Annulla</button><button type="button" class="btn2" id="dInv">📤 Salva e invia</button><button class="big" style="width:auto;padding:12px 22px" id="dOk">Salva</button></div>
 </form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -204,11 +206,14 @@ function vicini(){if(!pos||!S.cur)return;let best=null;
 const coda=[];let lavora=false;
 async function indirizzi(){if(lavora)return;lavora=true;
  while(coda.length){const e=coda.shift();if(e.ind||!e.lat)continue;
-  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=it&lat=${e.lat}&lon=${e.lon}`);const j=await r.json();const a=j.address||{};
-   e.ind=[a.road||a.pedestrian||a.square,a.house_number].filter(Boolean).join(' ')||j.name||'';save();lista()}catch(_){}
+  try{const v=await viaDa(e.lat,e.lon);if(v){e.ind=[v.via,v.civ].filter(Boolean).join(' ');save();lista()}}catch(_){}
   await new Promise(r=>setTimeout(r,1200))}
  lavora=false}
 
+async function viaDa(lat,lon){
+ try{const j=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=it&lat=${lat}&lon=${lon}`)).json();const a=j.address||{};const v=a.road||a.pedestrian||a.square||a.footway||a.residential;if(v)return {via:v,civ:a.house_number||''}}catch(_){}
+ try{const j=await (await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&lang=it`)).json();const p=(j.features||[])[0]?.properties||{};const v=p.street||(p.type==='street'?p.name:'');if(v)return {via:v,civ:p.housenumber||''}}catch(_){}
+ return null}
 /* ===== giro ===== */
 function vista(v){['vInizio','vGiro','vFine'].forEach(id=>$('#'+id).classList.toggle('hide',id!==v))}
 function aggiornaNoti(){noti=puntiNoti($('#iCom').value);$('#nPunti').textContent=noti.length?`📍 Per ${$('#iCom').value} conosco ${noti.length==1?'1 punto':noti.length+' punti'} con problemi: ti avviso quando ci passi.`:''}
@@ -217,7 +222,7 @@ $('#parti').onclick=()=>{const g={id:Date.now(),inizio:Date.now(),com:$('#iCom')
  S.ultimi={com:g.com,mat:g.mat,mez:g.mez,con:g.con};S.cur=g;save();avvio()};
 function avvio(){const g=S.cur;noti=puntiNoti(g.com);avvisati.clear();$('#gTit').textContent=`${g.mat} · ${g.com}`;gOra();vista('vGiro');lista();gpsOn();gmSegui=true;setTimeout(gmAgg,100);wake();coda.push(...g.ev);indirizzi()}
 function lista(){const g=S.cur;if(!g)return;setTimeout(gmAgg,0);const l=g.ev.slice().reverse();
- $('#lista').innerHTML=l.length?l.map(e=>`<div class="ev"><span class="e">${TT[e.k][1]}</span><div><b>${TT[e.k][2]}</b><small>${ora(e.ts)}${e.ind?' · '+esc(e.ind):e.lat?'':' · senza GPS'}${e.nota?' · '+esc(e.nota):''}</small></div>${e.foto?`<img src="${e.foto}" alt="">`:''}<button data-inv="${e.ts}" class="inv" aria-label="Invia">📤 Invia</button><button data-x="${e.ts}" aria-label="Elimina">✕</button></div>`).join(''):'<p class="vuoto">Tocca un tasto qui sopra quando trovi qualcosa. Tieni premuto per aggiungere foto o nota.</p>';
+ $('#lista').innerHTML=l.length?l.map(e=>`<div class="ev"><span class="e">${TT[e.k][1]}</span><div><b>${TT[e.k][2]}</b><small>${ora(e.ts)}${e.ind?' · '+esc(e.ind):e.lat?'':' · senza GPS'}${e.nota?' · '+esc(e.nota):''}</small></div>${e.foto?`<img src="${e.foto}" alt="">`:''}<button data-inv="${e.ts}" class="inv" aria-label="Invia">📤 Invia</button><button data-x="${e.ts}" aria-label="Elimina">✕</button></div>`).join(''):'<p class="vuoto">Tocca un tasto qui sopra quando trovi qualcosa: si apre la scheda con la via già scritta, aggiungi foto o nota e salva.</p>';
  $('#lista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(!confirm('Eliminare questa segnalazione?'))return;g.ev=g.ev.filter(e=>e.ts!=b.dataset.x);save();lista()});
  $('#lista').querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>inviaUna(g,g.ev.find(e=>e.ts==b.dataset.inv)))}
 async function inviaUna(g,e){if(!e)return;const t=`${TT[e.k][1]} ${TT[e.k][2].toUpperCase()}\n${g.com} – giro ${g.mat}, ore ${ora(e.ts)}${e.ind?'\n📍 '+e.ind:''}${e.nota?'\n📝 '+e.nota:''}${e.lat?'\nhttps://maps.google.com/?q='+e.lat+','+e.lon:''}`;
@@ -229,17 +234,22 @@ function gpx(g){if(!g.path||g.path.length<2){toast('Nessun percorso registrato i
  const x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Giro" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>'+esc(nome)+'</name></metadata>'+g.ev.filter(e=>e.lat).map(e=>'<wpt lat="'+e.lat+'" lon="'+e.lon+'"><name>'+esc(TT[e.k][2]+(e.ind?' – '+e.ind:''))+'</name></wpt>').join('')+'<trk><name>'+esc(nome)+'</name><trkseg>'+g.path.map(p=>'<trkpt lat="'+p[0]+'" lon="'+p[1]+'"/>').join('')+'</trkseg></trk></gpx>';
  const f=new File([x],nome.replace(/[^\w\- ]+/g,'').trim().replace(/ +/g,'_')+'.gpx',{type:'application/gpx+xml'});
  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:nome}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
-function segna(k,extra={}){const g=S.cur;const e={k,ts:Date.now(),...(pos?{lat:+pos.lat.toFixed(6),lon:+pos.lon.toFixed(6),acc:pos.acc}:{}),...extra};g.ev.push(e);save();lista();vib(40);coda.push(e);indirizzi();toast(TT[k][2]+' segnato'+(pos?'':' (senza GPS)')+' · tocca 📤 Invia per mandarlo subito');return e}
+function segna(k,extra={}){const g=S.cur;const e={k,ts:Date.now(),...(pos?{lat:+pos.lat.toFixed(6),lon:+pos.lon.toFixed(6),acc:pos.acc}:{}),...extra};g.ev.push(e);save();lista();vib(40);coda.push(e);indirizzi();toast('✅ '+TT[k][2]+' segnato'+(e.ind?' in '+e.ind:''));return e}
 /* tocco = segna subito; pressione lunga = foto e nota */
 $('#tasti').querySelectorAll('button').forEach(b=>{let t,lungo=false;
  b.addEventListener('pointerdown',()=>{lungo=false;t=setTimeout(()=>{lungo=true;vib(30);dettagli(b.dataset.k)},550)});
  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
- b.addEventListener('click',()=>{if(lungo)return;segna(b.dataset.k)});
+ b.addEventListener('click',()=>{if(lungo)return;dettagli(b.dataset.k)});
  b.addEventListener('contextmenu',e=>e.preventDefault())});
 
 /* dettagli: foto + nota dettata */
 let dK=null,dFoto=null;
-function dettagli(k){dK=k;dFoto=null;$('#dTit').textContent=TT[k][1]+' '+TT[k][2];$('#dNota').value='';$('#dImg').style.display='none';$('#dlg').showModal()}
+let dPos=null;
+function dettagli(k){dK=k;dFoto=null;dPos=pos?{...pos}:null;$('#dTit').textContent=TT[k][1]+' '+TT[k][2];$('#dNota').value='';$('#dCiv').value='';$('#dVia').value='';$('#dImg').style.display='none';$('#dlg').showModal();
+ if(!dPos){$('#dVia').placeholder='scrivi la via';$('#dGps').textContent='⚠️ GPS non ancora pronto: scrivi tu la via';return}
+ $('#dVia').placeholder='cerco la via…';$('#dGps').textContent='📍 GPS ±'+dPos.acc+' m';
+ viaDa(dPos.lat,dPos.lon).then(v=>{if(dK!==k||!$('#dlg').open)return;if(v){if(!$('#dVia').value)$('#dVia').value=v.via;if(!$('#dCiv').value&&v.civ)$('#dCiv').value=v.civ}else{$('#dVia').placeholder='scrivi la via';$('#dGps').textContent+=' · via non trovata, scrivila tu'}})}
+function salvaDlg(){rec&&rec.stop();const via=$('#dVia').value.trim(),civ=$('#dCiv').value.trim();const ex={...(dFoto?{foto:dFoto}:{}),...($('#dNota').value.trim()?{nota:$('#dNota').value.trim()}:{}),...(via?{ind:[via,civ].filter(Boolean).join(' ')}:{}),...(dPos?{lat:+dPos.lat.toFixed(6),lon:+dPos.lon.toFixed(6),acc:dPos.acc}:{})};$('#dlg').close();return segna(dK,ex)}
 $('#dFoto').onclick=()=>$('#dFile').click();
 $('#dFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
  const im=new Image();im.src=URL.createObjectURL(file);await im.decode();const m=900,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=im.naturalWidth*sc;c.height=im.naturalHeight*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
@@ -251,7 +261,8 @@ $('#dMic').onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='it-IT';
  rec.onend=()=>{rec=null;$('#dMic').classList.remove('on');$('#dMic').textContent='🎙️ Detta nota'};
  rec.onerror=()=>toast('Microfono non disponibile');rec.start();$('#dMic').classList.add('on');$('#dMic').textContent='⏹ Ferma'};
 $('#dNo').onclick=()=>{rec&&rec.stop();$('#dlg').close()};
-$('#f').onsubmit=e=>{e.preventDefault();rec&&rec.stop();segna(dK,{...(dFoto?{foto:dFoto}:{}),...($('#dNota').value.trim()?{nota:$('#dNota').value.trim()}:{})});$('#dlg').close()};
+$('#f').onsubmit=e=>{e.preventDefault();salvaDlg()};
+$('#dInv').onclick=()=>{const e=salvaDlg();inviaUna(S.cur,e)};
 
 /* fine giro e resoconto */
 function testo(g){const dur=Math.round(((g.fine||Date.now())-g.inizio)/6e4);const h=Math.floor(dur/60),m=dur%60;
