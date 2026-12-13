@@ -254,15 +254,17 @@ function openDet(id){curId=id;const i=items.find(x=>x.id===id);if(!i)return;cons
  <div class="btns" style="justify-content:flex-start">
   <button class="btn" id="dAI" ${f?'':'disabled'}>🤖 Analisi completa AI</button>
   <button class="btn sec" id="dFix" ${f?'':'disabled'}>✨ Migliora</button>
+  <button class="btn sec" id="dSoc">📣 Pronta per i social</button>
  </div>
  ${f?'':'<p class="note">Per AI e Migliora riapri la foto: dalla cronologia ho solo l\'anteprima.</p>'}
  <div id="aiBox">${i.ai?aiHtml(i.ai):''}</div>
  <div id="fixBox"></div>
+ <div id="socBox">${i.soc?socHtml(i.soc):''}</div>
  <label>Sposta in</label>
  <div class="btns" style="justify-content:flex-start">${['buona','rivedere','scartare'].map(c=>`<button class="btn sec small" data-mv="${c}">${CAT[c]}</button>`).join('')}<button class="btn sec small" id="dDel" style="color:var(--bad)">🗑️ Elimina dalla cronologia</button></div>`;
  $('#det').classList.add('on');$('#det').scrollTop=0;
  if(f){const u=URL.createObjectURL(f);$('#bigImg').src=u}
- $('#dAI').onclick=()=>runAI(i);$('#dFix').onclick=()=>enhance(i);
+ $('#dAI').onclick=()=>runAI(i);$('#dFix').onclick=()=>enhance(i);$('#dSoc').onclick=()=>runSoc(i);bindSoc(i);
  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{i.cat=b.dataset.mv;i.manual=true;put(i);render();openDet(id)});
  $('#dDel').onclick=async()=>{await del(id);files.delete(id);items=items.filter(x=>x.id!==id);closeS('det');render()}}
 function closeS(id){$('#'+id).classList.remove('on')}
@@ -284,7 +286,7 @@ async function viaOR(b64){if(!orModel){try{const r=await fetch('https://openrout
  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+K.or,'X-Title':'Scatto'},body:JSON.stringify({model:orModel,messages:[{role:'user',content:[{type:'text',text:PROMPT},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+b64}}]}]})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('OpenRouter: '+((j.error&&j.error.message)||r.status));return{...parseJ(j.choices[0].message.content),via:'OpenRouter · '+orModel}}
 async function viaClaude(b64){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':K.cl,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1500,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:PROMPT}]}]})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('Claude: '+((j.error&&j.error.message)||r.status));return{...parseJ(j.content.map(c=>c.text||'').join('')),via:'Claude'}}
 async function aiAnalyze(file){const b64=await jpeg(file,1280);const errs=[];
- for(const k of K.gem){try{return await viaGemini(k,b64)}catch(e){errs.push(e.message)}}
+ for(const k of gemKeys()){try{return await viaGemini(k,b64)}catch(e){errs.push(e.message)}}
  if(K.or){try{return await viaOR(b64)}catch(e){errs.push(e.message)}}
  if(K.cl){try{return await viaClaude(b64)}catch(e){errs.push(e.message)}}
  throw new Error(errs.length?errs.join(' · '):'Nessuna chiave AI: mettine una nelle Impostazioni ⚙️')}
@@ -301,6 +303,26 @@ async function bulkAI(list){list=list.filter(i=>files.has(i.id)&&!i.ai);if(!list
  stop=false;$('#prog').classList.add('on');let n=0,bad=0;for(const i of list){if(stop)break;$('#pTx').textContent=`Analisi AI ${n+1} di ${list.length}`;$('#pBar').style.width=(n/list.length*100)+'%';
   try{const a=await aiAnalyze(files.get(i.id));i.ai=a;if(!i.manual&&i.cat!=='doppione'){const v=+a.voto||0;i.cat=a.occhi_chiusi===true||v<4.5?'scartare':v>=6.5&&a.tenere!==false?'buona':'rivedere'}put(i)}catch(e){bad++;$('#pSub').textContent=e.message;if(bad>=3&&bad===n+1){alert('L\'AI non risponde: '+e.message);break}}n++;if(n%5===0)render()}
  $('#prog').classList.remove('on');render()}
+
+/* ---------- Social: titolo, didascalie e hashtag ---------- */
+const BRIDGE='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+function gemKeys(){const l=[...K.gem];try{const g=JSON.parse(localStorage.getItem('ganz_key')||'""');if(g&&!l.includes(g))l.push(g)}catch(e){}return l}
+const SOC=`Sei un social media manager esperto di fotografia. Prepara la pubblicazione di questa foto e rispondi SOLO con JSON valido in italiano:
+{"titolo":"titolo breve e d'effetto","instagram":"didascalia Instagram di 2-4 frasi, coinvolgente, con una domanda finale per i commenti e qualche emoji","facebook":"testo per Facebook più discorsivo, 3-5 frasi","tiktok":"testo breve per TikTok o Reel","hashtag":["15 hashtag pertinenti, misti tra popolari e di nicchia, anche in italiano, senza #"],"orario":"giorno e fascia oraria consigliati per pubblicare e perché, in una frase","formato":"formato consigliato (es. 4:5 per Instagram) e come ritagliarla"}
+Non inventare luoghi o persone che non si vedono: se non sai dov'è, non dirlo.`;
+function socHtml(a){const tags=(a.hashtag||[]).map(h=>'#'+String(h).replace(/^#/,'').replace(/\s+/g,'')).join(' ');const blk=(t,k,v)=>v?`<div class="box"><h3>${t}</h3><p style="white-space:pre-wrap;margin:6px 0">${esc(v)}</p><button class="btn sec small" data-cp="${k}">📋 Copia</button></div>`:'';
+ return`<div class="box"><h3>📣 ${esc(a.titolo||'Pronta per i social')}</h3>${a.orario?`<p class="note">🕒 ${esc(a.orario)}</p>`:''}${a.formato?`<p class="note">📐 ${esc(a.formato)}</p>`:''}</div>`+blk('Instagram','ig',(a.instagram||'')+'\n\n'+tags)+blk('Facebook','fb',a.facebook)+blk('TikTok / Reel','tt',(a.tiktok||'')+'\n'+tags.split(' ').slice(0,5).join(' '))+
+ `<div class="btns" style="justify-content:flex-start"><button class="btn small" id="socShare">📤 Condividi foto e testo</button></div><p class="note">Testi: ${esc(a.via||'')}</p>`}
+function socText(a,k){const tags=(a.hashtag||[]).map(h=>'#'+String(h).replace(/^#/,'').replace(/\s+/g,'')).join(' ');return k==='ig'?(a.instagram||'')+'\n\n'+tags:k==='fb'?a.facebook:k==='tt'?(a.tiktok||'')+'\n'+tags.split(' ').slice(0,5).join(' '):''}
+function bindSoc(i){const b=$('#socBox');if(!b)return;b.onclick=async e=>{const c=e.target.closest('[data-cp]');if(c){try{await navigator.clipboard.writeText(socText(i.soc,c.dataset.cp));c.textContent='✅ Copiato'}catch(x){prompt('Copia il testo:',socText(i.soc,c.dataset.cp))}return}
+ if(e.target.id==='socShare'){const f=files.get(i.id),t=socText(i.soc,'ig');try{if(f&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:t,title:i.soc.titolo});else if(navigator.share)await navigator.share({text:t,title:i.soc.titolo});else{await navigator.clipboard.writeText(t);alert('Testo copiato: incollalo nel social.')}}catch(x){}}}}
+async function runSoc(i){const b=$('#socBox');b.innerHTML='<div class="box">📣 Preparo titolo, didascalie e hashtag…</div>';const f=files.get(i.id);let a=null,errs=[];
+ if(f){const b64=await jpeg(f,1024);for(const k of gemKeys()){try{for(const m of await pickGem(k)){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:b64}},{text:SOC}]}],generationConfig:{temperature:.8,responseMimeType:'application/json'}})});const j=await r.json().catch(()=>({}));
+   if(r.ok){a={...parseJ((j.candidates[0].content.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('')),via:'Gemini guarda la foto'};break}if(r.status===429||r.status===400||r.status===403)break}}catch(e){errs.push(e.message)}if(a)break}}
+ if(!a){/* riserva senza chiave: descrizione dalla scheda della foto */const d=i.ai?`Soggetto: ${i.ai.soggetto||''}. Giudizio: ${i.ai.giudizio||''}. Punti forti: ${(i.ai.punti_forti||[]).join(', ')}.`:`Foto chiamata "${i.name}", ${i.w}x${i.h}, ${i.reasons.join(', ')}.`;
+  try{const r=await fetch(BRIDGE,{method:'POST',body:JSON.stringify({system:'Rispondi solo con JSON valido, senza altro testo.',messages:[{role:'user',text:SOC.slice(0,1100)+'\nDESCRIZIONE DELLA FOTO (non la vedi): '+d.slice(0,380)}]})});const j=await r.json();if(!j.text)throw new Error(j.error||'riserva non disponibile');a={...parseJ(j.text),via:'riserva Massi AI (dalla descrizione: per testi migliori fai prima l\'Analisi AI)'}}catch(e){errs.push(e.message)}}
+ if(!a){b.innerHTML=`<div class="box" style="border-color:var(--bad)"><b style="color:var(--bad)">Non riesco a preparare i testi adesso</b><p class="note">${esc(errs.join(' · '))}</p></div>`;return}
+ i.soc=a;put(i);if(curId===i.id){b.innerHTML=socHtml(a);bindSoc(i)}}
 
 /* ---------- Migliora ---------- */
 async function enhance(i){const f=files.get(i.id);const box=$('#fixBox');box.innerHTML='<div class="box">✨ Miglioro la foto…</div>';

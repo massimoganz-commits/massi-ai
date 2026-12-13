@@ -460,13 +460,19 @@ $('#notifBtn').onclick=()=>notify(true);
 
 /* ---------- Assistente AI ---------- */
 const chatH=[];let speak=false;
-function ctx(){const s=x=>({...x});return JSON.stringify({oggi:today(),mezzi:D.mezzi.map(m=>({nome:m.nome,targa:m.targa,tipo:m.tipo,stato:m.stato,km:m.km,alim:m.alim,anno:m.anno,zona:m.zona,autista:(A(m.autista)||{}).nome,consumo_l100:consumo(m.id)?.toFixed(1)})),
-  scadenze:D.scad.filter(x=>!x.fatta).map(x=>({tipo:TIPI_SCAD[x.tipo],per:rifNome(x.rif),data:x.data,giorni:days(x.data)})),
-  interventi:D.int.slice(-40).map(i=>({mezzo:nomeM(i.mezzo),data:i.data,tipo:i.tipo,desc:i.desc,costo:i.costo,stato:i.stato,prio:i.prio})),
-  rifornimenti:D.rif.slice(-40).map(r=>({mezzo:nomeM(r.mezzo),data:r.data,litri:r.litri,euro:r.euro,km:r.km})),
-  autisti:D.aut.map(a=>({nome:a.nome,patente:a.patente})),servizi_oggi:D.serv.filter(x=>x.data===today()).map(x=>({giro:x.giro,mezzo:nomeM(x.mezzo),autista:(A(x.autista)||{}).nome,turno:x.turno})),
-  controlli_recenti:D.check.slice(-10).map(c=>({data:c.data,mezzo:nomeM(c.mezzo),problemi:CHECK.filter(k=>c.voci[k]==='no')}))})}
-const SYS=()=>'Sei l\'assistente di Fleet Ambiente, app di gestione flotta per l\'igiene urbana (raccolta rifiuti, spazzamento). Rispondi in italiano, breve e pratico, senza markdown pesante. Usa solo i dati della flotta qui sotto per numeri e fatti; se un dato manca dillo. Puoi dare consigli su manutenzione preventiva, normativa italiana dei mezzi (revisioni, tachigrafo, Albo Gestori Ambientali, CQC) e organizzazione dei giri, indicando quando serve verificare con l\'officina o le norme ufficiali. DATI FLOTTA: '+ctx();
+function ctx(){/* dati compatti: il ponte accetta al massimo 3000 caratteri di istruzioni */
+  const st={servizio:'serv',officina:'off',fermo:'fermo',riserva:'ris'};
+  const L=[];L.push('Oggi '+today());
+  L.push('MEZZI: '+D.mezzi.map(m=>`${m.nome} ${m.targa} ${st[m.stato]} ${m.km}km${consumo(m.id)?' '+consumo(m.id).toFixed(1)+'L/100':''}${(A(m.autista)||{}).nome?' '+A(m.autista).nome:''}`).join('; '));
+  L.push('SCADENZE: '+D.scad.filter(x=>!x.fatta).sort((a,b)=>a.data.localeCompare(b.data)).slice(0,20).map(x=>`${TIPI_SCAD[x.tipo]} ${rifNome(x.rif).split(' · ')[0]} ${x.data}`).join('; '));
+  L.push('GUASTI APERTI: '+D.int.filter(i=>i.stato!=='chiuso').map(i=>`${(M(i.mezzo)||{}).nome}: ${String(i.desc).slice(0,60)} (${i.prio})`).join('; '));
+  const y=today().slice(0,4),cm={};D.int.filter(i=>i.data.startsWith(y)).forEach(i=>{const n=(M(i.mezzo)||{}).nome||'?';cm[n]=(cm[n]||0)+Number(i.costo||0)});
+  const cr={};D.rif.filter(r=>r.data.startsWith(y)).forEach(r=>{const n=(M(r.mezzo)||{}).nome||'?';cr[n]=(cr[n]||0)+Number(r.euro||0)});
+  L.push('SPESE OFFICINA '+y+': '+Object.entries(cm).map(([k,v])=>k+' '+v+'€').join(', '));
+  L.push('CARBURANTE '+y+': '+Object.entries(cr).map(([k,v])=>k+' '+v+'€').join(', '));
+  L.push('SERVIZI OGGI: '+D.serv.filter(x=>x.data===today()).map(x=>`${x.giro} ${(M(x.mezzo)||{}).nome||''} ${(A(x.autista)||{}).nome||''} ${x.turno}`).join('; '));
+  return L.join('\n').slice(0,2350)}
+const SYS=()=>'Assistente di Fleet Ambiente (flotta igiene urbana). Italiano, breve e pratico, niente markdown. Numeri e fatti solo dai DATI; se mancano dillo. Consigli su manutenzione, revisioni, tachigrafo, Albo Gestori, CQC e giri, dicendo quando verificare con officina o norme.\nDATI:\n'+ctx();
 function addMsg(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('#chat').appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d}
 async function ask(q){q=(q||'').trim();if(!q)return;$('#askIn').value='';addMsg(q,'u');chatH.push({role:'user',text:q});const w=addMsg('…','a');
   try{const r=await fetch(BRIDGE,{method:'POST',body:JSON.stringify({system:SYS(),messages:chatH.slice(-8)})});const j=await r.json();if(!j.text)throw new Error(j.error||'nessuna risposta');

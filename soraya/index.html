@@ -196,14 +196,16 @@ async function ttsModels(k){try{const m=JSON.parse(localStorage.getItem('ganz_mo
 /* Solo il testo da dire: per l'italiano nessuna istruzione (prima il modello a volte la leggeva ad alta voce) */
 const ACC={roma:'Roman',napoli:'Neapolitan',milano:'Milanese',sicilia:'Sicilian',toscana:'Florentine'};
 function ttsText(c){const a=ACC[S.opt.dia||'it'];return a?'Say with a warm, friendly '+a+' Italian accent: '+c:c}
-let ttsFailAt=0;
+let ttsFailAt=0;const TTSC=new Map();/* voce già generata: riascoltare non consuma la quota */
 async function geminiSpeak(t,done){const k=gKey();if(!k)throw new Error('nokey');const my=++gSeq;
  const clean=t.replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'il link').slice(0,2500);
  talking=true;face.classList.add('talk');setSt('Sta pensando a come dirlo…');let j,ok=false;
- for(const m of (await ttsModels(k)).slice(0,3)){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:ttsText(clean)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});
+ const ck=(S.opt.gv||'Aoede')+'|'+(S.opt.dia||'it')+'|'+clean;let p=TTSC.get(ck);
+ if(!p)for(const m of (await ttsModels(k)).slice(0,3)){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:ttsText(clean)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});
   j=await r.json().catch(()=>({}));if(r.ok){ok=true;break}}
- if(!ok)throw new Error('tts');if(my!==gSeq)return;
- const p=((j.candidates||[])[0]||{}).content.parts.find(x=>x.inlineData);if(!p)throw new Error('noaudio');
+ if(!p){if(!ok)throw new Error('tts');p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)throw new Error('noaudio');
+  TTSC.set(ck,p);if(TTSC.size>40)TTSC.delete(TTSC.keys().next().value)}
+ if(my!==gSeq)return;
  const rate=+(((p.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000);const bin=atob(p.inlineData.data);const n=bin.length>>1;
  gAC=gAC||new (window.AudioContext||window.webkitAudioContext)();await gAC.resume();
  const buf=gAC.createBuffer(1,n,rate),ch=buf.getChannelData(0);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;ch[i]=v/32768}
