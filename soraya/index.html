@@ -321,6 +321,15 @@ async function smart(t){const n=t.toLowerCase().normalize('NFC').trim().replace(
  if(m=n.match(/^(?:manda|scrivi|invia)(?: un)?(?: messaggio)?(?: su)? whatsapp(?: a [^:]+?)?(?:[: ]+(?:che |dicendo )?(.+))?$/)){const tx=O(m[1]||'');return {t:'Apro WhatsApp'+(tx?' con il messaggio pronto':'')+'.',a:[{l:'💬 Apri WhatsApp',u:'https://wa.me/?text='+encodeURIComponent(tx)}]}}
  if(m=n.match(/^(?:cerca|metti|fammi vedere|trova)(?: un| il)?(?: video)?(?: su)? youtube\s+(.+)$/)||n.match(/^(?:cerca|metti)(?: il| un)? video (?:di |su )?(.+)$/)){return {t:'Ecco i video di '+m[1]+'.',a:[{l:'▶ Apri YouTube',u:'https://www.youtube.com/results?search_query='+encodeURIComponent(m[1])}]}}
  
+ if(/^(buongiorno|buondì|buon giorno|briefing|il mio briefing|riepilogo (?:della |di )?(?:giornata|oggi)|com[’']?è (?:la )?giornata|cosa ho (?:da fare )?oggi|novità di oggi)/.test(n)){
+  const h=new Date().getHours(),fid=S.opt.fid!==false;const out=[];const A=[];
+  out.push((h<12?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera')+(fid?' amore':' Massi')+'! Oggi è '+new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'.');
+  try{const w=await meteo('meteo oggi');out.push(w.t);A.push(...(w.a||[]))}catch(_){}
+  const td=S.timers.filter(x=>new Date(x.at).toDateString()===new Date().toDateString()).sort((a,b)=>a.at-b.at);if(td.length)out.push('Promemoria di oggi: '+td.map(x=>(x.t||'timer')+' alle '+hhmm(x.at)).join('; ')+'.');
+  const op=S.tasks.filter(x=>!x.d);out.push(op.length?'Hai '+op.length+(op.length>1?' compiti aperti: ':' compito aperto: ')+op.slice(0,5).map(x=>x.t).join('; ')+'.':'Non hai compiti aperti.');
+  const nw=await headlines(3);if(nw){out.push('Le notizie principali: '+nw.t.join('; ')+'.');A.push(...nw.a)}
+  out.push(fid?'Ti voglio bene, buona giornata!':'Buona giornata!');return {t:out.join(' '),a:A}}
+ if(/^(?:dammi |dimmi |leggi(?:mi)? |quali sono )?(?:le )?(?:ultime )?notizie(?: di oggi| del giorno)?$|^(?:che )?novità ci sono|^cosa (?:c[’']?è|succede) (?:di nuovo|nel mondo)/.test(n)){const nw=await headlines(6);return nw?{t:'Ecco le ultime notizie: '+nw.t.join('. ')+'.',a:nw.a}:null}
  if(/^(che giorno è|che data è|quanti ne abbiamo)/.test(n))return {t:'Oggi è '+new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'};
  if(m=n.match(/^(?:tira|lancia) (?:un |una )?(dado|moneta)/))return {t:m[1]==='dado'?'È uscito '+(1+Math.floor(Math.random()*6))+'.':'È uscito '+(Math.random()<.5?'testa':'croce')+'.'};
  return null}
@@ -336,6 +345,8 @@ async function webSearch(t){try{const q=t.replace(/^(?:cerca|cercami)(?: su)?(?:
  const src=[...(j.web||[]).slice(0,2).map(x=>({l:'🔗 '+x.t.slice(0,32),u:x.u})),...(j.news||[]).slice(0,1).map(x=>({l:'📰 '+(x.f||x.t).slice(0,32),u:x.u})),{l:'🔎 Google',u:'https://www.google.com/search?q='+encodeURIComponent(q)}];
  return L.length?{txt:L.join('\n').slice(0,3500),src}:null}catch(_){return null}}
 
+async function headlines(k){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);const j=await fetch(SEARCH+'?cerca='+encodeURIComponent('notizie oggi Italia'),{signal:ctl.signal}).then(r=>r.json());clearTimeout(tm);
+ const N=(j.news||[]).filter(x=>x.t).slice(0,k);if(!N.length)return null;return {t:N.map(x=>x.t.replace(/\s+-\s+[^-]+$/,'')+(x.f?' ('+x.f+')':'')),a:N.slice(0,3).map(x=>({l:'📰 '+(x.f||x.t).slice(0,30),u:x.u}))}}catch(_){return null}}
 let busy=false;
 async function ask(t,byVoice){
  t=t.trim();if(!t||busy)return;stopSpeak();addMsg('u',t);
@@ -393,7 +404,7 @@ const ta=$('#t');
 ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px'});
 ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}});
 $('#f').onsubmit=e=>{e.preventDefault();const v=ta.value;ta.value='';ta.style.height='auto';ask(v,false)};
-const QR=['Che tempo fa?','Timer 5 minuti','Ricordami alle 18 di chiamare Francesco','Portami a Pavia','Quanto fa 18 per 23','Chi è Alessandro Volta?','Dammi un\'idea per un video YouTube','Quali sono i miei compiti?'];
+const QR=['Buongiorno','Ultime notizie','Che tempo fa?','Timer 5 minuti','Ricordami alle 18 di chiamare Francesco','Portami a Pavia','Quanto fa 18 per 23','Chi è Alessandro Volta?','Dammi un\'idea per un video YouTube','Quali sono i miei compiti?'];
 $('#qr').innerHTML=QR.map(x=>`<button type="button">${esc(x)}</button>`).join('');
 $('#qr').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
 
