@@ -116,9 +116,9 @@ h2{font-size:17px;margin:4px 0 10px}a{color:var(--acc)}
     <div class="card"><h2>🏘️ Periferia e frazioni</h2><p>Qui niente porta a porta: <b>cassonetti stradali</b> per tutti i rifiuti. <b>Indifferenziato e umido</b> si aprono con la <b>tessera elettronica</b> data alle utenze TARI; carta, plastica, vetro/lattine e verde sono liberi.</p>
 <p class="meta">Tocca la tua zona:</p><div class="chips" id="fraz" style="flex-wrap:wrap"></div><div id="frazbox"></div>
 <p class="meta">Tessera persa, rotta o cassonetto che non si apre? Chiama ASM <a href="tel:03833351">0383 3351</a> o fai una segnalazione "Tessera / serratura".</p></div>
-    <div class="card"><h2>🏭 Centro di raccolta</h2><p><b>Via San Maiolo, Casteggio</b><br>Lunedì, mercoledì e sabato 8:00–12:00</p>
-      <p><b>Centro Multiraccolta ASM, Strada Folciona, Voghera</b><br>Lun–sab 6:30–11:30; mar e ven anche 14:00–17:00</p>
-      <a class="btn sec" href="https://www.google.com/maps/search/?api=1&query=Via+San+Maiolo+Casteggio" target="_blank" rel="noopener">Portami lì</a></div>
+    <div class="card"><h2>🏭 Centri di raccolta ASM Voghera</h2><div id="centri"></div>
+<h2 style="margin-top:14px">🏘️ Comuni serviti da ASM</h2><p class="meta">Tocca un comune per cercare il suo centro di raccolta e le info sui rifiuti.</p><div class="chips" id="comuni" style="flex-wrap:wrap"></div>
+<p class="meta">Gli orari possono cambiare nei festivi: nel dubbio chiama ASM 0383 3351.</p></div>
     <div class="card"><h2>☎️ Contatti ufficiali (ASM Voghera)</h2>
       <p>Centralino: <a href="tel:03833351">0383 3351</a><br>Ingombranti e RAEE (ritiro su prenotazione): <a href="tel:0383335208">0383 335208</a><br>Email: <a href="mailto:info@asmvoghera.it">info@asmvoghera.it</a></p>
       <p class="meta">Questa app è un archivio civico indipendente: per un reclamo formale scrivi anche ad ASM. Da ogni segnalazione puoi preparare l'email con un tocco.</p></div>
@@ -144,7 +144,7 @@ const CENTER=[45.0128,9.1253];
 const CATS=[
  ['abbandono','Rifiuti abbandonati','🗑️'],['pieno','Cassonetto pieno','📦'],['saltata','Raccolta saltata','🚛'],['rotto','Cassonetto rotto','🔧'],
  ['tessera','Tessera / serratura','💳'],['ingombranti','Ingombranti','🛋️'],['sporco','Strada sporca','🧹'],['errori','Differenziata sbagliata','⚠️'],
- ['idea','Idea / proposta','💡'],['bravo','Cosa che funziona','👍'],['altro','Altro','📝']];
+ ['cassonetto','Qui c\'è un cassonetto','🟩'],['idea','Idea / proposta','💡'],['bravo','Cosa che funziona','👍'],['altro','Altro','📝']];
 const CM=Object.fromEntries(CATS.map(c=>[c[0],c]));
 const ST={aperta:'aperta',lavorazione:'in lavorazione','segnalata risolta':'risolta per i cittadini',risolta:'risolta'};
 const $=s=>document.querySelector(s);
@@ -174,7 +174,16 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 const tiles=()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
 const sat=()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
 const map=L.map('map').setView(CENTER,14);const base=tiles().addTo(map);L.control.layers({'Mappa':base,'Satellite':sat()},null,{position:'topright'}).addTo(map);
-const Loc=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','leaflet-bar');b.innerHTML='📍';b.title='Vicino a me';b.style.cssText='width:34px;height:34px;background:#fff;font-size:18px;cursor:pointer';b.onclick=e=>{L.DomEvent.stop(e);navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],17);L.circleMarker([p.coords.latitude,p.coords.longitude],{radius:8,color:'#2563eb'}).addTo(map)},()=>toast('Posizione non disponibile'))};return b}});new Loc({position:'topleft'}).addTo(map);const layer=L.layerGroup().addTo(map);
+const Loc=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','leaflet-bar');b.innerHTML='📍';b.title='Vicino a me';b.style.cssText='width:34px;height:34px;background:#fff;font-size:18px;cursor:pointer';b.onclick=e=>{L.DomEvent.stop(e);navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],17);L.circleMarker([p.coords.latitude,p.coords.longitude],{radius:8,color:'#2563eb'}).addTo(map)},()=>toast('Posizione non disponibile'))};return b}});new Loc({position:'topleft'}).addTo(map);
+const bins=L.layerGroup();const BC={recycling:'♻️',waste_disposal:'🗑️',waste_basket:'🚮'};let binsLoaded=false;
+async function loadBins(){if(binsLoaded)return;binsLoaded=true;try{const q='[out:json][timeout:25];(node["amenity"~"recycling|waste_disposal"](44.97,9.08,45.05,9.19);way["amenity"~"recycling|waste_disposal"](44.97,9.08,45.05,9.19););out center tags;';
+ const j=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)}).then(r=>r.json());let n=0;
+ j.elements.forEach(e=>{const la=e.lat||e.center&&e.center.lat,lo=e.lon||e.center&&e.center.lon;if(!la)return;const t=e.tags||{};const mat=Object.keys(t).filter(k=>/^recycling:/.test(k)&&t[k]==='yes').map(k=>k.slice(10).replace(/_/g,' ')).join(', ');
+  const tipo=t.recycling_type==='centre'?'Centro di raccolta':t.amenity==='recycling'?'Cassonetti differenziata':'Cassonetto';n++;
+  L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div style="font-size:18px">'+(t.recycling_type==='centre'?'🏭':BC[t.amenity]||'🗑️')+'</div>',iconSize:[20,20]})}).bindPopup('<b>'+tipo+'</b>'+(t.name?'<br>'+esc(t.name):'')+(mat?'<br>'+esc(mat):'')+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+la+','+lo+'">🧭 Portami qui</a>').addTo(bins)});
+ items.filter(i=>i.categoria==='cassonetto'&&i.lat).forEach(i=>{n++;L.marker([i.lat,i.lng],{icon:L.divIcon({className:'',html:'<div style="font-size:18px">🟩</div>',iconSize:[20,20]})}).bindPopup('<b>Cassonetto segnalato</b><br>'+esc(i.luogo||'')+'<br>'+esc(i.testo||'')).addTo(bins)});
+ toast(n+' cassonetti sulla mappa. Mancano? Segnala "Qui c\'è un cassonetto"',4000)}catch(e){binsLoaded=false;toast('Cassonetti non disponibili ora')}}
+const BinsCtl=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','leaflet-bar');b.innerHTML='🗑️';b.title='Mostra cassonetti';b.style.cssText='width:34px;height:34px;background:#fff;font-size:18px;cursor:pointer';b.onclick=e=>{L.DomEvent.stop(e);if(map.hasLayer(bins)){map.removeLayer(bins);b.style.background='#fff'}else{bins.addTo(map);b.style.background='#bbf7d0';loadBins()}};return b}});new BinsCtl({position:'topleft'}).addTo(map);const layer=L.layerGroup().addTo(map);
 const col=s=>s==='segnalata risolta'?'#4d7c0f':s==='risolta'?'#15803d':s==='lavorazione'?'#b45309':'#c2410c';
 const icon=i=>L.divIcon({className:'',html:'<div class="pin" style="background:'+col(i.stato)+'"><span>'+(CM[i.categoria]||CM.altro)[2]+'</span></div>',iconSize:[26,26],iconAnchor:[4,26]});
 
@@ -287,6 +296,13 @@ $('#fraz').onclick=async e=>{const b=e.target.closest('.chip');if(!b)return;cons
   $('#fzmap').onclick=async()=>{const g=await geo(f);show('mappa');if(g)setTimeout(()=>map.setView([g.lat,g.lng],g.z),100);else toast('Zona non trovata sulla mappa')};
   $('#fzseg').onclick=async()=>{show('segnala');const g=await geo(f);if(g&&g.z>14){setPlace(g.lat,g.lng,true)}setTimeout(()=>{$('#nluogo').value=f.split(' (')[0]+', Casteggio'},1600)};
 };
+
+
+// ---- centri di raccolta e comuni ASM
+const CENTRI=[['Casteggio','Via San Maiolo','Lun, mer e sab 8:00–12:00'],['Voghera – Centro Multiraccolta ASM','Strada Folciona','Lun–sab 6:30–11:30; mar e ven anche 14:00–17:00'],['Varzi','Via De Gasperi','Mar e ven 10:00–12:00'],['Montebello della Battaglia','',''],['Lungavilla','',''],['Casei Gerola','',''],['Rocca Susella – centro intercomunale Comunità Montana','','']];
+$('#centri').innerHTML=CENTRI.map(([c,v,o])=>{const q=encodeURIComponent((v?v+', ':'centro di raccolta rifiuti ')+c.split(' –')[0]);return `<div class="com"><b>${c}</b>${v?' · '+v:''}<div class="meta">${o||'Orari: chiedi ad ASM (0383 3351)'}</div><div class="row" style="margin-top:6px"><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">🗺️ Mappa</a><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}">🧭 Portami lì</a></div></div>`}).join('');
+const COMUNI=['Bagnaria','Bastida Pancarana','Borgo Priolo','Borgoratto Mormorolo','Brallo di Pregola','Casatisma','Casei Gerola','Casteggio','Castelletto di Branduzzo','Cecima','Cervesina','Codevilla','Corana','Cornale e Bastida','Fortunago','Godiasco Salice Terme','Lungavilla','Menconico','Montebello della Battaglia','Montesegale','Pancarana','Pizzale','Ponte Nizza','Retorbido','Rivanazzano Terme','Robecco Pavese','Rocca Susella','Romagnese','Santa Margherita di Staffora','Silvano Pietra','Torrazza Coste','Val di Nizza','Varzi','Verretto','Voghera','Zavattarello'];
+$('#comuni').innerHTML=COMUNI.map(c=>`<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('centro di raccolta rifiuti '+c)}">${c}</a>`).join('');
 
 // ---- promemoria serale
 const RACC={1:'🟤 Umido',2:'🟡 Plastica',4:'🔵 Carta e cartone',5:'🟤 Umido',6:'⚫ Indifferenziato'};
