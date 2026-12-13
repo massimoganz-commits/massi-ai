@@ -235,13 +235,14 @@ function render(){$('#nomeH').textContent=S.opt.lei;$('#fotoH').src=foto();stato
  for(const m of S.m){const g=new Date(m.ts).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});if(g!==gp){h+=`<div class="giorno">${g===oggi?'Oggi':g}</div>`;gp=g;prev=null}
   const primo=!prev||prev.da!==m.da;prev=m;const meta=`<span class="meta">${ora(m.ts)}${m.da==='io'?SPUNTE.replace('spunte','spunte'+(m.letto?' lette':'')):''}</span>`;
   let c='';
-  if(m.tipo==='voce')c=`<div class="voc"><img class="mini" src="${foto()}" alt=""><button class="play" data-id="${m.id}" aria-label="Ascolta">${PLAY}</button><span class="onda">${barre(m.id)}</span></div><span class="durV" id="d${m.id}">${m.dur?fmt(m.dur):''}</span><button class="trasc" data-tx="${m.id}">${m.show?'Nascondi testo':'Mostra testo'}</button>${m.show?`<div class="tx">${esc(m.t)}</div>`:''}${meta}`;
+  if(m.tipo==='voce')c=`<div class="voc"><img class="mini" src="${foto()}" alt=""><button class="play" data-id="${m.id}" aria-label="Ascolta">${PLAY}</button><span class="onda">${barre(m.id)}</span></div><span class="durV" id="d${m.id}">${m.dur?fmt(m.dur):''}</span><button class="trasc" data-tx="${m.id}">${m.show?'Nascondi testo':'Mostra testo'}</button><button class="trasc" data-dl="${m.id}">⬇ Scarica</button><button class="trasc" data-sh="${m.id}">↗ Condividi</button>${m.show?`<div class="tx">${esc(m.t)}</div>`:''}${meta}`;
   else if(m.tipo==='foto')c=`<img class="f" src="${m.img}" alt="Foto">${m.t&&m.t!=='📷 Foto'?esc(m.t):''}${meta}`;
   else c=`${esc(m.t)}${meta}`;
   h+=`<div class="msg ${m.da}${primo?' primo':''}">${c}</div>`}
  if(scrive||registra)h+=`<div class="scrive"><i></i><i></i><i></i></div>`;
  const ch=$('#chat');ch.innerHTML=h;
  ch.querySelectorAll('.play').forEach(b=>b.onclick=()=>suona(b.dataset.id,b));
+ ch.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>fileVocale(b.dataset.dl,false));ch.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>fileVocale(b.dataset.sh,true));
  ch.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{const m=S.m.find(x=>x.id==b.dataset.tx);m.show=!m.show;save();render()});
  ch.querySelectorAll('img.f').forEach(i=>i.onclick=()=>{$('#viewer img').src=i.src;$('#viewer').classList.add('on')});
  ch.scrollTop=ch.scrollHeight}
@@ -280,6 +281,15 @@ $('#mic').onclick=()=>{if(!SR){toast('Il microfono funziona in Chrome');return}i
  rec.onresult=e=>{let fin='';for(const r of e.results)fin+=r[0].transcript;tx.value=fin};
  rec.onend=()=>{rec=null;$('#mic').classList.remove('rec');const t=tx.value.trim();tx.value='';tx.oninput();if(t){mio('🎤 '+t);rispondi(t,{daVoce:true})}};
  rec.onerror=()=>toast('Microfono non disponibile');rec.start();$('#mic').classList.add('rec')};
+
+async function fileVocale(id,condividi){const m=S.m.find(x=>x.id===id);if(!m)return;let b=m.tel?null:await aGet(id);
+ if(!b){toast('Preparo il file…');b=await voceBlob(m.t);if(b){await aPut(id,b);delete m.tel;save()}}
+ if(!b){if(condividi&&navigator.share){try{await navigator.share({text:m.t})}catch(_){}}else toast('Audio non disponibile adesso (voce Gemini esaurita): riprova più tardi');return}
+ const ext=/mpeg|mp3/.test(b.type)?'mp3':/ogg/.test(b.type)?'ogg':'wav';const d=new Date(m.ts||Date.now());
+ const nome=`${S.opt.lei}-vocale-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.${ext}`;
+ const f=new File([b],nome,{type:b.type||'audio/wav'});
+ if(condividi){if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Messaggio vocale'})}catch(e){if(e.name!=='AbortError')toast('Condivisione non riuscita')}return}toast('Questo browser non condivide file: lo scarico')}
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast('Vocale salvato in Download')}
 
 let corrente=null;
 async function suona(id,btn){const m=S.m.find(x=>x.id===id);if(!m)return;if(corrente){const was=corrente.id;corrente.stop();corrente=null;if(was===id)return}
