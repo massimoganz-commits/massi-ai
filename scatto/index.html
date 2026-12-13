@@ -137,7 +137,7 @@ a{color:var(--acc)}
  <select id="strict"><option value="0.85">Morbida</option><option value="1">Normale</option><option value="1.2">Severa (fotografo)</option></select>
  <label>Cronologia</label>
  <button class="btn sec" id="bClear">🗑️ Cancella tutta la cronologia</button>
- <p class="note" style="margin-top:20px">Scatto 2.0 · l'analisi di base (nitidezza, esposizione, occhi, doppioni) avviene sul telefono, senza internet e senza chiavi.</p>
+ <p class="note" style="margin-top:20px">Scatto 2.1 · l'analisi di base (nitidezza, esposizione, occhi, doppioni) avviene sul telefono, senza internet e senza chiavi.</p>
 </div></div>
 <button class="fab" id="fab"></button>
 <nav class="bar" id="bar">
@@ -180,22 +180,30 @@ function metrics(c){const w=c.width,h=c.height,d=c.getContext('2d',{willReadFreq
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const k=y*w+x;const L=4*g[k]-g[k-1]-g[k+1]-g[k-w]-g[k+w];const t=Math.min(T-1,(y*T/h)|0)*T+Math.min(T-1,(x*T/w)|0);tv[t]+=L*L;tm[t]+=L;tc[t]++}
  const lap=tv.map((s,i)=>s/tc[i]-(tm[i]/tc[i])**2);const sharp=Math.max(...lap),center=lap[4],sharpN=sharp/Math.max(std,15)**2*100;
  return{mean,std,hi:hi/n,lo:lo/n,sat:sat/n,sharp,center,sharpN}}
+function trimBars(c){const w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
+ const flat=(get,n)=>{let dk=0,br=0;for(let i=0;i<n;i++){const k=get(i);const y=.299*d[k]+.587*d[k+1]+.114*d[k+2];if(y<22)dk++;else if(y>238)br++}return dk/n>.7||br/n>.8};
+ const row=y=>flat(i=>(y*w+i)*4,w),col=x=>flat(i=>(i*w+x)*4,h);
+ if(row(h>>1)||col(w>>1))return null;let t=0,b=h-1,l=0,r=w-1;while(t<h*.45&&row(t))t++;while(b>h*.55&&row(b))b--;while(l<w*.45&&col(l))l++;while(r>w*.55&&col(r))r--;
+ const it=Math.round(h*.015),il=Math.round(w*.015);if(t>0)t+=it;if(b<h-1)b-=it;if(l>0)l+=il;if(r<w-1)r-=il;
+ const cw=r-l+1,ch=b-t+1,two=(t>h*.05&&h-1-b>h*.05)||(l>w*.05&&w-1-r>w*.05),frac=two?1-cw*ch/(w*h):0;if(cw*ch>w*h*.96)return null;return{x:l/w,y:t/h,w:cw/w,h:ch/h,frac}}
+function drawCrop(bm,R,max){const sx=R.x*bm.width,sy=R.y*bm.height,sw=R.w*bm.width,sh=R.h*bm.height,k=Math.min(1,max/Math.max(sw,sh));const o=document.createElement('canvas');o.width=Math.max(1,Math.round(sw*k));o.height=Math.max(1,Math.round(sh*k));o.getContext('2d').drawImage(bm,sx,sy,sw,sh,0,0,o.width,o.height);return o}
 function dhash(c){const t=document.createElement('canvas');t.width=9;t.height=8;const x=t.getContext('2d');x.drawImage(c,0,0,9,8);const d=x.getImageData(0,0,9,8).data;let h='';for(let y=0;y<8;y++)for(let i=0;i<8;i++){const a=(y*9+i)*4,b=a+4;h+=(d[a]+d[a+1]+d[a+2])>(d[b]+d[b+1]+d[b+2])?'1':'0'}return h}
 const ham=(a,b)=>{let n=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])n++;return n};
 function judge(m,faces,w,h){const S=K.strict;let s=100;const R=[];
- const sh=m.sharpN!=null?m.sharpN:m.sharp/40;if(sh<.4){s-=55*S;R.push('🌫️ Sfocata')}else if(sh<.9){s-=25*S;R.push('🌫️ Poco nitida')}else if(sh<1.4){s-=6*S}
+ const sh=m.sharpN!=null?m.sharpN:m.sharp/40;if(sh<.4){s-=55*S;R.push('🌫️ Sfocata')}else if(sh<.9){s-=35*S;R.push('🌫️ Poco nitida')}else if(sh<1.4){s-=6*S}
  if(m.mean<45){s-=30*S;R.push('🌑 Troppo scura')}else if(m.mean<58){s-=12*S;R.push('🌑 Un po\' scura')}
  if(m.mean>215){s-=30*S;R.push('☀️ Troppo chiara')}else if(m.hi>.12){s-=18*S;R.push('☀️ Luci bruciate')}else if(m.hi>.05){s-=7*S;R.push('☀️ Qualche zona bruciata')}
  if(m.lo>.25){s-=12*S;R.push('⬛ Ombre chiuse')}
  if(m.std<28){s-=14*S;R.push('🩶 Piatta, poco contrasto')}
  if(faces&&faces.length){const shut=faces.filter(f=>f.ear<.13).length;if(shut){s-=45*S;R.push(faces.length>1?`😑 Occhi chiusi (${shut} su ${faces.length})`:'😑 Occhi chiusi')}else R.push(faces.length>1?`🙂 ${faces.length} volti, occhi aperti`:'🙂 Occhi aperti')}
  const mp=w*h/1e6;if(mp<1){s-=10;R.push('📏 Bassa risoluzione')}
- let cap=100;if(sh<.4)cap=Math.min(cap,35);if(m.mean<45||m.mean>215)cap=Math.min(cap,38);if(faces&&faces.some(f=>f.ear<.13))cap=Math.min(cap,42);s=Math.min(s,cap);
+ if(m.bars>.15){s-=12*S;R.push('📱 Bordi neri: sembra uno screenshot')}
+ let cap=100;if(sh<.4)cap=Math.min(cap,35);else if(sh<.9)cap=Math.min(cap,62);if(m.mean<45||m.mean>215)cap=Math.min(cap,38);if(faces&&faces.some(f=>f.ear<.13))cap=Math.min(cap,42);s=Math.min(s,cap);
  s=Math.max(0,Math.min(100,Math.round(s)));return{score:s,cat:s>=70?'buona':s>=45?'rivedere':'scartare',reasons:R}}
 
 async function analyze(list){if(!list.length)return;stop=false;$('#prog').classList.add('on');const t0=Date.now();let done=0;
  const fresh=[];for(const f of list){if(stop)break;$('#pTx').textContent=`Analizzo ${done+1} di ${list.length}`;$('#pBar').style.width=(done/list.length*100)+'%';
-  try{const bm=await bitmap(f);const W=bm.width,H=bm.height;const c=draw(bm,640);const m=metrics(c);const faces=await eyes(c);const j=judge(m,faces,W,H);
+  try{const bm=await bitmap(f);const W=bm.width,H=bm.height;const c0=draw(bm,640);const tb=trimBars(c0);const c=tb?drawCrop(bm,tb,640):c0;const m=metrics(c);m.bars=tb?tb.frac:0;const faces=await eyes(c);const j=judge(m,faces,W,H);
    const tc=draw(c,260);const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,size:f.size,date:f.lastModified||Date.now(),added:Date.now(),w:W,h:H,thumb:tc.toDataURL('image/jpeg',.72),hash:dhash(c),m,faces,...j,auto:j.cat};
    files.set(it.id,f);items.unshift(it);fresh.push(it);await put(it);bm.close&&bm.close()}catch(e){console.warn('foto non leggibile',f.name,e)}
   done++;const el=(Date.now()-t0)/done;$('#pSub').textContent=`Circa ${Math.ceil(el*(list.length-done)/1000)} s rimanenti`;if(done%12===0)render()}
