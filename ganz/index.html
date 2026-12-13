@@ -158,7 +158,7 @@ function errInfo(status,body){const msg=(body&&body.error&&body.error.message)||
  if(status>=500)return{t:'Google è momentaneamente occupato.',d:msg,skip:true};
  return{t:'Errore da Google ('+status+').',d:msg||String(status)}}
 async function listModels(force){if(models&&!force)return models;
- const r=await fetch(API+'/models?pageSize=200&key='+encodeURIComponent(S.key));const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error('list'),{info:errInfo(r.status,j)});
+ const r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':S.key}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error('list'),{info:errInfo(r.status,j)});
  const all=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
  const ver=n=>{const v=n.match(/gemini-(\d+(?:\.\d+)?)/);return v?parseFloat(v[1]):0};
  const text=all.filter(n=>/^gemini-/.test(n)&&!/image|tts|audio|live|embed|vision|exp|learnlm|computer|robotics|native/i.test(n));
@@ -240,7 +240,7 @@ $('#key').addEventListener('change',()=>{const v=$('#key').value.replace(/\s+/g,
 $('#bTest').onclick=()=>{const v=$('#key').value.replace(/\s+/g,'');$('#key').value=v;setK('key',v);models=null;testKey()};
 async function testKey(){const n=$('#keyNote');if(!S.key){n.className='note bad';n.textContent='Chiave vuota.';return}n.className='note';n.textContent='Provo la chiave…';
  try{await listModels(true);const r=await ask([{role:'user',parts:[{text:'Rispondi solo: ok'}]}]);n.className='note ok';n.textContent='✓ Chiave funzionante. Modello in uso: '+r.model;$('#modelNote').textContent=models.chat.length+' modelli disponibili con la tua chiave.';render()}
- catch(e){const i=e.info||{t:'Errore di rete',d:String(e)};n.className='note bad';n.textContent='✗ '+i.t+(i.d?' — '+i.d:'')}}
+ catch(e){const i=e.info||{t:'Errore di rete',d:String(e)};n.className='note bad';n.textContent='✗ '+i.t+(i.d?' — '+i.d:'')+' · Chiave letta: '+S.key.slice(0,6)+'… ('+S.key.length+' caratteri)'}}
 $('#model').onchange=e=>setK('model',e.target.value);
 $('#voice').onchange=e=>setK('voice',e.target.value);
 $('#gvoice').onchange=e=>{setK('gvoice',e.target.value);speak('Ciao Massi, questa è la mia voce.')};
