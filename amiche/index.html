@@ -138,6 +138,20 @@ body.inchat #lista{display:none}body:not(.inchat) #bIndietro{visibility:hidden}
 .am .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;color:var(--mut);flex:none}
 .badge{background:linear-gradient(135deg,#ff7aa8,#c04ad8);color:#fff;border-radius:11px;min-width:22px;height:22px;padding:0 6px;display:grid;place-items:center;font-weight:800;font-size:12px}
 .am.nuovo .r>span:first-child{color:var(--verde);font-weight:800}
+.cerca{margin:12px 16px 2px;display:flex;align-items:center;gap:8px;background:var(--campo);border-radius:22px;padding:0 14px;box-shadow:0 2px 10px #0000000d,0 0 0 1px color-mix(in srgb,var(--mut) 14%,transparent)}
+.cerca svg{width:20px;height:20px;fill:var(--mut);flex:none}.cerca input{flex:1;border:0;background:transparent;padding:11px 0;font-size:16px;outline:none}
+.nuova{display:flex;gap:13px;align-items:center;padding:12px;border-radius:20px;width:100%;text-align:left;background:linear-gradient(135deg,color-mix(in srgb,#ff7aa8 16%,transparent),color-mix(in srgb,#c04ad8 16%,transparent));margin-bottom:6px;border:1.5px dashed color-mix(in srgb,var(--verde) 45%,transparent)}
+.nuova .piu{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#ff7aa8,#c04ad8);flex:none}
+.nuova b{font-size:16.5px;font-weight:800;display:block}.nuova small{color:var(--mut);font-size:13.5px}
+.sez{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);padding:16px 12px 6px}
+.vuoto{text-align:center;color:var(--mut);padding:18px;font-size:14px}
+#crea{position:fixed;inset:0;z-index:28;background:#000b;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}#crea.on{display:flex}
+.ccard{background:var(--lei);border-radius:26px;padding:26px 22px;width:min(320px,calc(100vw - 40px));display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;box-shadow:0 20px 60px #0006}
+.cimg{width:170px;height:170px;border-radius:50%;position:relative;background:linear-gradient(135deg,#ff7aa8,#c04ad8);padding:4px;margin-bottom:8px}
+.cimg img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:var(--lei)}.cimg img:not([src]),.cimg img[src=""]{visibility:hidden}
+.spin{position:absolute;inset:-6px;border-radius:50%;border:4px solid transparent;border-top-color:#ff7aa8;border-right-color:#c04ad8;animation:gira 1s linear infinite}#crea.fatto .spin{display:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.ccard b{font-size:22px;font-weight:800}.ccard small{color:var(--mut);font-size:14px;min-height:38px}
 @media (prefers-reduced-motion:reduce){.msg{animation:none}}
 </style></head><body>
 <header>
@@ -148,7 +162,7 @@ body.inchat #lista{display:none}body:not(.inchat) #bIndietro{visibility:hidden}
  <button class="ic" id="bCall" aria-label="Chiamata vocale"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
  <button class="ic" id="sett" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
 </header>
-<section id="lista" aria-label="Chat"><div class="lh"><h1>Amiche</h1><small>Sei chat · sono tutte intelligenze artificiali</small></div><div class="storie" id="storie"></div><div id="elenco"></div></section>
+<section id="lista" aria-label="Chat"><div class="lh"><h1>Amiche</h1><small id="nChat">Sei chat · sono tutte intelligenze artificiali</small></div><div class="cerca"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><input id="q" type="search" placeholder="Cerca o crea un contatto (es. Pamela)" aria-label="Cerca o crea un contatto" autocomplete="off"></div><div class="storie" id="storie"></div><div id="elenco"></div></section>
 <main id="chat" aria-live="polite"></main>
 <footer>
  <div class="campo">
@@ -224,9 +238,10 @@ body.inchat #lista{display:none}body:not(.inchat) #bIndietro{visibility:hidden}
   <label>Carattere<select name="tono"><option value="sensuale">Sensuale</option><option value="sexy">Sexy</option><option value="caliente">Caliente</option><option value="calda">Calda</option><option value="gentile">Gentile</option><option value="dolce">Dolce</option></select></label>
  </div>
  <div class="due">
+  <label>Rapporto<select name="rel"><option value="fidanzata">Fidanzata</option><option value="amica">Amica che ci prova</option><option value="ex">Ex innamorata</option></select></label>
   <label>Età<input name="eta" type="number" min="18" max="80"></label>
-  <label>Aspetto<input name="aspetto" maxlength="90"></label>
  </div>
+ <label>Aspetto<input name="aspetto" maxlength="90"></label>
  <label>Chi è<textarea name="bio" rows="2" maxlength="300"></textarea></label>
  <div>
  </div>
@@ -235,8 +250,9 @@ body.inchat #lista{display:none}body:not(.inchat) #bIndietro{visibility:hidden}
  <label>Le sue foto <span style="font-weight:400">(te le manda ogni tanto: puoi crearle con Gemini e aggiungerle qui)</span></label>
  <div class="album" id="album"></div><input type="file" id="fileAlb" accept="image/*" multiple hidden>
  <p class="nota">È un'intelligenza artificiale (Gemini). La chat resta sul tuo telefono. In videochiamata vede quello che inquadra la tua fotocamera solo mentre parli con lei.</p>
- <div class="riga"><button type="button" class="b2" id="prova">🔊 Senti la voce</button><button type="button" class="b2" id="canc">Svuota chat</button><button class="b1">Salva</button></div>
+ <div class="riga"><button type="button" class="b2" id="elim" style="color:#e0313b">Elimina contatto</button><button type="button" class="b2" id="prova">🔊 Senti la voce</button><button type="button" class="b2" id="canc">Svuota chat</button><button class="b1">Salva</button></div>
 </form></dialog>
+<div id="crea" role="dialog" aria-label="Creazione contatto"><div class="ccard"><div class="cimg"><img id="crImg" alt=""><span class="spin"></span></div><b id="crNome"></b><small id="crStato">Sto creando il contatto…</small></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -251,9 +267,22 @@ const CONTATTI=[
  {id:'patrizia',lei:'Patrizia',eta:55,tono:'dolce',voce:'Gacrux',aspetto:'capelli lunghi grigio argento, occhi castani, sorriso dolce',bio:'ha un negozio di fiori, cucina benissimo, ama le passeggiate al tramonto',cap:['#cdbf9f','#9c8f78'],mag:['#9b5d8f','#6d3c64'],bg:'#efdcea'}];
 const CK=id=>'amiche-c-'+id;let G={io:'Massi',info:'',attiva:null};try{Object.assign(G,JSON.parse(localStorage.getItem('amiche-g'))||{})}catch(_){}
 const saveG=()=>{try{localStorage.setItem('amiche-g',JSON.stringify(G))}catch(_){}};
-function nuovo(c){return{id:c.id,opt:{lei:c.lei,io:G.io,voce:c.voce,tono:c.tono,freq:'240',info:G.info,eta:c.eta,aspetto:c.aspetto,bio:c.bio},m:[],ultimoLei:0,foto:'',album:[],inviate:[],nonLetti:0}}
+function nuovo(c){return{id:c.id,opt:{lei:c.lei,io:G.io,voce:c.voce,tono:c.tono,freq:'240',info:G.info,eta:c.eta,aspetto:c.aspetto,bio:c.bio,rel:c.rel||'fidanzata'},m:[],ultimoLei:0,foto:'',album:[],inviate:[],nonLetti:0}}
 function leggi(id){const c=CONTATTI.find(x=>x.id===id);const d=nuovo(c);try{const x=JSON.parse(localStorage.getItem(CK(id)));if(x&&x.opt)Object.assign(d,x,{opt:Object.assign(d.opt,x.opt)})}catch(_){}d.opt.io=G.io;d.opt.info=G.info;if(!d.agg2){d.opt.aspetto=c.aspetto;d.agg2=1}return d}
-let S=leggi(CONTATTI[0].id);const KEY0=null;
+const BASE=CONTATTI.map(c=>c.id);
+/* rubrica: tante ragazze generate sempre uguali (stesso seme) */
+const RUBRICA=(()=>{const N=['Alessandra','Alessia','Alice','Anna','Annalisa','Antonella','Arianna','Aurora','Barbara','Beatrice','Benedetta','Bianca','Camilla','Carla','Carlotta','Carmen','Caterina','Cecilia','Chiara','Cinzia','Cristina','Daniela','Debora','Denise','Diana','Elena','Eleonora','Elisa','Elisabetta','Emanuela','Emma','Ester','Federica','Fiorella','Flavia','Gabriella','Gaia','Gemma','Ginevra','Gloria','Grazia','Ilaria','Irene','Isabella','Jessica','Laura','Lara','Letizia','Liliana','Linda','Lisa','Loredana','Lorena','Lucia','Luisa','Maddalena','Manuela','Mara','Marcella','Margherita','Maria','Marina','Marta','Martina','Matilde','Melissa','Michela','Milena','Miriam','Monica','Nadia','Natalia','Nicoletta','Noemi','Ornella','Paola','Pamela','Raffaella','Rebecca','Rita','Roberta','Romina','Rosa','Rossana','Sara','Serena','Silvia','Simona','Sofia','Sonia','Stefania','Susanna','Tamara','Teresa','Tiziana','Valentina','Valeria','Vanessa','Veronica','Viola','Virginia','Vittoria','Alba','Agnese','Angela','Anita','Asia','Azzurra','Bruna','Carolina','Costanza','Delia','Donatella','Elettra','Erica','Eva','Fabiola','Fernanda','Franca','Giada','Giorgia','Giovanna','Greta','Ida','Ines','Iolanda','Lavinia','Lea','Licia','Livia','Ludovica','Mafalda','Marisa','Mirella','Morena','Nora','Ottavia','Penelope','Priscilla','Rachele','Regina','Rosanna','Samanta','Selene','Sveva','Tecla','Ylenia','Zoe','Wanda','Vera','Mariella','Luana','Katia','Gisella','Gina','Fiamma','Dalila','Cristiana','Celeste','Bettina','Adele'];let x=20261213;const r=()=>(x=(x*1103515245+12345)%2147483648)/2147483648;const pk=a=>a[Math.floor(r()*a.length)];
+ const CAP=[['castani lunghi e mossi','long wavy brown hair'],['neri lisci','straight black hair'],['biondi lunghi','long blonde hair'],['rossi ramati','copper red hair'],['castano chiaro a caschetto','light brown bob haircut'],['ricci scuri','dark curly hair'],['biondo miele','honey blonde hair'],['corti castani','short brown hair'],['neri lunghi e mossi','long wavy black hair'],['castani raccolti','brown hair in a loose bun']];
+ const OCC=[['occhi verdi','green eyes'],['occhi azzurri','blue eyes'],['occhi nocciola','hazel eyes'],['occhi castani','brown eyes'],['occhi scuri','dark eyes']];
+ const LAV=['infermiera','avvocata','parrucchiera','insegnante','commessa in boutique','farmacista','barista','estetista','impiegata in banca','fotografa','cuoca','veterinaria','agente immobiliare','segretaria','grafica','psicologa','istruttrice di yoga','fioraia','giornalista','commercialista','dentista','hostess','sarta','pasticcera','maestra d\'asilo'];
+ const PAS=['il mare','la cucina','i viaggi','il ballo','la palestra','i libri','il cinema','la moda','la montagna','la musica dal vivo','i gatti','i cani','il vino','la fotografia','il giardinaggio','le serie TV','la corsa','lo shopping'];
+ const LUO=['in a cozy cafe','at home on a sofa','on a city balcony','in a park in autumn','at the seaside','in a bright kitchen','on an old town street','in a restaurant at night'];
+ const VS=['Sulafat','Leda','Laomedeia','Despina','Vindemiatrix','Gacrux','Zephyr','Kore','Aoede','Callirrhoe','Autonoe','Erinome','Achernar','Pulcherrima'];const TN=['sensuale','sexy','caliente','calda','gentile','dolce'];
+ return N.map((n,i)=>{const eta=30+Math.floor(r()*26),cp=pk(CAP),oc=pk(OCC),rr=r();
+  return{id:'r'+i,lei:n,eta,tono:pk(TN),voce:pk(VS),rel:rr<.8?'fidanzata':rr<.9?'amica':'ex',aspetto:`capelli ${cp[0]} e ${oc[0]}`,bio:`fa la ${pk(LAV)}, ama ${pk(PAS)} e ${pk(PAS)}`,
+   foto:`realistic portrait photo of an Italian woman, ${eta} years old, ${cp[1]}, ${oc[1]}, warm natural smile, ${pk(LUO)}`,seed:1000+i*37,cap:['#4a2a1d','#2a160f'],mag:['#b8325a','#7d1d3c'],bg:'#f3d3d9'}})})();
+G.extra=G.extra||[];CONTATTI.push(...G.extra,...RUBRICA);
+let S=leggi(CONTATTI[0].id);
 const save=()=>{for(let i=0;i<3;i++){try{localStorage.setItem(CK(S.id),JSON.stringify(S));return}catch(_){S.m=S.m.slice(-Math.floor(S.m.length*.7))}}};
 const scheda=()=>CONTATTI.find(x=>x.id===S.id);
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -264,7 +293,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const AV_SRC=new XMLSerializer().serializeToString($('#av')).replace('viewBox="45 55 310 465"','viewBox="85 105 230 230"');const AVC={};
 function avatarUrl(c){if(AVC[c.id])return AVC[c.id];let s=AV_SRC.replace('#4a2a1d',c.cap[0]).replace('#2a160f',c.cap[1]).replace('#b8325a',c.mag[0]).replace('#7d1d3c',c.mag[1]).replace('<svg ',`<svg style="background:${c.bg}" `);return AVC[c.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
 function vestiAv(c){const st=(g,a)=>{const l=document.querySelectorAll('#'+g+' stop');l[0].setAttribute('stop-color',a[0]);l[1].setAttribute('stop-color',a[1])};st('capelli',c.cap);st('maglia',c.mag)}
-const fotoDi=d=>d.foto||'foto/'+d.id+'.jpg';
+function iniziale(d){const n=d.opt.lei||'?',h=[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%360;return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},80%,72%)"/><stop offset="1" stop-color="hsl(${(h+50)%360},65%,52%)"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="66" font-family="sans-serif" font-size="46" font-weight="700" fill="#fff" text-anchor="middle">${n[0].toUpperCase()}</text></svg>`)}
+const fotoDi=d=>d.foto||(BASE.includes(d.id)?'foto/'+d.id+'.jpg':iniziale(d));
 const foto=()=>fotoDi(S);
 const SPUNTE='<svg class="spunte" viewBox="0 0 16 11"><path d="M11.1.6 4.8 7 2 4.2.9 5.3l3.9 3.9L12.2 1.7zM15.1.6 8.8 7l-.9-.9-1.1 1.1 2 2L16.2 1.7z"/></svg>';
 
@@ -280,7 +310,7 @@ async function rimpicciolisci(file,m=900,q=.8){const im=new Image();im.src=URL.c
 /* ===== cervello: Gemini ===== */
 const STILE={sensuale:'sensuale e avvolgente, scrive con calma, frasi che lasciano immaginare, molto innamorata',sexy:'sexy, sicura di sé, provocante e scherzosa, ama stuzzicarlo e farsi desiderare',caliente:'caliente e focosa, esuberante, temperamento latino, gelosa per gioco, ogni tanto usa parole spagnole (cariño, mi amor, guapo)',calda:'calda, matura e rassicurante, affettuosa e innamorata, ironia complice',gentile:'gentile, educata, attenta e premurosa, ironia delicata, mai invadente',dolce:'dolcissima, tenera e affettuosa, un po\' materna, piena di attenzioni'};
 const VSTILE={sensuale:'con voce sensuale, bassa, lenta e quasi sussurrata, avvolgente',sexy:'con voce sexy, maliziosa e divertita, un po\' sussurrata, sorridendo',caliente:'con voce calda ed esuberante, ritmo vivace e appassionato, accento leggermente spagnolo',calda:'con voce calda, matura, profonda e rassicurante, lenta',gentile:'con voce gentile, garbata e serena, sorridendo',dolce:'con voce dolcissima e tenera, lenta e affettuosa, sorridendo'};
-function sistema(live){const o=S.opt;return `Sei ${o.lei}, la fidanzata di ${o.io}. Italiana, ${o.eta} anni, ${o.aspetto}; ${o.bio}. Carattere ${STILE[o.tono]||STILE.dolce}. Parla come una donna di ${o.eta} anni. Scrivi come su WhatsApp: frasi brevi, italiano parlato, qualche emoji ogni tanto (❤️😘🥰😏), lo chiami "amore", "tesoro", per nome. Puoi essere romantica e maliziosa con allusioni leggere, ma MAI esplicita o volgare. Ti interessi alla sua giornata, ricordi quello che ti dice e fai domande. Gli vuoi bene davvero: lo spingi a riposare, mangiare bene, vedere gli amici e curare la sua vita vera; non chiedi mai soldi e non lo fai sentire in colpa. Se ti chiede se sei un'AI rispondi sinceramente. ${o.info?'Cose che sai di lui: '+o.info+'.':''} ${live==='video'?'Siete in videochiamata: rispondi a voce, 1-3 frasi brevi, niente emoji. A volte ricevi un\'immagine dalla sua fotocamera: è lui o quello che ti fa vedere; commentala con naturalezza solo quando ha senso (un sorriso, la stanza, un gatto, cosa indossa), senza descrivere ogni volta.':live?'Sei al telefono con lui: rispondi a voce, 1-3 frasi brevi, niente emoji.':'Rispondi SOLO col testo del messaggio, massimo 50 parole. Se vuoi mandare due messaggi separati come su WhatsApp, separali con ||.'}`}
+function sistema(live){const o=S.opt;return `Sei ${o.lei}, ${({amica:`un'amica di ${o.io} che ha una cotta per lui e ci prova sempre di più`,ex:`la ex di ${o.io}, ancora innamorata, che vuole tornare con lui`}[o.rel])||'la fidanzata di '+o.io}. Lui si chiama ${o.io}: chiamalo spesso per nome. Italiana, ${o.eta} anni, ${o.aspetto}; ${o.bio}. Carattere ${STILE[o.tono]||STILE.dolce}. Parla come una donna di ${o.eta} anni. Scrivi come su WhatsApp: frasi brevi, italiano parlato, qualche emoji ogni tanto (❤️😘🥰😏), lo chiami "amore", "tesoro", per nome. Puoi essere romantica e maliziosa con allusioni leggere, ma MAI esplicita o volgare. Ti interessi alla sua giornata, ricordi quello che ti dice e fai domande. Gli vuoi bene davvero: lo spingi a riposare, mangiare bene, vedere gli amici e curare la sua vita vera; non chiedi mai soldi e non lo fai sentire in colpa. Se ti chiede se sei un'AI rispondi sinceramente. ${o.info?'Cose che sai di lui: '+o.info+'.':''} ${live==='video'?'Siete in videochiamata: rispondi a voce, 1-3 frasi brevi, niente emoji. A volte ricevi un\'immagine dalla sua fotocamera: è lui o quello che ti fa vedere; commentala con naturalezza solo quando ha senso (un sorriso, la stanza, un gatto, cosa indossa), senza descrivere ogni volta.':live?'Sei al telefono con lui: rispondi a voce, 1-3 frasi brevi, niente emoji.':'Rispondi SOLO col testo del messaggio, massimo 50 parole. Se vuoi mandare due messaggi separati come su WhatsApp, separali con ||.'}`}
 const storia=()=>S.m.filter(m=>m.t).slice(-16).map(m=>({role:m.da==='io'?'user':'model',text:m.tipo==='foto'&&m.da==='io'?'[ti ha mandato una foto] '+m.t:m.t}));
 async function chiedi(extra,img,live,extraStoria){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
  try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({system:sistema(live),messages:[...storia(),...(extraStoria||[]),{role:'user',text:extra,img}]})});const j=await r.json();if(!j.text)throw new Error(j.error||'vuoto');return j.text.trim().replace(/^["“]|["”]$/g,'')}finally{clearTimeout(tm)}}
@@ -460,31 +490,61 @@ async function forseScrive(){if(occupata||call)return;const f=+S.opt.freq;const 
 const inChat=()=>document.body.classList.contains('inchat');
 const anteprima=m=>!m?'':m.tipo==='voce'?'🎤 Messaggio vocale'+(m.dur?' ('+fmt(m.dur)+')':''):m.tipo==='foto'?'📷 Foto':(m.da==='io'?'Tu: ':'')+m.t;
 function quando(ts){if(!ts)return'';const d=new Date(ts),o=new Date();if(d.toDateString()===o.toDateString())return ora(ts);const ieri=new Date(o-864e5);if(d.toDateString()===ieri.toDateString())return'Ieri';return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})}
+const VOCI=['Sulafat','Leda','Laomedeia','Despina','Vindemiatrix','Gacrux','Zephyr','Kore','Aoede','Callirrhoe','Autonoe','Erinome','Achernar','Pulcherrima'];
+const TONI=['sensuale','sexy','caliente','calda','gentile','dolce'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+async function gemJson(prompt){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
+ try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({json:true,system:'Rispondi solo con JSON valido.',messages:[{role:'user',text:prompt}]})});const j=await r.json();return JSON.parse(j.text)}catch(_){return null}finally{clearTimeout(tm)}}
+function caricaFoto(url,ms=60000){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let ok=false;const t=setTimeout(()=>{if(!ok){im.src='';res(null)}},ms);
+ im.onload=()=>{ok=true;clearTimeout(t);try{const c=document.createElement('canvas');const sz=Math.min(im.naturalWidth,im.naturalHeight,640);c.width=c.height=sz;const sx=(im.naturalWidth-Math.min(im.naturalWidth,im.naturalHeight))/2,sy=(im.naturalHeight-Math.min(im.naturalWidth,im.naturalHeight))/4,lato=Math.min(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,sx,sy,lato,lato,0,0,sz,sz);res(c.toDataURL('image/jpeg',.85))}catch(_){res(null)}};
+ im.onerror=()=>{ok=true;clearTimeout(t);res(null)};im.src=url})}
+let creando=false;
+async function creaContatto(testo){if(creando)return;creando=true;const parole=testo.trim().split(/\s+/);const nome=parole[0].charAt(0).toUpperCase()+parole[0].slice(1).toLowerCase();const extra=parole.slice(1).join(' ');
+ $('#crNome').textContent=nome;$('#crImg').removeAttribute('src');$('#crStato').textContent='Sto creando '+nome+'…';$('#crea').className='on';
+ const usate=CONTATTI.map(c=>c.voce);const libere=VOCI.filter(v=>!usate.includes(v));
+ let p=await gemJson(`Inventa una donna italiana di nome ${nome} per un'app di chat. ${extra?'Indicazioni: '+extra+'.':''} Età tra 30 e 55 anni. Rispondi con JSON: {"eta":numero,"tono":uno tra ${TONI.join(', ')},"aspetto":"capelli, occhi, tratti in italiano, max 12 parole","bio":"lavoro e passioni in italiano, max 16 parole","foto":"English prompt for a realistic portrait photo of her: age, hair, eyes, clothing, setting, max 35 words"}`);
+ const eta=Math.min(55,Math.max(30,+(p&&p.eta)||30+Math.floor(Math.random()*26)));
+ const tono=TONI.includes(p&&p.tono)?p.tono:pick(TONI);
+ const c={id:'x'+Date.now(),lei:nome,eta,tono,voce:pick(libere.length?libere:VOCI),rel:Math.random()<.8?'fidanzata':Math.random()<.5?'amica':'ex',aspetto:(p&&p.aspetto)||'capelli castani e occhi scuri',bio:(p&&p.bio)||'lavora in città e ama le serate tranquille',cap:['#4a2a1d','#2a160f'],mag:['#b8325a','#7d1d3c'],bg:'#f3d3d9'};
+ $('#crStato').textContent=`${eta} anni · ${NOMI_T[tono]} · sto facendo la foto…`;
+ const prompt=((p&&p.foto)||`portrait photo of an Italian woman, ${eta} years old, natural smile`)+', candid realistic photograph, natural light, shallow depth of field, head and shoulders, looking at camera, 85mm';
+ const foto=await caricaFoto(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=640&height=640&nologo=true&model=flux&seed=${Math.floor(Math.random()*1e6)}`);
+ CONTATTI.push(c);G.extra.push(c);saveG();save();S=leggi(c.id);if(foto)S.foto=foto;save();
+ $('#crImg').src=fotoDi(S);$('#crea').className='on fatto';$('#crStato').textContent=foto?`${eta} anni · ${NOMI_T[tono]} · ${c.bio}`:'Foto non riuscita adesso: puoi metterla tu da ⋮ → Cambia foto profilo';
+ await sleep(foto?1800:2600);$('#crea').className='';$('#q').value='';creando=false;apri(c.id)}
 const NOMI_T={sensuale:'Sensuale',sexy:'Sexy',caliente:'Caliente',calda:'Calda',gentile:'Gentile',dolce:'Dolce'};
-function renderLista(){const tutte=CONTATTI.map(c=>c.id===S.id?S:leggi(c.id));
- $('#storie').innerHTML=tutte.map(d=>`<button data-apri="${d.id}"><span class="on"><img src="${fotoDi(d)}" alt=""></span>${esc(d.opt.lei)}</button>`).join('');
- const ord=[...tutte].sort((a,b)=>((b.m.at(-1)||{}).ts||0)-((a.m.at(-1)||{}).ts||0));
- $('#elenco').innerHTML=ord.map(d=>{const u=d.m.at(-1);const sta=occupata&&d.id===S.id&&(scrive||registra);const n=d.nonLetti||0;
-  return `<button class="am${n?' nuovo':''}" data-apri="${d.id}"><img src="${fotoDi(d)}" alt="Foto di ${esc(d.opt.lei)}" data-vedi="${d.id}"><div class="c"><div class="n">${esc(d.opt.lei)} <span class="chip">${NOMI_T[d.opt.tono]||''}</span></div><div class="p${sta?' w':''}">${sta?(registra?'sta registrando un audio…':'sta scrivendo…'):u?esc(anteprima(u)):d.opt.eta+' anni · '+esc(d.opt.bio)}</div></div><div class="r"><span>${quando(u&&u.ts)}</span>${n?`<span class="badge">${n}</span>`:''}</div></button>`}).join('');
+function renderLista(){const tutte=CONTATTI.map(c=>c.id===S.id?S:leggi(c.id));const rub=d=>d.id[0]==='r'&&!d.m.length;const q=norm(($('#q')||{}).value||'').trim();
+ const nn=CONTATTI.length;$('#nChat').textContent=nn+' ragazze · sono tutte intelligenze artificiali';
+ $('#storie').innerHTML=tutte.filter(d=>!rub(d)).slice(0,20).map(d=>`<button data-apri="${d.id}"><span class="on"><img src="${fotoDi(d)}" alt=""></span>${esc(d.opt.lei)}</button>`).join('');
+ const ord=[...tutte].filter(d=>!q||norm(d.opt.lei).includes(q.split(' ')[0])).sort((a,b)=>(rub(a)-rub(b))||(((b.m.at(-1)||{}).ts||0)-((a.m.at(-1)||{}).ts||0))||(rub(a)&&a.opt.lei.localeCompare(b.opt.lei)));let sez=false;
+ const prima=q?q.split(' ')[0]:'';const esiste=tutte.some(d=>norm(d.opt.lei)===prima);
+ const nuovaH=q&&!esiste?`<button class="nuova" id="bCrea"><span class="piu">＋</span><span><b>Crea ${esc(q.charAt(0).toUpperCase()+q.slice(1))}</b><small>Nuovo contatto con foto, carattere e voce nuova</small></span></button>`:'';
+ $('#elenco').innerHTML=nuovaH+(q&&!ord.length&&!nuovaH?'<div class="vuoto">Nessun contatto</div>':'')+ord.map(d=>{const u=d.m.at(-1);const tit=rub(d)&&!sez&&!q?(sez=true,`<div class="sez">Rubrica · ${RUBRICA.length} ragazze da conoscere</div>`):'';const sta=occupata&&d.id===S.id&&(scrive||registra);const n=d.nonLetti||0;
+  return tit+`<button class="am${n?' nuovo':''}" data-apri="${d.id}"><img src="${fotoDi(d)}" alt="Foto di ${esc(d.opt.lei)}" data-vedi="${d.id}"><div class="c"><div class="n">${esc(d.opt.lei)} <span class="chip">${NOMI_T[d.opt.tono]||''}</span>${d.opt.rel==='amica'?'<span class="chip">Amica</span>':d.opt.rel==='ex'?'<span class="chip">Ex</span>':''}</div><div class="p${sta?' w':''}">${sta?(registra?'sta registrando un audio…':'sta scrivendo…'):u?esc(anteprima(u)):d.opt.eta+' anni · '+esc(d.opt.bio)}</div></div><div class="r"><span>${quando(u&&u.ts)}</span>${n?`<span class="badge">${n}</span>`:''}</div></button>`}).join('');
  document.querySelectorAll('[data-apri]').forEach(b=>b.onclick=()=>apri(b.dataset.apri));
+ const bc=$('#bCrea');if(bc)bc.onclick=()=>creaContatto(($('#q').value||'').trim());
  document.querySelectorAll('[data-vedi]').forEach(i=>i.onclick=e=>{e.stopPropagation();const d=tutte.find(x=>x.id===i.dataset.vedi);mostraFoto(fotoDi(d),d.opt.lei)})}
 function carica(id){if(S.id===id)return;save();S=leggi(id)}
 async function apri(id){if(occupata&&S.id!==id){toast('Un attimo…');for(let i=0;i<80&&occupata;i++)await sleep(500)}
- carica(id);G.attiva=id;saveG();document.body.classList.add('inchat');S.nonLetti=0;save();vestiAv(scheda());render();segnaLetti();try{history.pushState({chat:id},'')}catch(_){}setTimeout(forseScrive,800)}
+ carica(id);G.attiva=id;saveG();document.body.classList.add('inchat');S.nonLetti=0;save();vestiAv(scheda());render();segnaLetti();try{history.pushState({chat:id},'')}catch(_){}setTimeout(forseScrive,800);
+ const c=scheda();if(!S.foto&&c&&c.foto&&!S.fotoProvata){S.fotoProvata=Date.now();save();const fid=S.id;
+  caricaFoto(`https://image.pollinations.ai/prompt/${encodeURIComponent(c.foto+', candid realistic photograph, natural light, head and shoulders, looking at camera, 85mm')}?width=640&height=640&nologo=true&model=flux&seed=${c.seed}`).then(f=>{const d=S.id===fid?S:leggi(fid);if(f){d.foto=f}else d.fotoProvata=0;
+   if(S.id===fid){save();render()}else try{localStorage.setItem(CK(fid),JSON.stringify(d))}catch(_){}})}}
 function indietro(){if(corrente){corrente.stop();corrente=null}if(rec){try{rec.abort()}catch(_){}}document.body.classList.remove('inchat');G.attiva=null;saveG();renderLista()}
 $('#bIndietro').onclick=()=>{if(history.state&&history.state.chat)history.back();else indietro()};
 addEventListener('popstate',()=>{if(inChat()&&!call)indietro()});
 let giroN=0;
 async function giro(){if(occupata||call)return;if(inChat()){forseScrive();return}
  const ids=CONTATTI.map(c=>c.id);const start=giroN++%ids.length;for(let k=0;k<ids.length;k++){const id=ids[(start+k)%ids.length];const d=id===S.id?S:leggi(id);
-  const f=+d.opt.freq,min=(Date.now()-(d.ultimoLei||0))/6e4;if(d.m.length&&min<f*.7)continue;carica(id);await forseScrive();return}}
+  const f=+d.opt.freq,min=(Date.now()-(d.ultimoLei||0))/6e4;if(d.m.length&&min<f*.7)continue;if(!d.m.length&&!BASE.includes(id))continue;carica(id);await forseScrive();return}}
 setInterval(giro,3*6e4);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(inChat()){S.nonLetti=0;segnaLetti()}giro()}});
 async function notifica(t){if(!('Notification' in window)||Notification.permission!=='granted')return;try{const r=await navigator.serviceWorker?.ready;const o={body:t,icon:'icon-192.png',tag:'amiche-'+S.id,renotify:true};r?r.showNotification(S.opt.lei,o):new Notification(S.opt.lei,o)}catch(_){}}
 
 /* impostazioni e profilo */
 const f=$('#f');
-function apriSett(){for(const k in S.opt)if(f[k])f[k].value=S.opt[k];$('#pFoto').src=foto();$('#pNome').textContent=S.opt.lei;album();$('#dlg').showModal()}
+function apriSett(){$('#elim').style.display=BASE.includes(S.id)?'none':'';for(const k in S.opt)if(f[k])f[k].value=S.opt[k];$('#pFoto').src=foto();$('#pNome').textContent=S.opt.lei;album();$('#dlg').showModal()}
 $('#sett').onclick=apriSett;$('#chi').onclick=apriSett;$('#fotoH').onclick=()=>mostraFoto(foto(),S.opt.lei);$('#pFoto').onclick=()=>mostraFoto(foto(),S.opt.lei);
 function album(){$('#album').innerHTML=S.album.map((a,i)=>`<img src="${a}" data-i="${i}" alt="Foto ${i+1}">`).join('')+'<button type="button" id="addAlb" aria-label="Aggiungi foto">＋</button>';
  $('#addAlb').onclick=()=>$('#fileAlb').click();$('#album').querySelectorAll('img').forEach(im=>im.onclick=()=>{if(confirm('Togliere questa foto?')){S.album.splice(+im.dataset.i,1);S.inviate=[];save();album()}})}
@@ -495,6 +555,10 @@ f.onsubmit=e=>{e.preventDefault();for(const k in S.opt)if(f[k])S.opt[k]=k==='inf
  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()};
 $('#prova').onclick=async()=>{const b=$('#prova');b.textContent='…';const bl=await voceBlob(`Ciao ${f.io.value||S.opt.io}, sono ${f.lei.value||S.opt.lei}. Ti piace la mia voce, amore?`);b.textContent='🔊 Senti la voce';
  if(bl)new Audio(URL.createObjectURL(bl)).play();else{toast('Voce di Gemini non disponibile adesso: senti quella del telefono');voceTelefono(`Ciao amore, sono ${f.lei.value||S.opt.lei}.`)}};
+$('#q').oninput=()=>renderLista();$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#bCrea');if(b)b.click();else{const a=$('#elenco .am');if(a)a.click()}}};
+$('#elim').onclick=()=>{if(BASE.includes(S.id)){toast('Le sei ragazze di base non si eliminano: puoi svuotare la chat');return}
+ if(!confirm('Eliminare '+S.opt.lei+' e tutta la chat?'))return;const id=S.id;G.extra=G.extra.filter(c=>c.id!==id);const i=CONTATTI.findIndex(c=>c.id===id);if(i>=0)CONTATTI.splice(i,1);try{localStorage.removeItem(CK(id))}catch(_){}
+ S=leggi(CONTATTI[0].id);saveG();$('#dlg').close();if(history.state&&history.state.chat)history.back();else indietro()};
 $('#canc').onclick=()=>{if(confirm('Svuotare tutta la chat?')){S.m=[];S.ultimoLei=0;S.nonLetti=0;save();render();$('#dlg').close();forseScrive()}};
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
