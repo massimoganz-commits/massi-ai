@@ -1,0 +1,63 @@
+{
+ "file": "ottavio-peppino-inverno-sole",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "title": "Peppino non ci crede: d'inverno siamo più vicini al Sole",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. Ogni giovedì!",
+ "scenes": [
+  {
+   "say": "Fa freddo perché d'inverno la Terra è più lontana dal Sole. Lo sanno tutti!",
+   "speaker": "Peppino",
+   "voice": "Fenrir",
+   "q": "snow winter street",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, snow winter street, no text",
+   "file": "Snowy street at night (8461557196).jpg"
+  },
+  {
+   "say": "Caro Peppino, è il contrario. All'inizio di gennaio la Terra è nel punto più vicino al Sole.",
+   "speaker": "Ottavio",
+   "q": "Sun SDO",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, Sun SDO, no text",
+   "file": "The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg"
+  },
+  {
+   "say": "Non ci credo! E allora perché gelo?",
+   "speaker": "Peppino",
+   "voice": "Fenrir",
+   "q": "frost window",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, frost window, no text",
+   "file": "Frost on the window 05.jpg"
+  },
+  {
+   "say": "Per l'inclinazione della Terra. D'inverno da noi i raggi arrivano più bassi, e le giornate sono più corte.",
+   "speaker": "Ottavio",
+   "q": "Earth from space",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, Earth from space, no text",
+   "file": "The Earth seen from Apollo 17.jpg"
+  },
+  {
+   "say": "Infatti in Australia adesso è estate, e vanno al mare.",
+   "speaker": "Ottavio",
+   "q": "Bondi beach",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, Bondi beach, no text",
+   "file": "Bondi Beach 5.jpg"
+  },
+  {
+   "say": "Al mare a Natale? Io resto sul termosifone.",
+   "speaker": "Peppino",
+   "voice": "Fenrir",
+   "q": "cat sleeping radiator",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, cat sleeping radiator, no text",
+   "file": "The cat Kira warms herself with radiators (53475315464).jpg"
+  }
+ ]
+}

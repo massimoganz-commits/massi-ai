@@ -1,0 +1,47 @@
+{
+ "file": "ai-smontata-app-in-5-minuti",
+ "channel": "AI Smontata",
+ "accent": "#f5a524",
+ "title": "Promessa vs realtà: l'app in 5 minuti",
+ "voice": "Puck",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Promessa vs realtà. Segui AI Smontata",
+ "scenes": [
+  {
+   "say": "Promessa: con l'AI crei un'app completa in cinque minuti, senza saper programmare.",
+   "q": "stopwatch",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, stopwatch, no text",
+   "file": "Stoppuhr hanhart.jpg"
+  },
+  {
+   "say": "Realtà: in cinque minuti ottieni una bella schermata. Funziona finché non la usi davvero.",
+   "q": "computer screen code",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, computer screen code, no text",
+   "file": "CSS code on a screen (Unsplash).jpg"
+  },
+  {
+   "say": "Poi arrivano i login, i dati da salvare, gli errori sul telefono vero.",
+   "q": "smartphone error",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, smartphone error, no text",
+   "file": "Broken Samsung Galaxy A7 (2018).JPG"
+  },
+  {
+   "say": "Ed è lì che servono ore di prove, correzioni e pazienza. Lo so, perché lo faccio ogni giorno.",
+   "q": "night desk computer",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, night desk computer, no text",
+   "file": "Working Late (Unsplash).jpg"
+  },
+  {
+   "say": "L'AI ti fa risparmiare tanto tempo. Ma cinque minuti è uno slogan, non un tempo vero.",
+   "q": "hourglass",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, hourglass, no text",
+   "file": "Hourglass with sand.jpg"
+  }
+ ]
+}

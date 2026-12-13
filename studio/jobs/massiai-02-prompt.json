@@ -1,0 +1,47 @@
+{
+ "file": "massi-ai-3-regole-prompt",
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "title": "3 regole per un prompt che funziona",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Un trucco sull'AI ogni settimana. Seguimi!",
+ "scenes": [
+  {
+   "say": "Se l'AI ti risponde male, spesso il problema è la domanda. Ecco tre regole.",
+   "q": "laptop keyboard typing",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, laptop keyboard typing, no text",
+   "file": "Keyboard close-up.jpg"
+  },
+  {
+   "say": "Uno: di' chi sei e cosa ti serve. Non scrivere solo fammi un testo, ma: sono un fotografo, mi serve un post per Instagram.",
+   "q": "camera photographer",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, camera photographer, no text",
+   "file": "Clix De Luxe Camera.jpg"
+  },
+  {
+   "say": "Due: dai un esempio. Se le fai vedere come lo vuoi, lo capisce molto meglio.",
+   "q": "notebook handwriting",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, notebook handwriting, no text",
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "Tre: di' il formato. Cinque righe, un elenco, tono semplice.",
+   "q": "checklist paper",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, checklist paper, no text",
+   "file": "Bullet-Journal-by-Matt-Ragland.jpg"
+  },
+  {
+   "say": "Prova adesso con la tua prossima domanda, e vedi la differenza.",
+   "q": "light bulb idea",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, light bulb idea, no text",
+   "file": "Retro light bulb (Unsplash).jpg"
+  }
+ ]
+}
