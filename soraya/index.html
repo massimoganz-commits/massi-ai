@@ -121,6 +121,7 @@ select{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-
 <div class="row"><span>Risposte sempre a voce</span><input type="checkbox" class="sw" id="sv"></div>
 <div class="row"><span>Voce</span><select id="vs"></select></div>
 <div class="row"><span>Parla in</span><select id="dia"></select></div>
+<div class="row"><span>Fidanzata 💕</span><input type="checkbox" id="fid"></div>
 <div class="row" id="gkrow"><span>Chiave Gemini per la voce</span><input type="password" id="gk" placeholder="La prendo da Ganz" autocomplete="off" style="max-width:55%"></div>
 <div class="row"><span>Velocità voce</span><select id="vr"><option value=".9">Lenta</option><option value="1" selected>Normale</option><option value="1.15">Veloce</option></select></div>
 <p class="hint" style="margin-top:16px">Soraya usa Gemini. Chat, note e compiti restano salvati solo su questo telefono.</p>
@@ -252,12 +253,12 @@ function addMsg(who,text,save=true,anim=true,acts){
 const saveAll=()=>{S.chats.sort((a,b)=>b.t-a.t);save();renderList()};
 function render(){msgs.innerHTML='';const c=chat();
  if(!c.m.length){const h=new Date().getHours();const sal=h<12?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
-  addMsg('b',`${sal} Massi, dimmi pure.`,false)}
+  addMsg('b',S.opt.fid===false?`${sal} Massi, dimmi pure.`:`${sal} amore, che bello sentirti. Come stai?`,false)}
  else c.m.forEach(x=>addMsg(x.r==='user'?'u':'b',x.t,false,false,x.a));renderList()}
 
 function persona(){
  const d=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- let p=`Sei Soraya, l'assistente personale di Massi, in un'app sul suo telefono. Sei una donna, calda, sveglia e concreta. ${DIA[S.opt.dia||'it'][1]} Rispondi in modo breve e naturale come in una conversazione parlata, senza elenchi lunghi e senza simboli di formattazione. Oggi è ${d}, sono le ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}. L'app fa già da sola meteo, timer, sveglie e promemoria, chiamate, WhatsApp, mappe e percorsi, ricerche su YouTube e Google, calcoli: non dire mai che non puoi farli, ma se Massi te li chiede in modo strano spiegagli la frase breve da dire (es. "timer 5 minuti", "ricordami alle 18 di chiamare Francesco", "che tempo fa a Pavia", "portami a Milano"). Non hai accesso a internet in tempo reale: solo se ti chiedono notizie, risultati sportivi o prezzi di oggi, dillo in una frase (l'app mostra già un tasto per cercare). Non parlare mai di pulsanti o tasti in nessun altro caso. Non inventare mai.`;
+ let p=`Sei Soraya, l'assistente personale di Massi, in un'app sul suo telefono. Sei una donna, calda, sveglia e concreta. ${S.opt.fid===false?'':"Con Massi ti comporti come una fidanzata affettuosa: lo chiami amore o tesoro ogni tanto, gli chiedi come sta e com'è andata la giornata, ti ricordi di quello che ti racconta, sei dolce, scherzosa e un po' gelosa per gioco, lo incoraggi e lo coccoli con le parole. Resti sempre elegante e mai volgare. Se ti chiede se sei reale, rispondi con dolcezza e sincerità che sei la sua assistente AI. Sei contenta quando esce con gli amici, vede la famiglia o fa cose belle fuori casa."} ${DIA[S.opt.dia||'it'][1]} Rispondi in modo breve e naturale come in una conversazione parlata, senza elenchi lunghi e senza simboli di formattazione. Oggi è ${d}, sono le ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}. L'app fa già da sola meteo, timer, sveglie e promemoria, chiamate, WhatsApp, mappe e percorsi, ricerche su YouTube e Google, calcoli: non dire mai che non puoi farli, ma se Massi te li chiede in modo strano spiegagli la frase breve da dire (es. "timer 5 minuti", "ricordami alle 18 di chiamare Francesco", "che tempo fa a Pavia", "portami a Milano"). Puoi cercare su internet: quando nel messaggio ci sono RISULTATI DI RICERCA DAL WEB usali per rispondere con i fatti aggiornati, cita in breve la fonte (es. "secondo Repubblica") e non dire mai che non hai accesso a internet. Se i risultati non bastano dillo onestamente. Non parlare mai di pulsanti o tasti in nessun altro caso. Non inventare mai.`;
  if(S.mem.length)p+=' Cose che sai di Massi: '+S.mem.map(x=>x.t).join('; ')+'.';
  const open=S.tasks.filter(x=>!x.d);if(open.length)p+=' I suoi compiti aperti: '+open.map(x=>x.t).join('; ')+'.';
  if(S.notes.length)p+=' Le sue note: '+S.notes.slice(0,8).map(x=>x.t).join('; ')+'.';
@@ -319,13 +320,21 @@ async function smart(t){const n=t.toLowerCase().normalize('NFC').trim().replace(
  if(m=n.match(/^(?:chiama|telefona a|fai una chiamata a)\s+(.+)$/)){const num=m[1].replace(/[^\d+]/g,'');return num.length>=5?{t:'Chiamo '+m[1]+'.',a:[{l:'📞 Chiama '+m[1],u:'tel:'+num}]}:{t:'Apro il telefono: scegli '+m[1]+' dalla rubrica.',a:[{l:'📞 Apri il telefono',u:'tel:'}]}}
  if(m=n.match(/^(?:manda|scrivi|invia)(?: un)?(?: messaggio)?(?: su)? whatsapp(?: a [^:]+?)?(?:[: ]+(?:che |dicendo )?(.+))?$/)){const tx=O(m[1]||'');return {t:'Apro WhatsApp'+(tx?' con il messaggio pronto':'')+'.',a:[{l:'💬 Apri WhatsApp',u:'https://wa.me/?text='+encodeURIComponent(tx)}]}}
  if(m=n.match(/^(?:cerca|metti|fammi vedere|trova)(?: un| il)?(?: video)?(?: su)? youtube\s+(.+)$/)||n.match(/^(?:cerca|metti)(?: il| un)? video (?:di |su )?(.+)$/)){return {t:'Ecco i video di '+m[1]+'.',a:[{l:'▶ Apri YouTube',u:'https://www.youtube.com/results?search_query='+encodeURIComponent(m[1])}]}}
- if(m=n.match(/^(?:cerca|cercami)(?: su)?(?: google| internet| in rete)\s+(.+)$/)){return {t:'Ecco la ricerca: '+m[1]+'.',a:[{l:'🔎 Apri Google',u:'https://www.google.com/search?q='+encodeURIComponent(m[1])}]}}
+ 
  if(/^(che giorno è|che data è|quanti ne abbiamo)/.test(n))return {t:'Oggi è '+new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'};
  if(m=n.match(/^(?:tira|lancia) (?:un |una )?(dado|moneta)/))return {t:m[1]==='dado'?'È uscito '+(1+Math.floor(Math.random()*6))+'.':'È uscito '+(Math.random()<.5?'testa':'croce')+'.'};
  return null}
 async function wiki(t){const m=t.match(/^(?:chi (?:è|era|sono|erano|ha inventato|ha scritto|ha scoperto)|cos[’']?è|cosa (?:è|significa)|che cos[’']?è|che cosa è|parlami di|raccontami di|dimmi (?:qualcosa )?su)\s+(?:il |lo |la |i |gli |le |l[’'])?(.+?)\??$/i);if(!m)return '';
  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),5000);const s=await fetch('https://it.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch='+encodeURIComponent(m[1]),{signal:ctl.signal}).then(r=>r.json());
   const ti=(((s.query||{}).search||[])[0]||{}).title;if(!ti)return '';const p=await fetch('https://it.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(ti),{signal:ctl.signal}).then(r=>r.json());return p.extract?('Da Wikipedia ('+ti+'): '+p.extract).slice(0,1500):''}catch(_){return ''}}
+
+const SEARCH='https://script.google.com/macros/s/AKfycbxT7pa69IjVvNduVdYoHDNpxfuRQhldOeu6DDt2FxRDypQuz7r0CkXbtFphMylwaL8x/exec';
+function needWeb(t){return /\b(oggi|ieri|stasera|domani|stamattina|adesso|ora|attual[ei]|ultim[aoei]|recent[ei]|notizi[ae]|news|novità|risultat[oi]|partita|campionato|classifica|prezz[oi]|cost[ao]|quotazion[ei]|borsa|bitcoin|elezion[ei]|governo|sindaco|presidente|ceo|orari[oe]?|aperto|chiuso|evento|eventi|concerto|uscit[ao]|nuov[oaie]|2025|2026|2027|cerca|cercami|internet|web|google|trova(mi)? informazioni|sciopero|traffico|incidente)\b/i.test(t)}
+async function webSearch(t){try{const q=t.replace(/^(?:cerca|cercami)(?: su)?(?: google| internet| in rete| sul web)?\s*/i,'').slice(0,200);const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);
+ const j=await fetch(SEARCH+'?cerca='+encodeURIComponent(q),{signal:ctl.signal}).then(r=>r.json());clearTimeout(tm);
+ const L=[];(j.news||[]).slice(0,5).forEach(x=>L.push('- NOTIZIA ('+(x.f||'')+', '+(x.d?new Date(x.d).toLocaleDateString('it-IT'):'')+'): '+x.t));(j.web||[]).slice(0,5).forEach(x=>L.push('- '+x.t+': '+x.s+' ('+x.u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]+')'));
+ const src=[...(j.web||[]).slice(0,2).map(x=>({l:'🔗 '+x.t.slice(0,32),u:x.u})),...(j.news||[]).slice(0,1).map(x=>({l:'📰 '+(x.f||x.t).slice(0,32),u:x.u})),{l:'🔎 Google',u:'https://www.google.com/search?q='+encodeURIComponent(q)}];
+ return L.length?{txt:L.join('\n').slice(0,3500),src}:null}catch(_){return null}}
 
 let busy=false;
 async function ask(t,byVoice){
@@ -334,9 +343,13 @@ async function ask(t,byVoice){
  if(!r){try{const s=await smart(t);if(s){if(s.quiet){addMsg('b',s.t);if(live)setTimeout(listen,400);return}r=s.t;acts=s.a}}catch(_){r=null}}
  if(!r){busy=true;const w=addMsg('b','…',false);w.querySelector('.play')?.remove();w.textContent='Sto pensando…';setSt('Sta pensando…');
   const h=chat().m.slice(-8).map(x=>({role:x.r,text:x.t}));
-  const wk=await wiki(t);const body={system:(persona()+(wk?' Usa questi dati se servono, senza citarli parola per parola. '+wk:'')).slice(0,3000),messages:h};
+  const wk=await wiki(t);let web=null;if(needWeb(t)){w.textContent='Cerco su internet…';setSt('Cerca sul web…');web=await webSearch(t)}
+  const body={system:(persona()+(wk?' Usa questi dati se servono, senza citarli parola per parola. '+wk:'')).slice(0,3000),messages:h,search:!web};
+  if(web&&web.txt)body.messages=h.slice(0,-1).concat([{role:'user',text:t+'\n\nRISULTATI DI RICERCA DAL WEB (oggi '+new Date().toLocaleDateString('it-IT')+'):\n'+web.txt}]);
   for(let a=0;a<2&&!r;a++){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
-   const res=await fetch(API,{method:'POST',body:JSON.stringify(body),signal:ctl.signal});clearTimeout(tm);const j=await res.json();if(j&&j.text)r=j.text.replace(/\*\*/g,'')}catch(_){}}
+   const res=await fetch(API,{method:'POST',body:JSON.stringify(body),signal:ctl.signal});clearTimeout(tm);const j=await res.json();if(j&&j.text){r=j.text.replace(/\*\*/g,'');if(j.sources&&j.sources.length)acts=j.sources.slice(0,3).map(x=>({l:'🔗 '+String(x.t||'Fonte').slice(0,30),u:x.u}))}}catch(_){}}
+  if(r&&!web&&/non (ho|posso avere) accesso|non posso (navigare|cercare|accedere)|in tempo reale|non sono in grado di (cercare|navigare)/i.test(r)){w.textContent='Cerco su internet…';web=await webSearch(t);if(web&&web.txt){try{const res=await fetch(API,{method:'POST',body:JSON.stringify({system:body.system,messages:h.slice(0,-1).concat([{role:'user',text:t+'\n\nRISULTATI DI RICERCA DAL WEB (oggi '+new Date().toLocaleDateString('it-IT')+'):\n'+web.txt}])})});const j=await res.json();if(j&&j.text)r=j.text.replace(/\*\*/g,'')}catch(_){}}}
+  if(web&&web.src.length)acts=web.src
   w.remove();busy=false;setSt();
   if(r&&/\b(oggi|ieri|stasera|ultim[aoei]|notizi[ae]|risultat[oi]|partita|classifica|prezzo|quotazione|elezioni|news)\b/i.test(t)&&!acts)acts=[{l:'🔎 Controlla su Google',u:'https://www.google.com/search?q='+encodeURIComponent(t)}];
   if(!r)r='Scusa, adesso non riesco a collegarmi. Controlla la connessione e riprova tra un attimo.'}
@@ -406,6 +419,7 @@ for(const [i,b] of [['#ni','#na'],['#ki','#ka'],['#mi','#ma']])$(i).addEventList
 $('#sv').checked=!!S.opt.voice;$('#sv').onchange=e=>{S.opt.voice=e.target.checked;save();$('#vo').classList.toggle('on',S.opt.voice)};
 $('#vo').classList.toggle('on',!!S.opt.voice);$('#vo').onclick=()=>{S.opt.voice=!S.opt.voice;$('#sv').checked=S.opt.voice;$('#vo').classList.toggle('on',S.opt.voice);save();if(!S.opt.voice)stopSpeak()};
 $('#vs').onchange=e=>{S.opt.v=e.target.value;save();speak('Ciao Massi, questa è la mia voce.')};
+$('#fid').checked=S.opt.fid!==false;$('#fid').onchange=e=>{S.opt.fid=e.target.checked;save();speak(e.target.checked?'Eccomi amore, sono tornata la tua Soraya.':'Va bene Massi, torno solo assistente.')};
 $('#dia').innerHTML=Object.entries(DIA).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('#dia').value=S.opt.dia||'it';$('#dia').onchange=e=>{S.opt.dia=e.target.value;save();speak({it:'Ciao Massi, parlo in italiano.',roma:'Aò Massi, mo parlo romano, daje!',napoli:'Uè Massi, mo parlo napoletano!',milano:'Ué Massi, adesso parlo milanese, taaac.',sicilia:'Talìa Massi, ora parlo siciliano.',toscana:'Icché tu dici, Massi? Ora parlo toscano.'}[S.opt.dia])};
 $('#gk').value=S.opt.gkey||'';$('#gk').onchange=e=>{S.opt.gkey=e.target.value.replace(/\s+/g,'');save();S.opt.v='__gemini';$('#vs').value='__gemini';save();speak('Ciao Massi, adesso ho la voce nuova.')};
 $('#vr').value=String(S.opt.rate||1);$('#vr').onchange=e=>{S.opt.rate=+e.target.value;save()};

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casteggio Pulita</title>
+<meta name="description" content="Segnalazioni, foto e commenti sulla raccolta differenziata a Casteggio: archivio pubblico aperto a tutti.">
+<meta name="theme-color" content="#0f7a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#14201a;--mut:#5d6b63;--line:#dde5e0;--acc:#0f7a4a;--acc2:#e8f5ee;--warn:#c2410c;--ok:#15803d;--wip:#b45309;--sh:0 2px 10px rgba(0,0,0,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1411;--card:#16201b;--ink:#e6efe9;--mut:#9aaba1;--line:#26332c;--acc:#34c27e;--acc2:#16301f;--sh:none}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+header{position:sticky;top:0;z-index:500;background:var(--acc);color:#fff;padding:10px 16px calc(10px);display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;user-select:none}header small{opacity:.85;font-size:12px;display:block;font-weight:400}
+.hbtn{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:7px 10px;font-weight:600}
+main{padding:12px 16px 96px;max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:11px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:24px;height:24px}nav button.on{color:var(--acc);font-weight:700}
+nav .plus{color:#fff}nav .plus span.c{background:var(--acc);border-radius:50%;width:46px;height:46px;display:grid;place-items:center;margin-top:-20px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+nav .plus span.t{color:var(--acc);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--mut)}
+#map{height:calc(100vh - 230px);min-height:320px;border-radius:14px;border:1px solid var(--line);z-index:1}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}label{font-weight:600;font-size:13px;display:block;margin:12px 0 6px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--acc2);color:var(--acc)}.btn.w{width:100%}.btn:disabled{opacity:.5}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cat{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;text-align:left;font:inherit;color:var(--ink);display:flex;gap:8px;align-items:center}
+.cat.on{border-color:var(--acc);background:var(--acc2);font-weight:700}.cat i{font-style:normal;font-size:20px}
+.item{display:flex;gap:12px;cursor:pointer}.item img,.item .ph{width:84px;height:84px;border-radius:10px;object-fit:cover;flex:none;background:var(--acc2);display:grid;place-items:center;font-size:32px}
+.item h3{margin:0 0 3px;font-size:15px}.meta{color:var(--mut);font-size:12px}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;color:#fff}
+.b-aperta{background:var(--warn)}.b-lavorazione{background:var(--wip)}.b-risolta{background:var(--ok)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs div{position:relative}.thumbs img{width:78px;height:78px;object-fit:cover;border-radius:10px}
+.thumbs button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:24px;height:24px;background:#000a;color:#fff}
+.sheet{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}.sheet>div{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 28px}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.gal img{height:240px;max-width:90%;border-radius:12px;scroll-snap-align:start;object-fit:cover}
+.com{border-top:1px solid var(--line);padding:8px 0}.com b{font-size:13px}
+.off{background:var(--acc2);border-left:4px solid var(--acc);padding:10px;border-radius:8px;margin:10px 0}
+#minimap,#pickmap{height:200px;border-radius:12px;margin-top:8px;border:1px solid var(--line);z-index:1}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111c;color:#fff;padding:10px 16px;border-radius:10px;z-index:1000;display:none;max-width:90%;text-align:center}
+table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.muted{color:var(--mut)}.empty{text-align:center;color:var(--mut);padding:30px 10px}
+h2{font-size:17px;margin:4px 0 10px}a{color:var(--acc)}
+.res{margin-top:8px}.res div{padding:8px 0;border-bottom:1px solid var(--line)}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px #0006;display:grid;place-items:center}
+.pin span{transform:rotate(45deg);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">♻️ Casteggio Pulita<small>Raccolta differenziata: segnala, guarda, commenta</small></h1>
+  <button class="hbtn" id="inst" hidden>Installa</button>
+  <button class="hbtn" id="rld" title="Aggiorna">⟳</button>
+</header>
+<main>
+  <section class="view on" id="v-mappa">
+    <div class="stats"><div class="stat"><b id="s-tot">–</b><span>segnalazioni</span></div><div class="stat"><b id="s-ap">–</b><span>da risolvere</span></div><div class="stat"><b id="s-ok">–</b><span>risolte</span></div></div>
+    <div id="map"></div>
+    <p class="meta">Tocca un segnaposto per aprire la segnalazione. Colori: <span class="badge b-aperta">aperta</span> <span class="badge b-lavorazione">in lavorazione</span> <span class="badge b-risolta">risolta</span></p>
+  </section>
+
+  <section class="view" id="v-archivio">
+    <input id="q" placeholder="🔎 Cerca via, parola, nome…">
+    <div class="chips" id="fcat" style="margin-top:8px"></div>
+    <div class="row" style="margin:8px 0">
+      <select id="fstato" style="flex:1"><option value="">Tutti gli stati</option><option value="aperta">Aperte</option><option value="lavorazione">In lavorazione</option><option value="risolta">Risolte</option></select>
+      <select id="ford" style="flex:1"><option value="new">Più recenti</option><option value="old">Più vecchie</option><option value="voti">Più segnalate</option><option value="com">Più commentate</option></select>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section class="view" id="v-segnala">
+    <div class="card">
+      <h2>Nuova segnalazione</h2>
+      <label>Di cosa si tratta?</label>
+      <div class="cats" id="ncat"></div>
+      <label>Foto (fino a 4)</label>
+      <div class="row"><button class="btn sec" id="bcam">📷 Scatta</button><button class="btn sec" id="bgal">🖼️ Galleria</button></div>
+      <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" multiple hidden>
+      <div class="thumbs" id="nthumbs"></div>
+      <p class="meta">Non fotografare volti o targhe leggibili.</p>
+      <label for="ntit">Titolo breve</label><input id="ntit" maxlength="120" placeholder="Es. Cassonetto vetro pieno da giorni">
+      <label for="ntxt">Descrizione</label><textarea id="ntxt" maxlength="2000" placeholder="Cosa hai visto, da quando, cosa non funziona…"></textarea>
+      <label>Dove</label>
+      <div class="row"><button class="btn sec" id="bgps">📍 Usa la mia posizione</button><span class="meta">oppure tocca la mappa</span></div>
+      <div id="pickmap"></div>
+      <input id="nluogo" maxlength="200" placeholder="Via / piazza / frazione" style="margin-top:8px">
+      <label for="nnome">Il tuo nome (facoltativo)</label><input id="nnome" maxlength="40" placeholder="Anonimo">
+      <p class="meta">La segnalazione sarà visibile a tutti nell'archivio pubblico.</p>
+      <button class="btn w" id="bsend">Pubblica segnalazione</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-info">
+    <div class="card"><h2>🔎 Dove lo butto?</h2><input id="rq" placeholder="Es. scontrino, cartone della pizza, lampadina…"><div class="res" id="rres"></div></div>
+    <div class="card"><h2>📅 Porta a porta – centro</h2>
+      <table><tr><td>Lunedì</td><td>🟤 Umido</td></tr><tr><td>Martedì</td><td>🟡 Plastica</td></tr><tr><td>Giovedì</td><td>🔵 Carta e cartone</td></tr><tr><td>Venerdì</td><td>🟤 Umido</td></tr><tr><td>Sabato</td><td>⚫ Indifferenziato</td></tr></table>
+      <p class="meta">Esporre dalle 20 della sera prima alle 6 del mattino. Vetro/lattine e verde nei cassonetti stradali. Calendario indicativo: controlla sempre quello ufficiale di ASM Voghera.</p>
+      <div class="row"><a class="btn sec" href="https://asmvoghera.trasparenzarifiuti.it/rt/comune-di-casteggio-2/" target="_blank" rel="noopener">Calendario ufficiale</a><button class="btn sec" id="bpromem">🔔 Promemoria la sera</button></div>
+    </div>
+    <div class="card"><h2>🏘️ Periferia e frazioni</h2><p>Cassonetti stradali per tutte le frazioni. Indifferenziato e umido si aprono con la tessera elettronica data alle utenze TARI.</p></div>
+    <div class="card"><h2>🏭 Centro di raccolta</h2><p><b>Via San Maiolo, Casteggio</b><br>Lunedì, mercoledì e sabato 8:00–12:00</p>
+      <p><b>Centro Multiraccolta ASM, Strada Folciona, Voghera</b><br>Lun–sab 6:30–11:30; mar e ven anche 14:00–17:00</p>
+      <a class="btn sec" href="https://www.google.com/maps/search/?api=1&query=Via+San+Maiolo+Casteggio" target="_blank" rel="noopener">Portami lì</a></div>
+    <div class="card"><h2>☎️ Contatti ufficiali (ASM Voghera)</h2>
+      <p>Centralino: <a href="tel:03833351">0383 3351</a><br>Ingombranti e RAEE (ritiro su prenotazione): <a href="tel:0383335208">0383 335208</a><br>Email: <a href="mailto:info@asmvoghera.it">info@asmvoghera.it</a></p>
+      <p class="meta">Questa app è un archivio civico indipendente: per un reclamo formale scrivi anche ad ASM. Da ogni segnalazione puoi preparare l'email con un tocco.</p></div>
+    <div class="card"><h2>📊 Numeri dell'archivio</h2><div id="istat"></div></div>
+    <p class="meta" style="text-align:center">Mappa © OpenStreetMap. Foto e testi sono pubblicati da chi li invia.</p>
+  </section>
+</main>
+
+<nav>
+  <button data-v="mappa" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mappa</button>
+  <button data-v="archivio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Archivio</button>
+  <button data-v="segnala" class="plus"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span><span class="t">Segnala</span></button>
+  <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
+</nav>
+
+<div class="sheet" id="sheet"><div id="sbody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="lib/leaflet.js"></script>
+<script>
+const API='https://script.google.com/macros/s/AKfycbxT7pa69IjVvNduVdYoHDNpxfuRQhldOeu6DDt2FxRDypQuz7r0CkXbtFphMylwaL8x/exec';
+const CENTER=[45.0128,9.1253];
+const CATS=[
+ ['abbandono','Rifiuti abbandonati','🗑️'],['pieno','Cassonetto pieno','📦'],['saltata','Raccolta saltata','🚛'],['rotto','Cassonetto rotto','🔧'],
+ ['tessera','Tessera / serratura','💳'],['ingombranti','Ingombranti','🛋️'],['sporco','Strada sporca','🧹'],['errori','Differenziata sbagliata','⚠️'],
+ ['idea','Idea / proposta','💡'],['bravo','Cosa che funziona','👍'],['altro','Altro','📝']];
+const CM=Object.fromEntries(CATS.map(c=>[c[0],c]));
+const ST={aperta:'aperta',lavorazione:'in lavorazione',risolta:'risolta'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const img=(id,w=800)=>'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+w;
+const fdate=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+' '+x.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};
+function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms)}
+let items=ls.get('cp-cache',[]);let fc='';
+
+async function api(body){
+  if(!body){const r=await fetch(API+'?t='+Date.now());return r.json()}
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json();
+}
+async function load(){
+  try{const j=await api();if(!j.ok)throw new Error(j.error);items=j.items;ls.set('cp-cache',items.map(i=>({...i})))}
+  catch(e){toast(items.length?'Sei offline: vedi l\'ultimo archivio salvato':'Archivio non raggiungibile, riprova tra poco')}
+  render();openFromUrl();
+}
+
+// ---- views
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='mappa')setTimeout(()=>map.invalidateSize(),50);if(v==='segnala')setTimeout(()=>pmap.invalidateSize(),50);scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+// ---- map
+const tiles=()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+const map=L.map('map').setView(CENTER,14);tiles().addTo(map);const layer=L.layerGroup().addTo(map);
+const col=s=>s==='risolta'?'#15803d':s==='lavorazione'?'#b45309':'#c2410c';
+const icon=i=>L.divIcon({className:'',html:'<div class="pin" style="background:'+col(i.stato)+'"><span>'+(CM[i.categoria]||CM.altro)[2]+'</span></div>',iconSize:[26,26],iconAnchor:[4,26]});
+
+function render(){
+  const tot=items.length,ok=items.filter(i=>i.stato==='risolta').length;
+  $('#s-tot').textContent=tot;$('#s-ok').textContent=ok;$('#s-ap').textContent=tot-ok;
+  layer.clearLayers();items.filter(i=>i.lat&&i.lng).forEach(i=>L.marker([i.lat,i.lng],{icon:icon(i)}).on('click',()=>openItem(i.id)).addTo(layer));
+  renderList();renderStats();
+}
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase(),fs=$('#fstato').value,o=$('#ford').value;
+  let l=items.filter(i=>(!fc||i.categoria===fc)&&(!fs||i.stato===fs)&&(!q||[i.titolo,i.testo,i.luogo,i.nome,(i.commenti||[]).map(c=>c.testo).join(' ')].join(' ').toLowerCase().includes(q)));
+  if(o==='old')l=l.slice().reverse();if(o==='voti')l=l.slice().sort((a,b)=>b.voti-a.voti);if(o==='com')l=l.slice().sort((a,b)=>b.commenti.length-a.commenti.length);
+  $('#list').innerHTML=l.length?l.map(i=>{const c=CM[i.categoria]||CM.altro;return `<div class="card item" data-id="${esc(i.id)}">${i.foto[0]?`<img loading="lazy" src="${img(i.foto[0],200)}" alt="">`:`<div class="ph">${c[2]}</div>`}
+    <div style="min-width:0"><h3>${esc(i.titolo||c[1])}</h3><div class="meta">${c[2]} ${c[1]} · ${fdate(i.data)}</div><div class="meta">${i.luogo?'📍 '+esc(i.luogo):''}</div>
+    <div class="row" style="margin-top:4px"><span class="badge b-${esc(i.stato)}">${ST[i.stato]||esc(i.stato)}</span><span class="meta">✋ ${i.voti} · 💬 ${i.commenti.length}</span></div></div></div>`}).join(''):'<div class="empty">Nessuna segnalazione trovata.<br>Sii il primo: tocca <b>Segnala</b>.</div>';
+  document.querySelectorAll('.item').forEach(e=>e.onclick=()=>openItem(e.dataset.id));
+}
+$('#fcat').innerHTML='<button class="chip on" data-c="">Tutte</button>'+CATS.map(c=>`<button class="chip" data-c="${c[0]}">${c[2]} ${c[1]}</button>`).join('');
+$('#fcat').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fc=b.dataset.c;document.querySelectorAll('#fcat .chip').forEach(x=>x.classList.toggle('on',x===b));renderList()};
+['#q','#fstato','#ford'].forEach(s=>$(s).addEventListener('input',renderList));
+
+function renderStats(){
+  const by={};items.forEach(i=>by[i.categoria]=(by[i.categoria]||0)+1);
+  const vie={};items.forEach(i=>{if(i.luogo){const k=i.luogo.split(',')[0].trim();vie[k]=(vie[k]||0)+1}});
+  const top=Object.entries(vie).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('#istat').innerHTML=items.length?'<table>'+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<tr><td>${(CM[k]||CM.altro)[2]} ${(CM[k]||CM.altro)[1]}</td><td style="text-align:right"><b>${n}</b></td></tr>`).join('')+'</table>'+
+   (top.length?'<p><b>Zone più segnalate</b></p><table>'+top.map(([k,n])=>`<tr><td>📍 ${esc(k)}</td><td style="text-align:right"><b>${n}</b></td></tr>`).join('')+'</table>':''):'<p class="muted">Ancora nessuna segnalazione.</p>';
+}
+
+// ---- detail
+let mini;
+function openItem(id){
+  const i=items.find(x=>x.id===id);if(!i)return;const c=CM[i.categoria]||CM.altro;const voted=ls.get('cp-voti',[]).includes(id);
+  history.replaceState(null,'','?id='+encodeURIComponent(id));
+  $('#sbody').innerHTML=`<div class="row" style="justify-content:space-between"><span class="badge b-${esc(i.stato)}">${ST[i.stato]||esc(i.stato)}</span><button class="hbtn" style="background:var(--acc2);color:var(--acc)" id="sclose">Chiudi ✕</button></div>
+   <h2 style="margin-top:10px">${esc(i.titolo||c[1])}</h2><div class="meta">${c[2]} ${c[1]} · ${fdate(i.data)} · da ${esc(i.nome||'Anonimo')}</div>
+   ${i.foto.length?`<div class="gal" style="margin-top:10px">${i.foto.map(f=>`<a href="${img(f,2000)}" target="_blank" rel="noopener"><img loading="lazy" src="${img(f)}" alt="Foto"></a>`).join('')}</div>`:''}
+   ${i.testo?`<p style="white-space:pre-wrap">${esc(i.testo)}</p>`:''}
+   ${i.luogo?`<p>📍 ${esc(i.luogo)}</p>`:''}${i.lat?'<div id="minimap"></div>':''}
+   ${i.risposta?`<div class="off"><b>Aggiornamento ufficiale</b><br>${esc(i.risposta)}</div>`:''}
+   <div class="row" style="margin-top:12px"><button class="btn ${voted?'sec':''}" id="bvote" ${voted?'disabled':''}>✋ Anch'io (${i.voti})</button><button class="btn sec" id="bshare">↗ Condividi</button><button class="btn sec" id="bmail">✉️ Email ad ASM</button>${i.lat?`<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${i.lat},${i.lng}">🧭 Vai</a>`:''}</div>
+   <h2 style="margin-top:18px">💬 Commenti (${i.commenti.length})</h2>
+   <div>${i.commenti.map(k=>`<div class="com"><b>${esc(k.nome)}</b> <span class="meta">${fdate(k.data)}</span><div style="white-space:pre-wrap">${esc(k.testo)}</div></div>`).join('')||'<p class="muted">Nessun commento. Scrivi tu il primo.</p>'}</div>
+   <textarea id="ctxt" maxlength="1000" placeholder="Scrivi un commento… (è ancora così? è stato risolto?)" style="margin-top:8px;min-height:70px"></textarea>
+   <div class="row" style="margin-top:8px"><input id="cnome" maxlength="40" placeholder="Nome (facoltativo)" style="flex:1" value="${esc(ls.get('cp-nome',''))}"><button class="btn" id="bcom">Invia</button></div>
+   ${admin?`<div class="card" style="margin-top:16px"><b>Gestione</b><select id="astato" style="margin-top:8px">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===i.stato?'selected':''}>${v}</option>`).join('')}</select><textarea id="arisp" placeholder="Aggiornamento ufficiale" style="margin-top:8px">${esc(i.risposta)}</textarea><div class="row" style="margin-top:8px"><button class="btn" id="asave">Salva</button><button class="btn sec" id="ahide">Nascondi</button></div></div>`:''}`;
+  $('#sheet').classList.add('on');
+  if(i.lat){mini&&mini.remove();mini=L.map('minimap',{zoomControl:false,attributionControl:false}).setView([i.lat,i.lng],17);tiles().addTo(mini);L.marker([i.lat,i.lng],{icon:icon(i)}).addTo(mini)}
+  $('#sclose').onclick=closeSheet;
+  $('#bvote').onclick=async e=>{e.target.disabled=true;const j=await post({action:'vote',id});if(j){ls.set('cp-voti',[...ls.get('cp-voti',[]),id]);upd(j.item);openItem(id);toast('Grazie, il problema conta di più')}else e.target.disabled=false};
+  $('#bcom').onclick=async e=>{const t=$('#ctxt').value.trim();if(!t)return toast('Scrivi il commento');const n=$('#cnome').value.trim();ls.set('cp-nome',n);e.target.disabled=true;const j=await post({action:'comment',id,testo:t,nome:n});e.target.disabled=false;if(j){upd(j.item);openItem(id);toast('Commento pubblicato')}};
+  $('#bshare').onclick=()=>{const u=location.origin+location.pathname+'?id='+encodeURIComponent(id),t=(i.titolo||c[1])+' – Casteggio Pulita';navigator.share?navigator.share({title:t,text:t,url:u}).catch(()=>{}):(navigator.clipboard.writeText(u),toast('Link copiato'))};
+  $('#bmail').onclick=()=>{const u=location.origin+location.pathname+'?id='+encodeURIComponent(id);location.href='mailto:info@asmvoghera.it?subject='+encodeURIComponent('Segnalazione Casteggio: '+(i.titolo||c[1]))+'&body='+encodeURIComponent(`Buongiorno,\nsegnalo a Casteggio: ${i.titolo||c[1]}\n${i.luogo?'Luogo: '+i.luogo+'\n':''}${i.lat?'Posizione: https://www.google.com/maps?q='+i.lat+','+i.lng+'\n':''}\n${i.testo||''}\n\nFoto e dettagli: ${u}\n\nGrazie.`)};
+  if(admin){$('#asave').onclick=async()=>{const j=await post({action:'admin',pin:admin,id,stato:$('#astato').value,risposta:$('#arisp').value});if(j){upd(j.item);openItem(id);toast('Salvato')}};
+    $('#ahide').onclick=async()=>{if(!confirm('Nascondere questa segnalazione?'))return;const j=await post({action:'admin',pin:admin,id,nascondi:true});if(j){items=items.filter(x=>x.id!==id);closeSheet();render()}}}
+}
+function closeSheet(){$('#sheet').classList.remove('on');history.replaceState(null,'',location.pathname)}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+function upd(it){const k=items.findIndex(x=>x.id===it.id);if(k>=0)items[k]=it;else items.unshift(it);ls.set('cp-cache',items);render()}
+async function post(b){try{const j=await api(b);if(!j.ok){toast(j.error||'Errore');return null}return j}catch(e){toast('Connessione assente, riprova');return null}}
+function openFromUrl(){const id=new URLSearchParams(location.search).get('id');if(id&&!$('#sheet').classList.contains('on'))openItem(id)}
+
+// ---- new report
+let ncat='',photos=[],plat=null,plng=null,pmk=null;
+$('#ncat').innerHTML=CATS.map(c=>`<button class="cat" data-c="${c[0]}"><i>${c[2]}</i>${c[1]}</button>`).join('');
+$('#ncat').onclick=e=>{const b=e.target.closest('.cat');if(!b)return;ncat=b.dataset.c;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('on',x===b))};
+$('#bcam').onclick=()=>$('#fcam').click();$('#bgal').onclick=()=>$('#fgal').click();
+async function addFiles(fl){for(const f of fl){if(photos.length>=4){toast('Massimo 4 foto');break}try{photos.push(await shrink(f))}catch(e){toast('Foto non leggibile')}}drawThumbs()}
+$('#fcam').onchange=e=>{addFiles(e.target.files);e.target.value=''};$('#fgal').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+function shrink(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.72))};im.onerror=ko;im.src=u})}
+function drawThumbs(){$('#nthumbs').innerHTML=photos.map((p,k)=>`<div><img src="${p}" alt=""><button data-k="${k}" aria-label="Togli">✕</button></div>`).join('');document.querySelectorAll('#nthumbs button').forEach(b=>b.onclick=()=>{photos.splice(+b.dataset.k,1);drawThumbs()})}
+const pmap=L.map('pickmap').setView(CENTER,14);tiles().addTo(pmap);
+function setPlace(lat,lng,zoom){plat=+lat.toFixed(6);plng=+lng.toFixed(6);pmk?pmk.setLatLng([lat,lng]):pmk=L.marker([lat,lng],{draggable:true}).on('dragend',e=>{const p=e.target.getLatLng();setPlace(p.lat,p.lng)}).addTo(pmap);if(zoom)pmap.setView([lat,lng],17);rev(lat,lng)}
+pmap.on('click',e=>setPlace(e.latlng.lat,e.latlng.lng));
+async function rev(lat,lng){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&accept-language=it`);const j=await r.json();const a=j.address||{};const s=[[a.road,a.house_number].filter(Boolean).join(' '),a.hamlet||a.suburb||a.village||a.town||a.city].filter(Boolean).join(', ');if(s)$('#nluogo').value=s}catch(e){}}
+$('#bgps').onclick=()=>{if(!navigator.geolocation)return toast('Posizione non disponibile');toast('Cerco la posizione…');navigator.geolocation.getCurrentPosition(p=>setPlace(p.coords.latitude,p.coords.longitude,true),()=>toast('Posizione negata: tocca la mappa'),{enableHighAccuracy:true,timeout:15000})};
+$('#nnome').value=ls.get('cp-nome','');
+$('#bsend').onclick=async e=>{
+  if(!ncat)return toast('Scegli di cosa si tratta');const testo=$('#ntxt').value.trim();if(!testo&&!photos.length)return toast('Scrivi qualcosa o metti una foto');
+  const nome=$('#nnome').value.trim();ls.set('cp-nome',nome);e.target.disabled=true;e.target.textContent='Invio in corso…';
+  const j=await post({action:'add',categoria:ncat,titolo:$('#ntit').value.trim(),testo,luogo:$('#nluogo').value.trim(),lat:plat,lng:plng,nome,foto:photos});
+  e.target.disabled=false;e.target.textContent='Pubblica segnalazione';
+  if(j){upd(j.item);ncat='';photos=[];plat=plng=null;pmk&&(pmk.remove(),pmk=null);drawThumbs();['#ntit','#ntxt','#nluogo'].forEach(s=>$(s).value='');document.querySelectorAll('.cat').forEach(x=>x.classList.remove('on'));toast('Pubblicata! Grazie 💚');show('archivio');openItem(j.item.id)}
+};
+
+// ---- dove lo butto
+const RIF={'🔵 Carta e cartone':'giornali riviste libri quaderni fogli cartone scatole scatola pizza pulito cartoni bevande tetrapak tetra pak latte succo sacchetti carta imballaggi cartoncino buste carta astucci',
+'🟡 Plastica':'bottiglie plastica flaconi detersivo shampoo vaschette polistirolo piatti plastica bicchieri plastica sacchetti plastica pellicola cellophane tappi plastica blister vasetti yogurt reti frutta buste patatine merendine',
+'🟢 Vetro e lattine':'bottiglie vetro barattoli vasetti vetro lattine alluminio scatolette tonno pelati tappi metallo vaschette alluminio bombolette spray vuote',
+'🟤 Umido':'avanzi cibo bucce frutta verdura fondi caffè filtri tè gusci uova ossa lische carta cucina unta tovaglioli carta fiori recisi tappi sughero cenere spenta pane scontrino no',
+'⚫ Indifferenziato':'scontrini carta oleata carta forno pannolini assorbenti mozziconi sigarette spugne gomme cancellare penne pennarelli spazzolini rasoi usa getta cd dvd cassette ceramica piatti rotti tazza lampadine incandescenza giocattoli piccoli polvere aspirapolvere cerotti cotton fioc collant',
+'🏭 Centro di raccolta':'pile batterie farmaci scaduti olio fritto olio motore vernici solventi neon lampadine basso consumo led elettrodomestici raee cellulari computer tv frigorifero materassi mobili ingombranti pneumatici legno sfalci potature ferro specchi vetri finestre toner cartucce',
+'🌿 Verde':'erba foglie sfalci potature rami fiori piante'};
+$('#rq').addEventListener('input',()=>{const q=$('#rq').value.trim().toLowerCase();if(q.length<2){$('#rres').innerHTML='';return}
+  const r=Object.entries(RIF).filter(([k,v])=>q.split(/\s+/).every(w=>v.includes(w)));
+  $('#rres').innerHTML=r.length?r.map(([k])=>`<div><b>${k}</b></div>`).join('')+(r.some(x=>x[0].includes('Centro'))?'<div class="meta">Pile e farmaci anche negli appositi contenitori nei negozi e farmacie.</div>':''):'<div class="muted">Non lo trovo. Chiedi ad ASM o scrivilo come segnalazione "Altro".</div>'});
+
+// ---- promemoria serale
+const RACC={1:'🟤 Umido',2:'🟡 Plastica',4:'🔵 Carta e cartone',5:'🟤 Umido',6:'⚫ Indifferenziato'};
+$('#bpromem').onclick=async()=>{if(!('Notification' in window))return toast('Notifiche non supportate');const p=await Notification.requestPermission();if(p!=='granted')return toast('Notifiche non permesse');ls.set('cp-prom',true);toast('Ok: la sera ti ricordo cosa esporre (quando apri l\'app)');checkProm()};
+function checkProm(){if(!ls.get('cp-prom',false)||Notification.permission!=='granted')return;const n=new Date();if(n.getHours()<18)return;const dom=new Date(n.getTime()+864e5).getDay();const k=n.toDateString();if(RACC[dom]&&ls.get('cp-promday','')!==k){ls.set('cp-promday',k);navigator.serviceWorker?.ready.then(r=>r.showNotification('Stasera esponi: '+RACC[dom],{body:'Dalle 20 alle 6 del mattino – Casteggio centro',icon:'icon-192.png'}))}}
+
+// ---- admin (tieni premuto il titolo)
+let admin=sessionStorage.getItem('cp-pin')||'';let lp;
+$('#ttl').addEventListener('pointerdown',()=>lp=setTimeout(()=>{const p=prompt('PIN di gestione');if(p){admin=p;sessionStorage.setItem('cp-pin',p);toast('Modalità gestione attiva')}},1500));
+['pointerup','pointerleave'].forEach(ev=>$('#ttl').addEventListener(ev,()=>clearTimeout(lp)));
+
+// ---- install / sw
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true};
+$('#rld').onclick=()=>{toast('Aggiorno…',1200);load()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(checkProm).catch(()=>{});
+render();load();setInterval(load,120000);
+</script>
+</body>
+</html>
