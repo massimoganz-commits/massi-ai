@@ -83,6 +83,7 @@ dialog h3{margin:0;font-size:20px}
 .toast.az{pointer-events:auto}
 dialog form{max-height:90vh;overflow-y:auto}
 .pbtn{margin-top:6px;border:1px solid #888;background:#fff;color:#111;border-radius:8px;padding:4px 8px;font-weight:700}
+.tapp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.tapp button{border:1px solid #ccc;background:#fff;border-radius:8px;font-size:20px;padding:4px 0}
 .hint{color:var(--mut);font-size:13px;margin:-4px 0 10px;text-align:center}
 </style></head><body>
 <header><h1>Gi<span>ro</span></h1><button id="inst">Installa</button></header>
@@ -136,7 +137,7 @@ dialog form{max-height:90vh;overflow-y:auto}
  <div class="due" style="margin-bottom:10px"><label>Comune<select id="mCom"></select></label><label>Periodo<select id="mPer"><option value="1">Giro di oggi</option><option value="30" selected>Ultimi 30 giorni</option><option value="365">Ultimo anno</option><option value="0">Tutto</option></select></label></div>
  <div id="mappa"></div>
  <div class="legenda" id="leg"></div>
- <p class="nota" id="mInfo"></p>
+ <p class="nota" id="mInfo"></p><p class="nota" style="margin-top:4px">Tocca una via per vedere il nome, segnalare lì o navigare.</p>
 </div>
 
 <div id="tNum" class="hide">
@@ -236,11 +237,16 @@ $('#bPausa').onclick=pausa;$('#riprendi').onclick=pausa;
 let gm=null,gmLine=null,gmMe=null,gmEv=null,gmSegui=true;
 function gmInit(){if(!window.L||gm)return;gm=L.map('gMap',{zoomControl:true,attributionControl:false}).setView(pos?[pos.lat,pos.lon]:[45.01,9.12],pos?17:13);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(gm);gmLine=L.polyline([],{color:'#7ed957',weight:5}).addTo(gm);gmEv=L.layerGroup().addTo(gm);
- gm.on('dragstart',()=>{gmSegui=false});const C=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','leaflet-bar');b.textContent='📍';b.title='Seguimi';b.style.cssText='width:36px;height:36px;background:#fff;font-size:18px';b.onclick=e=>{L.DomEvent.stop(e);gmSegui=true;if(pos)gm.setView([pos.lat,pos.lon],17)};return b}});new C({position:'topright'}).addTo(gm)}
+ gm.on('dragstart',()=>{gmSegui=false});gm.on('click',e=>{gmSegui=false;toccoMappa(gm,e)});const C=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','leaflet-bar');b.textContent='📍';b.title='Seguimi';b.style.cssText='width:36px;height:36px;background:#fff;font-size:18px';b.onclick=e=>{L.DomEvent.stop(e);gmSegui=true;if(pos)gm.setView([pos.lat,pos.lon],17)};return b}});new C({position:'topright'}).addTo(gm)}
 function gmAgg(){if(!S.cur)return;if(!gm)gmInit();if(!gm)return;setTimeout(()=>gm.invalidateSize(),50);const g=S.cur;gmLine.setLatLngs(g.path||[]);gmEv.clearLayers();
  for(const e of g.ev){if(!e.lat)continue;L.circleMarker([e.lat,e.lon],{radius:8,color:'#fff',weight:2,fillColor:COL[e.k],fillOpacity:.95}).addTo(gmEv).bindTooltip(TT[e.k][2]+(e.ind?' – '+e.ind:''))}
  for(const n of (noti||[]))if(n.lat)L.circleMarker([n.lat,n.lon],{radius:6,color:'#f59e0b',weight:2,fillOpacity:0,dashArray:'3'}).addTo(gmEv);
  if(pos){if(!gmMe)gmMe=L.circleMarker([pos.lat,pos.lon],{radius:9,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(gm);else gmMe.setLatLng([pos.lat,pos.lon]);if(gmSegui)gm.setView([pos.lat,pos.lon],Math.max(gm.getZoom(),16))}}
+/* tocco su una via della mappa: nome della via, segnala qui, naviga */
+function toccoMappa(m,ev){const {lat,lng}=ev.latlng;const id='tp'+Date.now();
+ const pp=L.popup({maxWidth:260}).setLatLng(ev.latlng).setContent(`<b id="${id}">📍 Cerco la via…</b>${S.cur?`<div style="margin-top:6px;font-size:13px">Segnala qui:</div><div class="tapp">${TIPI.map(([k,e,t])=>`<button data-tk="${k}" title="${t}">${e}</button>`).join('')}</div>`:'<div style="margin-top:6px;font-size:13px">Avvia un giro per segnalare qui.</div>'}<div style="margin-top:8px"><a href="geo:${lat.toFixed(6)},${lng.toFixed(6)}?q=${lat.toFixed(6)},${lng.toFixed(6)}">🧭 Naviga qui</a> · <a href="https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}" target="_blank">Maps</a></div>`).openOn(m);
+ let v=null;viaDa(lat,lng).then(r=>{v=r;const el=document.getElementById(id);if(el)el.textContent='📍 '+(r?[r.via,r.civ].filter(Boolean).join(' '):'Via non trovata')});
+ const el=pp.getElement();el&&el.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{m.closePopup();dettagli(b.dataset.tk,null,{pos:{lat,lon:lng},...(v?{via:v.via,civ:v.civ}:{})})})}
 function gpsOff(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null}
 
 /* punti con problemi ricorrenti (dai giri passati, esclusi quelli risolti) */
@@ -317,7 +323,8 @@ function dettagli(k,ed=null,pre={}){dK=k;dEdit=ed;dNuove=new Map();dTolte=[];dFo
  $('#dNota').value=ed?ed.nota||'':pre.nota||'';$('#dCiv').value='';$('#dVia').value='';dFotoUI();$('#dlg').showModal();
  if(ed){const m=(ed.ind||'').match(/^(.*?)\s+(\d+\s?\w?(?:\/\w+)?)$/);$('#dVia').value=m?m[1]:ed.ind||'';$('#dCiv').value=m?m[2]:'';dPos=ed.lat?{lat:ed.lat,lon:ed.lon,acc:ed.acc}:null;$('#dGps').textContent=ed.lat?'📍 Posizione di quando l\'hai segnata':'Senza GPS';return}
  if(pre.via)$('#dVia').value=pre.via;if(pre.civ)$('#dCiv').value=pre.civ;
- dPos=pos?{...pos}:null;
+ dPos=pre.pos?{...pre.pos,acc:0}:pos?{...pos}:null;
+ if(pre.pos){$('#dGps').textContent='📍 Punto scelto sulla mappa';if(!pre.via)viaDa(dPos.lat,dPos.lon).then(v=>{if(v&&$('#dlg').open&&!$('#dVia').value){$('#dVia').value=v.via;if(v.civ&&!$('#dCiv').value)$('#dCiv').value=v.civ}});return}
  if(!dPos){$('#dVia').placeholder='scrivi la via';$('#dGps').textContent='⚠️ GPS non ancora pronto: scrivi tu la via';return}
  $('#dVia').placeholder='cerco la via…';$('#dGps').textContent='📍 GPS ±'+dPos.acc+' m';
  viaDa(dPos.lat,dPos.lon).then(v=>{if(dEdit||!$('#dlg').open)return;if(v){if(!$('#dVia').value)$('#dVia').value=v.via;if(!$('#dCiv').value&&v.civ)$('#dCiv').value=v.civ}else{$('#dVia').placeholder='scrivi la via';$('#dGps').textContent+=' · via non trovata, scrivila tu'}})}
@@ -402,6 +409,7 @@ function mappa(){opzCom($('#mCom'));
  if(!map){map=L.map('mappa',{zoomControl:true}).setView([45.01,9.12],13);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);strato=L.layerGroup().addTo(map);
   $('#leg').innerHTML=TIPI.map(([k,e,t])=>`<span><i style="background:${COL[k]}"></i>${t}</span>`).join('')+'<span><i style="background:#8a948e"></i>Risolto</span>';
+  map.on('click',e=>toccoMappa(map,e));
   map.on('popupopen',ev=>{const el=ev.popup.getElement();idrata(el);const b=el.querySelector('[data-ris]');if(b)b.onclick=()=>{const[gid,ts]=b.dataset.ris.split(':');const g=tuttiGiri().find(g=>g.id==gid);const e=g&&g.ev.find(e=>e.ts==ts);if(e){e.risolto=Date.now();save();map.closePopup();disegna();toast('✔ Segnato come risolto')}}})}
  setTimeout(()=>map.invalidateSize(),50);disegna();
  navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{const q=[p.coords.latitude,p.coords.longitude];if(window._mioPt)_mioPt.setLatLng(q);else window._mioPt=L.circleMarker(q,{radius:9,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).bindTooltip('Sei qui').addTo(map);if(!strato.getLayers().length)map.setView(q,16)},()=>{},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
