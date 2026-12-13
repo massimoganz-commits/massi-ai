@@ -1,0 +1,2 @@
+{"name":"Giro - diario del porta a porta","short_name":"Giro","description":"Segna i problemi del giro di raccolta con un tocco, resoconto a fine turno e avvisi nei punti difficili","start_url":"./","scope":"./","display":"standalone","lang":"it","background_color":"#0f1a14","theme_color":"#0f1a14",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

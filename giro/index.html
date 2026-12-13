@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Giro</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f1a14">
+<style>
+:root{--bg:#0f1a14;--card:#16241c;--card2:#1d2f25;--ink:#ecf5ef;--mut:#9db5a7;--line:#2a4134;--acc:#7ed957;--accInk:#0f1a14;--ross:#ff7b6b;--gial:#ffd25e}
+@media (prefers-color-scheme:light){:root{--bg:#f3f6f1;--card:#fff;--card2:#e9f0e6;--ink:#17251d;--mut:#5b6f62;--line:#d6e2d3;--acc:#2f8f1f;--accInk:#fff;--ross:#c9412f;--gial:#a87400}}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Roboto,sans-serif;padding:12px 14px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;overflow-x:hidden;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:26px;margin:0}h1 span{color:var(--acc)}
+#inst{display:none;border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:20px;padding:5px 12px;font-size:14px;font-weight:600}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mut);font-weight:600}
+select,input,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;width:100%}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{display:flex;flex-direction:column;gap:12px}
+.big{border:0;border-radius:16px;background:var(--acc);color:var(--accInk);font-weight:800;font-size:18px;padding:15px;width:100%}
+.btn2{border:1.5px solid var(--line);border-radius:14px;background:transparent;font-weight:600;padding:10px 14px}
+.stato{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.stato b{font-size:17px}.stato small{display:block;color:var(--mut);font-size:13px}
+.gps{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.pt{width:9px;height:9px;border-radius:50%;background:var(--mut)}.pt.ok{background:var(--acc)}.pt.no{background:var(--ross)}
+.tasti{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tasti button{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;font-weight:650;font-size:15px;text-align:center;line-height:1.2}
+.tasti button .e{font-size:30px;line-height:1}
+.tasti button:active{transform:scale(.97);background:var(--card2)}
+.allerta{display:none;background:color-mix(in srgb,var(--gial) 18%,var(--card));border:1.5px solid var(--gial);border-radius:16px;padding:11px 14px;margin:0 0 12px;font-weight:600}
+h2{font-size:17px;margin:22px 0 8px}
+.ev{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.ev .e{font-size:24px;text-align:center}.ev small{display:block;color:var(--mut);font-size:13px}
+.ev img{width:46px;height:46px;border-radius:10px;object-fit:cover}
+.ev button{border:0;background:transparent;color:var(--mut);font-size:20px;padding:4px 6px}
+.fine{margin-top:16px;display:flex;gap:8px}.fine .big{flex:1}
+pre.rep{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font:14px/1.5 ui-monospace,monospace;max-height:50vh;overflow:auto}
+.vuoto{color:var(--mut);font-size:14px;padding:8px 0}
+.nota{color:var(--mut);font-size:12.5px;margin-top:22px}
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100vw - 20px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog form{padding:16px;display:flex;flex-direction:column;gap:12px}
+dialog h3{margin:0;font-size:20px}
+.foto{display:none;width:100%;max-height:220px;object-fit:cover;border-radius:14px}
+.riga{display:flex;gap:8px;flex-wrap:wrap}
+.mic.on{background:var(--ross);color:#fff;border-color:var(--ross)}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:15px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+.hide{display:none!important}
+</style></head><body>
+<header><h1>Gi<span>ro</span></h1><button id="inst">Installa</button></header>
+<p class="sub">Il diario del giro porta a porta: un tocco per segnare, il resoconto pronto a fine turno. E ti avvisa quando passi dove ci sono stati problemi.</p>
+
+<!-- inizio giro -->
+<section id="vInizio" class="card col">
+ <div class="due">
+  <label>Comune<select id="iCom"></select></label>
+  <label>Raccolta<select id="iMat"><option>Organico</option><option>Carta</option><option>Plastica e lattine</option><option>Vetro</option><option>Secco</option><option>Verde</option><option>Ingombranti</option></select></label>
+ </div>
+ <div class="due">
+  <label>Mezzo<input id="iMez" placeholder="es. Porter 12" maxlength="30"></label>
+  <label>Con chi<input id="iCon" placeholder="es. Luca" maxlength="40"></label>
+ </div>
+ <button class="big" id="parti">▶ Inizia il giro</button>
+ <div id="nPunti" class="vuoto"></div>
+</section>
+
+<!-- giro in corso -->
+<section id="vGiro" class="hide">
+ <div class="stato"><div><b id="gTit"></b><small id="gOra"></small></div><div class="gps"><span class="pt" id="gPt"></span><span id="gGps">GPS…</span></div></div>
+ <div class="allerta" id="allerta" role="alert"></div>
+ <div class="tasti" id="tasti"></div>
+ <h2>Segnati oggi</h2>
+ <div id="lista"></div>
+ <div class="fine"><button class="big" id="chiudi">■ Fine giro</button></div>
+</section>
+
+<!-- resoconto -->
+<section id="vFine" class="hide">
+ <h2 style="margin-top:4px">Resoconto del giro</h2>
+ <pre class="rep" id="rep"></pre>
+ <div class="riga" style="margin-top:10px"><button class="big" id="cond" style="flex:1">Invia (WhatsApp, mail…)</button></div>
+ <div class="riga" style="margin-top:8px"><button class="btn2" id="copia">Copia testo</button><button class="btn2" id="nuovo">Nuovo giro</button></div>
+</section>
+
+<h2 id="hStor">Giri passati</h2>
+<div id="stor"></div>
+<p class="nota">Tutto resta sul telefono. Le foto servono per il materiale e i contenitori: non fotografare persone né targhe. Gli indirizzi vengono da OpenStreetMap.</p>
+
+<dialog id="dlg"><form method="dialog" id="f">
+ <h3 id="dTit"></h3>
+ <img class="foto" id="dImg" alt="Foto della segnalazione">
+ <div class="riga"><button type="button" class="btn2" id="dFoto">📷 Foto</button><button type="button" class="btn2 mic" id="dMic">🎙️ Detta nota</button></div>
+ <input type="file" id="dFile" accept="image/*" capture="environment" hidden>
+ <label>Nota<textarea id="dNota" rows="2" maxlength="200" placeholder="es. civico 12, sacco con vetro dentro"></textarea></label>
+ <div class="riga" style="justify-content:flex-end"><button type="button" class="btn2" id="dNo">Annulla</button><button class="big" style="width:auto;padding:12px 22px" id="dOk">Salva</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEY='giro-v1';
+const COMUNI=['Casteggio','Montebello della Battaglia','Bastida Pancarana','Rivanazzano Terme','Salice Terme','Zavattarello','Lungavilla','Casei Gerola','Rocca Susella','Voghera','Altro'];
+const TIPI=[
+ ['noconf','🚫','Sacco non conforme'],['nonesp','📭','Non esposto'],
+ ['abband','🛋️','Rifiuti abbandonati'],['rotto','🗑️','Contenitore rotto'],
+ ['sosta','🚗','Auto in sosta, non passo'],['pericolo','🐕','Pericolo (cane, buche…)'],
+ ['segnal','📝','Richiesta del cittadino'],['altro','📌','Altro']];
+const TT=Object.fromEntries(TIPI.map(t=>[t[0],t]));
+let S={giri:[],cur:null,ultimi:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.giri))S=Object.assign(S,x)}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Memoria piena: elimina giri vecchi')}};
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ora=ts=>new Date(ts).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const giorno=ts=>new Date(ts).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
+function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+
+$('#iCom').innerHTML=COMUNI.map(c=>`<option>${c}</option>`).join('');
+if(S.ultimi.com)$('#iCom').value=S.ultimi.com;if(S.ultimi.mat)$('#iMat').value=S.ultimi.mat;
+$('#iMez').value=S.ultimi.mez||'';$('#iCon').value=S.ultimi.con||'';
+$('#tasti').innerHTML=TIPI.map(([k,e,t])=>`<button data-k="${k}"><span class="e">${e}</span>${t}</button>`).join('');
+
+/* ===== GPS ===== */
+let pos=null,watch=null,avvisati=new Set();
+function gpsOn(){if(!('geolocation' in navigator)){$('#gGps').textContent='GPS non disponibile';return}
+ watch=navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)};$('#gPt').className='pt ok';$('#gGps').textContent='GPS ±'+pos.acc+' m';vicini()},
+  e=>{$('#gPt').className='pt no';$('#gGps').textContent=e.code===1?'GPS negato':'GPS debole'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+function gpsOff(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null}
+
+/* punti con problemi ricorrenti (dai giri passati) */
+function puntiNoti(com){const pts=[];for(const g of S.giri){if(com&&g.com!==com)continue;for(const e of g.ev)if(e.lat)pts.push(e)}
+ const gr=[];for(const p of pts){let c=gr.find(c=>dist(c,p)<40);if(!c){c={lat:p.lat,lon:p.lon,n:0,tipi:{},ind:p.ind};gr.push(c)}c.n++;c.tipi[p.k]=(c.tipi[p.k]||0)+1;if(p.ind)c.ind=p.ind}
+ return gr}
+let noti=[];
+function vicini(){if(!pos||!S.cur)return;let best=null;
+ for(const c of noti){const d=dist(pos,c);if(d<60&&(!best||d<best.d))best={...c,d}}
+ const a=$('#allerta');if(!best){a.style.display='none';return}
+ const k=best.lat.toFixed(4)+','+best.lon.toFixed(4);
+ const tipi=Object.entries(best.tipi).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`${TT[k]?.[2]||k}${n>1?' ×'+n:''}`).join(', ');
+ a.style.display='block';a.textContent=`⚠️ Qui ${best.n==1?'c\'è stato un problema':'ci sono stati '+best.n+' problemi'}${best.ind?' ('+best.ind+')':''}: ${tipi}`;
+ if(!avvisati.has(k)){avvisati.add(k);vib([200,100,200])}}
+
+/* ===== indirizzo da OpenStreetMap (con calma, uno alla volta) ===== */
+const coda=[];let lavora=false;
+async function indirizzi(){if(lavora)return;lavora=true;
+ while(coda.length){const e=coda.shift();if(e.ind||!e.lat)continue;
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=it&lat=${e.lat}&lon=${e.lon}`);const j=await r.json();const a=j.address||{};
+   e.ind=[a.road||a.pedestrian||a.square,a.house_number].filter(Boolean).join(' ')||j.name||'';save();lista()}catch(_){}
+  await new Promise(r=>setTimeout(r,1200))}
+ lavora=false}
+
+/* ===== giro ===== */
+function vista(v){['vInizio','vGiro','vFine'].forEach(id=>$('#'+id).classList.toggle('hide',id!==v))}
+function aggiornaNoti(){noti=puntiNoti($('#iCom').value);$('#nPunti').textContent=noti.length?`📍 Per ${$('#iCom').value} conosco ${noti.length==1?'1 punto':noti.length+' punti'} con problemi: ti avviso quando ci passi.`:''}
+$('#iCom').onchange=aggiornaNoti;
+$('#parti').onclick=()=>{const g={id:Date.now(),inizio:Date.now(),com:$('#iCom').value,mat:$('#iMat').value,mez:$('#iMez').value.trim(),con:$('#iCon').value.trim(),ev:[]};
+ S.ultimi={com:g.com,mat:g.mat,mez:g.mez,con:g.con};S.cur=g;save();avvio()};
+function avvio(){const g=S.cur;noti=puntiNoti(g.com);avvisati.clear();$('#gTit').textContent=`${g.mat} · ${g.com}`;$('#gOra').textContent=`Iniziato alle ${ora(g.inizio)}${g.mez?' · '+g.mez:''}`;vista('vGiro');lista();gpsOn();wake();coda.push(...g.ev);indirizzi()}
+function lista(){const g=S.cur;if(!g)return;const l=g.ev.slice().reverse();
+ $('#lista').innerHTML=l.length?l.map(e=>`<div class="ev"><span class="e">${TT[e.k][1]}</span><div><b>${TT[e.k][2]}</b><small>${ora(e.ts)}${e.ind?' · '+esc(e.ind):e.lat?'':' · senza GPS'}${e.nota?' · '+esc(e.nota):''}</small></div>${e.foto?`<img src="${e.foto}" alt="">`:`<button data-x="${e.ts}" aria-label="Elimina">✕</button>`}</div>`).join(''):'<p class="vuoto">Tocca un tasto qui sopra quando trovi qualcosa. Tieni premuto per aggiungere foto o nota.</p>';
+ $('#lista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{g.ev=g.ev.filter(e=>e.ts!=b.dataset.x);save();lista()})}
+function segna(k,extra={}){const g=S.cur;const e={k,ts:Date.now(),...(pos?{lat:+pos.lat.toFixed(6),lon:+pos.lon.toFixed(6),acc:pos.acc}:{}),...extra};g.ev.push(e);save();lista();vib(40);coda.push(e);indirizzi();toast(TT[k][2]+' segnato'+(pos?'':' (senza GPS)'));return e}
+/* tocco = segna subito; pressione lunga = foto e nota */
+$('#tasti').querySelectorAll('button').forEach(b=>{let t,lungo=false;
+ b.addEventListener('pointerdown',()=>{lungo=false;t=setTimeout(()=>{lungo=true;vib(30);dettagli(b.dataset.k)},550)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
+ b.addEventListener('click',()=>{if(lungo)return;segna(b.dataset.k)});
+ b.addEventListener('contextmenu',e=>e.preventDefault())});
+
+/* dettagli: foto + nota dettata */
+let dK=null,dFoto=null;
+function dettagli(k){dK=k;dFoto=null;$('#dTit').textContent=TT[k][1]+' '+TT[k][2];$('#dNota').value='';$('#dImg').style.display='none';$('#dlg').showModal()}
+$('#dFoto').onclick=()=>$('#dFile').click();
+$('#dFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ const im=new Image();im.src=URL.createObjectURL(file);await im.decode();const m=900,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=im.naturalWidth*sc;c.height=im.naturalHeight*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ dFoto=c.toDataURL('image/jpeg',.7);$('#dImg').src=dFoto;$('#dImg').style.display='block'};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+if(!SR)$('#dMic').style.display='none';
+$('#dMic').onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='it-IT';rec.interimResults=true;const base=$('#dNota').value;
+ rec.onresult=ev=>{let t='';for(const r of ev.results)t+=r[0].transcript;$('#dNota').value=(base?base+' ':'')+t};
+ rec.onend=()=>{rec=null;$('#dMic').classList.remove('on');$('#dMic').textContent='🎙️ Detta nota'};
+ rec.onerror=()=>toast('Microfono non disponibile');rec.start();$('#dMic').classList.add('on');$('#dMic').textContent='⏹ Ferma'};
+$('#dNo').onclick=()=>{rec&&rec.stop();$('#dlg').close()};
+$('#f').onsubmit=e=>{e.preventDefault();rec&&rec.stop();segna(dK,{...(dFoto?{foto:dFoto}:{}),...($('#dNota').value.trim()?{nota:$('#dNota').value.trim()}:{})});$('#dlg').close()};
+
+/* fine giro e resoconto */
+function testo(g){const dur=Math.round(((g.fine||Date.now())-g.inizio)/6e4);const h=Math.floor(dur/60),m=dur%60;
+ const cnt={};g.ev.forEach(e=>cnt[e.k]=(cnt[e.k]||0)+1);
+ let t=`GIRO ${g.mat.toUpperCase()} – ${g.com}\n${new Date(g.inizio).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}, ${ora(g.inizio)}–${ora(g.fine||Date.now())} (${h?h+' h ':''}${m} min)${g.mez?'\nMezzo: '+g.mez:''}${g.con?'\nCon: '+g.con:''}\n`;
+ if(!g.ev.length)return t+'\nNessun problema segnalato. ✅';
+ t+='\nRIEPILOGO\n'+Object.entries(cnt).map(([k,n])=>`${TT[k][1]} ${TT[k][2]}: ${n}`).join('\n');
+ t+='\n\nDETTAGLIO\n'+g.ev.map(e=>`${ora(e.ts)} ${TT[e.k][2]}${e.ind?' – '+e.ind:''}${e.nota?' – '+e.nota:''}${e.lat?'\n   https://maps.google.com/?q='+e.lat+','+e.lon:''}`).join('\n');
+ return t}
+$('#chiudi').onclick=()=>{if(!confirm('Chiudere il giro?'))return;const g=S.cur;g.fine=Date.now();S.giri.push(g);S.giri=S.giri.slice(-60);S.cur=null;save();gpsOff();unwake();mostraFine(g);storico()};
+let ultimo=null;
+function mostraFine(g){ultimo=g;$('#rep').textContent=testo(g);vista('vFine');scrollTo(0,0)}
+$('#copia').onclick=async()=>{try{await navigator.clipboard.writeText(testo(ultimo));toast('Copiato')}catch(_){toast('Non riesco a copiare')}};
+$('#cond').onclick=async()=>{const t=testo(ultimo);
+ const files=[];for(const[i,e]of ultimo.ev.entries())if(e.foto){const b=await (await fetch(e.foto)).blob();files.push(new File([b],`giro-${i+1}.jpg`,{type:'image/jpeg'}))}
+ try{if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({text:t,files});else if(navigator.share)await navigator.share({text:t});else location.href='https://wa.me/?text='+encodeURIComponent(t)}catch(_){}};
+$('#nuovo').onclick=()=>{vista('vInizio');aggiornaNoti()};
+
+function storico(){const l=S.giri.slice().reverse();$('#hStor').style.display=l.length?'':'none';
+ $('#stor').innerHTML=l.slice(0,15).map(g=>`<div class="ev" data-g="${g.id}" style="cursor:pointer"><span class="e">${g.ev.length?'⚠️':'✅'}</span><div><b>${esc(g.mat)} · ${esc(g.com)}</b><small>${giorno(g.inizio)} · ${g.ev.length} segnalazioni</small></div><span>›</span></div>`).join('');
+ $('#stor').querySelectorAll('[data-g]').forEach(d=>d.onclick=()=>{const g=S.giri.find(x=>x.id==d.dataset.g);if(g&&!S.cur)mostraFine(g)})}
+
+/* schermo acceso durante il giro */
+let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request('screen')}catch(_){}}
+function unwake(){try{wl&&wl.release()}catch(_){}wl=null}
+document.addEventListener('visibilitychange',()=>{if(S.cur&&document.visibilityState==='visible')wake()});
+
+/* installazione */
+let dp;if(!matchMedia('(display-mode: standalone)').matches)$('#inst').style.display='inline-block';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>$('#inst').style.display='none');
+$('#inst').onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted')$('#inst').style.display='none'}else toast('Menu ⋮ di Chrome → "Installa app"')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+storico();if(S.cur)avvio();else aggiornaNoti();
+</script></body></html>

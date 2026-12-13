@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scadenze</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)">
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1d2127;--mut:#6b707a;--line:#e5e0d6;--acc:#1f7a5c;--accInk:#fff;--rosso:#c8402f;--giallo:#d99a1e;--verde:#1f7a5c;--chip:#efeae0}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#eef0f3;--mut:#9aa1ad;--line:#2c313a;--acc:#3fbf8f;--accInk:#0d1512;--rosso:#ff7a66;--giallo:#f2bd4b;--verde:#3fbf8f;--chip:#262b33}}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px 16px calc(96px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;overflow-x:hidden;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:26px;margin:0;letter-spacing:-.3px}
+#inst{display:none;border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:20px;padding:5px 12px;font-size:14px;font-weight:600}
+.riass{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.riass div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.riass small{display:block;color:var(--mut);font-size:13px}
+.riass b{font-size:22px;font-variant-numeric:tabular-nums}
+.avviso{display:none;background:color-mix(in srgb,var(--rosso) 14%,var(--card));border:1px solid color-mix(in srgb,var(--rosso) 40%,transparent);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15px}
+.filtri{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}.filtri::-webkit-scrollbar{display:none}
+.filtri button{flex:none;border:0;background:var(--chip);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--mut)}
+.filtri button.on{background:var(--ink);color:var(--bg)}
+.lista{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.voce{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--chip)}
+.nome{font-weight:650;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sotto{font-size:13.5px;color:var(--mut);margin-top:2px}
+.stato{font-weight:650}.stato.r{color:var(--rosso)}.stato.g{color:var(--giallo)}.stato.v{color:var(--verde)}
+.dx{text-align:right}
+.imp{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pag{margin-top:6px;border:0;border-radius:12px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:14px;padding:7px 12px;min-height:36px}
+.vuoto{text-align:center;color:var(--mut);padding:30px 10px}
+.vuoto button{margin-top:12px}
+.fab{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:17px;padding:14px 26px;box-shadow:0 6px 20px #0003;z-index:5}
+.btn{border:0;border-radius:14px;background:var(--acc);color:var(--accInk);font-weight:700;padding:12px 18px}
+.btn2{border:1.5px solid var(--line);border-radius:14px;background:transparent;font-weight:600;padding:11px 16px}
+.btn3{border:0;background:transparent;color:var(--rosso);font-weight:600;padding:11px 6px}
+h2{font-size:18px;margin:26px 0 8px}
+.stor{font-size:14px;color:var(--mut)}.stor div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.stor span:last-child{font-variant-numeric:tabular-nums;color:var(--ink)}
+.strum{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--card);color:var(--ink);max-height:calc(100vh - 24px)}
+dialog::backdrop{background:#0008}
+form{padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px}
+form h3{margin:0;font-size:20px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mut);font-weight:600}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;width:100%}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.azioni{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:4px}
+.azioni div{display:flex;gap:8px}
+.preset{display:flex;flex-wrap:wrap;gap:6px}
+.preset button{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:13.5px}
+.cal{font-size:14px;color:var(--acc);text-decoration:none;font-weight:600}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:15px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+</style></head><body>
+<header><h1>Scadenze</h1><button id="inst">Installa</button></header>
+
+<div class="riass">
+ <div><small>Da pagare questo mese</small><b id="tMese">0 €</b></div>
+ <div><small>Prossimi 30 giorni</small><b id="t30">0 €</b></div>
+</div>
+<div class="avviso" id="avv"></div>
+
+<div class="filtri" id="filtri"></div>
+<div class="lista" id="lista"></div>
+
+<h2>Pagamenti fatti</h2>
+<div class="stor" id="stor"></div>
+<div class="strum">
+ <button class="btn2" id="notif">🔔 Attiva promemoria</button>
+ <button class="btn2" id="esp">Salva copia</button>
+ <button class="btn2" id="imp">Carica copia</button>
+ <input type="file" id="impF" accept="application/json" hidden>
+</div>
+
+<button class="fab" id="nuova">＋ Nuova scadenza</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg"><form id="f" method="dialog">
+ <h3 id="fTit">Nuova scadenza</h3>
+ <div class="preset" id="preset"></div>
+ <label>Cosa<input name="nome" required maxlength="60" placeholder="es. Affitto"></label>
+ <div class="due">
+  <label>Quando scade<input name="data" type="date" required></label>
+  <label>Importo (€)<input name="imp" inputmode="decimal" placeholder="es. 450"></label>
+ </div>
+ <div class="due">
+  <label>Si ripete<select name="rip"><option value="no">Una volta</option><option value="m">Ogni mese</option><option value="3m">Ogni 3 mesi</option><option value="6m">Ogni 6 mesi</option><option value="a">Ogni anno</option><option value="2a">Ogni 2 anni</option></select></label>
+  <label>Tipo<select name="cat"></select></label>
+ </div>
+ <label>Avvisami<select name="pre"><option value="0">Il giorno stesso</option><option value="1">1 giorno prima</option><option value="3" selected>3 giorni prima</option><option value="7">1 settimana prima</option><option value="30">1 mese prima</option></select></label>
+ <label>Note<textarea name="note" rows="2" maxlength="300" placeholder="es. bonifico a…, numero contratto"></textarea></label>
+ <a class="cal" id="cal" target="_blank" rel="noopener">📅 Metti anche su Google Calendar</a>
+ <div class="azioni"><button type="button" class="btn3" id="del">Elimina</button><div><button type="button" class="btn2" id="ann">Annulla</button><button class="btn" id="ok">Salva</button></div></div>
+</form></dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEY='scadenze-v1';
+const CAT={casa:['🏠','Casa'],bollette:['💡','Bollette'],auto:['🚗','Auto'],abbon:['📱','Abbonamenti'],tasse:['🧾','Tasse'],gatti:['🐱','Gatti'],altro:['📌','Altro']};
+const RIP={no:'',m:'ogni mese','3m':'ogni 3 mesi','6m':'ogni 6 mesi',a:'ogni anno','2a':'ogni 2 anni'};
+const PRE=[['Affitto','casa','m'],['Luce','bollette','2m'],['Gas','bollette','2m'],['Internet','bollette','m'],['Bollo auto','auto','a'],['Assicurazione auto','auto','a'],['Revisione','auto','2a'],['Abbonamento Claude','abbon','m'],['Gemini','abbon','m'],['Veterinario','gatti','a']];
+let S={v:[],pag:[],filtro:'tutte',ultNotif:''};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.v))S=Object.assign(S,x)}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const euro=n=>(n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:(n%1?2:0)});
+const oggi=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dd=s=>{const[a,m,g]=s.split('-').map(Number);return new Date(a,m-1,g)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const giorni=s=>Math.round((dd(s)-oggi())/864e5);
+function avanza(s,r){const d=dd(s),g=d.getDate();const mesi={m:1,'2m':2,'3m':3,'6m':6,a:12,'2a':24}[r];if(!mesi)return null;
+ const n=new Date(d.getFullYear(),d.getMonth()+mesi,1);const ult=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();n.setDate(Math.min(g,ult));return iso(n)}
+RIP['2m']='ogni 2 mesi';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+function stato(v){const g=giorni(v.data);
+ if(g<0)return['r',g==-1?'Scaduta ieri':`Scaduta da ${-g} giorni`];
+ if(g==0)return['r','Scade oggi'];if(g==1)return['g','Domani'];
+ if(g<=7)return['g',`Tra ${g} giorni`];
+ return['v',dd(v.data).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:dd(v.data).getFullYear()!==new Date().getFullYear()?'numeric':undefined})]}
+
+function render(){
+ const cats=['tutte',...Object.keys(CAT).filter(k=>S.v.some(v=>v.cat===k))];
+ if(!cats.includes(S.filtro))S.filtro='tutte';
+ $('#filtri').innerHTML=cats.length>2?cats.map(k=>`<button data-k="${k}" class="${S.filtro===k?'on':''}">${k==='tutte'?'Tutte':CAT[k][0]+' '+CAT[k][1]}</button>`).join(''):'';
+ $('#filtri').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.filtro=b.dataset.k;save();render()});
+ const l=S.v.filter(v=>S.filtro==='tutte'||v.cat===S.filtro).sort((a,b)=>a.data.localeCompare(b.data));
+ $('#lista').innerHTML=l.length?l.map(v=>{const[c,t]=stato(v);return `<div class="voce" data-id="${v.id}">
+  <div class="ic" aria-hidden="true">${CAT[v.cat]?.[0]||'📌'}</div>
+  <div><div class="nome">${esc(v.nome)}</div><div class="sotto"><span class="stato ${c}">${t}</span>${v.rip!=='no'?' · '+RIP[v.rip]:''}</div></div>
+  <div class="dx"><div class="imp">${v.imp?euro(v.imp):''}</div><button class="pag" data-p="${v.id}">Pagato</button></div></div>`}).join('')
+  :`<div class="vuoto">${S.v.length?'Niente in questa categoria.':'Nessuna scadenza. Aggiungi affitto, bollette, bollo e abbonamenti: ti avviso io prima che scadano.'}<br>${S.v.length?'':'<button class="btn" id="vNuova">Aggiungi la prima</button>'}</div>`;
+ $('#lista').querySelectorAll('.voce').forEach(e=>e.onclick=ev=>{if(ev.target.closest('.pag'))return;apri(S.v.find(v=>v.id===e.dataset.id))});
+ $('#lista').querySelectorAll('.pag').forEach(b=>b.onclick=()=>paga(b.dataset.p));
+ const vn=$('#vNuova');if(vn)vn.onclick=()=>apri();
+ // totali
+ const o=oggi(),fm=new Date(o.getFullYear(),o.getMonth()+1,0);let tm=0,t30=0;
+ for(const v of S.v){let d=v.data,n=0;while(d&&n<40){const x=dd(d);if(x>fm&&giorni(d)>30)break;if(x<=fm)tm+=v.imp||0;if(giorni(d)<=30)t30+=v.imp||0;d=avanza(d,v.rip);n++}}
+ $('#tMese').textContent=euro(tm);$('#t30').textContent=euro(t30);
+ const sc=S.v.filter(v=>giorni(v.data)<=0);const av=$('#avv');
+ av.style.display=sc.length?'block':'none';av.textContent=sc.length?`⚠️ ${sc.length==1?'Da pagare: ':'Da pagare ('+sc.length+'): '}${sc.map(v=>v.nome).join(', ')}`:'';
+ const p=S.pag.slice(-8).reverse();
+ $('#stor').innerHTML=p.length?p.map(x=>`<div><span>${new Date(x.ts).toLocaleDateString('it-IT',{day:'numeric',month:'short'})} · ${esc(x.nome)}</span><span>${x.imp?euro(x.imp):''}</span></div>`).join(''):'<p>Quando segni "Pagato", lo ritrovi qui.</p>';
+}
+
+function paga(id){const v=S.v.find(x=>x.id===id);if(!v)return;S.pag.push({nome:v.nome,imp:v.imp,ts:Date.now()});if(S.pag.length>200)S.pag=S.pag.slice(-200);
+ const n=avanza(v.data,v.rip);if(n){v.data=n;toast(`Pagato. Prossima: ${dd(n).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}`)}else{S.v=S.v.filter(x=>x!==v);toast('Pagato e tolto dalla lista')}
+ save();render()}
+
+const dlg=$('#dlg'),f=$('#f');let cur=null;
+f.cat.innerHTML=Object.entries(CAT).map(([k,[e,t]])=>`<option value="${k}">${e} ${t}</option>`).join('');
+f.rip.insertAdjacentHTML('beforeend','');f.rip.querySelector('[value="3m"]').insertAdjacentHTML('beforebegin','<option value="2m">Ogni 2 mesi</option>');
+$('#preset').innerHTML=PRE.map(([n])=>`<button type="button">${n}</button>`).join('');
+$('#preset').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const[n,c,r]=PRE[i];f.nome.value=n;f.cat.value=c;f.rip.value=r;cal();(f.data.value?f.imp:f.data).focus()});
+function apri(v){cur=v||null;f.reset();$('#fTit').textContent=v?'Modifica':'Nuova scadenza';$('#preset').style.display=v?'none':'flex';$('#del').style.display=v?'':'none';
+ if(v){f.nome.value=v.nome;f.data.value=v.data;f.imp.value=v.imp?String(v.imp).replace('.',','):'';f.rip.value=v.rip;f.cat.value=v.cat;f.pre.value=v.pre;f.note.value=v.note||''}
+ else{f.data.value=iso(oggi());f.pre.value='3'}
+ cal();dlg.showModal()}
+function cal(){const n=f.nome.value||'Scadenza',d=(f.data.value||iso(oggi())).replace(/-/g,'');const e=iso(new Date(dd(f.data.value||iso(oggi())).getTime()+864e5)).replace(/-/g,'');
+ const rr={m:'MONTHLY',a:'YEARLY'}[f.rip.value];const iv={'2m':['MONTHLY',2],'3m':['MONTHLY',3],'6m':['MONTHLY',6],'2a':['YEARLY',2]}[f.rip.value];
+ const rec=rr?`RRULE:FREQ=${rr}`:iv?`RRULE:FREQ=${iv[0]};INTERVAL=${iv[1]}`:'';
+ const imp=f.imp.value?` (${f.imp.value} €)`:'';
+ const u=new URL('https://calendar.google.com/calendar/render');u.searchParams.set('action','TEMPLATE');u.searchParams.set('text','Scade: '+n+imp);u.searchParams.set('dates',d+'/'+e);if(rec)u.searchParams.set('recur',rec);if(f.note.value)u.searchParams.set('details',f.note.value);
+ $('#cal').href=u.toString()}
+['input','change'].forEach(ev=>f.addEventListener(ev,cal));
+$('#nuova').onclick=()=>apri();$('#ann').onclick=()=>dlg.close();
+$('#del').onclick=()=>{if(cur&&confirm(`Eliminare "${cur.nome}"?`)){S.v=S.v.filter(x=>x!==cur);save();render();dlg.close();toast('Eliminata')}};
+f.onsubmit=e=>{e.preventDefault();const imp=parseFloat(String(f.imp.value).replace(/\./g,'').replace(',','.'))||0;
+ const o={id:cur?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:f.nome.value.trim(),data:f.data.value,imp,rip:f.rip.value,cat:f.cat.value,pre:f.pre.value,note:f.note.value.trim()};
+ if(!o.nome||!o.data)return;if(cur)Object.assign(cur,o);else S.v.push(o);save();render();dlg.close();toast(cur?'Salvata':'Aggiunta');controlla(true)};
+
+/* promemoria: all'apertura e ogni ora mentre è aperta */
+async function controlla(forza){if(!('Notification' in window)||Notification.permission!=='granted')return;
+ const t=iso(oggi());if(S.ultNotif===t&&!forza)return;
+ const da=S.v.filter(v=>{const g=giorni(v.data);return g<=Number(v.pre)});if(!da.length)return;
+ S.ultNotif=t;save();
+ const corpo=da.map(v=>{const g=giorni(v.data);return `${v.nome}${v.imp?' '+euro(v.imp):''}: ${g<0?'scaduta':g==0?'oggi':g==1?'domani':'tra '+g+' giorni'}`}).join('\n');
+ try{const r=await navigator.serviceWorker?.ready;if(r)r.showNotification('Scadenze',{body:corpo,icon:'icon-192.png',badge:'icon-192.png',tag:'scad'});else new Notification('Scadenze',{body:corpo})}catch(_){}}
+function btnNotif(){const b=$('#notif');if(!('Notification' in window)){b.style.display='none';return}b.textContent=Notification.permission==='granted'?'🔔 Promemoria attivi':'🔔 Attiva promemoria';b.disabled=Notification.permission==='granted'}
+$('#notif').onclick=async()=>{const p=await Notification.requestPermission();btnNotif();if(p==='granted'){toast('Ti avviso quando apri l\'app. Per avvisi sicuri usa anche Google Calendar.');controlla(true)}};
+setInterval(()=>{render();controlla()},36e5);
+
+/* copia di sicurezza */
+$('#esp').onclick=()=>{const b=new Blob([JSON.stringify({app:'scadenze',v:S.v,pag:S.pag},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`scadenze-${iso(oggi())}.json`;a.click();toast('Copia salvata nei download')};
+$('#imp').onclick=()=>$('#impF').click();
+$('#impF').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.v))throw 0;if(confirm(`Caricare ${j.v.length} scadenze? Quelle di adesso verranno sostituite.`)){S.v=j.v;S.pag=j.pag||[];save();render();toast('Copia caricata')}}catch(_){toast('File non valido')}e.target.value=''};
+
+/* installazione */
+let dp;if(!matchMedia('(display-mode: standalone)').matches)$('#inst').style.display='inline-block';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>$('#inst').style.display='none');
+$('#inst').onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted')$('#inst').style.display='none'}else toast('Menu ⋮ di Chrome → "Installa app"')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+btnNotif();render();controlla();
+</script></body></html>
