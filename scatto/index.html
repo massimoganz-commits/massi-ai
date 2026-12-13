@@ -40,6 +40,7 @@ main{max-width:900px;margin:0 auto;padding:0 16px 130px}
 .btn.small{padding:8px 12px;font-size:13px}
 .btn:disabled{opacity:.5}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
+.crops{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px;align-items:start}.crop{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.crop img{width:100%;max-height:220px;object-fit:contain;background:#0003;border-radius:10px}
 .prog{display:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
 .prog.on{display:block}
 .pbar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 6px}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
@@ -256,16 +257,18 @@ function openDet(id){curId=id;const i=items.find(x=>x.id===id);if(!i)return;cons
   <button class="btn" id="dAI" ${f?'':'disabled'}>🤖 Analisi completa AI</button>
   <button class="btn sec" id="dFix" ${f?'':'disabled'}>✨ Migliora</button>
   <button class="btn sec" id="dSoc">📣 Pronta per i social</button>
+  <button class="btn sec" id="dCrop" ${f?'':'disabled'}>📐 Ritagli per i social</button>
  </div>
  ${f?'':'<p class="note">Per AI e Migliora riapri la foto: dalla cronologia ho solo l\'anteprima.</p>'}
  <div id="aiBox">${i.ai?aiHtml(i.ai):''}</div>
  <div id="fixBox"></div>
+ <div id="cropBox"></div>
  <div id="socBox">${i.soc?socHtml(i.soc):''}</div>
  <label>Sposta in</label>
  <div class="btns" style="justify-content:flex-start">${['buona','rivedere','scartare'].map(c=>`<button class="btn sec small" data-mv="${c}">${CAT[c]}</button>`).join('')}<button class="btn sec small" id="dDel" style="color:var(--bad)">🗑️ Elimina dalla cronologia</button></div>`;
  $('#det').classList.add('on');$('#det').scrollTop=0;
  if(f){const u=URL.createObjectURL(f);$('#bigImg').src=u}
- $('#dAI').onclick=()=>runAI(i);$('#dFix').onclick=()=>enhance(i);$('#dSoc').onclick=()=>runSoc(i);bindSoc(i);
+ $('#dAI').onclick=()=>runAI(i);$('#dFix').onclick=()=>enhance(i);$('#dSoc').onclick=()=>runSoc(i);$('#dCrop').onclick=()=>crops(i);bindSoc(i);
  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{i.cat=b.dataset.mv;i.manual=true;put(i);render();openDet(id)});
  $('#dDel').onclick=async()=>{await del(id);files.delete(id);items=items.filter(x=>x.id!==id);closeS('det');render()}}
 function closeS(id){$('#'+id).classList.remove('on')}
@@ -340,6 +343,26 @@ async function enhance(i){const f=files.get(i.id);const box=$('#fixBox');box.inn
  box.innerHTML=`<div class="box"><h3>✨ Prima / dopo</h3><p class="note">Trascina sulla foto per confrontare.</p><div class="big" id="cmp"><img src="${orig}" alt=""><div class="after" id="aft" style="width:50%"><img src="${url}" alt="" id="aftImg"></div></div><div class="btns" style="justify-content:flex-start;margin-top:10px"><a class="btn" download="${esc(i.name.replace(/\.\w+$/,''))}-migliorata.jpg" href="${url}">⬇️ Salva migliorata</a></div></div>`;
  const cmp=$('#cmp'),aft=$('#aft'),ai=$('#aftImg');const fit=()=>{ai.style.width=cmp.clientWidth+'px';ai.style.height='auto'};fit();
  const mv=e=>{const r=cmp.getBoundingClientRect();const X=(e.touches?e.touches[0].clientX:e.clientX)-r.left;aft.style.width=Math.max(0,Math.min(100,X/r.width*100))+'%'};cmp.addEventListener('pointermove',mv);cmp.addEventListener('pointerdown',mv);box.scrollIntoView({behavior:'smooth'})}
+
+
+/* ---------- ritagli intelligenti ---------- */
+async function focus(c){let fx=null;try{const f=await faceMesh();const res=await new Promise(ok=>{f.onResults(ok);f.send({image:c})});const L=(res.multiFaceLandmarks||[]);if(L.length){let x0=1,y0=1,x1=0,y1=0;L.forEach(F=>F.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}));fx={x:(x0+x1)/2,y:Math.max(0,y0+(y1-y0)*.45),box:[x0,y0,x1,y1],faces:L.length}}}catch(e){}
+ if(fx)return fx;const w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;let sx=0,sy=0,sw=0;
+ for(let y=1;y<h-1;y+=2)for(let x=1;x<w-1;x+=2){const i=(y*w+x)*4,g=v=>d[v]+d[v+1]+d[v+2];const e=Math.abs(g(i+4)-g(i-4))+Math.abs(g(i+w*4)-g(i-w*4));const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),sat=mx?(mx-Math.min(r,gg,b))/mx:0;const k=e*(1+sat)*(1-.5*Math.hypot(x/w-.5,y/h-.5));sx+=x*k;sy+=y*k;sw+=k}
+ return sw?{x:sx/sw/w,y:sy/sw/h}:{x:.5,y:.5}}
+const FORMATI=[['1:1','Instagram quadrato',1],['4:5','Instagram verticale',.8],['9:16','Storie, Reel, TikTok',9/16],['16:9','YouTube, Facebook',16/9],['3:2','Stampa 10×15',1.5]];
+async function crops(i){const f=files.get(i.id);const box=$('#cropBox');box.innerHTML='<div class="box">📐 Cerco il soggetto e preparo i ritagli…</div>';box.scrollIntoView({behavior:'smooth'});
+ try{const bm=await bitmap(f);const W=bm.width,H=bm.height;const fc=await focus(draw(bm,640));const out=[];
+ for(const[k,dsc,r]of FORMATI){let cw=W,ch=W/r;if(ch>H){ch=H;cw=H*r}
+  if(fc.box){const bw=(fc.box[2]-fc.box[0])*W,bh=(fc.box[3]-fc.box[1])*H;if(bw>cw*.95||bh>ch*.95){}}
+  let x=fc.x*W-cw/2,y=fc.y*H-ch*(fc.box?.4:.5);x=Math.max(0,Math.min(W-cw,x));y=Math.max(0,Math.min(H-ch,y));
+  const s=Math.min(1,2160/Math.max(cw,ch));const c=document.createElement('canvas');c.width=Math.round(cw*s);c.height=Math.round(ch*s);c.getContext('2d').drawImage(bm,x,y,cw,ch,0,0,c.width,c.height);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));out.push({k,dsc,url:URL.createObjectURL(blob),blob,w:c.width,h:c.height})}
+ const base=esc(i.name.replace(/\.\w+$/,''));
+ box.innerHTML=`<div class="box"><h3>📐 Ritagli per i social</h3><p class="note">${fc.faces?`Centrati su ${fc.faces>1?fc.faces+' volti':'il volto'}.`:'Centrati sul soggetto principale.'} Tocca Salva o Condividi.</p><div class="crops">${out.map((o,n)=>`<div class="crop"><img src="${o.url}" alt=""><b>${o.k}</b><span class="note">${o.dsc}</span><div class="btns"><a class="btn small" download="${base}-${o.k.replace(':','x')}.jpg" href="${o.url}">⬇️ Salva</a><button class="btn sec small" data-sh="${n}">📤</button></div></div>`).join('')}</div></div>`;
+ box.querySelectorAll('[data-sh]').forEach(b=>b.onclick=async()=>{const o=out[+b.dataset.sh];const fl=new File([o.blob],`${base}-${o.k.replace(':','x')}.jpg`,{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl],text:i.soc?(i.soc.instagram||''):''})}catch(e){}}else{const a=document.createElement('a');a.href=o.url;a.download=fl.name;a.click()}});
+ bm.close&&bm.close()}catch(e){box.innerHTML='<div class="box">Non riesco a ritagliare questa foto: '+esc(e.message)+'</div>'}}
 
 /* ---------- zip ---------- */
 async function zip(list){list=list.filter(i=>files.has(i.id));if(!list.length){alert('Nessuna foto originale disponibile: riaprile in Scatto.');return}
