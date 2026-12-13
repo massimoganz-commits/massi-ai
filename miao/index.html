@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miao</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#f59e0b">
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--fg:#1f1a14;--mut:#6b6257;--line:#ece3d6;--acc:#d97706;--accs:#fef3c7}
+@media (prefers-color-scheme:dark){:root{--bg:#16120d;--card:#211b14;--fg:#f5efe6;--mut:#a99d8e;--line:#33291e;--acc:#f59e0b;--accs:#3a2a10}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,sans-serif}
+body{padding:14px 16px calc(24px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;overflow-x:hidden}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+h1{font-size:24px;margin:0}h2{font-size:16px;margin:0 0 8px}button{font:inherit;color:inherit;cursor:pointer}
+.ib{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+#inst{display:none;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:7px 12px;font-weight:600}
+.gatti{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.gatti button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px}
+.gatti button.on{background:var(--acc);color:#fff;border-color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.big{width:100%;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:700;color:#fff;background:var(--acc)}
+.big.rec{background:#dc2626}.big:disabled{opacity:.6}
+canvas{width:100%;height:70px;display:block;margin-top:10px;border-radius:10px;background:var(--accs)}
+.res{display:none;margin-top:12px}.res.on{display:block}
+.emo{font-size:40px;line-height:1}.tit{font-size:19px;font-weight:700;margin:4px 0}
+.trad{background:var(--accs);border-radius:14px;padding:12px;font-size:17px;font-style:italic;margin:10px 0}
+.mut{color:var(--mut);font-size:13px}.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
+.foto{width:100%;border-radius:14px;margin-top:10px;display:none;max-height:320px;object-fit:cover}
+.voce{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.voce:first-child{border:0}.voce b{display:block}
+details summary{cursor:pointer;font-weight:600}
+.dz{display:grid;gap:6px;margin-top:8px}.dz div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13.5px}
+</style></head><body>
+<header><h1>🐱 Miao</h1><button id="inst">Installa</button></header>
+<p class="mut" style="margin:0">Il traduttore dei gatti: ascolta il miagolio o guarda la foto, e ti dice cosa vuole.</p>
+<div class="gatti" id="gatti"></div>
+
+<div class="card"><h2>🎙️ Ascolta il miagolio</h2>
+ <button class="big" id="rec">🎙️ Tocca e fai miagolare il gatto</button>
+ <canvas id="cv" width="600" height="140"></canvas>
+ <div class="res" id="rA"></div>
+</div>
+
+<div class="card"><h2>📷 Leggi il corpo dalla foto</h2>
+ <p class="mut" style="margin:0 0 8px">Orecchie, coda, occhi e postura dicono più del miagolio.</p>
+ <button class="big" id="fBtn" style="background:#7c3aed">📷 Fai o scegli una foto</button>
+ <input type="file" id="fIn" accept="image/*" capture="environment" hidden>
+ <img class="foto" id="fImg" alt="">
+ <div class="res" id="rF"></div>
+</div>
+
+<div class="card"><h2>📒 Diario di <span id="dNome"></span></h2><div id="diario"></div></div>
+
+<div class="card"><details><summary>📖 Dizionario dei gatti</summary><div class="dz" id="dz"></div></details></div>
+<p class="mut">L'app usa quello che dicono gli studi sui gatti (tono che sale o scende, durata, fusa, soffio). È un aiuto per capirli, non una traduzione parola per parola. I dati restano sul telefono.</p>
+
+<script>
+const $=s=>document.querySelector(s);
+const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+const KEY='miao-v1';let S={gatti:['Pandoro','Ultimo'],sel:'Pandoro',diario:[]};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.gatti)S=Object.assign(S,x)}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* significati, dagli studi sulle vocalizzazioni feline (Schötz, Tavernier, Nicastro) */
+const SIG={
+ fame:{e:'🍽️',t:'Ho fame / voglio qualcosa',f:['Umano, la ciotola è vuota. Lo vedi anche tu.','Pappa. Adesso. Grazie.','Ti ho chiamato per un motivo importante: il cibo.'],s:'Miagolio lungo, forte e con il tono che sale alla fine: è il classico "per favore" rivolto a te.'},
+ attenzione:{e:'👋',t:'Cerco attenzione',f:['Ehi, guardami! Sono qui.','Vieni a giocare con me?','Coccole, per favore.'],s:'Miagolio medio con il tono che sale: una richiesta gentile, di solito di attenzioni o di aprire una porta.'},
+ saluto:{e:'😺',t:'Ciao, che bello vederti',f:['Oh, sei tornato!','Ciao ciao!','Brrrp! Eccomi.'],s:'Suono corto e acuto, tipo trillo: è il saluto amichevole che i gatti usano con chi conoscono.'},
+ lamento:{e:'😾',t:'Qualcosa non mi piace',f:['Non mi va, lasciami stare.','Uffa, non sono contento.','Così no, eh.'],s:'Tono che scende e voce più bassa: di solito vuol dire fastidio, disagio o "non sono d\'accordo".'},
+ stress:{e:'⚠️',t:'Sono agitato o mi fa male qualcosa',f:['Non sto bene, aiutami.','Ho paura, qualcosa non va.','Sono molto agitato.'],s:'Miagolio lungo, forte e basso, ripetuto: può essere stress, paura o dolore. Se continua, meglio sentire il veterinario.'},
+ fusa:{e:'😻',t:'Sono tranquillo e contento',f:['Sto benissimo qui.','Continua così, mi piace.','Pace e relax.'],s:'Vibrazione bassa e continua: le fusa. Di solito è contentezza (a volte i gatti fanno le fusa anche per calmarsi).'},
+ soffio:{e:'🙀',t:'Stai lontano, ho paura',f:['Non ti avvicinare!','Sono spaventato, dammi spazio.','Fermo lì!'],s:'Soffio o ringhio senza tono: è difesa. Non toccarlo, lascialo calmare da solo.'},
+ caccia:{e:'🐦',t:'Ho visto una preda',f:['Uccellino... ti prendo!','Ek-ek-ek! Guarda là fuori!','Che voglia di cacciare.'],s:'Versi corti e veloci ripetuti (il "chattering"): eccitazione davanti a uccelli o insetti.'}
+};
+const DIZ=[['Miagolio che sale ↗','Richiesta: cibo, attenzione, apri la porta'],['Miagolio che scende ↘','Fastidio, disagio, "non mi va"'],['Trillo corto "brrrp"','Saluto amichevole, "seguimi"'],['Fusa','Contentezza (o si sta calmando)'],['Soffio / ringhio','Paura, difesa: dagli spazio'],['Versi veloci alla finestra','Eccitazione per una preda'],['Coda dritta in su','Felice di vederti'],['Coda gonfia','Spavento'],['Orecchie indietro e piatte','Paura o rabbia'],['Occhi socchiusi, battito lento','Fiducia: è il "bacio" dei gatti'],['Pancia all\'aria','Si fida, ma non sempre vuole carezze lì'],['Impastare con le zampe','Si sente al sicuro, come da cucciolo']];
+$('#dz').innerHTML=DIZ.map(([a,b])=>`<div><b>${a}</b> — ${b}</div>`).join('');
+
+function gatti(){$('#gatti').innerHTML=S.gatti.map(g=>`<button class="${g===S.sel?'on':''}">🐈 ${esc(g)}</button>`).join('')+'<button id="add">＋ Altro gatto</button>';
+ $('#gatti').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(b.id==='add'){b.outerHTML='<input id="nuovo" placeholder="Nome e Invio" style="font:inherit;padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--fg);width:140px">';const n=$('#nuovo');n.focus();
+  const ok=()=>{const v=n.value.trim();if(v&&!S.gatti.includes(v)){S.gatti.push(v);S.sel=v;save()}gatti();diario()};n.onkeydown=e=>{if(e.key==='Enter')ok()};n.onblur=ok;return}S.sel=S.gatti[i];save();gatti();diario()});
+ $('#dNome').textContent=S.sel}
+function diario(){const l=S.diario.filter(d=>d.g===S.sel).slice(-15).reverse();
+ $('#diario').innerHTML=l.length?l.map(d=>`<div class="voce"><b>${d.e} ${esc(d.t)}</b><span class="mut">${new Date(d.ts).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${d.k==='f'?'foto':'miagolio'}</span><br>“${esc(d.f)}”</div>`).join(''):'<p class="mut">Ancora niente. Prova ad ascoltare un miagolio.</p>'}
+function annota(k,e,t,f){S.diario.push({g:S.sel,k,e,t,f,ts:Date.now()});if(S.diario.length>300)S.diario=S.diario.slice(-300);save();diario()}
+function parla(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
+async function gemini(text,img,system){const ctl=new AbortController();setTimeout(()=>ctl.abort(),25000);
+ const r=await fetch(API,{method:'POST',body:JSON.stringify({messages:[{role:'user',text,img}],system,json:true}),signal:ctl.signal});const j=await r.json();if(!j.text)throw new Error(j.error||'vuoto');
+ return JSON.parse(j.text.replace(/^```json|```$/g,'').trim())}
+
+/* ===== ascolto ===== */
+let ac,an,stream,rec=false,frames=[],raf,t0;
+const cv=$('#cv'),cx=cv.getContext('2d');
+function pitch(buf,sr){let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);if(rms<0.01)return 0;
+ const minL=Math.floor(sr/1500),maxL=Math.floor(sr/180);let best=0,bl=0;
+ for(let l=minL;l<=maxL;l++){let c=0,n1=0,n2=0;for(let i=0;i+l<buf.length;i+=2){c+=buf[i]*buf[i+l];n1+=buf[i]*buf[i];n2+=buf[i+l]*buf[i+l]}const v=c/Math.sqrt(n1*n2+1e-9);if(v>best){best=v;bl=l}}
+ return best>0.6&&bl>minL+1&&bl<maxL-1?sr/bl:0}
+function frame(){const n=an.fftSize,b=new Float32Array(n);an.getFloatTimeDomainData(b);const f=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(f);
+ let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/n);
+ const sr=ac.sampleRate,bin=sr/n;let lo=0,tot=0,hi=0,lg=0,ar=0,cnt=0;
+ for(let i=1;i<f.length;i++){const p=Math.pow(10,f[i]/10);tot+=p;if(i*bin<250)lo+=p;if(i*bin>3000)hi+=p;if(i*bin>200&&i*bin<8000){lg+=Math.log(p+1e-12);ar+=p;cnt++}}
+ const flat=cnt?Math.exp(lg/cnt)/(ar/cnt+1e-12):0;
+ frames.push({t:performance.now()-t0,rms,p:pitch(b,sr),lo:tot?lo/tot:0,hi:tot?hi/tot:0,flat});
+ cx.fillStyle=getComputedStyle(document.body).getPropertyValue('--accs');cx.fillRect(0,0,600,140);cx.strokeStyle='#d97706';cx.lineWidth=2;cx.beginPath();
+ for(let i=0;i<n;i+=8){const x=i/n*600,y=70+b[i]*260;i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
+ if(rec&&performance.now()-t0<6000)raf=requestAnimationFrame(frame);else ferma()}
+$('#rec').onclick=async()=>{if(rec)return ferma();
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch(e){$('#rA').className='res on';$('#rA').innerHTML='<p>🎙️ Serve il permesso del microfono. Toccalo di nuovo e scegli "Consenti".</p>';return}
+ ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(stream).connect(an);
+ frames=[];rec=true;t0=performance.now();$('#rec').textContent='⏺ Sto ascoltando… (tocca per fermare)';$('#rec').classList.add('rec');$('#rA').className='res';frame()};
+function ferma(){if(!rec)return;rec=false;cancelAnimationFrame(raf);try{stream.getTracks().forEach(t=>t.stop());ac.close()}catch(_){}
+ $('#rec').textContent='🎙️ Tocca e fai miagolare il gatto';$('#rec').classList.remove('rec');analizza()}
+
+function analizza(){
+ const thr=Math.max(0.015,Math.max(...frames.map(f=>f.rms),0)*0.25),on=frames.filter(f=>f.rms>thr);
+ if(on.length<4){mostraA(null);return}
+ const dur=(on[on.length-1].t-on[0].t)/1000,voc=on.filter(f=>f.p>0),ps=voc.map(f=>f.p);
+ const vr=voc.length/on.length,lo=on.reduce((a,f)=>a+f.lo,0)/on.length,hi=on.reduce((a,f)=>a+f.hi,0)/on.length,flat=on.reduce((a,f)=>a+f.flat,0)/on.length;
+ const loud=on.reduce((a,f)=>a+f.rms,0)/on.length;
+ let seg=0,prev=false;for(const f of frames){const o=f.rms>thr;if(o&&!prev)seg++;prev=o}
+ let media=0,pend=0;if(ps.length>=3){media=ps.reduce((a,b)=>a+b,0)/ps.length;const q=Math.max(1,Math.floor(ps.length/3));
+  const a=ps.slice(0,q).reduce((x,y)=>x+y,0)/q,b=ps.slice(-q).reduce((x,y)=>x+y,0)/q;pend=(b-a)/a}
+ const F={dur:+dur.toFixed(2),pitch:Math.round(media),pend:+pend.toFixed(2),voce:+vr.toFixed(2),bassi:+lo.toFixed(2),acuti:+hi.toFixed(2),rumore:+flat.toFixed(2),volume:+loud.toFixed(3),pezzi:seg};
+ let k,c;
+ if(lo>0.6||(vr<0.25&&lo>0.4)){k='fusa';c=lo>0.8?.8:.65}
+ else if(vr<0.25&&(flat>0.3||hi>0.3)){k='soffio';c=.75}
+ else if(seg>=4&&dur<3.5&&vr>0.3){k='caccia';c=.55}
+ else if(dur<0.6&&media>500){k='saluto';c=.65}
+ else if(pend>0.08){k=dur>1.2||loud>0.15?'fame':'attenzione';c=.6+Math.min(.25,pend)}
+ else if(pend<-0.08){k=(dur>1.5&&media<500)?'stress':'lamento';c=.55+Math.min(.25,-pend)}
+ else if(dur>1.5&&media&&media<450){k='stress';c=.5}
+ else{k=dur>1?'fame':'attenzione';c=.45}
+ mostraA(k,c,F)}
+function mostraA(k,c,F){const r=$('#rA');r.className='res on';
+ if(!k){r.innerHTML='<p>🤔 Non ho sentito bene. Avvicina il telefono al gatto e riprova quando miagola.</p>';return}
+ const s=SIG[k],frase=s.f[Math.floor(Math.random()*s.f.length)];
+ r.innerHTML=`<div class="emo">${s.e}</div><div class="tit">${s.t}</div><div class="trad" id="tA">“${frase}”</div>
+  <div class="mut">Sicurezza ${Math.round(c*100)}%</div><div class="bar"><i style="width:${Math.round(c*100)}%"></i></div>
+  <p style="margin:10px 0 0">${s.s}</p><p class="mut">Durata ${F.dur}s${F.pitch?' · tono '+F.pitch+' Hz · '+(F.pend>0.08?'sale ↗':F.pend<-0.08?'scende ↘':'piatto →'):''}</p>
+  <div class="row"><button class="ib" id="pA">🔊 Leggi</button><button class="ib" id="gA">✨ Traduzione simpatica</button></div>`;
+ annota('a',s.e,s.t,frase);parla(frase);$('#pA').onclick=()=>parla($('#tA').textContent);
+ $('#gA').onclick=async()=>{$('#gA').textContent='…';try{const j=await gemini(`Gatto di nome ${S.sel}. Ho analizzato il suo verso: ${JSON.stringify(F)} (dur=secondi, pitch=Hz medi, pend=variazione del tono dall'inizio alla fine, voce=quota di suono intonato, bassi/acuti=quota di energia, rumore=quanto è soffiato). Interpretazione di base: ${s.t}.`,undefined,
+  'Sei un esperto di comportamento felino simpatico. Rispondi SOLO in JSON {"frase":"cosa direbbe il gatto in prima persona, in italiano, max 20 parole, divertente ma coerente","consiglio":"cosa fare adesso, max 25 parole"}.');
+  $('#tA').textContent='“'+j.frase+'”';$('#gA').remove();$('#tA').insertAdjacentHTML('afterend',`<p style="margin:0 0 6px">💡 ${esc(j.consiglio)}</p>`);parla(j.frase)}catch(e){$('#gA').textContent='Riprova tra poco'}}}
+
+/* ===== foto ===== */
+$('#fBtn').onclick=()=>$('#fIn').click();
+$('#fIn').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';
+ const url=URL.createObjectURL(file),im=$('#fImg');im.src=url;im.style.display='block';const r=$('#rF');r.className='res on';r.innerHTML='<p>🔍 Guardo orecchie, coda, occhi e postura…</p>';
+ try{await im.decode();const m=1024,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*sc;c.height=im.naturalHeight*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const b64=c.toDataURL('image/jpeg',.85).split(',')[1];
+  const j=await gemini(`Questo è il mio gatto ${S.sel}. Cosa prova e cosa vuole?`,b64,
+   'Sei un esperto di linguaggio del corpo dei gatti. Guarda la foto: orecchie, occhi/pupille, baffi, coda, postura, contesto. Rispondi SOLO in JSON: {"gatto":true/false (c\'è un gatto?),"emoji":"una emoji","stato":"stato d\'animo in 3-6 parole","frase":"cosa direbbe il gatto in prima persona, italiano, max 18 parole, simpatica","segnali":["3 segnali visti, brevi"],"consiglio":"cosa fare, max 25 parole"}');
+  if(!j.gatto){r.innerHTML='<p>🤔 In questa foto non vedo un gatto. Riprova inquadrandolo bene.</p>';return}
+  r.innerHTML=`<div class="emo">${esc(j.emoji||'🐱')}</div><div class="tit">${esc(j.stato)}</div><div class="trad">“${esc(j.frase)}”</div>
+   <p style="margin:0" class="mut">Ho notato: ${(j.segnali||[]).map(esc).join(' · ')}</p><p style="margin:8px 0 0">💡 ${esc(j.consiglio)}</p>
+   <div class="row"><button class="ib" id="pF">🔊 Leggi</button></div>`;
+  $('#pF').onclick=()=>parla(j.frase);parla(j.frase);annota('f',j.emoji||'🐱',j.stato,j.frase)}
+ catch(e){r.innerHTML='<p>📶 Non riesco a leggere la foto adesso (serve internet). Riprova tra poco.</p>'}};
+
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').style.display='inline-block'});
+$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').style.display='none'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+gatti();diario();
+</script></body></html>
