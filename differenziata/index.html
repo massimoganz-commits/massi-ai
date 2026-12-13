@@ -43,7 +43,7 @@ textarea{min-height:90px;resize:vertical}label{font-weight:600;font-size:13px;di
 .item{display:flex;gap:12px;cursor:pointer}.item img,.item .ph{width:84px;height:84px;border-radius:10px;object-fit:cover;flex:none;background:var(--acc2);display:grid;place-items:center;font-size:32px}
 .item h3{margin:0 0 3px;font-size:15px}.meta{color:var(--mut);font-size:12px}
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;color:#fff}
-.b-aperta{background:var(--warn)}.b-lavorazione{background:var(--wip)}.b-risolta{background:var(--ok)}
+.b-aperta{background:var(--warn)}.b-segnalata{background:#4d7c0f}.b-lavorazione{background:var(--wip)}.b-risolta{background:var(--ok)}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs div{position:relative}.thumbs img{width:78px;height:78px;object-fit:cover;border-radius:10px}
 .thumbs button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:24px;height:24px;background:#000a;color:#fff}
 .sheet{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
@@ -78,7 +78,7 @@ h2{font-size:17px;margin:4px 0 10px}a{color:var(--acc)}
     <input id="q" placeholder="🔎 Cerca via, parola, nome…">
     <div class="chips" id="fcat" style="margin-top:8px"></div>
     <div class="row" style="margin:8px 0">
-      <select id="fstato" style="flex:1"><option value="">Tutti gli stati</option><option value="aperta">Aperte</option><option value="lavorazione">In lavorazione</option><option value="risolta">Risolte</option></select>
+      <select id="fstato" style="flex:1"><option value="">Tutti gli stati</option><option value="aperta">Aperte</option><option value="lavorazione">In lavorazione</option><option value="segnalata risolta">Risolte per i cittadini</option><option value="risolta">Risolte</option></select>
       <select id="ford" style="flex:1"><option value="new">Più recenti</option><option value="old">Più vecchie</option><option value="voti">Più segnalate</option><option value="com">Più commentate</option></select>
     </div>
     <div id="list"></div>
@@ -99,7 +99,7 @@ h2{font-size:17px;margin:4px 0 10px}a{color:var(--acc)}
       <label>Dove</label>
       <div class="row"><button class="btn sec" id="bgps">📍 Usa la mia posizione</button><span class="meta">oppure tocca la mappa</span></div>
       <div id="pickmap"></div>
-      <input id="nluogo" maxlength="200" placeholder="Via / piazza / frazione" style="margin-top:8px">
+      <div class="row" style="margin-top:8px"><input id="nluogo" maxlength="200" placeholder="Via / piazza / frazione" style="flex:1"><button class="btn sec" id="bfind" type="button">Trova</button></div>
       <label for="nnome">Il tuo nome (facoltativo)</label><input id="nnome" maxlength="40" placeholder="Anonimo">
       <p class="meta">La segnalazione sarà visibile a tutti nell'archivio pubblico.</p>
       <button class="btn w" id="bsend">Pubblica segnalazione</button>
@@ -107,7 +107,7 @@ h2{font-size:17px;margin:4px 0 10px}a{color:var(--acc)}
   </section>
 
   <section class="view" id="v-info">
-    <div class="card"><h2>🔎 Dove lo butto?</h2><input id="rq" placeholder="Es. scontrino, cartone della pizza, lampadina…"><div class="res" id="rres"></div></div>
+    <div class="card"><h2>🔎 Dove lo butto?</h2><input id="rq" placeholder="Es. accendino, abiti, cartone della pizza…"><div class="chips" id="rcats" style="margin-top:8px"></div><div class="res" id="rres"></div><p class="meta">118 materiali. Tocca un colore per vedere cosa ci va.</p></div>
     <div class="card"><h2>📅 Porta a porta – centro</h2>
       <table><tr><td>Lunedì</td><td>🟤 Umido</td></tr><tr><td>Martedì</td><td>🟡 Plastica</td></tr><tr><td>Giovedì</td><td>🔵 Carta e cartone</td></tr><tr><td>Venerdì</td><td>🟤 Umido</td></tr><tr><td>Sabato</td><td>⚫ Indifferenziato</td></tr></table>
       <p class="meta">Esporre dalle 20 della sera prima alle 6 del mattino. Vetro/lattine e verde nei cassonetti stradali. Calendario indicativo: controlla sempre quello ufficiale di ASM Voghera.</p>
@@ -129,7 +129,7 @@ h2{font-size:17px;margin:4px 0 10px}a{color:var(--acc)}
   <button data-v="mappa" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mappa</button>
   <button data-v="archivio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Archivio</button>
   <button data-v="segnala" class="plus"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></span><span class="t">Segnala</span></button>
-  <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
+  <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Guida</button>
 </nav>
 
 <div class="sheet" id="sheet"><div id="sbody"></div></div>
@@ -144,7 +144,7 @@ const CATS=[
  ['tessera','Tessera / serratura','💳'],['ingombranti','Ingombranti','🛋️'],['sporco','Strada sporca','🧹'],['errori','Differenziata sbagliata','⚠️'],
  ['idea','Idea / proposta','💡'],['bravo','Cosa che funziona','👍'],['altro','Altro','📝']];
 const CM=Object.fromEntries(CATS.map(c=>[c[0],c]));
-const ST={aperta:'aperta',lavorazione:'in lavorazione',risolta:'risolta'};
+const ST={aperta:'aperta',lavorazione:'in lavorazione','segnalata risolta':'risolta per i cittadini',risolta:'risolta'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -170,12 +170,14 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 
 // ---- map
 const tiles=()=>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-const map=L.map('map').setView(CENTER,14);tiles().addTo(map);const layer=L.layerGroup().addTo(map);
-const col=s=>s==='risolta'?'#15803d':s==='lavorazione'?'#b45309':'#c2410c';
+const sat=()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
+const map=L.map('map').setView(CENTER,14);const base=tiles().addTo(map);L.control.layers({'Mappa':base,'Satellite':sat()},null,{position:'topright'}).addTo(map);
+const Loc=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','leaflet-bar');b.innerHTML='📍';b.title='Vicino a me';b.style.cssText='width:34px;height:34px;background:#fff;font-size:18px;cursor:pointer';b.onclick=e=>{L.DomEvent.stop(e);navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],17);L.circleMarker([p.coords.latitude,p.coords.longitude],{radius:8,color:'#2563eb'}).addTo(map)},()=>toast('Posizione non disponibile'))};return b}});new Loc({position:'topleft'}).addTo(map);const layer=L.layerGroup().addTo(map);
+const col=s=>s==='segnalata risolta'?'#4d7c0f':s==='risolta'?'#15803d':s==='lavorazione'?'#b45309':'#c2410c';
 const icon=i=>L.divIcon({className:'',html:'<div class="pin" style="background:'+col(i.stato)+'"><span>'+(CM[i.categoria]||CM.altro)[2]+'</span></div>',iconSize:[26,26],iconAnchor:[4,26]});
 
 function render(){
-  const tot=items.length,ok=items.filter(i=>i.stato==='risolta').length;
+  const tot=items.length,ok=items.filter(i=>/risolta/.test(i.stato)).length;
   $('#s-tot').textContent=tot;$('#s-ok').textContent=ok;$('#s-ap').textContent=tot-ok;
   layer.clearLayers();items.filter(i=>i.lat&&i.lng).forEach(i=>L.marker([i.lat,i.lng],{icon:icon(i)}).on('click',()=>openItem(i.id)).addTo(layer));
   renderList();renderStats();
@@ -186,7 +188,7 @@ function renderList(){
   if(o==='old')l=l.slice().reverse();if(o==='voti')l=l.slice().sort((a,b)=>b.voti-a.voti);if(o==='com')l=l.slice().sort((a,b)=>b.commenti.length-a.commenti.length);
   $('#list').innerHTML=l.length?l.map(i=>{const c=CM[i.categoria]||CM.altro;return `<div class="card item" data-id="${esc(i.id)}">${i.foto[0]?`<img loading="lazy" src="${img(i.foto[0],200)}" alt="">`:`<div class="ph">${c[2]}</div>`}
     <div style="min-width:0"><h3>${esc(i.titolo||c[1])}</h3><div class="meta">${c[2]} ${c[1]} · ${fdate(i.data)}</div><div class="meta">${i.luogo?'📍 '+esc(i.luogo):''}</div>
-    <div class="row" style="margin-top:4px"><span class="badge b-${esc(i.stato)}">${ST[i.stato]||esc(i.stato)}</span><span class="meta">✋ ${i.voti} · 💬 ${i.commenti.length}</span></div></div></div>`}).join(''):'<div class="empty">Nessuna segnalazione trovata.<br>Sii il primo: tocca <b>Segnala</b>.</div>';
+    <div class="row" style="margin-top:4px"><span class="badge b-${esc(String(i.stato).split(' ')[0])}">${ST[i.stato]||esc(i.stato)}</span><span class="meta">✋ ${i.voti} · 💬 ${i.commenti.length}</span></div></div></div>`}).join(''):'<div class="empty">Nessuna segnalazione trovata.<br>Sii il primo: tocca <b>Segnala</b>.</div>';
   document.querySelectorAll('.item').forEach(e=>e.onclick=()=>openItem(e.dataset.id));
 }
 $('#fcat').innerHTML='<button class="chip on" data-c="">Tutte</button>'+CATS.map(c=>`<button class="chip" data-c="${c[0]}">${c[2]} ${c[1]}</button>`).join('');
@@ -206,23 +208,26 @@ let mini;
 function openItem(id){
   const i=items.find(x=>x.id===id);if(!i)return;const c=CM[i.categoria]||CM.altro;const voted=ls.get('cp-voti',[]).includes(id);
   history.replaceState(null,'','?id='+encodeURIComponent(id));
-  $('#sbody').innerHTML=`<div class="row" style="justify-content:space-between"><span class="badge b-${esc(i.stato)}">${ST[i.stato]||esc(i.stato)}</span><button class="hbtn" style="background:var(--acc2);color:var(--acc)" id="sclose">Chiudi ✕</button></div>
+  $('#sbody').innerHTML=`<div class="row" style="justify-content:space-between"><span class="badge b-${esc(String(i.stato).split(' ')[0])}">${ST[i.stato]||esc(i.stato)}</span><button class="hbtn" style="background:var(--acc2);color:var(--acc)" id="sclose">Chiudi ✕</button></div>
    <h2 style="margin-top:10px">${esc(i.titolo||c[1])}</h2><div class="meta">${c[2]} ${c[1]} · ${fdate(i.data)} · da ${esc(i.nome||'Anonimo')}</div>
    ${i.foto.length?`<div class="gal" style="margin-top:10px">${i.foto.map(f=>`<a href="${img(f,2000)}" target="_blank" rel="noopener"><img loading="lazy" src="${img(f)}" alt="Foto"></a>`).join('')}</div>`:''}
    ${i.testo?`<p style="white-space:pre-wrap">${esc(i.testo)}</p>`:''}
    ${i.luogo?`<p>📍 ${esc(i.luogo)}</p>`:''}${i.lat?'<div id="minimap"></div>':''}
    ${i.risposta?`<div class="off"><b>Aggiornamento ufficiale</b><br>${esc(i.risposta)}</div>`:''}
-   <div class="row" style="margin-top:12px"><button class="btn ${voted?'sec':''}" id="bvote" ${voted?'disabled':''}>✋ Anch'io (${i.voti})</button><button class="btn sec" id="bshare">↗ Condividi</button><button class="btn sec" id="bmail">✉️ Email ad ASM</button>${i.lat?`<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${i.lat},${i.lng}">🧭 Vai</a>`:''}</div>
+   <div class="row" style="margin-top:12px"><button class="btn ${voted?'sec':''}" id="bvote" ${voted?'disabled':''}>✋ Anch'io (${i.voti})</button><button class="btn sec" id="bshare">↗ Condividi</button><button class="btn sec" id="bmail">✉️ Email ad ASM</button>${i.lat?`<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${i.lat},${i.lng}">🗺️ Google Maps</a><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${i.lat},${i.lng}">👀 Street View</a><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${i.lat},${i.lng}">🧭 Vai</a>`:''}</div>
    <h2 style="margin-top:18px">💬 Commenti (${i.commenti.length})</h2>
-   <div>${i.commenti.map(k=>`<div class="com"><b>${esc(k.nome)}</b> <span class="meta">${fdate(k.data)}</span><div style="white-space:pre-wrap">${esc(k.testo)}</div></div>`).join('')||'<p class="muted">Nessun commento. Scrivi tu il primo.</p>'}</div>
+   <div>${i.commenti.map(k=>`<div class="com"><b>${esc(k.nome)}</b> <span class="meta">${fdate(k.data)}</span><div style="white-space:pre-wrap">${esc(k.testo)}</div>${(k.foto||[]).length?`<div class="thumbs">${k.foto.map(f=>`<a href="${img(f,2000)}" target="_blank" rel="noopener"><img loading="lazy" src="${img(f,300)}" alt=""></a>`).join('')}</div>`:''}</div>`).join('')||'<p class="muted">Nessun commento. Scrivi tu il primo.</p>'}</div>
    <textarea id="ctxt" maxlength="1000" placeholder="Scrivi un commento… (è ancora così? è stato risolto?)" style="margin-top:8px;min-height:70px"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn sec" id="bcf" type="button">📷 Aggiungi foto</button><label style="margin:0;font-weight:400"><input type="checkbox" id="crisolto" style="width:auto"> È stato risolto</label></div><input type="file" id="fcf" accept="image/*" multiple hidden><div class="thumbs" id="cthumbs"></div>
    <div class="row" style="margin-top:8px"><input id="cnome" maxlength="40" placeholder="Nome (facoltativo)" style="flex:1" value="${esc(ls.get('cp-nome',''))}"><button class="btn" id="bcom">Invia</button></div>
    ${admin?`<div class="card" style="margin-top:16px"><b>Gestione</b><select id="astato" style="margin-top:8px">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===i.stato?'selected':''}>${v}</option>`).join('')}</select><textarea id="arisp" placeholder="Aggiornamento ufficiale" style="margin-top:8px">${esc(i.risposta)}</textarea><div class="row" style="margin-top:8px"><button class="btn" id="asave">Salva</button><button class="btn sec" id="ahide">Nascondi</button></div></div>`:''}`;
   $('#sheet').classList.add('on');
   if(i.lat){mini&&mini.remove();mini=L.map('minimap',{zoomControl:false,attributionControl:false}).setView([i.lat,i.lng],17);tiles().addTo(mini);L.marker([i.lat,i.lng],{icon:icon(i)}).addTo(mini)}
   $('#sclose').onclick=closeSheet;
   $('#bvote').onclick=async e=>{e.target.disabled=true;const j=await post({action:'vote',id});if(j){ls.set('cp-voti',[...ls.get('cp-voti',[]),id]);upd(j.item);openItem(id);toast('Grazie, il problema conta di più')}else e.target.disabled=false};
-  $('#bcom').onclick=async e=>{const t=$('#ctxt').value.trim();if(!t)return toast('Scrivi il commento');const n=$('#cnome').value.trim();ls.set('cp-nome',n);e.target.disabled=true;const j=await post({action:'comment',id,testo:t,nome:n});e.target.disabled=false;if(j){upd(j.item);openItem(id);toast('Commento pubblicato')}};
+  let cf=[];const dct=()=>{$('#cthumbs').innerHTML=cf.map((p,k)=>`<div><img src="${p}" alt=""><button data-k="${k}">✕</button></div>`).join('');document.querySelectorAll('#cthumbs button').forEach(b=>b.onclick=()=>{cf.splice(+b.dataset.k,1);dct()})};
+  $('#bcf').onclick=()=>$('#fcf').click();$('#fcf').onchange=async e=>{for(const f of e.target.files){if(cf.length>=2){toast('Massimo 2 foto');break}try{cf.push(await shrink(f))}catch(_){}}e.target.value='';dct()};
+  $('#bcom').onclick=async e=>{const t=$('#ctxt').value.trim();if(!t&&!cf.length)return toast('Scrivi il commento o metti una foto');const n=$('#cnome').value.trim();ls.set('cp-nome',n);e.target.disabled=true;e.target.textContent='Invio…';const j=await post({action:'comment',id,testo:t,nome:n,foto:cf,risolto:$('#crisolto').checked});e.target.textContent='Invia';e.target.disabled=false;if(j){upd(j.item);openItem(id);toast('Commento pubblicato')}};
   $('#bshare').onclick=()=>{const u=location.origin+location.pathname+'?id='+encodeURIComponent(id),t=(i.titolo||c[1])+' – Casteggio Pulita';navigator.share?navigator.share({title:t,text:t,url:u}).catch(()=>{}):(navigator.clipboard.writeText(u),toast('Link copiato'))};
   $('#bmail').onclick=()=>{const u=location.origin+location.pathname+'?id='+encodeURIComponent(id);location.href='mailto:info@asmvoghera.it?subject='+encodeURIComponent('Segnalazione Casteggio: '+(i.titolo||c[1]))+'&body='+encodeURIComponent(`Buongiorno,\nsegnalo a Casteggio: ${i.titolo||c[1]}\n${i.luogo?'Luogo: '+i.luogo+'\n':''}${i.lat?'Posizione: https://www.google.com/maps?q='+i.lat+','+i.lng+'\n':''}\n${i.testo||''}\n\nFoto e dettagli: ${u}\n\nGrazie.`)};
   if(admin){$('#asave').onclick=async()=>{const j=await post({action:'admin',pin:admin,id,stato:$('#astato').value,risposta:$('#arisp').value});if(j){upd(j.item);openItem(id);toast('Salvato')}};
@@ -243,12 +248,13 @@ async function addFiles(fl){for(const f of fl){if(photos.length>=4){toast('Massi
 $('#fcam').onchange=e=>{addFiles(e.target.files);e.target.value=''};$('#fgal').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 function shrink(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.72))};im.onerror=ko;im.src=u})}
 function drawThumbs(){$('#nthumbs').innerHTML=photos.map((p,k)=>`<div><img src="${p}" alt=""><button data-k="${k}" aria-label="Togli">✕</button></div>`).join('');document.querySelectorAll('#nthumbs button').forEach(b=>b.onclick=()=>{photos.splice(+b.dataset.k,1);drawThumbs()})}
-const pmap=L.map('pickmap').setView(CENTER,14);tiles().addTo(pmap);
+const pmap=L.map('pickmap').setView(CENTER,14);const pb=tiles().addTo(pmap);L.control.layers({'Mappa':pb,'Satellite':sat()},null,{position:'topright'}).addTo(pmap);
 function setPlace(lat,lng,zoom){plat=+lat.toFixed(6);plng=+lng.toFixed(6);pmk?pmk.setLatLng([lat,lng]):pmk=L.marker([lat,lng],{draggable:true}).on('dragend',e=>{const p=e.target.getLatLng();setPlace(p.lat,p.lng)}).addTo(pmap);if(zoom)pmap.setView([lat,lng],17);rev(lat,lng)}
 pmap.on('click',e=>setPlace(e.latlng.lat,e.latlng.lng));
 async function rev(lat,lng){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&accept-language=it`);const j=await r.json();const a=j.address||{};const s=[[a.road,a.house_number].filter(Boolean).join(' '),a.hamlet||a.suburb||a.village||a.town||a.city].filter(Boolean).join(', ');if(s)$('#nluogo').value=s}catch(e){}}
 $('#bgps').onclick=()=>{if(!navigator.geolocation)return toast('Posizione non disponibile');toast('Cerco la posizione…');navigator.geolocation.getCurrentPosition(p=>setPlace(p.coords.latitude,p.coords.longitude,true),()=>toast('Posizione negata: tocca la mappa'),{enableHighAccuracy:true,timeout:15000})};
 $('#nnome').value=ls.get('cp-nome','');
+$('#bfind').onclick=async()=>{const q=$('#nluogo').value.trim();if(!q)return toast('Scrivi la via');try{const j=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=it&viewbox=9.05,45.06,9.20,44.96&bounded=1&q='+encodeURIComponent(q+', Casteggio')).then(r=>r.json());if(!j[0]){const k=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=it&q='+encodeURIComponent(q+', Casteggio PV')).then(r=>r.json());j.push(...k)}if(!j[0])return toast('Via non trovata: tocca la mappa');const v=$('#nluogo').value;setPlace(+j[0].lat,+j[0].lon,true);setTimeout(()=>{if(!$('#nluogo').value)$('#nluogo').value=v},1500)}catch(e){toast('Ricerca non riuscita')}};
 $('#bsend').onclick=async e=>{
   if(!ncat)return toast('Scegli di cosa si tratta');const testo=$('#ntxt').value.trim();if(!testo&&!photos.length)return toast('Scrivi qualcosa o metti una foto');
   const nome=$('#nnome').value.trim();ls.set('cp-nome',nome);e.target.disabled=true;e.target.textContent='Invio in corso…';
@@ -258,16 +264,12 @@ $('#bsend').onclick=async e=>{
 };
 
 // ---- dove lo butto
-const RIF={'🔵 Carta e cartone':'giornali riviste libri quaderni fogli cartone scatole scatola pizza pulito cartoni bevande tetrapak tetra pak latte succo sacchetti carta imballaggi cartoncino buste carta astucci',
-'🟡 Plastica':'bottiglie plastica flaconi detersivo shampoo vaschette polistirolo piatti plastica bicchieri plastica sacchetti plastica pellicola cellophane tappi plastica blister vasetti yogurt reti frutta buste patatine merendine',
-'🟢 Vetro e lattine':'bottiglie vetro barattoli vasetti vetro lattine alluminio scatolette tonno pelati tappi metallo vaschette alluminio bombolette spray vuote',
-'🟤 Umido':'avanzi cibo bucce frutta verdura fondi caffè filtri tè gusci uova ossa lische carta cucina unta tovaglioli carta fiori recisi tappi sughero cenere spenta pane scontrino no',
-'⚫ Indifferenziato':'scontrini carta oleata carta forno pannolini assorbenti mozziconi sigarette spugne gomme cancellare penne pennarelli spazzolini rasoi usa getta cd dvd cassette ceramica piatti rotti tazza lampadine incandescenza giocattoli piccoli polvere aspirapolvere cerotti cotton fioc collant',
-'🏭 Centro di raccolta':'pile batterie farmaci scaduti olio fritto olio motore vernici solventi neon lampadine basso consumo led elettrodomestici raee cellulari computer tv frigorifero materassi mobili ingombranti pneumatici legno sfalci potature ferro specchi vetri finestre toner cartucce',
-'🌿 Verde':'erba foglie sfalci potature rami fiori piante'};
-$('#rq').addEventListener('input',()=>{const q=$('#rq').value.trim().toLowerCase();if(q.length<2){$('#rres').innerHTML='';return}
-  const r=Object.entries(RIF).filter(([k,v])=>q.split(/\s+/).every(w=>v.includes(w)));
-  $('#rres').innerHTML=r.length?r.map(([k])=>`<div><b>${k}</b></div>`).join('')+(r.some(x=>x[0].includes('Centro'))?'<div class="meta">Pile e farmaci anche negli appositi contenitori nei negozi e farmacie.</div>':''):'<div class="muted">Non lo trovo. Chiedi ad ASM o scrivilo come segnalazione "Altro".</div>'});
+const RB={"C": "🔵 Carta e cartone", "P": "🟡 Plastica", "V": "🟢 Vetro e lattine", "U": "🟤 Umido", "I": "⚫ Indifferenziato", "R": "🏭 Centro di raccolta", "G": "🌿 Verde", "A": "👕 Contenitori abiti", "F": "💊 Contenitori farmacie", "B": "🔋 Contenitori pile", "K": "☎️ Ritiro ingombranti su prenotazione"},RL=[["accendino", "I", "Vuoto. Se contiene ancora gas: centro di raccolta"], ["abiti usati", "A", "Puliti e in sacchetto chiuso nei cassonetti gialli per abiti. Se rovinati: indifferenziato"], ["scarpe", "A", "Appaiate e legate, nei contenitori abiti"], ["borse e cinture", "A", "In buono stato nei contenitori abiti"], ["coperte e lenzuola", "A", "Pulite nei contenitori abiti"], ["stracci", "I", ""], ["asciugamani rovinati", "I", ""], ["alluminio fogli", "V", "Pulito, appallottolato"], ["lattine", "V", "Schiacciate"], ["scatolette tonno e pelati", "V", "Sciacquate"], ["tappi a corona", "V", ""], ["tappi metallo vasetti", "V", ""], ["vaschette alluminio", "V", "Pulite"], ["bombolette spray vuote", "V", "Se ancora piene o con simbolo pericolo: centro di raccolta"], ["bottiglie di vetro", "V", "Senza tappo"], ["vasetti di vetro", "V", ""], ["bicchieri di vetro rotti", "I", "Il cristallo non va nel vetro"], ["cristallo", "I", ""], ["ceramica e porcellana", "I", "Piatti, tazze rotte"], ["specchi", "R", ""], ["lampadine a incandescenza", "I", ""], ["lampadine led e basso consumo", "R", "Anche nei negozi di elettronica"], ["neon", "R", ""], ["pile e batterie", "B", "Contenitori nei negozi o centro di raccolta"], ["batterie auto", "R", ""], ["farmaci scaduti", "F", "Contenitori davanti alle farmacie. Le scatole di carta nella carta"], ["termometro mercurio", "R", ""], ["siringhe", "I", "Con il cappuccio"], ["bottiglie di plastica", "P", "Schiacciate, con tappo"], ["flaconi detersivo e shampoo", "P", "Vuoti"], ["vaschette plastica", "P", "Pulite"], ["polistirolo", "P", "Piccoli imballaggi. Grandi quantità: centro di raccolta"], ["piatti e bicchieri di plastica", "P", ""], ["posate di plastica", "I", "Non sono imballaggi"], ["sacchetti di plastica", "P", ""], ["pellicola trasparente", "P", "Pulita"], ["buste patatine e merendine", "P", ""], ["vasetti yogurt", "P", "Sciacquati"], ["reti frutta e verdura", "P", ""], ["blister farmaci", "P", "Se di sola plastica; misti plastica e alluminio: indifferenziato"], ["tubetto dentifricio", "I", ""], ["spazzolino", "I", ""], ["giocattoli", "I", "Piccoli. Grandi o elettronici: centro di raccolta"], ["penne e pennarelli", "I", ""], ["cd e dvd", "I", ""], ["musicassette e vhs", "I", ""], ["gomma da masticare", "I", ""], ["mozziconi di sigaretta", "I", "Spenti"], ["pannolini e assorbenti", "I", ""], ["cotton fioc", "I", ""], ["cerotti", "I", ""], ["carta da forno", "I", ""], ["carta oleata e plastificata", "I", ""], ["scontrini", "I", "Carta termica"], ["carta stagnola sporca", "I", ""], ["sacchetto aspirapolvere", "I", ""], ["lettiera gatto", "I", "Se vegetale e compostabile: umido"], ["capelli e peli", "I", ""], ["giornali e riviste", "C", ""], ["libri e quaderni", "C", "Senza copertina plastificata"], ["scatole di cartone", "C", "Piegate"], ["cartone della pizza", "C", "Se pulito. Se unto: umido o indifferenziato"], ["cartone latte e succhi (tetrapak)", "C", "Sciacquato e schiacciato"], ["sacchetti di carta", "C", ""], ["carta da regalo", "C", "Se non plastificata o metallizzata"], ["fazzoletti di carta usati", "U", ""], ["tovaglioli di carta", "U", ""], ["carta da cucina", "U", ""], ["avanzi di cibo", "U", ""], ["bucce di frutta e verdura", "U", ""], ["fondi di caffè", "U", ""], ["cialde e capsule caffè", "I", "Se compostabili: umido"], ["bustine del tè", "U", ""], ["gusci d'uovo", "U", ""], ["ossa e lische", "U", ""], ["pane raffermo", "U", ""], ["fiori recisi", "U", "Piccole quantità"], ["tappi di sughero", "U", ""], ["cenere spenta", "U", "Del camino, piccole quantità"], ["olio da cucina usato", "R", "In bottiglia chiusa, mai nel lavandino"], ["olio motore", "R", ""], ["vernici e solventi", "R", ""], ["toner e cartucce", "R", ""], ["erba e foglie", "G", "Cassonetti del verde o centro di raccolta"], ["rami e potature", "G", ""], ["cellulari e tablet", "R", "RAEE: anche nei negozi (ritiro 1 contro 1 o 0 contro 1)"], ["caricabatterie e cavi", "R", "RAEE"], ["computer e stampanti", "R", "RAEE"], ["televisore", "K", "O centro di raccolta"], ["frigorifero", "K", "O centro di raccolta"], ["lavatrice", "K", "O centro di raccolta"], ["piccoli elettrodomestici", "R", "Phon, ferro da stiro, frullatore"], ["materasso", "K", ""], ["divano e poltrone", "K", ""], ["mobili", "K", "O centro di raccolta"], ["bicicletta", "R", ""], ["pneumatici", "R", "Meglio lasciarli al gommista"], ["legno", "R", ""], ["ferro e metalli grandi", "R", ""], ["vetri delle finestre", "R", ""], ["calcinacci", "R", "Piccole quantità da lavori domestici"], ["sanitari wc lavandino", "R", ""], ["ombrello", "I", "Se grande e metallico: centro di raccolta"], ["piatti di carta sporchi", "U", ""], ["bicchieri di carta", "C", "Se puliti"], ["gratta e vinci", "I", ""], ["foto", "I", ""], ["radiografie", "R", ""], ["cassette frutta in legno", "R", ""], ["cassette plastica frutta", "P", ""], ["grucce appendiabiti", "I", "Di plastica o metallo: indifferenziato o centro di raccolta"], ["tappi di plastica", "P", ""], ["sacchi cemento", "I", ""], ["guanti in lattice", "I", ""], ["mascherine", "I", ""], ["vasi di terracotta", "I", ""], ["terriccio", "G", ""], ["candele", "I", ""]];
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function rifShow(l){$('#rres').innerHTML=l.length?l.slice(0,30).map(([n,k,t])=>`<div><b>${esc(n)}</b> → ${RB[k]}${t?`<div class="meta">${esc(t)}</div>`:''}</div>`).join(''):'<div class="muted">Non lo trovo. Nel dubbio chiedi ad ASM (0383 3351) o mandalo come segnalazione "Altro".</div>'}
+$('#rq').addEventListener('input',()=>{const q=norm($('#rq').value.trim());if(q.length<2){$('#rres').innerHTML='';return}const w=q.split(/\s+/).map(x=>x.replace(/(i|e|a|o)$/,''));rifShow(RL.filter(([n])=>w.every(x=>norm(n).includes(x))))});
+$('#rcats').innerHTML=Object.entries(RB).map(([k,v])=>`<button class="chip" data-k="${k}">${v}</button>`).join('');
+$('#rcats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$('#rq').value='';rifShow(RL.filter(x=>x[1]===b.dataset.k))};
 
 // ---- promemoria serale
 const RACC={1:'🟤 Umido',2:'🟡 Plastica',4:'🔵 Carta e cartone',5:'🟤 Umido',6:'⚫ Indifferenziato'};

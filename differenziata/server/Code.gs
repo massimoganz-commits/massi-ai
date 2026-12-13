@@ -77,19 +77,24 @@ function doGet(e) {
   } catch (err) { return out_({ ok: false, error: String(err) }); }
 }
 
+function salvaFoto_(c, list, base, max) {
+  const foto = [];
+  (list || []).slice(0, max).forEach((d, i) => {
+    const m = String(d).match(/^data:(image\/(jpeg|png|webp));base64,(.+)$/); if (!m) return;
+    const blob = Utilities.newBlob(Utilities.base64Decode(m[3]), m[1], base + '-' + (i + 1) + '.jpg');
+    if (blob.getBytes().length > 3000000) return;
+    foto.push(c.folder.createFile(blob).getId());
+  });
+  return foto;
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const b = JSON.parse(e.postData.contents || '{}'); const c = cfg_();
     if (b.action === 'add') {
       const id = Utilities.getUuid().slice(0, 8);
-      const foto = [];
-      (b.foto || []).slice(0, 4).forEach((d, i) => {
-        const m = String(d).match(/^data:(image\/(jpeg|png|webp));base64,(.+)$/); if (!m) return;
-        const blob = Utilities.newBlob(Utilities.base64Decode(m[3]), m[1], id + '-' + (i + 1) + '.jpg');
-        if (blob.getBytes().length > 3000000) return;
-        const f = c.folder.createFile(blob); foto.push(f.getId());
-      });
+      const foto = salvaFoto_(c, b.foto, id, 4);
       const r = { id: id, data: new Date(), categoria: clean_(b.categoria, 40), titolo: clean_(b.titolo, 120), testo: clean_(b.testo, 2000),
         luogo: clean_(b.luogo, 200), lat: Number(b.lat) || '', lng: Number(b.lng) || '', nome: clean_(b.nome, 40) || 'Anonimo',
         foto: foto.join(' '), stato: 'aperta', voti: 0, commenti: '[]', nascosta: '', risposta: '' };
@@ -103,9 +108,11 @@ function doPost(e) {
     if (b.action === 'vote') {
       o.voti = (Number(o.voti) || 0) + 1; c.sh.getRange(o._row, col('voti')).setValue(o.voti);
     } else if (b.action === 'comment') {
-      const t = clean_(b.testo, 1000); if (!t) return out_({ ok: false, error: 'Commento vuoto' });
+      const t = clean_(b.testo, 1000); const ff = salvaFoto_(c, b.foto, o.id + '-c' + Date.now(), 2);
+      if (!t && !ff.length) return out_({ ok: false, error: 'Commento vuoto' });
       let com = []; try { com = JSON.parse(o.commenti || '[]'); } catch (err) {}
-      com.push({ nome: clean_(b.nome, 40) || 'Anonimo', testo: t, data: new Date().toISOString() });
+      com.push({ nome: clean_(b.nome, 40) || 'Anonimo', testo: t, foto: ff, data: new Date().toISOString() });
+      if (b.risolto && o.stato !== 'risolta') { o.stato = 'segnalata risolta'; c.sh.getRange(o._row, col('stato')).setValue(o.stato); }
       o.commenti = JSON.stringify(com.slice(-200)); c.sh.getRange(o._row, col('commenti')).setValue(o.commenti);
     } else if (b.action === 'admin') {
       if (String(b.pin) !== c.pin) return out_({ ok: false, error: 'PIN sbagliato' });
