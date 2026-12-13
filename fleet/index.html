@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fleet Ambiente</title>
+<meta name="description" content="Gestione flotta per l'igiene urbana: mezzi, scadenze, officina, rifornimenti, autisti, mappa e assistente AI.">
+<meta name="theme-color" content="#0c1512">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{--bg:#0c1512;--card:#13201c;--card2:#1a2b26;--line:#29403a;--tx:#eef6f2;--dim:#a9bdb5;--mut:#7d948b;--ac:#22c55e;--ac2:#16a34a;--acTx:#04130b;--warn:#f59e0b;--bad:#ef4444;--info:#38bdf8;--r:14px}
+:root[data-theme=light]{--bg:#eef3f1;--card:#ffffff;--card2:#f3f7f5;--line:#d3e0db;--tx:#0d1b16;--dim:#3d544b;--mut:#6b8278;--ac:#16a34a;--ac2:#15803d;--acTx:#fff}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef3f1;--card:#ffffff;--card2:#f3f7f5;--line:#d3e0db;--tx:#0d1b16;--dim:#3d544b;--mut:#6b8278;--ac:#16a34a;--ac2:#15803d;--acTx:#fff}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;flex:1;display:flex;align-items:center;gap:8px;letter-spacing:.01em}
+header h1 img{width:28px;height:28px;border-radius:8px}
+.ib{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;min-width:40px;height:40px;font-size:18px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:12px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:600 10.5px system-ui;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;border-radius:10px;cursor:pointer;position:relative}
+nav button b{font-size:19px;line-height:1.1}
+nav button.on{color:var(--tx);background:color-mix(in srgb,var(--ac) 18%,transparent)}
+nav .dot{position:absolute;top:2px;right:calc(50% - 20px);background:var(--bad);color:#fff;border-radius:9px;font-size:10px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+section{display:none}section.on{display:block}
+h2{font-size:20px;margin:6px 0 12px}
+h3{font-size:15px;margin:16px 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer}
+.kpi small{display:block;color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kpi strong{font-size:24px;display:block;margin-top:2px}
+.kpi>span{font-size:12px;color:var(--dim)}
+.ok{color:var(--ac)}.wa{color:var(--warn)}.ko{color:var(--bad)}.in{color:var(--info)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;margin-bottom:8px;cursor:pointer}
+.item .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--card2);flex:none}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .tx span{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11.5px;font-weight:800;border-radius:20px;padding:3px 9px;white-space:nowrap;flex:none}
+.p-ok{background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac)}
+.p-wa{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.p-ko{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.p-in{background:color-mix(in srgb,var(--info) 20%,transparent);color:var(--info)}
+.p-mu{background:var(--card2);color:var(--mut)}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:11px;padding:10px 14px;font:700 14px system-ui;cursor:pointer;min-height:42px}
+.btn.pr{background:var(--ac);border-color:var(--ac);color:var(--acTx)}
+.btn.dg{color:var(--bad)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.tools input,.tools select{flex:1;min-width:0}
+input,select,textarea{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:16px system-ui;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+label.f{display:block;margin-bottom:10px;font-size:12.5px;font-weight:700;color:var(--dim)}
+label.f input,label.f select,label.f textarea{margin-top:4px;font-weight:400}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:20px;padding:7px 12px;font:700 13px system-ui;cursor:pointer}
+.chips button.on{background:var(--ac);color:var(--acTx);border-color:var(--ac)}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:35;width:56px;height:56px;border-radius:18px;border:0;background:var(--ac);color:var(--acTx);font-size:28px;box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer;display:none}
+.fab.on{display:block}
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;margin:0}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92dvh;overflow-y:auto;background:var(--card);color:var(--tx);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;border-top:1px solid var(--line)}
+.sheet h2{display:flex;align-items:center;gap:8px}
+.sheet h2>span:first-child{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+#map{height:calc(100dvh - 250px);min-height:320px;border-radius:var(--r);border:1px solid var(--line);z-index:1}
+.chat{display:flex;flex-direction:column;gap:8px;min-height:calc(100dvh - 300px)}
+.msg{max-width:86%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.msg.u{align-self:flex-end;background:var(--ac);color:var(--acTx);border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.ask{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:8px 0;background:var(--bg)}
+.ask input{flex:1}
+.mic.rec{background:var(--bad);color:#fff;border-color:var(--bad);animation:pu 1s infinite}
+@keyframes pu{50%{opacity:.6}}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:100;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.bar{height:8px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.check{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.check .seg{display:flex;gap:4px;flex:none}
+.check .seg button{border:1px solid var(--line);background:var(--card2);color:var(--dim);border-radius:9px;padding:7px 12px;font:800 13px system-ui;cursor:pointer}
+.check .seg button.y.on{background:var(--ac);color:var(--acTx);border-color:var(--ac)}
+.check .seg button.n.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.hint{font-size:12.5px;color:var(--mut)}
+.leaflet-container{background:var(--card2)}
+.vm{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+@media print{nav,header,.fab,.btns,.tools,.chips{display:none!important}body{padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="icon-192.png" alt="">Fleet Ambiente</h1>
+  <button class="ib" id="installBtn" hidden title="Installa l'app">⬇️</button>
+  <button class="ib" id="themeBtn" title="Tema chiaro/scuro">🌓</button>
+  <button class="ib" id="menuBtn" title="Backup e impostazioni">⋯</button>
+</header>
+
+<main>
+<section id="s-home" class="on">
+  <h2 id="hello">Buongiorno</h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="btns">
+    <button class="btn pr" data-go="check">✅ Controllo pre-partenza</button>
+    <button class="btn" data-go="guasto">⚠️ Segnala guasto</button>
+    <button class="btn" data-go="rif">⛽ Rifornimento</button>
+  </div>
+  <h3>Da fare subito</h3>
+  <div id="urgent"></div>
+  <h3>Servizi di oggi</h3>
+  <div id="today"></div>
+  <h3>Costi dell'anno</h3>
+  <div class="card" id="costs"></div>
+</section>
+
+<section id="s-mezzi">
+  <h2>Mezzi</h2>
+  <div class="tools"><input id="qMezzi" type="search" placeholder="Cerca targa, nome, zona…"></div>
+  <div class="chips" id="fMezzi"></div>
+  <div id="listMezzi"></div>
+</section>
+
+<section id="s-scad">
+  <h2>Scadenze</h2>
+  <div class="chips" id="fScad"></div>
+  <div id="listScad"></div>
+  <div class="btns"><button class="btn" id="icsBtn">📅 Metti nel calendario del telefono</button><button class="btn" id="notifBtn">🔔 Attiva avvisi</button></div>
+</section>
+
+<section id="s-off">
+  <h2>Officina</h2>
+  <div class="chips" id="fOff"></div>
+  <div id="listOff"></div>
+  <h3>Rifornimenti</h3>
+  <div id="listRif"></div>
+</section>
+
+<section id="s-pers">
+  <h2>Autisti e servizi</h2>
+  <div class="chips" id="fPers"></div>
+  <div id="listPers"></div>
+</section>
+
+<section id="s-map">
+  <h2>Mappa dei mezzi</h2>
+  <div class="tools"><select id="mapPick"></select><button class="btn" id="gpsBtn">📍 Sono qui</button></div>
+  <div id="map"></div>
+  <p class="hint">Scegli un mezzo e tocca la mappa per segnare dov'è, oppure premi "Sono qui" per usare la posizione del telefono.</p>
+</section>
+
+<section id="s-ai">
+  <h2>Assistente</h2>
+  <div class="chips" id="aiSug"></div>
+  <div class="chat" id="chat"></div>
+  <div class="ask">
+    <button class="ib mic" id="micBtn" title="Parla">🎤</button>
+    <input id="askIn" placeholder="Chiedi sulla flotta…" autocomplete="off">
+    <button class="ib" id="askBtn" title="Invia">➤</button>
+    <button class="ib" id="voiceBtn" title="Risposte a voce">🔊</button>
+  </div>
+</section>
+</main>
+
+<button class="fab" id="fab" title="Aggiungi">+</button>
+
+<nav id="nav">
+  <button data-s="home" class="on"><b>🏠</b>Home</button>
+  <button data-s="mezzi"><b>🚛</b>Mezzi</button>
+  <button data-s="scad"><b>📆</b>Scadenze<i class="dot" id="dotScad" hidden></i></button>
+  <button data-s="off"><b>🔧</b>Officina<i class="dot" id="dotOff" hidden></i></button>
+  <button data-s="pers"><b>👷</b>Autisti</button>
+  <button data-s="map"><b>🗺️</b>Mappa</button>
+  <button data-s="ai"><b>🤖</b>AI</button>
+</nav>
+
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script src="lib/leaflet.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='fleet-ambiente-v1';
+const BRIDGE='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>iso(new Date());
+const addDays=(n,b)=>{const d=b?new Date(b):new Date();d.setDate(d.getDate()+n);return iso(d)};
+const days=d=>Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5);
+const fmtD=d=>d?new Date(d+'T12:00').toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const eur=n=>(Number(n)||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const num=n=>(Number(n)||0).toLocaleString('it-IT');
+
+/* ---------- Tipi ---------- */
+const TIPI_MEZZO={compattatore:'🚛 Compattatore',costipatore:'🚚 Costipatore',vasca:'🛻 Vasca / porter',spazzatrice:'🧹 Spazzatrice',lavacassonetti:'💧 Lavacassonetti',scarrabile:'🏗️ Scarrabile',ragno:'🦾 Gru / ragno',furgone:'🚐 Furgone',auto:'🚗 Auto di servizio'};
+const ICO=t=>(TIPI_MEZZO[t]||'🚛').split(' ')[0];
+const STATI={servizio:['In servizio','p-ok'],officina:['In officina','p-wa'],fermo:['Fermo','p-ko'],riserva:['Di riserva','p-in']};
+const TIPI_SCAD={revisione:'Revisione',assicurazione:'Assicurazione',bollo:'Bollo',tachigrafo:'Taratura tachigrafo',albo:'Iscrizione Albo Gestori',estintore:'Estintore',tagliando:'Tagliando',adr:'ADR',patente:'Patente',cqc:'CQC',visita:'Visita medica',altro:'Altro'};
+const TIPI_INT={tagliando:'🛢️ Tagliando',guasto:'⚠️ Guasto',riparazione:'🔧 Riparazione',gomme:'🛞 Gomme',carrozzeria:'🎨 Carrozzeria',idraulica:'💧 Idraulica / compattatore',lavaggio:'🧽 Lavaggio / sanificazione'};
+const CHECK=['Luci e frecce','Freni','Pneumatici','Specchi e telecamere','Livelli olio e liquidi','Perdite (olio, percolato)','Compattatore / attrezzatura','Voltabidoni / sollevatore','Cicalino retromarcia','Estintore e kit','Pulizia cabina'];
+
+/* ---------- Dati ---------- */
+let D;
+function demo(){
+  const a1=uid(),a2=uid(),a3=uid(),a4=uid();
+  const m=[
+    {id:uid(),targa:'FK 482 TR',nome:'Compattatore 1',tipo:'compattatore',marca:'Iveco',modello:'Eurocargo 180',anno:2019,alim:'Gasolio',portata:'10 t',km:148230,stato:'servizio',autista:a1,zona:'Centro',lat:45.0705,lng:11.7902},
+    {id:uid(),targa:'GA 117 KP',nome:'Compattatore 2',tipo:'compattatore',marca:'Mercedes',modello:'Econic 2630',anno:2021,alim:'Metano',portata:'12 t',km:86410,stato:'officina',autista:a2,zona:'Nord',lat:45.0789,lng:11.7811},
+    {id:uid(),targa:'FV 903 ZS',nome:'Vasca 3',tipo:'vasca',marca:'Piaggio',modello:'Porter NP6',anno:2020,alim:'Benzina/GPL',portata:'1,2 t',km:61990,stato:'servizio',autista:a3,zona:'Borgo',lat:45.0648,lng:11.7995},
+    {id:uid(),targa:'GE 554 LM',nome:'Spazzatrice 4',tipo:'spazzatrice',marca:'Dulevo',modello:'D.zero2',anno:2022,alim:'Elettrica',portata:'2 m³',km:12840,stato:'servizio',autista:a4,zona:'Centro storico',lat:45.0711,lng:11.7951},
+    {id:uid(),targa:'EZ 330 BC',nome:'Lavacassonetti 5',tipo:'lavacassonetti',marca:'Iveco',modello:'Stralis',anno:2016,alim:'Gasolio',portata:'8 t',km:203400,stato:'fermo',autista:'',zona:'Deposito',lat:45.0602,lng:11.7768},
+    {id:uid(),targa:'GB 712 XY',nome:'Scarrabile 6',tipo:'scarrabile',marca:'Volvo',modello:'FE 320',anno:2021,alim:'Gasolio',portata:'15 t',km:97520,stato:'riserva',autista:'',zona:'Ecocentro',lat:45.0599,lng:11.7759}];
+  const S=[],I=[],R=[];
+  const sc=(mi,t,d)=>S.push({id:uid(),rif:m[mi].id,tipo:t,data:addDays(d),fatta:false,note:''});
+  sc(0,'revisione',12);sc(0,'assicurazione',95);sc(0,'tachigrafo',-3);sc(1,'revisione',140);sc(1,'tagliando',6);sc(2,'bollo',21);sc(2,'assicurazione',45);sc(3,'estintore',33);sc(4,'revisione',-20);sc(5,'albo',70);sc(5,'tachigrafo',180);
+  S.push({id:uid(),rif:a1,tipo:'cqc',data:addDays(28),fatta:false,note:''},{id:uid(),rif:a2,tipo:'patente',data:addDays(400),fatta:false,note:''},{id:uid(),rif:a3,tipo:'visita',data:addDays(9),fatta:false,note:''});
+  I.push({id:uid(),mezzo:m[1].id,data:addDays(-2),tipo:'idraulica',desc:'Perdita olio cilindro pala compattatore',km:86400,costo:0,officina:'Officina Rossi',stato:'aperto',prio:'alta'});
+  I.push({id:uid(),mezzo:m[4].id,data:addDays(-9),tipo:'guasto',desc:'Pompa alta pressione non parte',km:203400,costo:0,officina:'',stato:'aperto',prio:'media'});
+  I.push({id:uid(),mezzo:m[0].id,data:addDays(-40),tipo:'tagliando',desc:'Tagliando 145.000 km, filtri e olio',km:145010,costo:780,officina:'Iveco Service',stato:'chiuso',prio:'bassa'});
+  I.push({id:uid(),mezzo:m[2].id,data:addDays(-25),tipo:'gomme',desc:'Due pneumatici posteriori',km:60500,costo:340,officina:'Gomme Sud',stato:'chiuso',prio:'bassa'});
+  I.push({id:uid(),mezzo:m[3].id,data:addDays(-70),tipo:'riparazione',desc:'Sostituzione spazzole laterali',km:11800,costo:410,officina:'Dulevo Assistenza',stato:'chiuso',prio:'bassa'});
+  let k0=147000;for(let i=8;i>=0;i--){k0+=140+Math.round(Math.random()*30);R.push({id:uid(),mezzo:m[0].id,data:addDays(-i*4),litri:Math.round(48+Math.random()*10),euro:0,km:k0})}
+  R.forEach(r=>r.euro=Math.round(r.litri*1.72));
+  let k2=61000;for(let i=5;i>=0;i--){k2+=170;R.push({id:uid(),mezzo:m[2].id,data:addDays(-i*6),litri:Math.round(24+Math.random()*4),euro:0,km:k2})}
+  R.forEach(r=>{if(!r.euro)r.euro=Math.round(r.litri*1.86)});
+  const A=[{id:a1,nome:'Marco Bianchi',tel:'',patente:'C + CQC',note:''},{id:a2,nome:'Luca Ferri',tel:'',patente:'C + CQC',note:''},{id:a3,nome:'Paolo Greco',tel:'',patente:'B',note:''},{id:a4,nome:'Sara Conti',tel:'',patente:'B',note:''}];
+  const SV=[{id:uid(),data:today(),mezzo:m[0].id,autista:a1,giro:'Indifferenziato Centro',turno:'05:00-11:20',note:''},{id:uid(),data:today(),mezzo:m[2].id,autista:a3,giro:'Porta a porta Borgo',turno:'06:00-12:20',note:''},{id:uid(),data:today(),mezzo:m[3].id,autista:a4,giro:'Spazzamento centro storico',turno:'05:00-11:20',note:''}];
+  return{mezzi:m,scad:S,int:I,rif:R,aut:A,serv:SV,check:[],demo:true,ver:1};
+}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.mezzi)return j}catch(e){}return demo()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Memoria piena: fai un backup')}render()}
+D=load();
+const M=id=>D.mezzi.find(x=>x.id===id),A=id=>D.aut.find(x=>x.id===id);
+const nomeM=id=>{const m=M(id);return m?m.nome+' · '+m.targa:'—'};
+const rifNome=id=>M(id)?nomeM(id):A(id)?'👷 '+A(id).nome:'—';
+
+/* ---------- Utilità UI ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function sheet(html){$('#sheet').innerHTML=html;const d=$('#dlg');if(!d.open)d.showModal();$('#sheet').scrollTop=0}
+function closeSheet(){$('#dlg').close()}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeSheet()});
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${esc(Array.isArray(v)?v[0]:v)}</option>`).join('');
+const mezziOpts=(sel,empty)=>(empty?`<option value="">${empty}</option>`:'')+D.mezzi.map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${esc(m.nome+' · '+m.targa)}</option>`).join('');
+const autOpts=(sel,empty)=>(empty?`<option value="">${empty}</option>`:'')+D.aut.map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.nome)}</option>`).join('');
+const formData=f=>Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,typeof v==='string'?v.trim():v]));
+function scadClass(s){if(s.fatta)return['Fatta','p-mu'];const g=days(s.data);if(g<0)return['Scaduta da '+(-g)+' gg','p-ko'];if(g===0)return['Oggi','p-ko'];if(g<=30)return['Tra '+g+' gg','p-wa'];return['Tra '+g+' gg','p-ok']}
+
+/* ---------- Navigazione ---------- */
+let cur='home';
+function go(s){cur=s;$$('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('#fab').classList.toggle('on',['mezzi','scad','off','pers'].includes(s));window.scrollTo(0,0);if(s==='map')initMap();render()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;
+  if(v==='check')formCheck();else if(v==='guasto')formInt(null,{tipo:'guasto',prio:'alta'});else if(v==='rif')formRif();else go(v)});
+
+/* ---------- Render ---------- */
+let fMezzi='tutti',fScad='aperte',fOff='aperti',fPers='autisti';
+function render(){
+  const open=D.scad.filter(s=>!s.fatta),urg=open.filter(s=>days(s.data)<=30).sort((a,b)=>a.data.localeCompare(b.data));
+  const scadute=open.filter(s=>days(s.data)<0).length,guasti=D.int.filter(i=>i.stato!=='chiuso');
+  $('#dotScad').hidden=!urg.length;$('#dotScad').textContent=urg.length;
+  $('#dotOff').hidden=!guasti.length;$('#dotOff').textContent=guasti.length;
+  if(cur==='home')renderHome(urg,scadute,guasti);
+  if(cur==='mezzi')renderMezzi();if(cur==='scad')renderScad();if(cur==='off')renderOff();if(cur==='pers')renderPers();if(cur==='map')renderMap();
+}
+function consumo(mid){const r=D.rif.filter(x=>x.mezzo===mid&&x.km).sort((a,b)=>a.km-b.km);if(r.length<2)return null;const l=r.slice(1).reduce((s,x)=>s+Number(x.litri||0),0),k=r[r.length-1].km-r[0].km;return k>0?l/k*100:null}
+function renderHome(urg,scadute,guasti){
+  const h=new Date().getHours();$('#hello').textContent=(h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera')+' 👋';
+  const n=s=>D.mezzi.filter(m=>m.stato===s).length,y=String(new Date().getFullYear()),mo=today().slice(0,7);
+  const costMese=D.int.filter(i=>i.data.startsWith(mo)).reduce((s,i)=>s+Number(i.costo||0),0)+D.rif.filter(r=>r.data.startsWith(mo)).reduce((s,r)=>s+Number(r.euro||0),0);
+  const disp=D.mezzi.length?Math.round(n('servizio')/D.mezzi.length*100):0;
+  $('#kpis').innerHTML=[
+    ['In servizio',`<span class="ok">${n('servizio')}</span>/${D.mezzi.length}`,`Disponibilità ${disp}%`,'mezzi'],
+    ['Officina / fermi',`<span class="wa">${n('officina')}</span> · <span class="ko">${n('fermo')}</span>`,`${n('riserva')} di riserva`,'mezzi'],
+    ['Scadenze 30 gg',`<span class="${scadute?'ko':urg.length?'wa':'ok'}">${urg.length}</span>`,scadute?scadute+' già scadute':'nessuna scaduta','scad'],
+    ['Guasti aperti',`<span class="${guasti.length?'ko':'ok'}">${guasti.length}</span>`,`Spesa mese ${eur(costMese)}`,'off']
+  ].map(k=>`<div class="kpi" data-go="${k[3]}"><small>${k[0]}</small><strong>${k[1]}</strong><span>${k[2]}</span></div>`).join('');
+  const u=[...guasti.filter(g=>g.prio==='alta').map(g=>`<div class="item" data-int="${g.id}"><div class="ic">⚠️</div><div class="tx"><b>${esc(g.desc)}</b><span>${esc(nomeM(g.mezzo))}</span></div><span class="pill p-ko">Urgente</span></div>`),
+    ...urg.slice(0,6).map(s=>{const[c,k]=scadClass(s);return`<div class="item" data-scad="${s.id}"><div class="ic">📆</div><div class="tx"><b>${esc(TIPI_SCAD[s.tipo]||s.tipo)}</b><span>${esc(rifNome(s.rif))} · ${fmtD(s.data)}</span></div><span class="pill ${k}">${c}</span></div>`})];
+  $('#urgent').innerHTML=u.join('')||'<div class="empty">Tutto in ordine ✅</div>';
+  const sv=D.serv.filter(s=>s.data===today());
+  $('#today').innerHTML=(sv.map(s=>`<div class="item" data-serv="${s.id}"><div class="ic">${ICO((M(s.mezzo)||{}).tipo)}</div><div class="tx"><b>${esc(s.giro||'Servizio')}</b><span>${esc(nomeM(s.mezzo))} · ${esc((A(s.autista)||{}).nome||'senza autista')}</span></div><span class="pill p-in">${esc(s.turno||'')}</span></div>`).join('')||'<div class="empty">Nessun servizio oggi</div>')+`<div class="btns"><button class="btn" id="addServ">＋ Servizio di oggi</button></div>`;
+  $('#addServ').onclick=()=>formServ();
+  const ci=D.int.filter(i=>i.data.startsWith(y)).reduce((s,i)=>s+Number(i.costo||0),0),cr=D.rif.filter(r=>r.data.startsWith(y)).reduce((s,r)=>s+Number(r.euro||0),0),tot=ci+cr||1;
+  $('#costs').innerHTML=`<div class="row"><b style="flex:1">Totale ${y}</b><b>${eur(ci+cr)}</b></div>
+   <div class="hint" style="margin-top:8px">🔧 Officina ${eur(ci)}</div><div class="bar"><i style="width:${ci/tot*100}%;background:var(--warn)"></i></div>
+   <div class="hint" style="margin-top:8px">⛽ Carburante ${eur(cr)}</div><div class="bar"><i style="width:${cr/tot*100}%"></i></div>
+   ${D.demo?'<p class="hint" style="margin-top:10px">Questi sono dati di esempio. Quando inserisci i tuoi mezzi, tocca ⋯ → "Togli i dati di esempio".</p>':''}`;
+}
+function renderMezzi(){
+  const f=[['tutti','Tutti'],...Object.entries(STATI).map(([k,v])=>[k,v[0]])];
+  $('#fMezzi').innerHTML=f.map(([k,v])=>`<button data-f="${k}" class="${k===fMezzi?'on':''}">${v} ${k==='tutti'?D.mezzi.length:D.mezzi.filter(m=>m.stato===k).length}</button>`).join('');
+  const q=$('#qMezzi').value.toLowerCase();
+  const l=D.mezzi.filter(m=>(fMezzi==='tutti'||m.stato===fMezzi)&&(!q||[m.targa,m.nome,m.zona,m.marca,m.modello].join(' ').toLowerCase().includes(q)));
+  $('#listMezzi').innerHTML=l.map(m=>{const s=STATI[m.stato]||STATI.servizio,sc=D.scad.filter(x=>x.rif===m.id&&!x.fatta&&days(x.data)<=30).length,g=D.int.filter(i=>i.mezzo===m.id&&i.stato!=='chiuso').length;
+    return`<div class="item" data-mezzo="${m.id}"><div class="ic">${ICO(m.tipo)}</div><div class="tx"><b>${esc(m.nome)} · ${esc(m.targa)}</b><span>${esc([m.zona,num(m.km)+' km',(A(m.autista)||{}).nome].filter(Boolean).join(' · '))}${sc?' · 📆'+sc:''}${g?' · ⚠️'+g:''}</span></div><span class="pill ${s[1]}">${s[0]}</span></div>`}).join('')||'<div class="empty">Nessun mezzo. Tocca + per aggiungerne uno.</div>';
+}
+$('#fMezzi').onclick=e=>{const b=e.target.closest('button');if(b){fMezzi=b.dataset.f;renderMezzi()}};
+$('#qMezzi').oninput=renderMezzi;
+function renderScad(){
+  const f=[['aperte','Da fare'],['30','Entro 30 gg'],['scadute','Scadute'],['fatte','Fatte']];
+  $('#fScad').innerHTML=f.map(([k,v])=>`<button data-f="${k}" class="${k===fScad?'on':''}">${v}</button>`).join('');
+  let l=D.scad.filter(s=>fScad==='fatte'?s.fatta:!s.fatta);
+  if(fScad==='30')l=l.filter(s=>days(s.data)<=30);if(fScad==='scadute')l=l.filter(s=>days(s.data)<0);
+  l.sort((a,b)=>fScad==='fatte'?b.data.localeCompare(a.data):a.data.localeCompare(b.data));
+  $('#listScad').innerHTML=l.map(s=>{const[c,k]=scadClass(s);return`<div class="item" data-scad="${s.id}"><div class="ic">${A(s.rif)?'👷':'📆'}</div><div class="tx"><b>${esc(TIPI_SCAD[s.tipo]||s.tipo)}</b><span>${esc(rifNome(s.rif))} · ${fmtD(s.data)}</span></div><span class="pill ${k}">${c}</span></div>`}).join('')||'<div class="empty">Niente qui.</div>';
+}
+$('#fScad').onclick=e=>{const b=e.target.closest('button');if(b){fScad=b.dataset.f;renderScad()}};
+function renderOff(){
+  const f=[['aperti','Aperti'],['chiusi','Chiusi'],['tutti','Tutti']];
+  $('#fOff').innerHTML=f.map(([k,v])=>`<button data-f="${k}" class="${k===fOff?'on':''}">${v}</button>`).join('');
+  const l=D.int.filter(i=>fOff==='tutti'||(fOff==='aperti'?i.stato!=='chiuso':i.stato==='chiuso')).sort((a,b)=>b.data.localeCompare(a.data));
+  $('#listOff').innerHTML=l.map(i=>`<div class="item" data-int="${i.id}"><div class="ic">${(TIPI_INT[i.tipo]||'🔧').split(' ')[0]}</div><div class="tx"><b>${esc(i.desc||TIPI_INT[i.tipo])}</b><span>${esc(nomeM(i.mezzo))} · ${fmtD(i.data)}${i.costo?' · '+eur(i.costo):''}</span></div><span class="pill ${i.stato==='chiuso'?'p-mu':i.prio==='alta'?'p-ko':'p-wa'}">${i.stato==='chiuso'?'Chiuso':i.prio==='alta'?'Urgente':'Aperto'}</span></div>`).join('')||'<div class="empty">Nessun intervento.</div>';
+  const r=[...D.rif].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,15);
+  $('#listRif').innerHTML=r.map(x=>`<div class="item" data-rif="${x.id}"><div class="ic">⛽</div><div class="tx"><b>${num(x.litri)} L · ${eur(x.euro)}</b><span>${esc(nomeM(x.mezzo))} · ${fmtD(x.data)}${x.km?' · '+num(x.km)+' km':''}</span></div></div>`).join('')+`<div class="btns"><button class="btn" data-go="rif">⛽ Nuovo rifornimento</button></div>`;
+}
+$('#fOff').onclick=e=>{const b=e.target.closest('button');if(b){fOff=b.dataset.f;renderOff()}};
+function renderPers(){
+  const f=[['autisti','Autisti'],['servizi','Servizi'],['controlli','Controlli pre-partenza']];
+  $('#fPers').innerHTML=f.map(([k,v])=>`<button data-f="${k}" class="${k===fPers?'on':''}">${v}</button>`).join('');
+  let h='';
+  if(fPers==='autisti')h=D.aut.map(a=>{const sc=D.scad.filter(s=>s.rif===a.id&&!s.fatta).sort((x,y)=>x.data.localeCompare(y.data))[0],m=D.mezzi.find(x=>x.autista===a.id);const c=sc?scadClass(sc):null;
+    return`<div class="item" data-aut="${a.id}"><div class="ic">👷</div><div class="tx"><b>${esc(a.nome)}</b><span>${esc([a.patente,m&&m.nome].filter(Boolean).join(' · '))}</span></div>${c?`<span class="pill ${c[1]}">${esc(TIPI_SCAD[sc.tipo])} ${c[0].toLowerCase()}</span>`:''}</div>`}).join('')||'<div class="empty">Nessun autista.</div>';
+  if(fPers==='servizi')h=[...D.serv].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,40).map(s=>`<div class="item" data-serv="${s.id}"><div class="ic">${ICO((M(s.mezzo)||{}).tipo)}</div><div class="tx"><b>${esc(s.giro||'Servizio')}</b><span>${fmtD(s.data)} · ${esc(nomeM(s.mezzo))} · ${esc((A(s.autista)||{}).nome||'—')}</span></div><span class="pill p-in">${esc(s.turno||'')}</span></div>`).join('')||'<div class="empty">Nessun servizio.</div>';
+  if(fPers==='controlli')h=[...D.check].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,40).map(c=>{const ko=Object.values(c.voci).filter(v=>v==='no').length;return`<div class="item" data-chk="${c.id}"><div class="ic">${ko?'❌':'✅'}</div><div class="tx"><b>${esc(nomeM(c.mezzo))}</b><span>${fmtD(c.data)} · ${esc((A(c.autista)||{}).nome||'')} · ${num(c.km)} km</span></div><span class="pill ${ko?'p-ko':'p-ok'}">${ko?ko+' problemi':'Tutto ok'}</span></div>`}).join('')||'<div class="empty">Nessun controllo fatto. Usa "Controllo pre-partenza" nella Home.</div>';
+  $('#listPers').innerHTML=h;
+}
+$('#fPers').onclick=e=>{const b=e.target.closest('button');if(b){fPers=b.dataset.f;renderPers()}};
+
+/* ---------- Click su elementi ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mezzo],[data-scad],[data-int],[data-rif],[data-aut],[data-serv],[data-chk]');if(!t||t.closest('#sheet')&&!t.matches('.item'))return;
+  const d=t.dataset;if(d.mezzo)showMezzo(d.mezzo);else if(d.scad)formScad(D.scad.find(x=>x.id===d.scad));else if(d.int)formInt(D.int.find(x=>x.id===d.int));else if(d.rif)formRif(D.rif.find(x=>x.id===d.rif));else if(d.aut)formAut(D.aut.find(x=>x.id===d.aut));else if(d.serv)formServ(D.serv.find(x=>x.id===d.serv));else if(d.chk)showCheck(D.check.find(x=>x.id===d.chk))});
+$('#fab').onclick=()=>{if(cur==='mezzi')formMezzo();else if(cur==='scad')formScad();else if(cur==='off')formInt();else if(cur==='pers')fPers==='servizi'?formServ():fPers==='controlli'?formCheck():formAut()};
+
+/* ---------- Schede e moduli ---------- */
+function head(t,extra=''){return`<h2><span>${t}</span>${extra}<button class="ib" onclick="closeSheet()">✕</button></h2>`}
+function upsert(col,obj){const i=D[col].findIndex(x=>x.id===obj.id);if(i>=0)D[col][i]={...D[col][i],...obj};else D[col].push(obj);D.demo=D.demo&&true;save()}
+function del(col,id,msg){if(!confirm(msg||'Eliminare?'))return;D[col]=D[col].filter(x=>x.id!==id);save();closeSheet();toast('Eliminato')}
+function showMezzo(id){const m=M(id);if(!m)return;const s=STATI[m.stato]||STATI.servizio,c=consumo(id);
+  const sc=D.scad.filter(x=>x.rif===id&&!x.fatta).sort((a,b)=>a.data.localeCompare(b.data)),it=D.int.filter(x=>x.mezzo===id).sort((a,b)=>b.data.localeCompare(a.data));
+  const costo=it.reduce((a,b)=>a+Number(b.costo||0),0)+D.rif.filter(r=>r.mezzo===id).reduce((a,b)=>a+Number(b.euro||0),0);
+  sheet(head(ICO(m.tipo)+' '+esc(m.nome),`<span class="pill ${s[1]}">${s[0]}</span>`)+`
+  <dl class="kv"><dt>Targa</dt><dd>${esc(m.targa)}</dd><dt>Tipo</dt><dd>${esc((TIPI_MEZZO[m.tipo]||'').slice(2))}</dd><dt>Mezzo</dt><dd>${esc([m.marca,m.modello,m.anno].filter(Boolean).join(' '))}</dd>
+  <dt>Alimentazione</dt><dd>${esc(m.alim||'—')}</dd><dt>Portata</dt><dd>${esc(m.portata||'—')}</dd><dt>Km</dt><dd>${num(m.km)}</dd><dt>Autista</dt><dd>${esc((A(m.autista)||{}).nome||'—')}</dd><dt>Zona</dt><dd>${esc(m.zona||'—')}</dd>
+  <dt>Consumo medio</dt><dd>${c?c.toFixed(1).replace('.',',')+' L/100 km':'servono 2 rifornimenti con i km'}</dd><dt>Spesa totale</dt><dd>${eur(costo)}</dd></dl>
+  ${m.note?`<p class="hint">${esc(m.note)}</p>`:''}
+  <div class="btns"><button class="btn pr" id="mEdit">✏️ Modifica</button><button class="btn" id="mStato">🔁 Cambia stato</button><button class="btn" id="mScad">📆 Scadenza</button><button class="btn" id="mInt">🔧 Intervento</button><button class="btn" id="mRif">⛽ Rifornimento</button><button class="btn" id="mMap">🗺️ Mappa</button></div>
+  <h3>Scadenze</h3>${sc.map(s=>{const[c2,k]=scadClass(s);return`<div class="item" data-scad="${s.id}"><div class="ic">📆</div><div class="tx"><b>${esc(TIPI_SCAD[s.tipo])}</b><span>${fmtD(s.data)}</span></div><span class="pill ${k}">${c2}</span></div>`}).join('')||'<p class="hint">Nessuna scadenza aperta.</p>'}
+  <h3>Storico officina</h3>${it.map(i=>`<div class="item" data-int="${i.id}"><div class="ic">${TIPI_INT[i.tipo].split(' ')[0]}</div><div class="tx"><b>${esc(i.desc)}</b><span>${fmtD(i.data)}${i.costo?' · '+eur(i.costo):''}</span></div><span class="pill ${i.stato==='chiuso'?'p-mu':'p-wa'}">${i.stato==='chiuso'?'Chiuso':'Aperto'}</span></div>`).join('')||'<p class="hint">Nessun intervento.</p>'}`);
+  $('#mEdit').onclick=()=>formMezzo(m);$('#mScad').onclick=()=>formScad(null,{rif:id});$('#mInt').onclick=()=>formInt(null,{mezzo:id});$('#mRif').onclick=()=>formRif(null,{mezzo:id});
+  $('#mMap').onclick=()=>{closeSheet();mapSel=id;go('map')};
+  $('#mStato').onclick=()=>{const k=Object.keys(STATI),n=k[(k.indexOf(m.stato)+1)%k.length];m.stato=n;save();showMezzo(id);toast('Ora: '+STATI[n][0])};
+}
+function formMezzo(m={}){const n=!m.id;sheet(head(n?'Nuovo mezzo':'Modifica mezzo')+`<form id="f">
+  <div class="grid2"><label class="f">Targa<input name="targa" required value="${esc(m.targa)}" style="text-transform:uppercase"></label><label class="f">Nome<input name="nome" required value="${esc(m.nome)}" placeholder="Compattatore 1"></label></div>
+  <div class="grid2"><label class="f">Tipo<select name="tipo">${opts(TIPI_MEZZO,m.tipo)}</select></label><label class="f">Stato<select name="stato">${opts(STATI,m.stato||'servizio')}</select></label></div>
+  <div class="grid2"><label class="f">Marca<input name="marca" value="${esc(m.marca)}"></label><label class="f">Modello<input name="modello" value="${esc(m.modello)}"></label></div>
+  <div class="grid2"><label class="f">Anno<input name="anno" type="number" inputmode="numeric" value="${esc(m.anno)}"></label><label class="f">Km<input name="km" type="number" inputmode="numeric" value="${esc(m.km)}"></label></div>
+  <div class="grid2"><label class="f">Alimentazione<input name="alim" list="alims" value="${esc(m.alim)}"></label><label class="f">Portata<input name="portata" value="${esc(m.portata)}"></label></div>
+  <datalist id="alims"><option>Gasolio<option>Metano<option>Elettrica<option>Benzina/GPL<option>Ibrida<option>HVO</datalist>
+  <div class="grid2"><label class="f">Autista abituale<select name="autista">${autOpts(m.autista,'— nessuno —')}</select></label><label class="f">Zona / giro<input name="zona" value="${esc(m.zona)}"></label></div>
+  <label class="f">Note<textarea name="note">${esc(m.note)}</textarea></label>
+  <div class="btns"><button class="btn pr">💾 Salva</button>${n?'':'<button type="button" class="btn dg" id="del">🗑️ Elimina</button>'}</div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const v=formData(e.target);v.targa=v.targa.toUpperCase();v.km=Number(v.km)||0;v.anno=Number(v.anno)||'';const o={...m,...v,id:m.id||uid()};upsert('mezzi',o);toast('Mezzo salvato');showMezzo(o.id)};
+  if(!n)$('#del').onclick=()=>del('mezzi',m.id,'Eliminare il mezzo '+m.targa+'? Storico e scadenze restano.')}
+function formScad(s={},pre={}){s=s||{};const n=!s.id;s={...pre,...s};sheet(head(n?'Nuova scadenza':'Scadenza')+`<form id="f">
+  <label class="f">Per<select name="rif"><optgroup label="Mezzi">${mezziOpts(s.rif)}</optgroup><optgroup label="Autisti">${autOpts(s.rif)}</optgroup></select></label>
+  <div class="grid2"><label class="f">Tipo<select name="tipo">${opts(TIPI_SCAD,s.tipo)}</select></label><label class="f">Data<input name="data" type="date" required value="${esc(s.data||addDays(30))}"></label></div>
+  <label class="f">Note<input name="note" value="${esc(s.note)}"></label>
+  <div class="btns"><button class="btn pr">💾 Salva</button>${n?'':`<button type="button" class="btn" id="done">${s.fatta?'↩️ Riapri':'✅ Fatta, crea la prossima'}</button><button type="button" class="btn dg" id="del">🗑️</button>`}</div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();upsert('scad',{...s,...formData(e.target),id:s.id||uid(),fatta:!!s.fatta});closeSheet();toast('Scadenza salvata')};
+  if(!n){$('#del').onclick=()=>del('scad',s.id);$('#done').onclick=()=>{s.fatta=!s.fatta;const rep={revisione:12,assicurazione:12,bollo:12,tachigrafo:24,albo:60,estintore:6,tagliando:12,adr:60,patente:120,cqc:60,visita:12}[s.tipo];
+    if(s.fatta&&rep){const d=new Date(s.data+'T12:00');d.setMonth(d.getMonth()+rep);D.scad.push({id:uid(),rif:s.rif,tipo:s.tipo,data:iso(d),fatta:false,note:''});toast('Fatta. Prossima: '+fmtD(iso(d)))}save();closeSheet()}}}
+function formInt(i={},pre={}){i=i||{};const n=!i.id;i={data:today(),stato:'aperto',prio:'media',...pre,...i};const m=M(i.mezzo)||D.mezzi[0]||{};sheet(head(n?(i.tipo==='guasto'?'Segnala guasto':'Nuovo intervento'):'Intervento')+`<form id="f">
+  <label class="f">Mezzo<select name="mezzo">${mezziOpts(i.mezzo)}</select></label>
+  <div class="grid2"><label class="f">Tipo<select name="tipo">${opts(TIPI_INT,i.tipo)}</select></label><label class="f">Data<input name="data" type="date" value="${esc(i.data)}"></label></div>
+  <label class="f">Cosa succede / cosa è stato fatto<textarea name="desc" required>${esc(i.desc)}</textarea></label>
+  <div class="grid2"><label class="f">Priorità<select name="prio">${opts({alta:'Alta (mezzo fermo)',media:'Media',bassa:'Bassa'},i.prio)}</select></label><label class="f">Stato<select name="stato">${opts({aperto:'Aperto',chiuso:'Chiuso / risolto'},i.stato)}</select></label></div>
+  <div class="grid2"><label class="f">Km<input name="km" type="number" inputmode="numeric" value="${esc(i.km||m.km||'')}"></label><label class="f">Costo €<input name="costo" type="number" inputmode="decimal" step="0.01" value="${esc(i.costo||'')}"></label></div>
+  <label class="f">Officina<input name="officina" value="${esc(i.officina)}"></label>
+  <label class="f"><input type="checkbox" name="ferma" style="width:auto;min-height:0" ${n&&i.prio==='alta'?'checked':''}> Metti il mezzo "In officina"</label>
+  <div class="btns"><button class="btn pr">💾 Salva</button>${n?'':'<button type="button" class="btn dg" id="del">🗑️</button>'}</div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const v=formData(e.target),fer=v.ferma;delete v.ferma;v.km=Number(v.km)||'';v.costo=Number(v.costo)||0;const o={...i,...v,id:i.id||uid()};
+    const mz=M(o.mezzo);if(mz){if(fer)mz.stato='officina';if(o.km>mz.km)mz.km=o.km;if(o.stato==='chiuso'&&mz.stato==='officina'&&!D.int.some(x=>x.id!==o.id&&x.mezzo===mz.id&&x.stato!=='chiuso')){mz.stato='servizio';toast('Mezzo di nuovo in servizio')}}
+    upsert('int',o);closeSheet();toast('Salvato')};
+  if(!n)$('#del').onclick=()=>del('int',i.id)}
+function formRif(r={},pre={}){r=r||{};const n=!r.id;r={data:today(),...pre,...r};const m=M(r.mezzo)||D.mezzi[0]||{};sheet(head(n?'Rifornimento':'Modifica rifornimento')+`<form id="f">
+  <label class="f">Mezzo<select name="mezzo">${mezziOpts(r.mezzo||m.id)}</select></label>
+  <div class="grid2"><label class="f">Data<input name="data" type="date" value="${esc(r.data)}"></label><label class="f">Km al contachilometri<input name="km" type="number" inputmode="numeric" value="${esc(r.km||'')}" placeholder="${esc(m.km||'')}"></label></div>
+  <div class="grid2"><label class="f">Litri / kg / kWh<input name="litri" type="number" inputmode="decimal" step="0.01" required value="${esc(r.litri||'')}"></label><label class="f">Spesa €<input name="euro" type="number" inputmode="decimal" step="0.01" value="${esc(r.euro||'')}"></label></div>
+  <div class="btns"><button class="btn pr">💾 Salva</button>${n?'':'<button type="button" class="btn dg" id="del">🗑️</button>'}</div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const v=formData(e.target);['km','litri','euro'].forEach(k=>v[k]=Number(String(v[k]).replace(',','.'))||0);const o={...r,...v,id:r.id||uid()};const mz=M(o.mezzo);if(mz&&o.km>mz.km)mz.km=o.km;upsert('rif',o);closeSheet();const c=consumo(o.mezzo);toast(c?'Consumo medio: '+c.toFixed(1).replace('.',',')+' L/100 km':'Rifornimento salvato')};
+  if(!n)$('#del').onclick=()=>del('rif',r.id)}
+function formAut(a={}){a=a||{};const n=!a.id;sheet(head(n?'Nuovo autista':'👷 '+esc(a.nome))+`<form id="f">
+  <label class="f">Nome e cognome<input name="nome" required value="${esc(a.nome)}"></label>
+  <div class="grid2"><label class="f">Telefono<input name="tel" type="tel" value="${esc(a.tel)}"></label><label class="f">Patenti<input name="patente" value="${esc(a.patente)}" placeholder="C + CQC"></label></div>
+  <label class="f">Note<input name="note" value="${esc(a.note)}"></label>
+  <div class="btns"><button class="btn pr">💾 Salva</button>${n?'':`<button type="button" class="btn" id="sc">📆 Scadenza patente/CQC</button>${a.tel?`<a class="btn" href="tel:${esc(a.tel)}" style="text-decoration:none">📞 Chiama</a>`:''}<button type="button" class="btn dg" id="del">🗑️</button>`}</div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();upsert('aut',{...a,...formData(e.target),id:a.id||uid()});closeSheet();toast('Autista salvato')};
+  if(!n){$('#del').onclick=()=>del('aut',a.id);$('#sc').onclick=()=>formScad(null,{rif:a.id,tipo:'cqc'})}}
+function formServ(s={}){s=s||{};const n=!s.id;s={data:today(),turno:'05:00-11:20',...s};sheet(head(n?'Nuovo servizio':'Servizio')+`<form id="f">
+  <div class="grid2"><label class="f">Data<input name="data" type="date" value="${esc(s.data)}"></label><label class="f">Turno<input name="turno" value="${esc(s.turno)}"></label></div>
+  <label class="f">Giro / zona<input name="giro" required value="${esc(s.giro)}" placeholder="Porta a porta zona Nord"></label>
+  <div class="grid2"><label class="f">Mezzo<select name="mezzo">${mezziOpts(s.mezzo)}</select></label><label class="f">Autista<select name="autista">${autOpts(s.autista,'—')}</select></label></div>
+  <label class="f">Note<input name="note" value="${esc(s.note)}"></label>
+  <div class="btns"><button class="btn pr">💾 Salva</button>${n?'':'<button type="button" class="btn" id="dup">📋 Ripeti domani</button><button type="button" class="btn dg" id="del">🗑️</button>'}</div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const v=formData(e.target),o={...s,...v,id:s.id||uid()};const mz=M(o.mezzo);if(mz&&mz.stato!=='servizio')toast('Attenzione: '+mz.nome+' è '+STATI[mz.stato][0].toLowerCase());else toast('Servizio salvato');upsert('serv',o);closeSheet()};
+  if(!n){$('#del').onclick=()=>del('serv',s.id);$('#dup').onclick=()=>{D.serv.push({...s,id:uid(),data:addDays(1,s.data+'T12:00')});save();closeSheet();toast('Copiato a domani')}}}
+function formCheck(){const v={};sheet(head('Controllo pre-partenza')+`<form id="f">
+  <div class="grid2"><label class="f">Mezzo<select name="mezzo">${mezziOpts(D.serv.find(s=>s.data===today())?.mezzo)}</select></label><label class="f">Autista<select name="autista">${autOpts('','—')}</select></label></div>
+  <label class="f">Km di partenza<input name="km" type="number" inputmode="numeric"></label>
+  <div id="cl">${CHECK.map((c,i)=>`<div class="check"><span>${c}</span><span class="seg" data-i="${i}"><button type="button" class="y">OK</button><button type="button" class="n">NO</button></span></div>`).join('')}</div>
+  <label class="f" style="margin-top:10px">Note sui problemi<textarea name="note" placeholder="Es. luce posteriore destra fulminata"></textarea></label>
+  <div class="btns"><button type="button" class="btn" id="allok">✅ Tutto OK</button><button class="btn pr">💾 Registra</button></div></form>`);
+  $('#cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const sg=b.parentNode;sg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');v[CHECK[sg.dataset.i]]=b.classList.contains('y')?'si':'no'};
+  $('#allok').onclick=()=>$$('#cl .y').forEach(b=>b.click());
+  $('#f').onsubmit=e=>{e.preventDefault();const f=formData(e.target);const miss=CHECK.filter(c=>!v[c]);if(miss.length){toast('Manca: '+miss[0]);return}
+    const c={id:uid(),data:today(),mezzo:f.mezzo,autista:f.autista,km:Number(f.km)||0,voci:{...v},note:f.note};D.check.push(c);const mz=M(f.mezzo);if(mz&&c.km>mz.km)mz.km=c.km;
+    const ko=CHECK.filter(x=>v[x]==='no');if(ko.length){D.int.push({id:uid(),mezzo:f.mezzo,data:today(),tipo:'guasto',desc:'Da controllo pre-partenza: '+ko.join(', ')+(f.note?' — '+f.note:''),km:c.km,costo:0,officina:'',stato:'aperto',prio:ko.some(x=>/Freni|Pneumatici|Luci/.test(x))?'alta':'media'});toast('Registrato: aperta segnalazione per '+ko.length+' problemi')}else toast('Controllo OK, buon lavoro 👍');
+    save();closeSheet()}}
+function showCheck(c){sheet(head('Controllo del '+fmtD(c.data))+`<p><b>${esc(nomeM(c.mezzo))}</b><br><span class="hint">${esc((A(c.autista)||{}).nome||'')} · ${num(c.km)} km</span></p>`+CHECK.map(x=>`<div class="check"><span>${x}</span><span class="pill ${c.voci[x]==='no'?'p-ko':'p-ok'}">${c.voci[x]==='no'?'NO':'OK'}</span></div>`).join('')+(c.note?`<p>${esc(c.note)}</p>`:'')+`<div class="btns"><button class="btn dg" onclick="del('check','${c.id}')">🗑️ Elimina</button></div>`)}
+
+/* ---------- Mappa ---------- */
+let map,mapSel,layer;
+function initMap(){if(map)return setTimeout(()=>map.invalidateSize(),50);
+  map=L.map('map',{zoomControl:true}).setView([45.07,11.79],13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  map.on('click',e=>{const m=M($('#mapPick').value);if(!m)return;m.lat=+e.latlng.lat.toFixed(5);m.lng=+e.latlng.lng.toFixed(5);m.posAgg=new Date().toISOString();save();toast(m.nome+': posizione aggiornata')});
+  setTimeout(()=>{map.invalidateSize();const p=D.mezzi.filter(m=>m.lat);if(p.length)map.fitBounds(p.map(m=>[m.lat,m.lng]),{padding:[40,40],maxZoom:15})},80)}
+function renderMap(){$('#mapPick').innerHTML=mezziOpts(mapSel||$('#mapPick').value||(D.mezzi[0]||{}).id);if(!layer)return;layer.clearLayers();
+  const col={servizio:'#22c55e',officina:'#f59e0b',fermo:'#ef4444',riserva:'#38bdf8'};
+  D.mezzi.filter(m=>m.lat).forEach(m=>{const ic=L.divIcon({className:'',html:`<div class="vm" style="background:${col[m.stato]||'#888'}">${ICO(m.tipo)}</div>`,iconSize:[34,34],iconAnchor:[17,17]});
+    L.marker([m.lat,m.lng],{icon:ic}).addTo(layer).bindPopup(`<b>${esc(m.nome)}</b><br>${esc(m.targa)} · ${STATI[m.stato][0]}<br>${esc((A(m.autista)||{}).nome||'')}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}" target="_blank" rel="noopener">Portami lì</a>`)});
+  if(mapSel){const m=M(mapSel);if(m&&m.lat)map.setView([m.lat,m.lng],16);mapSel=null}}
+$('#mapPick').onchange=()=>{const m=M($('#mapPick').value);if(m&&m.lat&&map)map.setView([m.lat,m.lng],16)};
+$('#gpsBtn').onclick=()=>{if(!navigator.geolocation)return toast('GPS non disponibile');toast('Cerco la posizione…');navigator.geolocation.getCurrentPosition(p=>{const m=M($('#mapPick').value);if(!m)return;m.lat=+p.coords.latitude.toFixed(5);m.lng=+p.coords.longitude.toFixed(5);m.posAgg=new Date().toISOString();save();map&&map.setView([m.lat,m.lng],16);toast(m.nome+': posizione salvata')},()=>toast('Posizione non concessa'),{enableHighAccuracy:true,timeout:15000})};
+
+/* ---------- Scadenze: calendario e avvisi ---------- */
+$('#icsBtn').onclick=()=>{const ev=D.scad.filter(s=>!s.fatta).map(s=>{const d=s.data.replace(/-/g,'');return['BEGIN:VEVENT','UID:'+s.id+'@fleet-ambiente','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+d,'SUMMARY:'+(TIPI_SCAD[s.tipo]||s.tipo)+' - '+rifNome(s.rif).replace(/[,;]/g,' '),'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY','DESCRIPTION:Scadenza tra 7 giorni','END:VALARM','END:VEVENT'].join('\r\n')});
+  const blob=new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Fleet Ambiente//IT\r\n'+ev.join('\r\n')+'\r\nEND:VCALENDAR'],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scadenze-flotta.ics';a.click();toast('Aprilo per aggiungerle al calendario')};
+async function notify(force){if(!('Notification' in window))return force&&toast('Avvisi non supportati');if(Notification.permission!=='granted'){if(!force)return;if(await Notification.requestPermission()!=='granted')return toast('Avvisi non concessi')}
+  let last='';try{last=localStorage.getItem(KEY+'-notif')}catch(e){}if(!force&&last===today())return;
+  const u=D.scad.filter(s=>!s.fatta&&days(s.data)<=7);const g=D.int.filter(i=>i.stato!=='chiuso'&&i.prio==='alta');if(!u.length&&!g.length){force&&toast('Avvisi attivi: oggi niente di urgente');return}
+  const body=[u.length?u.length+' scadenze entro 7 giorni':'',g.length?g.length+' guasti urgenti':''].filter(Boolean).join(' · ');
+  try{const r=await navigator.serviceWorker?.ready;r?r.showNotification('Fleet Ambiente',{body,icon:'icon-192.png',tag:'fleet'}):new Notification('Fleet Ambiente',{body,icon:'icon-192.png'})}catch(e){}
+  try{localStorage.setItem(KEY+'-notif',today())}catch(e){}force&&toast('Avvisi attivi')}
+$('#notifBtn').onclick=()=>notify(true);
+
+/* ---------- Assistente AI ---------- */
+const chatH=[];let speak=false;
+function ctx(){const s=x=>({...x});return JSON.stringify({oggi:today(),mezzi:D.mezzi.map(m=>({nome:m.nome,targa:m.targa,tipo:m.tipo,stato:m.stato,km:m.km,alim:m.alim,anno:m.anno,zona:m.zona,autista:(A(m.autista)||{}).nome,consumo_l100:consumo(m.id)?.toFixed(1)})),
+  scadenze:D.scad.filter(x=>!x.fatta).map(x=>({tipo:TIPI_SCAD[x.tipo],per:rifNome(x.rif),data:x.data,giorni:days(x.data)})),
+  interventi:D.int.slice(-40).map(i=>({mezzo:nomeM(i.mezzo),data:i.data,tipo:i.tipo,desc:i.desc,costo:i.costo,stato:i.stato,prio:i.prio})),
+  rifornimenti:D.rif.slice(-40).map(r=>({mezzo:nomeM(r.mezzo),data:r.data,litri:r.litri,euro:r.euro,km:r.km})),
+  autisti:D.aut.map(a=>({nome:a.nome,patente:a.patente})),servizi_oggi:D.serv.filter(x=>x.data===today()).map(x=>({giro:x.giro,mezzo:nomeM(x.mezzo),autista:(A(x.autista)||{}).nome,turno:x.turno})),
+  controlli_recenti:D.check.slice(-10).map(c=>({data:c.data,mezzo:nomeM(c.mezzo),problemi:CHECK.filter(k=>c.voci[k]==='no')}))})}
+const SYS=()=>'Sei l\'assistente di Fleet Ambiente, app di gestione flotta per l\'igiene urbana (raccolta rifiuti, spazzamento). Rispondi in italiano, breve e pratico, senza markdown pesante. Usa solo i dati della flotta qui sotto per numeri e fatti; se un dato manca dillo. Puoi dare consigli su manutenzione preventiva, normativa italiana dei mezzi (revisioni, tachigrafo, Albo Gestori Ambientali, CQC) e organizzazione dei giri, indicando quando serve verificare con l\'officina o le norme ufficiali. DATI FLOTTA: '+ctx();
+function addMsg(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('#chat').appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d}
+async function ask(q){q=(q||'').trim();if(!q)return;$('#askIn').value='';addMsg(q,'u');chatH.push({role:'user',text:q});const w=addMsg('…','a');
+  try{const r=await fetch(BRIDGE,{method:'POST',body:JSON.stringify({system:SYS(),messages:chatH.slice(-8)})});const j=await r.json();if(!j.text)throw new Error(j.error||'nessuna risposta');
+    const t=j.text.replace(/\*\*/g,'').replace(/^#+\s*/gm,'');w.textContent=t;chatH.push({role:'model',text:t});if(speak)say(t)}
+  catch(e){w.textContent='Non riesco a collegarmi all\'assistente adesso ('+e.message+'). Riprova tra poco.';chatH.pop()}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,900));u.lang='it-IT';const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+$('#askBtn').onclick=()=>ask($('#askIn').value);$('#askIn').onkeydown=e=>{if(e.key==='Enter')ask($('#askIn').value)};
+$('#voiceBtn').onclick=()=>{speak=!speak;$('#voiceBtn').style.background=speak?'var(--ac)':'';if(!speak)try{speechSynthesis.cancel()}catch(e){};toast(speak?'Risposte a voce attive':'Risposte a voce spente')};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec;
+$('#micBtn').onclick=()=>{if(!SR)return toast('Il microfono non è supportato da questo browser');if(rec){rec.stop();return}
+  rec=new SR();rec.lang='it-IT';rec.interimResults=true;$('#micBtn').classList.add('rec');
+  rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join('');$('#askIn').value=t;if(e.results[e.results.length-1].isFinal){speak=true;$('#voiceBtn').style.background='var(--ac)';ask(t)}};
+  rec.onend=()=>{rec=null;$('#micBtn').classList.remove('rec')};rec.onerror=()=>toast('Non ho sentito, riprova');rec.start()};
+const SUG=['Quali mezzi hanno scadenze questo mese?','Quale mezzo consuma di più?','Riassunto della flotta di oggi','Cosa devo fare per la revisione di un compattatore?','Quanto abbiamo speso in officina quest\'anno?'];
+$('#aiSug').innerHTML=SUG.map(s=>`<button>${esc(s)}</button>`).join('');$('#aiSug').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
+addMsg('Ciao! Conosco mezzi, scadenze, guasti, rifornimenti e servizi della flotta. Chiedimi pure, anche a voce con 🎤.','a');
+
+/* ---------- Menu: backup, demo, tema ---------- */
+$('#menuBtn').onclick=()=>{sheet(head('Dati e impostazioni')+`
+  <p class="hint">I dati restano su questo telefono. Fai un backup ogni tanto per non perderli o per passarli a un altro telefono.</p>
+  <div class="btns"><button class="btn pr" id="bk">💾 Scarica backup</button><button class="btn" id="rs">📂 Carica backup</button><button class="btn" id="csv">📊 Esporta per Excel</button><button class="btn" id="pr">🖨️ Stampa / PDF</button></div>
+  <h3>Dati</h3><div class="btns">${D.demo?'<button class="btn" id="nd">🧹 Togli i dati di esempio</button>':''}<button class="btn" id="dm">🧪 Rimetti i dati di esempio</button></div>
+  <p class="hint">Fleet Ambiente · gestione flotta per l'igiene urbana · parte di Massi AI</p>`);
+  $('#bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='fleet-ambiente-backup-'+today()+'.json';a.click();toast('Backup scaricato')};
+  $('#rs').onclick=()=>$('#fileIn').click();
+  $('#csv').onclick=()=>{const rows=[['Tipo','Mezzo','Data','Descrizione','Km','Euro','Stato']];D.int.forEach(i=>rows.push(['Intervento',nomeM(i.mezzo),i.data,i.desc,i.km,i.costo,i.stato]));D.rif.forEach(r=>rows.push(['Rifornimento',nomeM(r.mezzo),r.data,r.litri+' L',r.km,r.euro,'']));D.scad.forEach(s=>rows.push(['Scadenza',rifNome(s.rif),s.data,TIPI_SCAD[s.tipo],'','',s.fatta?'fatta':'da fare']));
+    const t='﻿'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='flotta-'+today()+'.csv';a.click()};
+  $('#pr').onclick=()=>{closeSheet();setTimeout(print,200)};
+  $('#nd')&&($('#nd').onclick=()=>{if(!confirm('Cancello tutti i dati di esempio e parti da zero?'))return;D={mezzi:[],scad:[],int:[],rif:[],aut:[],serv:[],check:[],demo:false,ver:1};save();closeSheet();go('mezzi');toast('Pronto: aggiungi il primo mezzo con +')});
+  $('#dm').onclick=()=>{if(!confirm('Sostituisco i dati attuali con quelli di esempio?'))return;D=demo();save();closeSheet();toast('Dati di esempio caricati')}};
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.mezzi)throw 0;['scad','int','rif','aut','serv','check'].forEach(k=>j[k]=j[k]||[]);D=j;save();closeSheet();toast('Backup caricato: '+D.mezzi.length+' mezzi')}catch(x){toast('File non valido')}e.target.value=''};
+function setTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+try{setTheme(localStorage.getItem(KEY+'-theme'))}catch(e){}
+$('#themeBtn').onclick=()=>{const dark=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#0c1512';const t=dark?'light':'dark';setTheme(t);try{localStorage.setItem(KEY+'-theme',t)}catch(e){}};
+
+/* ---------- Installazione ---------- */
+let inst;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('#installBtn').hidden=false});
+$('#installBtn').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice;inst=null;$('#installBtn').hidden=true};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>notify(false)).catch(()=>{});
+render();
+</script>
+</body>
+</html>
