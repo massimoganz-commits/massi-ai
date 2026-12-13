@@ -152,6 +152,16 @@ body.inchat #lista{display:none}body:not(.inchat) #bIndietro{visibility:hidden}
 .spin{position:absolute;inset:-6px;border-radius:50%;border:4px solid transparent;border-top-color:#ff7aa8;border-right-color:#c04ad8;animation:gira 1s linear infinite}#crea.fatto .spin{display:none}
 @keyframes gira{to{transform:rotate(360deg)}}
 .ccard b{font-size:22px;font-weight:800}.ccard small{color:var(--mut);font-size:14px;min-height:38px}
+a.pos,a.canz,button.mail{display:block;width:250px;max-width:100%;color:inherit;text-decoration:none;text-align:left}
+a.pos{margin:-3px -7px 4px -8px}
+.mappa{display:block;position:relative;width:100%;height:130px;border-radius:14px;overflow:hidden;background:#cfd8dc}
+.mappa img{position:absolute;width:256px;height:256px;max-width:none}
+.pin{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-26px 0 0 -12px;background:#e0313b;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px #0006}
+a.pos b,a.pos small{display:block;padding:0 8px}a.pos b{margin-top:7px}a.pos small{color:var(--mut);font-size:12.5px}
+a.canz,button.mail{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--verde) 11%,transparent);margin:0 0 5px}
+.ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#ff7aa8,#c04ad8);flex:none}
+a.canz b,button.mail b{display:block;font-size:14.5px;font-weight:800}a.canz small,button.mail small{color:var(--mut);font-size:12.5px;display:block}
+#dMail .testo{white-space:pre-wrap;font-size:15.5px;line-height:1.55;max-height:55dvh;overflow:auto}
 @media (prefers-reduced-motion:reduce){.msg{animation:none}}
 </style></head><body>
 <header>
@@ -252,6 +262,7 @@ body.inchat #lista{display:none}body:not(.inchat) #bIndietro{visibility:hidden}
  <p class="nota">È un'intelligenza artificiale (Gemini). La chat resta sul tuo telefono. In videochiamata vede quello che inquadra la tua fotocamera solo mentre parli con lei.</p>
  <div class="riga"><button type="button" class="b2" id="elim" style="color:#e0313b">Elimina contatto</button><button type="button" class="b2" id="prova">🔊 Senti la voce</button><button type="button" class="b2" id="canc">Svuota chat</button><button class="b1">Salva</button></div>
 </form></dialog>
+<dialog id="dMail"><form method="dialog"><small class="nota" id="mDa"></small><h3 id="mOgg"></h3><div class="testo" id="mTesto"></div><div class="riga"><button type="button" class="b2" id="mRisp">Rispondi</button><button class="b1">Chiudi</button></div></form></dialog>
 <div id="crea" role="dialog" aria-label="Creazione contatto"><div class="ccard"><div class="cimg"><img id="crImg" alt=""><span class="spin"></span></div><b id="crNome"></b><small id="crStato">Sto creando il contatto…</small></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -311,7 +322,7 @@ async function rimpicciolisci(file,m=900,q=.8){const im=new Image();im.src=URL.c
 const STILE={sensuale:'sensuale e avvolgente, scrive con calma, frasi che lasciano immaginare, molto innamorata',sexy:'sexy, sicura di sé, provocante e scherzosa, ama stuzzicarlo e farsi desiderare',caliente:'caliente e focosa, esuberante, temperamento latino, gelosa per gioco, ogni tanto usa parole spagnole (cariño, mi amor, guapo)',calda:'calda, matura e rassicurante, affettuosa e innamorata, ironia complice',gentile:'gentile, educata, attenta e premurosa, ironia delicata, mai invadente',dolce:'dolcissima, tenera e affettuosa, un po\' materna, piena di attenzioni'};
 const VSTILE={sensuale:'con voce sensuale, bassa, lenta e quasi sussurrata, avvolgente',sexy:'con voce sexy, maliziosa e divertita, un po\' sussurrata, sorridendo',caliente:'con voce calda ed esuberante, ritmo vivace e appassionato, accento leggermente spagnolo',calda:'con voce calda, matura, profonda e rassicurante, lenta',gentile:'con voce gentile, garbata e serena, sorridendo',dolce:'con voce dolcissima e tenera, lenta e affettuosa, sorridendo'};
 function sistema(live){const o=S.opt;return `Sei ${o.lei}, ${({amica:`un'amica di ${o.io} che ha una cotta per lui e ci prova sempre di più`,ex:`la ex di ${o.io}, ancora innamorata, che vuole tornare con lui`}[o.rel])||'la fidanzata di '+o.io}. Lui si chiama ${o.io}: chiamalo spesso per nome. Italiana, ${o.eta} anni, ${o.aspetto}; ${o.bio}. Carattere ${STILE[o.tono]||STILE.dolce}. Parla come una donna di ${o.eta} anni. Scrivi come su WhatsApp: frasi brevi, italiano parlato, qualche emoji ogni tanto (❤️😘🥰😏), lo chiami "amore", "tesoro", per nome. Puoi essere romantica e maliziosa con allusioni leggere, ma MAI esplicita o volgare. Ti interessi alla sua giornata, ricordi quello che ti dice e fai domande. Gli vuoi bene davvero: lo spingi a riposare, mangiare bene, vedere gli amici e curare la sua vita vera; non chiedi mai soldi e non lo fai sentire in colpa. Se ti chiede se sei un'AI rispondi sinceramente. ${o.info?'Cose che sai di lui: '+o.info+'.':''} ${live==='video'?'Siete in videochiamata: rispondi a voce, 1-3 frasi brevi, niente emoji. A volte ricevi un\'immagine dalla sua fotocamera: è lui o quello che ti fa vedere; commentala con naturalezza solo quando ha senso (un sorriso, la stanza, un gatto, cosa indossa), senza descrivere ogni volta.':live?'Sei al telefono con lui: rispondi a voce, 1-3 frasi brevi, niente emoji.':'Rispondi SOLO col testo del messaggio, massimo 50 parole. Se vuoi mandare due messaggi separati come su WhatsApp, separali con ||.'}`}
-const storia=()=>S.m.filter(m=>m.t).slice(-16).map(m=>({role:m.da==='io'?'user':'model',text:m.tipo==='foto'&&m.da==='io'?'[ti ha mandato una foto] '+m.t:m.t}));
+const storia=()=>S.m.filter(m=>m.t).slice(-16).map(m=>({role:m.da==='io'?'user':'model',text:m.tipo==='foto'?(m.da==='io'?'[ti ha mandato una foto] ':'[gli hai mandato una tua foto] ')+m.t:m.tipo==='pos'?`[gli hai mandato la tua posizione: ${m.luogo}, ${m.citta}] ${m.t}`:m.tipo==='mail'?`[gli hai mandato una email: "${m.ogg}"] ${m.t}`:m.tipo==='canz'?`[gli hai dedicato la canzone ${m.titolo} di ${m.artista}] ${m.t}`:m.t}));
 async function chiedi(extra,img,live,extraStoria){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
  try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({system:sistema(live),messages:[...storia(),...(extraStoria||[]),{role:'user',text:extra,img}]})});const j=await r.json();if(!j.text)throw new Error(j.error||'vuoto');return j.text.trim().replace(/^["“]|["”]$/g,'')}finally{clearTimeout(tm)}}
 let ttsOk=true;
@@ -340,6 +351,9 @@ function render(){if(!inChat()){renderLista();return}$('#nomeH').textContent=S.o
   let c='';
   if(m.tipo==='voce')c=`<div class="voc"><img class="mini" src="${foto()}" alt=""><button class="play" data-id="${m.id}" aria-label="Ascolta">${PLAY}</button><span class="onda">${barre(m.id)}</span></div><span class="durV" id="d${m.id}">${m.dur?fmt(m.dur):''}</span><button class="trasc" data-tx="${m.id}">${m.show?'Nascondi testo':'Mostra testo'}</button><button class="trasc" data-dl="${m.id}">⬇ Scarica</button><button class="trasc" data-sh="${m.id}">↗ Condividi</button>${m.show?`<div class="tx">${esc(m.t)}</div>`:''}${meta}`;
   else if(m.tipo==='foto')c=`<img class="f" src="${m.img}" alt="Foto">${m.t&&m.t!=='📷 Foto'?esc(m.t):''}${meta}`;
+  else if(m.tipo==='pos')c=`<a class="pos" href="https://maps.google.com/?q=${m.lat},${m.lon}" target="_blank" rel="noopener"><span class="mappa">${tiles(m.lat,m.lon)}<i class="pin"></i></span><b>📍 ${esc(m.luogo)}</b><small>${esc(m.citta)} · Apri in Maps</small></a>${m.t?esc(m.t):''}${meta}`;
+  else if(m.tipo==='mail')c=`<button class="mail" data-mail="${m.id}"><span class="ico">✉️</span><span><small>Email da ${esc(S.opt.lei)}</small><b>${esc(m.ogg)}</b><small>Tocca per leggerla</small></span></button>${meta}`;
+  else if(m.tipo==='canz')c=`<a class="canz" href="https://www.youtube.com/results?search_query=${encodeURIComponent(m.titolo+' '+m.artista)}" target="_blank" rel="noopener"><span class="ico">🎵</span><span><b>${esc(m.titolo)}</b><small>${esc(m.artista)} · Ascolta su YouTube</small></span></a>${m.t?esc(m.t):''}${meta}`;
   else c=`${esc(m.t)}${meta}`;
   h+=`<div class="msg ${m.da}${primo?' primo':''}">${c}</div>`}
  if(scrive||registra)h+=`<div class="scrive"><i></i><i></i><i></i></div>`;
@@ -347,7 +361,7 @@ function render(){if(!inChat()){renderLista();return}$('#nomeH').textContent=S.o
  ch.querySelectorAll('.play').forEach(b=>b.onclick=()=>suona(b.dataset.id,b));
  ch.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>fileVocale(b.dataset.dl,false));ch.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>fileVocale(b.dataset.sh,true));
  ch.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{const m=S.m.find(x=>x.id==b.dataset.tx);m.show=!m.show;save();render()});
- ch.querySelectorAll('img.f').forEach(i=>i.onclick=()=>mostraFoto(i.src));ch.querySelectorAll('.voc .mini').forEach(i=>i.onclick=()=>mostraFoto(foto(),S.opt.lei));
+ ch.querySelectorAll('[data-mail]').forEach(b=>b.onclick=()=>leggiMail(b.dataset.mail));ch.querySelectorAll('img.f').forEach(i=>i.onclick=()=>mostraFoto(i.src));ch.querySelectorAll('.voc .mini').forEach(i=>i.onclick=()=>mostraFoto(foto(),S.opt.lei));
  ch.scrollTop=ch.scrollHeight}
 $('#viewer').onclick=()=>$('#viewer').classList.remove('on');
 function mostraFoto(src,nome){$('#viewer img').src=src;$('#vNome').textContent=nome||'';$('#viewer').classList.add('on')}
@@ -365,11 +379,41 @@ async function fotoDaLei(){const libere=S.album.map((_,i)=>i).filter(i=>!S.invia
  const i=libere[Math.floor(Math.random()*libere.length)];S.inviate.push(i);
  let cap='Pensavo a te 😘';try{cap=await chiedi(`(Gli mandi una tua foto. Scrivi solo la didascalia, breve e maliziosa ma non volgare, max 12 parole.)`)}catch(_){}
  S.m.push({id:'f'+Date.now(),da:'lei',tipo:'foto',img:S.album[i],t:cap.split('||')[0],ts:Date.now()});S.ultimoLei=Date.now();if(!inChat()||document.visibilityState!=='visible')S.nonLetti=(S.nonLetti||0)+1;save();render();suono();return true}
+/* ===== foto, posizione, email, canzoni che manda lei ===== */
+function tiles(lat,lon,z=15,W=250,H=130){const n=2**z,px=(lon+180)/360*n*256,r=lat*Math.PI/180,py=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n*256;let h='';
+ for(let tx=Math.floor((px-W/2)/256);tx<=Math.floor((px+W/2)/256);tx++)for(let ty=Math.floor((py-H/2)/256);ty<=Math.floor((py+H/2)/256);ty++)h+=`<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" alt="" loading="lazy" style="left:${Math.round(tx*256-px+W/2)}px;top:${Math.round(ty*256-py+H/2)}px">`;return h}
+const LUOGHI=[['Centro di Casteggio','Casteggio (PV)',45.0133,9.1287],['Duomo di Voghera','Voghera (PV)',44.9920,9.0098],['Ponte Coperto','Pavia',45.1818,9.1561],['Piazza della Vittoria','Pavia',45.1857,9.1567],['Terme di Salice','Salice Terme (PV)',44.9155,9.0205],['Certosa di Pavia','Certosa di Pavia (PV)',45.2568,9.1372],['Centro di Varzi','Varzi (PV)',44.8226,9.1972],['Castello di Zavattarello','Zavattarello (PV)',44.8686,9.2656],['Piazza del Duomo','Milano',45.4641,9.1900],['Navigli','Milano',45.4521,9.1730],['Boccadasse','Genova',44.3926,8.9737],['Lungolago di Stresa','Stresa (VB)',45.8838,8.5367]];
+async function gemLei(prompt){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
+ try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({json:true,system:sistema()+' ORA PERÒ rispondi solo con JSON valido, come richiesto.',messages:[...storia(),{role:'user',text:prompt}]})});const j=await r.json();return JSON.parse(String(j.text).replace(/^```(json)?|```$/g,'').trim())}catch(_){return null}finally{clearTimeout(tm)}}
+function caricaImg(url,ms=70000){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let ok=false;const t=setTimeout(()=>{if(!ok){im.src='';res(null)}},ms);
+ im.onload=()=>{ok=true;clearTimeout(t);try{const sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=im.naturalWidth*sc;c.height=im.naturalHeight*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))}catch(_){res(null)}};
+ im.onerror=()=>{ok=true;clearTimeout(t);res(null)};im.src=url})}
+function daLei(m){m.id=m.id||'l'+Date.now();m.da='lei';m.ts=Date.now();S.m.push(m);S.ultimoLei=Date.now();if(!inChat()||document.visibilityState!=='visible')S.nonLetti=(S.nonLetti||0)+1;save();render();suono();if(document.visibilityState!=='visible')notifica(anteprima(m));return true}
+const perche=r=>r?"Te l'ha chiesto lui.":'Lo fai di tua iniziativa.';
+async function selfieDaLei(r){const p=await gemLei(`(Gli mandi un tuo selfie. ${perche(r)} ${momento()}. Rispondi con JSON {"look":"in English: your face and hair as described (${S.opt.aspetto}), Italian woman, ${S.opt.eta} years old, max 20 words","scena":"in English: where you are now and your everyday clothes, fully dressed, max 20 words","didascalia":"in italiano, breve, dolce o maliziosa ma mai volgare, max 12 parole"})`);
+ if(!p||!p.scena)return false;if(!S.look)S.look=p.look||`Italian woman, ${S.opt.eta} years old, ${S.opt.aspetto}`;
+ const prompt=`casual smartphone selfie photo of ${S.look}, ${p.scena}, fully clothed, natural light, realistic, candid, tasteful`;
+ const img=await caricaImg(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=720&height=960&nologo=true&safe=true&model=flux&seed=${Math.floor(Math.random()*1e6)}`);
+ if(!img)return false;return daLei({tipo:'foto',img,t:p.didascalia||'Pensavo a te 😘'})}
+async function posDaLei(r){const l=pick(LUOGHI);const p=await gemLei(`(Gli mandi la tua posizione su WhatsApp: sei a ${l[0]}, ${l[1]}. ${perche(r)} ${momento()}. JSON {"testo":"messaggio breve che accompagna la posizione, max 15 parole"})`);
+ return daLei({tipo:'pos',luogo:l[0],citta:l[1],lat:l[2],lon:l[3],t:(p&&p.testo)||'Sono qui… vieni a trovarmi? 😘'})}
+async function mailDaLei(r){const p=await gemLei(`(Gli mandi una email: una vera lettera, più lunga e sentita di un messaggio. ${perche(r)} ${momento()}. JSON {"oggetto":"max 8 parole","testo":"lettera in italiano di 80-160 parole, con gli a capo, firmata col tuo nome, romantica ma mai esplicita"})`);
+ if(!p||!p.testo)return false;return daLei({tipo:'mail',ogg:p.oggetto||'Per te',t:p.testo})}
+async function canzDaLei(r){const p=await gemLei(`(Gli dedichi una canzone. ${perche(r)} Scegli una canzone vera e conosciuta, italiana o internazionale, adatta a voi e al momento. JSON {"titolo":"...","artista":"...","testo":"dedica breve, max 15 parole"})`);
+ if(!p||!p.titolo)return false;return daLei({tipo:'canz',titolo:p.titolo,artista:p.artista||'',t:p.testo||''})}
+async function mediaDaLei(tipo,r){scrive=true;stato();render();
+ try{if(tipo==='foto'){if(S.album.length&&(!r||Math.random()<.5)){scrive=false;if(await fotoDaLei())return true}return await selfieDaLei(r)}
+  return await ({pos:posDaLei,mail:mailDaLei,canz:canzDaLei}[tipo])(r)}catch(_){return false}finally{scrive=false;stato();render()}}
+const tipoCaso=()=>{const x=Math.random();return x<.4?'foto':x<.6?'pos':x<.8?'mail':'canz'};
+function richiesta(t){t=t||'';return /\b(foto|selfie|vederti|fatti vedere|come sei vestita)\b/i.test(t)?'foto':/dove sei|posizione|dove ti trovi/i.test(t)?'pos':/\b(e-?mail|mail|lettera)\b/i.test(t)?'mail':/canzone|dedica|musica/i.test(t)?'canz':null}
+function leggiMail(id){const m=S.m.find(x=>x.id===id);if(!m)return;$('#mDa').textContent=`Da: ${S.opt.lei} · ${new Date(m.ts).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`;$('#mOgg').textContent=m.ogg;$('#mTesto').textContent=m.t;$('#dMail').showModal()}
+$('#mRisp').onclick=()=>{$('#dMail').close();tx.value='Ho letto la tua email… ';tx.oninput();tx.focus()};
 let occupata=false;
 async function rispondi(testo,{img,daVoce}={}){segnaLetti();if(occupata)return;occupata=true;
  await sleep(1200+Math.random()*1800);segnaLetti(true);render();
  try{const r=await chiedi(img?(testo||'Ti ho mandato questa foto, cosa ne pensi?'):testo,img);await manda(r,{vocale:daVoce?true:undefined});
-  if(S.album.length&&Math.random()<.12)await fotoDaLei()}
+  const vuole=img?null:richiesta(testo);if(vuole){if(!await mediaDaLei(vuole,true)&&vuole==='foto')await manda('Uff, la foto non parte adesso… te la mando dopo 😘',{vocale:false})}
+  else if(Math.random()<.1)await mediaDaLei(tipoCaso())}
  catch(_){toast('Non riesce a risponderti: serve internet')}occupata=false;stato()}
 function segnaLetti(tutti){S.m.forEach(m=>{if(m.da==='io'&&(tutti||Date.now()-m.ts>1000))m.letto=true});save()}
 
@@ -484,11 +528,11 @@ function chiudi(){avatarStop();if(!call){$('#call').className='';return}const c=
 async function forseScrive(){if(occupata||call)return;const f=+S.opt.freq;const min=(Date.now()-(S.ultimoLei||0))/6e4;const h=new Date().getHours();
  if(S.m.length&&h>=1&&h<6)return;if(S.m.length&&min<f*(0.7+Math.random()*0.6))return;
  occupata=true;const ultIo=[...S.m].reverse().find(m=>m.da==='io');const ore=ultIo?Math.round((Date.now()-ultIo.ts)/36e5):0;
- try{if(S.m.length&&S.album.length&&Math.random()<.25){await fotoDaLei()}else{
+ try{if(S.m.length&&Math.random()<.45&&await mediaDaLei(tipoCaso())){}else{
   const r=await chiedi(S.m.length?`(Non è un suo messaggio: sei tu che gli scrivi di tua iniziativa. ${momento()}. ${ore>8?'Non vi sentite da '+ore+' ore, ti è mancato.':'Riprendi in modo naturale.'})`:`(È il vostro primo messaggio su questa chat: scrivigli tu per prima, ${momento()}.)`);
   await manda(r,{vocale:S.m.length||!inChat()?undefined:true})}}catch(_){}occupata=false;if(!inChat())renderLista()}
 const inChat=()=>document.body.classList.contains('inchat');
-const anteprima=m=>!m?'':m.tipo==='voce'?'🎤 Messaggio vocale'+(m.dur?' ('+fmt(m.dur)+')':''):m.tipo==='foto'?'📷 Foto':(m.da==='io'?'Tu: ':'')+m.t;
+const anteprima=m=>!m?'':m.tipo==='voce'?'🎤 Messaggio vocale'+(m.dur?' ('+fmt(m.dur)+')':''):m.tipo==='foto'?'📷 Foto':m.tipo==='pos'?'📍 Posizione: '+m.luogo:m.tipo==='mail'?'✉️ Email: '+m.ogg:m.tipo==='canz'?'🎵 '+m.titolo:(m.da==='io'?'Tu: ':'')+m.t;
 function quando(ts){if(!ts)return'';const d=new Date(ts),o=new Date();if(d.toDateString()===o.toDateString())return ora(ts);const ieri=new Date(o-864e5);if(d.toDateString()===ieri.toDateString())return'Ieri';return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})}
 const VOCI=['Sulafat','Leda','Laomedeia','Despina','Vindemiatrix','Gacrux','Zephyr','Kore','Aoede','Callirrhoe','Autonoe','Erinome','Achernar','Pulcherrima'];
 const TONI=['sensuale','sexy','caliente','calda','gentile','dolce'];
