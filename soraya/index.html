@@ -134,88 +134,21 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const chat=()=>S.chats.find(c=>c.id===S.cur);
 function newChat(){const c={id:uid(),title:'Nuova conversazione',m:[],t:Date.now()};S.chats.unshift(c);S.cur=c.id;save();render();}
 
-/* ---------- avatar realistico: volto deformato sui punti reali della foto ---------- */
+/* ---------- avatar: foto ferma, respiro e anello luminoso che segue la voce ---------- */
 const cv=$('#cv'),face=$('#face');
 cv.width=cv.height=520;
 let talking=false;
 const AV={A:0,R:0,S:0,B:0,E:0,tA:0,tR:0,tS:0,tE:0,say:null};
 (async()=>{
- const gl=cv.getContext('webgl',{premultipliedAlpha:false,antialias:true,preserveDrawingBuffer:true});
- const img=new Image();img.src='avatar.jpg';
- const M=await (await fetch('face-mesh.json')).json();
+ const c2=cv.getContext('2d');const img=new Image();img.src='avatar.jpg';
  await img.decode().catch(()=>new Promise(r=>img.onload=r));
- if(!gl){const c2=cv.getContext('2d');c2.drawImage(img,0,0,520,520);return}
- const P=M.p,N=P.length,mx=M.mx,my=M.my,cy=M.cy,fw=M.fw;
- const UI=[191,80,81,82,13,312,311,310,415],LI=[95,88,178,87,14,317,402,318,324],UO=[185,40,39,37,0,267,269,270,409],LO=[146,91,181,84,17,314,405,321,375];
- const INNER=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
- const CORN=[61,291,78,308];
- const BROW=[70,63,105,66,107,55,65,52,53,46,300,293,334,296,336,285,295,282,283,276];
- const CHEEK=[50,101,118,117,123,147,187,205,36,280,330,347,346,352,376,411,425,266];
- const LOWLID=[145,153,144,154,163,155,7,374,380,373,381,390,382,249];
- const LID=[[159,145],[158,153],[160,144],[157,154],[161,163],[173,155],[246,7],[386,374],[385,380],[387,373],[384,381],[388,390],[398,382],[466,249]];
- const CREASE=[[27,159],[28,158],[29,160],[56,157],[190,173],[257,386],[258,385],[259,387],[286,384],[414,398]];
- // pesi
- const wj=new Float32Array(N),wu=new Float32Array(N);
- const gx=x=>Math.exp(-Math.pow((x-mx)/(0.36*fw),2));
- for(let i=0;i<N;i++){const[x,y]=P[i];if(i>=468)continue;
-  const r=Math.min(1,Math.max(0,(y-my-2)/12)),f=y<=cy?1:Math.max(0,1-(y-cy)/40);wj[i]=gx(x)*r*f}
- for(const i of [...LI,...LO])wj[i]=Math.max(wj[i],gx(P[i][0])*.98);
- for(const i of [...UI,...UO])wu[i]=gx(P[i][0]);
- // buffers
- const pos=new Float32Array(N*2),uv=new Float32Array(N*2);
- for(let i=0;i<N;i++){uv[i*2]=P[i][0]/520;uv[i*2+1]=P[i][1]/520}
- const vs=`attribute vec2 p;attribute vec2 t;attribute float k;varying vec2 v;varying float q;void main(){v=t;q=k;gl_Position=vec4(p.x/260.-1.,1.-p.y/260.,0,1);}`;
- const fs=`precision mediump float;varying vec2 v;varying float q;uniform sampler2D s;uniform float mode,op;void main(){if(mode<.5){gl_FragColor=texture2D(s,v);}else{vec3 dark=vec3(.16,.04,.05);vec3 teeth=vec3(.86,.82,.79);float tt=smoothstep(.42,.22,q)*smoothstep(.0,.08,q)*smoothstep(.2,.55,op);vec3 c=mix(dark,teeth,tt*.8);float tg=smoothstep(.7,1.,q)*.5;c=mix(c,vec3(.55,.2,.22),tg);gl_FragColor=vec4(c,1.);}}`;
- const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
- const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
- const bP=gl.createBuffer(),bT=gl.createBuffer(),bK=gl.createBuffer(),bI=gl.createBuffer();
- const aP=gl.getAttribLocation(pr,'p'),aT=gl.getAttribLocation(pr,'t'),aK=gl.getAttribLocation(pr,'k');
- const uMode=gl.getUniformLocation(pr,'mode'),uOp=gl.getUniformLocation(pr,'op');
- gl.bindBuffer(gl.ARRAY_BUFFER,bT);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW);
- const kk=new Float32Array(N);gl.bindBuffer(gl.ARRAY_BUFFER,bK);gl.bufferData(gl.ARRAY_BUFFER,kk,gl.STATIC_DRAW);
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(M.t),gl.STATIC_DRAW);
- const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
- [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(w=>gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
- // bocca: ventaglio dal centro (posizione, uv, k)
- const nI=INNER.length,mPos=new Float32Array((nI+1)*2),mK=new Float32Array(nI+1);
- const isU=new Set([78,308,...UI]);INNER.forEach((v,j)=>mK[j+1]=isU.has(v)?(v===78||v===308?.5:0):1);mK[0]=.5;
- const mIdx=[];for(let j=0;j<nI;j++)mIdx.push(0,j+1,(j+1)%nI+1);
- const bMP=gl.createBuffer(),bMK=gl.createBuffer(),bMI=gl.createBuffer();
- gl.bindBuffer(gl.ARRAY_BUFFER,bMK);gl.bufferData(gl.ARRAY_BUFFER,mK,gl.STATIC_DRAW);
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bMI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(mIdx),gl.STATIC_DRAW);
- let nextBlink=performance.now()+2000,blinkStart=0;
  function frame(now){
-  // obiettivi dalla voce
-  if(AV.say)AV.say(now);else{AV.tA=0;AV.tR=0;AV.tS=talking?.3:(face.classList.contains('listen')?.55:.35)}
-  if(window.__fo!=null){AV.tA=window.__fo;AV.tR=window.__fr||0}
-  if(talking&&now>(AV.nE||0)){AV.tE=Math.random()<.45?.5+Math.random()*.5:0;AV.nE=now+500+Math.random()*1300}if(!talking)AV.tE=face.classList.contains('listen')?.35:0;if(window.__fe!=null)AV.tE=window.__fe;if(window.__fs!=null)AV.tS=window.__fs;
-  const k=window.__fo!=null?1:.38;AV.A+=(AV.tA-AV.A)*k;AV.R+=(AV.tR-AV.R)*k;AV.S+=(AV.tS-AV.S)*(window.__fs!=null?1:.08);AV.E+=(AV.tE-AV.E)*(window.__fe!=null?1:.1);
-  if(now>nextBlink){blinkStart=now;nextBlink=now+2400+Math.random()*3600}
-  const bt=(now-blinkStart)/150;AV.B=window.__fb!=null?window.__fb:(bt<0||bt>2?0:(bt<1?bt:2-bt));
-  const A=AV.A*24,R=AV.R,Sm=AV.S,B=AV.B,E=AV.E;
-  for(let i=0;i<N;i++){pos[i*2]=P[i][0];pos[i*2+1]=P[i][1]+wj[i]*A-wu[i]*A*.12}
-  // angoli bocca: scendono con la mandibola, si stringono (o/u), salgono (sorriso)
-  for(const c of CORN){const s=P[c][0]<mx?1:-1;pos[c*2]+=s*(R*8-Sm*5);pos[c*2+1]+=A*.4-Sm*6}
-  for(const i of INNER){if(CORN.includes(i))continue;const dx=P[i][0]-mx;pos[i*2]-=dx*R*.22}
-  for(const i of [...UO,...LO]){const dx=P[i][0]-mx;pos[i*2]-=dx*R*.16}
-  for(const i of BROW)pos[i*2+1]-=E*5;
-  for(const i of CHEEK){pos[i*2+1]-=Sm*3.2;pos[i*2]+=(P[i][0]<mx?-1:1)*Sm*1}
-  for(const i of LOWLID)pos[i*2+1]-=Sm*1.6;
-  for(const i of [...UO,...LO,...UI,...LI]){const dx=(P[i][0]-mx)/(.5*fw);pos[i*2+1]-=Sm*3*dx*dx}
-  for(const[u,l]of LID){const d=(P[l][1]-P[u][1])*.96*B;pos[u*2+1]+=d}
-  for(const[c,u]of CREASE){pos[c*2+1]+=(P[LID.find(z=>z[0]===u)[1]][1]-P[u][1])*.45*B}
-  gl.viewport(0,0,520,520);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.bindBuffer(gl.ARRAY_BUFFER,bP);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(aP);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,0,0);
-  gl.bindBuffer(gl.ARRAY_BUFFER,bT);gl.enableVertexAttribArray(aT);gl.vertexAttribPointer(aT,2,gl.FLOAT,false,0,0);
-  gl.bindBuffer(gl.ARRAY_BUFFER,bK);gl.enableVertexAttribArray(aK);gl.vertexAttribPointer(aK,1,gl.FLOAT,false,0,0);
-  gl.uniform1f(uMode,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bI);gl.drawElements(gl.TRIANGLES,M.t.length,gl.UNSIGNED_SHORT,0);
-  if(AV.A>.02){let cxm=0,cym=0;INNER.forEach((v,j)=>{mPos[(j+1)*2]=pos[v*2];mPos[(j+1)*2+1]=pos[v*2+1];cxm+=pos[v*2];cym+=pos[v*2+1]});mPos[0]=cxm/nI;mPos[1]=cym/nI;
-   gl.bindBuffer(gl.ARRAY_BUFFER,bMP);gl.bufferData(gl.ARRAY_BUFFER,mPos,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(aP,2,gl.FLOAT,false,0,0);
-   gl.bindBuffer(gl.ARRAY_BUFFER,bMK);gl.vertexAttribPointer(aK,1,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,bT);gl.vertexAttribPointer(aT,2,gl.FLOAT,false,0,0);
-   gl.uniform1f(uMode,1);gl.uniform1f(uOp,AV.A);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bMI);gl.drawElements(gl.TRIANGLES,mIdx.length,gl.UNSIGNED_SHORT,0)}
-  // respiro e piccoli movimenti della testa
-  const t=now/1000,amp=talking?1:.5;cv.style.transform=`scale(1.05) translate(${Math.sin(t*.7)*.6*amp}%,${Math.sin(t*.9+1)*.5*amp}%) rotate(${Math.sin(t*.5)*1.1*amp}deg)`;
+  if(AV.say)AV.say(now);else AV.tA=0;
+  AV.A+=(AV.tA-AV.A)*.3;
+  c2.drawImage(img,0,0,520,520);
+  const t=now/1000,amp=talking?1:.5,lv=talking?Math.min(1,AV.A):0;
+  cv.style.transform=`scale(${1.04+lv*.015}) translate(${Math.sin(t*.7)*.5*amp}%,${Math.sin(t*.9+1)*.4*amp}%) rotate(${Math.sin(t*.5)*.8*amp}deg)`;
+  face.style.boxShadow=talking?`0 0 0 ${3+lv*4}px var(--ac),0 0 ${24+lv*36}px rgba(232,168,124,${.35+lv*.4})`:'';
   requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
 })();
