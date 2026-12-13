@@ -4,6 +4,7 @@
 <title>Giro</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0f1a14">
+<link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script>
 <style>
 :root{--bg:#0f1a14;--card:#16241c;--card2:#1d2f25;--ink:#ecf5ef;--mut:#9db5a7;--line:#2a4134;--acc:#7ed957;--accInk:#0f1a14;--ross:#ff7b6b;--gial:#ffd25e}
 @media (prefers-color-scheme:light){:root{--bg:#f3f6f1;--card:#fff;--card2:#e9f0e6;--ink:#17251d;--mut:#5b6f62;--line:#d6e2d3;--acc:#2f8f1f;--accInk:#fff;--ross:#c9412f;--gial:#a87400}}
@@ -50,10 +51,25 @@ dialog h3{margin:0;font-size:20px}
 .toast{position:fixed;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:15px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:none}
 .hide{display:none!important}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin:0 0 14px;position:sticky;top:6px;z-index:800}
+.tabs button{border:0;background:transparent;border-radius:12px;padding:9px 4px;font-weight:700;font-size:14.5px;color:var(--mut)}
+.tabs button.on{background:var(--acc);color:var(--accInk)}
+#mappa{height:62vh;min-height:340px;border-radius:18px;border:1px solid var(--line);overflow:hidden;background:var(--card)}
+.leaflet-popup-content{font:14px/1.4 system-ui,sans-serif;margin:10px 12px}.leaflet-popup-content img{width:160px;border-radius:8px;display:block;margin-top:6px}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin-top:8px}.legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.kpi small{display:block;color:var(--mut);font-size:13px}.kpi b{font-size:22px;font-variant-numeric:tabular-nums}
+.barre div{display:grid;grid-template-columns:minmax(0,1.3fr) 2fr 30px;gap:8px;align-items:center;font-size:14px;padding:5px 0}
+.barre .b{height:12px;border-radius:6px;background:var(--card2);overflow:hidden}.barre .b span{display:block;height:100%;background:var(--acc);border-radius:6px}
+.barre em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.top div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.top span:last-child{color:var(--mut);white-space:nowrap}
+.mail{margin-top:12px}
 </style></head><body>
 <header><h1>Gi<span>ro</span></h1><button id="inst">Installa</button></header>
 <p class="sub">Il diario del giro porta a porta: un tocco per segnare, il resoconto pronto a fine turno. E ti avvisa quando passi dove ci sono stati problemi.</p>
 
+<nav class="tabs" role="tablist"><button data-t="tGiro" class="on">🚛 Giro</button><button data-t="tMappa">🗺️ Mappa</button><button data-t="tNum">📊 Numeri</button></nav>
+<div id="tGiro">
 <!-- inizio giro -->
 <section id="vInizio" class="card col">
  <div class="due">
@@ -83,11 +99,30 @@ dialog h3{margin:0;font-size:20px}
  <h2 style="margin-top:4px">Resoconto del giro</h2>
  <pre class="rep" id="rep"></pre>
  <div class="riga" style="margin-top:10px"><button class="big" id="cond" style="flex:1">Invia (WhatsApp, mail…)</button></div>
- <div class="riga" style="margin-top:8px"><button class="btn2" id="copia">Copia testo</button><button class="btn2" id="nuovo">Nuovo giro</button></div>
+ <div class="riga" style="margin-top:8px"><button class="btn2" id="copia">Copia testo</button><button class="btn2" id="aiMail">✉️ Email per l'ufficio (AI)</button><button class="btn2" id="nuovo">Nuovo giro</button></div>
+ <div class="mail hide" id="mailBox"><pre class="rep" id="mailTxt"></pre><div class="riga" style="margin-top:8px"><button class="btn2" id="mailInv">Invia email</button><button class="btn2" id="mailCop">Copia</button></div></div>
 </section>
 
 <h2 id="hStor">Giri passati</h2>
 <div id="stor"></div>
+</div>
+
+<div id="tMappa" class="hide">
+ <div class="due" style="margin-bottom:10px"><label>Comune<select id="mCom"></select></label><label>Periodo<select id="mPer"><option value="1">Giro di oggi</option><option value="30" selected>Ultimi 30 giorni</option><option value="365">Ultimo anno</option><option value="0">Tutto</option></select></label></div>
+ <div id="mappa"></div>
+ <div class="legenda" id="leg"></div>
+ <p class="nota" id="mInfo"></p>
+</div>
+
+<div id="tNum" class="hide">
+ <div class="due" style="margin-bottom:12px"><label>Comune<select id="nCom"></select></label><label>Periodo<select id="nPer"><option value="7">Ultima settimana</option><option value="30" selected>Ultimi 30 giorni</option><option value="365">Ultimo anno</option></select></label></div>
+ <div class="kpi" id="kpi"></div>
+ <h2>Problemi più frequenti</h2><div class="barre" id="barre"></div>
+ <h2>Strade con più problemi</h2><div class="top" id="topStr"></div>
+ <h2>Per comune</h2><div class="barre" id="perCom"></div>
+ <h2>Esporta</h2>
+ <div class="riga"><button class="btn2" id="csv">📄 Tabella per l'ufficio (CSV)</button><button class="btn2" id="bak">💾 Copia di sicurezza</button><button class="btn2" id="rip">📂 Carica copia</button><input type="file" id="ripF" accept="application/json" hidden></div>
+</div>
 <p class="nota">Tutto resta sul telefono. Le foto servono per il materiale e i contenitori: non fotografare persone né targhe. Gli indirizzi vengono da OpenStreetMap.</p>
 
 <dialog id="dlg"><form method="dialog" id="f">
@@ -128,8 +163,15 @@ $('#tasti').innerHTML=TIPI.map(([k,e,t])=>`<button data-k="${k}"><span class="e"
 /* ===== GPS ===== */
 let pos=null,watch=null,avvisati=new Set();
 function gpsOn(){if(!('geolocation' in navigator)){$('#gGps').textContent='GPS non disponibile';return}
- watch=navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)};$('#gPt').className='pt ok';$('#gGps').textContent='GPS ±'+pos.acc+' m';vicini()},
+ watch=navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)};$('#gPt').className='pt ok';$('#gGps').textContent='GPS ±'+pos.acc+' m';traccia();vicini()},
   e=>{$('#gPt').className='pt no';$('#gGps').textContent=e.code===1?'GPS negato':'GPS debole'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+function traccia(){const g=S.cur;if(!g||!pos||pos.acc>60)return;g.path=g.path||[];const l=g.path[g.path.length-1];
+ if(!l||dist({lat:l[0],lon:l[1]},pos)>25){g.path.push([+pos.lat.toFixed(5),+pos.lon.toFixed(5)]);gOra();if(g.path.length%5==0)save()}}
+const km=g=>{let d=0;const p=g.path||[];for(let i=1;i<p.length;i++)d+=dist({lat:p[i-1][0],lon:p[i-1][1]},{lat:p[i][0],lon:p[i][1]});return d/1000};
+const durMin=g=>Math.round(((g.fine||Date.now())-g.inizio)/6e4);
+const hm=m=>(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min';
+function gOra(){const g=S.cur;if(!g)return;$('#gOra').textContent=`Dalle ${ora(g.inizio)} · ${hm(durMin(g))} · ${km(g).toFixed(1)} km${g.mez?' · '+g.mez:''}`}
+setInterval(gOra,30000);
 function gpsOff(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null}
 
 /* punti con problemi ricorrenti (dai giri passati) */
@@ -160,7 +202,7 @@ function aggiornaNoti(){noti=puntiNoti($('#iCom').value);$('#nPunti').textConten
 $('#iCom').onchange=aggiornaNoti;
 $('#parti').onclick=()=>{const g={id:Date.now(),inizio:Date.now(),com:$('#iCom').value,mat:$('#iMat').value,mez:$('#iMez').value.trim(),con:$('#iCon').value.trim(),ev:[]};
  S.ultimi={com:g.com,mat:g.mat,mez:g.mez,con:g.con};S.cur=g;save();avvio()};
-function avvio(){const g=S.cur;noti=puntiNoti(g.com);avvisati.clear();$('#gTit').textContent=`${g.mat} · ${g.com}`;$('#gOra').textContent=`Iniziato alle ${ora(g.inizio)}${g.mez?' · '+g.mez:''}`;vista('vGiro');lista();gpsOn();wake();coda.push(...g.ev);indirizzi()}
+function avvio(){const g=S.cur;noti=puntiNoti(g.com);avvisati.clear();$('#gTit').textContent=`${g.mat} · ${g.com}`;gOra();vista('vGiro');lista();gpsOn();wake();coda.push(...g.ev);indirizzi()}
 function lista(){const g=S.cur;if(!g)return;const l=g.ev.slice().reverse();
  $('#lista').innerHTML=l.length?l.map(e=>`<div class="ev"><span class="e">${TT[e.k][1]}</span><div><b>${TT[e.k][2]}</b><small>${ora(e.ts)}${e.ind?' · '+esc(e.ind):e.lat?'':' · senza GPS'}${e.nota?' · '+esc(e.nota):''}</small></div>${e.foto?`<img src="${e.foto}" alt="">`:`<button data-x="${e.ts}" aria-label="Elimina">✕</button>`}</div>`).join(''):'<p class="vuoto">Tocca un tasto qui sopra quando trovi qualcosa. Tieni premuto per aggiungere foto o nota.</p>';
  $('#lista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{g.ev=g.ev.filter(e=>e.ts!=b.dataset.x);save();lista()})}
@@ -191,22 +233,81 @@ $('#f').onsubmit=e=>{e.preventDefault();rec&&rec.stop();segna(dK,{...(dFoto?{fot
 /* fine giro e resoconto */
 function testo(g){const dur=Math.round(((g.fine||Date.now())-g.inizio)/6e4);const h=Math.floor(dur/60),m=dur%60;
  const cnt={};g.ev.forEach(e=>cnt[e.k]=(cnt[e.k]||0)+1);
- let t=`GIRO ${g.mat.toUpperCase()} – ${g.com}\n${new Date(g.inizio).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}, ${ora(g.inizio)}–${ora(g.fine||Date.now())} (${h?h+' h ':''}${m} min)${g.mez?'\nMezzo: '+g.mez:''}${g.con?'\nCon: '+g.con:''}\n`;
+ let t=`GIRO ${g.mat.toUpperCase()} – ${g.com}\n${new Date(g.inizio).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}, ${ora(g.inizio)}–${ora(g.fine||Date.now())} (${h?h+' h ':''}${m} min${km(g)>0.05?', '+km(g).toFixed(1)+' km':''})${g.mez?'\nMezzo: '+g.mez:''}${g.con?'\nCon: '+g.con:''}\n`;
  if(!g.ev.length)return t+'\nNessun problema segnalato. ✅';
  t+='\nRIEPILOGO\n'+Object.entries(cnt).map(([k,n])=>`${TT[k][1]} ${TT[k][2]}: ${n}`).join('\n');
  t+='\n\nDETTAGLIO\n'+g.ev.map(e=>`${ora(e.ts)} ${TT[e.k][2]}${e.ind?' – '+e.ind:''}${e.nota?' – '+e.nota:''}${e.lat?'\n   https://maps.google.com/?q='+e.lat+','+e.lon:''}`).join('\n');
  return t}
 $('#chiudi').onclick=()=>{if(!confirm('Chiudere il giro?'))return;const g=S.cur;g.fine=Date.now();S.giri.push(g);S.giri=S.giri.slice(-60);S.cur=null;save();gpsOff();unwake();mostraFine(g);storico()};
 let ultimo=null;
-function mostraFine(g){ultimo=g;$('#rep').textContent=testo(g);vista('vFine');scrollTo(0,0)}
+function mostraFine(g){ultimo=g;$('#mailBox').classList.add('hide');$('#rep').textContent=testo(g);vista('vFine');scrollTo(0,0)}
 $('#copia').onclick=async()=>{try{await navigator.clipboard.writeText(testo(ultimo));toast('Copiato')}catch(_){toast('Non riesco a copiare')}};
 $('#cond').onclick=async()=>{const t=testo(ultimo);
  const files=[];for(const[i,e]of ultimo.ev.entries())if(e.foto){const b=await (await fetch(e.foto)).blob();files.push(new File([b],`giro-${i+1}.jpg`,{type:'image/jpeg'}))}
  try{if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({text:t,files});else if(navigator.share)await navigator.share({text:t});else location.href='https://wa.me/?text='+encodeURIComponent(t)}catch(_){}};
 $('#nuovo').onclick=()=>{vista('vInizio');aggiornaNoti()};
 
+/* ===== email per l'ufficio con Gemini ===== */
+const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+$('#aiMail').onclick=async()=>{const b=$('#aiMail');b.textContent='Sto scrivendo…';b.disabled=true;
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),30000);
+  const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({messages:[{role:'user',text:testo(ultimo).replace(/\n   https:\S+/g,'')}],
+   system:'Sei un operatore ecologico italiano. Trasforma il resoconto del giro di raccolta in una email breve, chiara e cortese per l\'ufficio dell\'azienda di igiene urbana. Prima riga: Oggetto. Poi saluto, elenco puntato delle segnalazioni con via e cosa serve fare (es. mandare ingombranti, sostituire contenitore, avvisare il comune), chiusura. Niente invenzioni: usa solo i dati dati. Italiano semplice.'})});
+  const j=await r.json();if(!j.text)throw 0;$('#mailTxt').textContent=j.text.trim();$('#mailBox').classList.remove('hide')}
+ catch(_){toast('Email non scritta: serve internet, riprova')}b.textContent='✉️ Email per l\'ufficio (AI)';b.disabled=false};
+$('#mailCop').onclick=async()=>{try{await navigator.clipboard.writeText($('#mailTxt').textContent);toast('Copiata')}catch(_){}};
+$('#mailInv').onclick=()=>{const t=$('#mailTxt').textContent;const m=t.match(/^Oggetto:\s*(.+)$/mi);const sub=m?m[1]:'Resoconto giro';const body=t.replace(/^Oggetto:.*\n+/mi,'');location.href=`mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`};
+
+/* ===== schede ===== */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['tGiro','tMappa','tNum'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.t));
+ if(b.dataset.t==='tMappa')mappa();if(b.dataset.t==='tNum')numeri();scrollTo(0,0)});
+const tuttiGiri=()=>S.cur?[...S.giri,S.cur]:S.giri;
+const opzCom=sel=>{const v=sel.value;const usati=[...new Set(tuttiGiri().map(g=>g.com))];sel.innerHTML='<option value="">Tutti</option>'+usati.map(c=>`<option>${esc(c)}</option>`).join('');if(usati.includes(v))sel.value=v;else if(S.cur)sel.value=S.cur.com};
+const nelPeriodo=(g,gg,com)=>(!com||g.com===com)&&(gg==0||(gg==1?(S.cur?g===S.cur:g===S.giri[S.giri.length-1]):g.inizio>Date.now()-gg*864e5));
+
+/* ===== mappa ===== */
+const COL={noconf:'#ff5d5d',nonesp:'#ffb347',abband:'#b07cff',rotto:'#4fb3ff',sosta:'#ffd25e',pericolo:'#ff2d87',segnal:'#7ed957',altro:'#9db5a7'};
+let map=null,strato=null;
+function mappa(){opzCom($('#mCom'));
+ if(!window.L){$('#mappa').innerHTML='<p class="vuoto" style="padding:16px">La mappa non si è caricata: controlla internet.</p>';return}
+ if(!map){map=L.map('mappa',{zoomControl:true}).setView([45.01,9.12],13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);strato=L.layerGroup().addTo(map);
+  $('#leg').innerHTML=TIPI.map(([k,e,t])=>`<span><i style="background:${COL[k]}"></i>${t}</span>`).join('')}
+ setTimeout(()=>map.invalidateSize(),50);disegna()}
+function disegna(){if(!map)return;strato.clearLayers();const com=$('#mCom').value,gg=+$('#mPer').value;const b=[];let n=0;
+ for(const g of tuttiGiri()){if(!nelPeriodo(g,gg,com))continue;
+  if(g.path&&g.path.length>1){L.polyline(g.path,{color:'#7ed957',weight:3,opacity:g===S.cur?.9:.35}).addTo(strato);b.push(...g.path)}
+  for(const e of g.ev){if(!e.lat)continue;n++;b.push([e.lat,e.lon]);
+   L.circleMarker([e.lat,e.lon],{radius:8,color:'#fff',weight:2,fillColor:COL[e.k],fillOpacity:.95}).addTo(strato)
+    .bindPopup(`<b>${TT[e.k][1]} ${TT[e.k][2]}</b><br>${giorno(e.ts)} ${ora(e.ts)}${e.ind?'<br>'+esc(e.ind):''}${e.nota?'<br><i>'+esc(e.nota)+'</i>':''}${e.foto?`<img src="${e.foto}" alt="">`:''}`)}}
+ if(pos&&S.cur)L.circleMarker([pos.lat,pos.lon],{radius:7,color:'#0f1a14',weight:3,fillColor:'#7ed957',fillOpacity:1}).addTo(strato).bindPopup('Sei qui');
+ if(b.length)map.fitBounds(b,{padding:[30,30],maxZoom:17});
+ $('#mInfo').textContent=n?`${n} segnalazioni sulla mappa. Tocca un pallino per i dettagli.`:'Nessuna segnalazione in questo periodo.'}
+$('#mCom').onchange=disegna;$('#mPer').onchange=disegna;
+
+/* ===== numeri ===== */
+function numeri(){opzCom($('#nCom'));const com=$('#nCom').value,gg=+$('#nPer').value;const gs=tuttiGiri().filter(g=>nelPeriodo(g,gg,com));
+ const ev=gs.flatMap(g=>g.ev.map(e=>({...e,com:g.com})));const min=gs.reduce((a,g)=>a+durMin(g),0),k=gs.reduce((a,g)=>a+km(g),0);
+ const gp=gs.filter(g=>g.ev.length).length;
+ $('#kpi').innerHTML=`<div><small>Giri</small><b>${gs.length}</b></div><div><small>Segnalazioni</small><b>${ev.length}</b></div><div><small>Ore di giro</small><b>${(min/60).toFixed(1).replace('.',',')}</b></div><div><small>Km fatti</small><b>${k.toFixed(1).replace('.',',')}</b></div><div><small>Media per giro</small><b>${gs.length?(ev.length/gs.length).toFixed(1).replace('.',','):'0'}</b></div><div><small>Giri senza problemi</small><b>${gs.length?Math.round((gs.length-gp)/gs.length*100):0}%</b></div>`;
+ const bar=(arr,el)=>{const mx=Math.max(1,...arr.map(x=>x[1]));$(el).innerHTML=arr.length?arr.map(([t,n])=>`<div><span>${t}</span><span class="b"><span style="width:${n/mx*100}%"></span></span><em>${n}</em></div>`).join(''):'<p class="vuoto">Ancora niente.</p>'};
+ const ct={};ev.forEach(e=>ct[e.k]=(ct[e.k]||0)+1);bar(Object.entries(ct).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[TT[k][1]+' '+TT[k][2],n]),'#barre');
+ const cs={};ev.forEach(e=>{if(e.ind){const st=e.ind.replace(/\s+\d+\w*$/,'');const key=st+' · '+e.com;cs[key]=cs[key]||{n:0,t:{}};cs[key].n++;cs[key].t[e.k]=(cs[key].t[e.k]||0)+1}});
+ const top=Object.entries(cs).sort((a,b)=>b[1].n-a[1].n).slice(0,6);
+ $('#topStr').innerHTML=top.length?top.map(([s,o])=>`<div><span>${esc(s)}</span><span>${Object.keys(o.t).map(k=>TT[k][1]).join(' ')} ${o.n}</span></div>`).join(''):'<p class="vuoto">Servono segnalazioni con GPS.</p>';
+ const cc={};gs.forEach(g=>cc[g.com]=(cc[g.com]||0)+g.ev.length);bar(Object.entries(cc).sort((a,b)=>b[1]-a[1]),'#perCom')}
+$('#nCom').onchange=numeri;$('#nPer').onchange=numeri;
+const scarica=(nome,testo,tipo)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([testo],{type:tipo}));a.download=nome;a.click()};
+$('#csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const righe=[['Data','Ora','Comune','Raccolta','Problema','Indirizzo','Nota','Lat','Lon','Mappa']];
+ for(const g of tuttiGiri())for(const e of g.ev)righe.push([new Date(e.ts).toLocaleDateString('it-IT'),ora(e.ts),g.com,g.mat,TT[e.k][2],e.ind||'',e.nota||'',e.lat||'',e.lon||'',e.lat?`https://maps.google.com/?q=${e.lat},${e.lon}`:'']);
+ scarica(`giro-segnalazioni-${new Date().toISOString().slice(0,10)}.csv`,'\ufeff'+righe.map(r=>r.map(q).join(';')).join('\n'),'text/csv');toast('Tabella salvata nei download')};
+$('#bak').onclick=()=>{scarica(`giro-copia-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'giro',giri:S.giri}),'application/json');toast('Copia salvata')};
+$('#rip').onclick=()=>$('#ripF').click();
+$('#ripF').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.giri))throw 0;if(confirm(`Caricare ${j.giri.length} giri? Quelli di adesso verranno sostituiti.`)){S.giri=j.giri;save();storico();numeri();toast('Copia caricata')}}catch(_){toast('File non valido')}e.target.value=''};
+
 function storico(){const l=S.giri.slice().reverse();$('#hStor').style.display=l.length?'':'none';
- $('#stor').innerHTML=l.slice(0,15).map(g=>`<div class="ev" data-g="${g.id}" style="cursor:pointer"><span class="e">${g.ev.length?'⚠️':'✅'}</span><div><b>${esc(g.mat)} · ${esc(g.com)}</b><small>${giorno(g.inizio)} · ${g.ev.length} segnalazioni</small></div><span>›</span></div>`).join('');
+ $('#stor').innerHTML=l.slice(0,15).map(g=>`<div class="ev" data-g="${g.id}" style="cursor:pointer"><span class="e">${g.ev.length?'⚠️':'✅'}</span><div><b>${esc(g.mat)} · ${esc(g.com)}</b><small>${giorno(g.inizio)} · ${g.ev.length} segnalazioni${km(g)>0.05?' · '+km(g).toFixed(1)+' km':''}</small></div><span>›</span></div>`).join('');
  $('#stor').querySelectorAll('[data-g]').forEach(d=>d.onclick=()=>{const g=S.giri.find(x=>x.id==d.dataset.g);if(g&&!S.cur)mostraFine(g)})}
 
 /* schermo acceso durante il giro */

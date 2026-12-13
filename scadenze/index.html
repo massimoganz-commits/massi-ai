@@ -55,6 +55,30 @@ input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border
 .preset{display:flex;flex-wrap:wrap;gap:6px}
 .preset button{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:13.5px}
 .cal{font-size:14px;color:var(--acc);text-decoration:none;font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin:12px 0 4px}
+.tabs button{border:0;background:transparent;border-radius:12px;padding:9px 4px;font-weight:700;font-size:14.5px;color:var(--mut)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.hide{display:none!important}
+.mesebar{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px}.mesebar b{font-size:18px;text-transform:capitalize}
+.mesebar button{border:1.5px solid var(--line);background:transparent;border-radius:12px;width:44px;height:40px;font-size:18px}
+.griglia{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.griglia .h{font-size:12px;color:var(--mut);text-align:center;font-weight:700;padding:4px 0}
+.griglia button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;font-size:14px;font-variant-numeric:tabular-nums}
+.griglia button.vuoto{visibility:hidden}.griglia button.oggi{border:2px solid var(--acc);font-weight:800}.griglia button.sel{background:var(--ink);color:var(--bg)}
+.griglia .pt{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.griglia .pt i{width:6px;height:6px;border-radius:50%;background:var(--acc)}.griglia .pt i.r{background:var(--rosso)}
+.giornoL{margin-top:12px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.kpi small{display:block;color:var(--mut);font-size:13px}.kpi b{font-size:21px;font-variant-numeric:tabular-nums}
+.grafico{display:flex;align-items:flex-end;gap:5px;height:150px;padding:8px 0 0;border-bottom:1px solid var(--line)}
+.grafico div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.grafico span{width:100%;border-radius:6px 6px 0 0;background:var(--acc);min-height:2px}.grafico span.p{background:var(--mut);opacity:.55}
+.grafico em{font-style:normal;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mesi{display:flex;gap:5px}.mesi span{flex:1;text-align:center;font-size:11px;color:var(--mut);text-transform:capitalize}
+.barre div{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr auto;gap:8px;align-items:center;font-size:14px;padding:6px 0}
+.barre .b{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}.barre .b span{display:block;height:100%;background:var(--acc);border-radius:6px}
+.barre em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:650}
+.consiglio{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--giallo);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14.5px}
+.leg{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle;background:var(--acc)}.leg i.p{background:var(--mut);opacity:.55}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:15px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:none}
 </style></head><body>
@@ -66,10 +90,12 @@ input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border
 </div>
 <div class="avviso" id="avv"></div>
 
+<nav class="tabs"><button data-t="tLista" class="on">📋 Lista</button><button data-t="tCal">📅 Calendario</button><button data-t="tSpese">📊 Spese</button></nav>
+<div id="tLista">
 <div class="filtri" id="filtri"></div>
 <div class="lista" id="lista"></div>
 
-<h2>Pagamenti fatti</h2>
+<h2>Pagamenti fatti <button class="btn3" id="annullaP" style="font-size:14px;padding:0 6px">Annulla l'ultimo</button></h2>
 <div class="stor" id="stor"></div>
 <div class="strum">
  <button class="btn2" id="notif">🔔 Attiva promemoria</button>
@@ -77,12 +103,28 @@ input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border
  <button class="btn2" id="imp">Carica copia</button>
  <input type="file" id="impF" accept="application/json" hidden>
 </div>
+</div>
+<div id="tCal" class="hide">
+ <div class="mesebar"><button id="mPrev" aria-label="Mese prima">‹</button><b id="mTit"></b><button id="mNext" aria-label="Mese dopo">›</button></div>
+ <div class="griglia" id="griglia"></div>
+ <div class="giornoL lista" id="giornoL"></div>
+</div>
+<div id="tSpese" class="hide">
+ <div class="kpi" id="kpi"></div>
+ <h2>I prossimi 12 mesi</h2>
+ <div class="grafico" id="graf"></div><div class="mesi" id="grafM"></div>
+ <div class="leg"><span><i></i>da pagare</span><span><i class="p"></i>già pagato</span></div>
+ <h2>Quanto ti costa all'anno</h2>
+ <div class="barre" id="anno"></div>
+ <div id="consigli"></div>
+</div>
 
 <button class="fab" id="nuova">＋ Nuova scadenza</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="dlg"><form id="f" method="dialog">
  <h3 id="fTit">Nuova scadenza</h3>
+ <button type="button" class="btn2" id="foto">📷 Leggi da foto della bolletta</button><input type="file" id="fotoF" accept="image/*" capture="environment" hidden>
  <div class="preset" id="preset"></div>
  <label>Cosa<input name="nome" required maxlength="60" placeholder="es. Affitto"></label>
  <div class="due">
@@ -158,7 +200,7 @@ f.cat.innerHTML=Object.entries(CAT).map(([k,[e,t]])=>`<option value="${k}">${e} 
 f.rip.insertAdjacentHTML('beforeend','');f.rip.querySelector('[value="3m"]').insertAdjacentHTML('beforebegin','<option value="2m">Ogni 2 mesi</option>');
 $('#preset').innerHTML=PRE.map(([n])=>`<button type="button">${n}</button>`).join('');
 $('#preset').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const[n,c,r]=PRE[i];f.nome.value=n;f.cat.value=c;f.rip.value=r;cal();(f.data.value?f.imp:f.data).focus()});
-function apri(v){cur=v||null;f.reset();$('#fTit').textContent=v?'Modifica':'Nuova scadenza';$('#preset').style.display=v?'none':'flex';$('#del').style.display=v?'':'none';
+function apri(v){cur=v||null;f.reset();$('#fTit').textContent=v?'Modifica':'Nuova scadenza';$('#preset').style.display=v?'none':'flex';$('#foto').style.display=v?'none':'';$('#del').style.display=v?'':'none';
  if(v){f.nome.value=v.nome;f.data.value=v.data;f.imp.value=v.imp?String(v.imp).replace('.',','):'';f.rip.value=v.rip;f.cat.value=v.cat;f.pre.value=v.pre;f.note.value=v.note||''}
  else{f.data.value=iso(oggi());f.pre.value='3'}
  cal();dlg.showModal()}
@@ -173,7 +215,62 @@ $('#nuova').onclick=()=>apri();$('#ann').onclick=()=>dlg.close();
 $('#del').onclick=()=>{if(cur&&confirm(`Eliminare "${cur.nome}"?`)){S.v=S.v.filter(x=>x!==cur);save();render();dlg.close();toast('Eliminata')}};
 f.onsubmit=e=>{e.preventDefault();const imp=parseFloat(String(f.imp.value).replace(/\./g,'').replace(',','.'))||0;
  const o={id:cur?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:f.nome.value.trim(),data:f.data.value,imp,rip:f.rip.value,cat:f.cat.value,pre:f.pre.value,note:f.note.value.trim()};
- if(!o.nome||!o.data)return;if(cur)Object.assign(cur,o);else S.v.push(o);save();render();dlg.close();toast(cur?'Salvata':'Aggiunta');controlla(true)};
+ if(!o.nome||!o.data)return;if(cur)Object.assign(cur,o);else S.v.push(o);save();render();if(!$('#tCal').classList.contains('hide'))calend();if(!$('#tSpese').classList.contains('hide'))spese();dlg.close();toast(cur?'Salvata':'Aggiunta');controlla(true)};
+
+/* ===== schede ===== */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['tLista','tCal','tSpese'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.t));if(b.dataset.t==='tCal')calend();if(b.dataset.t==='tSpese')spese()});
+/* tutte le date future (e scadute) di una voce, fino a una data */
+function occ(v,fino){const out=[];let d=v.data,n=0;while(d&&dd(d)<=fino&&n<400){out.push(d);d=avanza(d,v.rip);n++}return out}
+/* ===== calendario ===== */
+let mese=new Date(oggi().getFullYear(),oggi().getMonth(),1),selG=null;
+$('#mPrev').onclick=()=>{mese.setMonth(mese.getMonth()-1);selG=null;calend()};$('#mNext').onclick=()=>{mese.setMonth(mese.getMonth()+1);selG=null;calend()};
+function calend(){const a=mese.getFullYear(),m=mese.getMonth(),fine=new Date(a,m+1,0);$('#mTit').textContent=mese.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ const per={};for(const v of S.v)for(const d of occ(v,fine)){if(dd(d)>=mese)(per[d]=per[d]||[]).push(v)}
+ let h=['L','M','M','G','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('');const off=(mese.getDay()+6)%7;for(let i=0;i<off;i++)h+='<button class="vuoto" tabindex="-1"></button>';
+ for(let g=1;g<=fine.getDate();g++){const d=iso(new Date(a,m,g)),l=per[d]||[];h+=`<button data-d="${d}" class="${d===iso(oggi())?'oggi':''} ${d===selG?'sel':''}" aria-label="${g}, ${l.length} scadenze">${g}<span class="pt">${l.slice(0,4).map(v=>`<i class="${giorni(d)<=0?'r':''}"></i>`).join('')}</span></button>`}
+ $('#griglia').innerHTML=h;$('#griglia').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{selG=b.dataset.d;calend()});
+ const mostra=selG?(per[selG]||[]).map(v=>[selG,v]):Object.entries(per).sort().flatMap(([d,l])=>l.map(v=>[d,v]));
+ const tot=mostra.reduce((x,[,v])=>x+(v.imp||0),0);
+ $('#giornoL').innerHTML=(mostra.length?`<p class="sotto" style="margin:0 0 4px">${selG?dd(selG).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):'In questo mese'}: ${mostra.length} ${mostra.length==1?'scadenza':'scadenze'}, ${euro(tot)}</p>`:'<p class="vuoto">'+(selG?'Niente in questo giorno.':'Niente in questo mese.')+'</p>')+
+  mostra.map(([d,v])=>`<div class="voce" data-id="${v.id}"><div class="ic">${CAT[v.cat]?.[0]||'📌'}</div><div><div class="nome">${esc(v.nome)}</div><div class="sotto">${dd(d).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}</div></div><div class="imp">${v.imp?euro(v.imp):''}</div></div>`).join('');
+ $('#giornoL').querySelectorAll('.voce').forEach(e=>e.onclick=()=>apri(S.v.find(v=>v.id===e.dataset.id)))}
+/* ===== spese ===== */
+const ANNO={no:0,m:12,'2m':6,'3m':4,'6m':2,a:1,'2a':.5};
+function spese(){const o=oggi();
+ const annuo=v=>v.rip==='no'?(giorni(v.data)<=365?v.imp||0:0):(v.imp||0)*ANNO[v.rip];
+ const tot=S.v.reduce((a,v)=>a+annuo(v),0);const abb=S.v.filter(v=>v.cat==='abbon').reduce((a,v)=>a+annuo(v),0);
+ const pagAnno=S.pag.filter(p=>new Date(p.ts).getFullYear()===o.getFullYear()).reduce((a,p)=>a+(p.imp||0),0);
+ $('#kpi').innerHTML=`<div><small>Spese fisse all'anno</small><b>${euro(tot)}</b></div><div><small>In media al mese</small><b>${euro(Math.round(tot/12))}</b></div><div><small>Pagato nel ${o.getFullYear()}</small><b>${euro(pagAnno)}</b></div><div><small>Abbonamenti all'anno</small><b>${euro(abb)}</b></div>`;
+ // grafico 12 mesi: pagato (passato) + da pagare
+ const mm=[];for(let i=0;i<12;i++){const ini=new Date(o.getFullYear(),o.getMonth()+i,1),fi=new Date(o.getFullYear(),o.getMonth()+i+1,0);let da=0;
+  for(const v of S.v)for(const d of occ(v,fi))if(dd(d)>=ini||(i==0&&dd(d)<ini))da+=v.imp||0;
+  const pg=i==0?S.pag.filter(p=>{const t=new Date(p.ts);return t.getMonth()===o.getMonth()&&t.getFullYear()===o.getFullYear()}).reduce((a,p)=>a+(p.imp||0),0):0;mm.push([ini,da,pg])}
+ const mx=Math.max(1,...mm.map(x=>x[1]+x[2]));
+ $('#graf').innerHTML=mm.map(([d,da,pg])=>`<div title="${euro(da+pg)}"><em>${da+pg?Math.round(da+pg):''}</em>${da?`<span style="height:${da/mx*110}px"></span>`:''}${pg?`<span class="p" style="height:${pg/mx*110}px;border-radius:${da?0:'6px 6px 0 0'}"></span>`:''}</div>`).join('');
+ $('#grafM').innerHTML=mm.map(([d])=>`<span>${d.toLocaleDateString('it-IT',{month:'short'}).replace('.','')}</span>`).join('');
+ const pc={};S.v.forEach(v=>pc[v.cat]=(pc[v.cat]||0)+annuo(v));const arr=Object.entries(pc).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);const m2=Math.max(1,...arr.map(x=>x[1]));
+ $('#anno').innerHTML=arr.length?arr.map(([k,n])=>`<div><span>${CAT[k][0]} ${CAT[k][1]}</span><span class="b"><span style="width:${n/m2*100}%"></span></span><em>${euro(Math.round(n))}</em></div>`).join(''):'<p class="vuoto">Aggiungi le scadenze con l\'importo per vedere quanto spendi.</p>';
+ // consigli
+ const c=[];const ab=S.v.filter(v=>v.cat==='abbon'&&v.imp);
+ if(ab.length)c.push(`📱 Gli abbonamenti ti costano ${euro(abb)} all'anno: ${ab.map(v=>`${esc(v.nome)} ${euro(annuo(v))}`).join(', ')}. Controlla se li usi tutti.`);
+ const auto=S.v.filter(v=>v.cat==='auto').reduce((a,v)=>a+annuo(v),0);if(auto)c.push(`🚗 L'auto ti costa ${euro(auto)} all'anno solo di scadenze fisse (${euro(Math.round(auto/12))} al mese).`);
+ const pic=mm.reduce((a,x)=>x[1]>a[1]?x:a,mm[0]);if(pic&&pic[1]>tot/12*1.5)c.push(`📈 Il mese più pesante è ${pic[0].toLocaleDateString('it-IT',{month:'long'})}: ${euro(pic[1])}. Metti da parte qualcosa prima.`);
+ $('#consigli').innerHTML=c.map(x=>`<div class="consiglio">${x}</div>`).join('')}
+$('#annullaP').onclick=()=>{const p=S.pag.pop();if(!p)return;const v=S.v.find(x=>x.nome===p.nome);if(v&&v.rip!=='no'){const prima=indietro(v.data,v.rip);if(prima)v.data=prima}save();render();toast('Ultimo pagamento annullato')};
+function indietro(s,r){const mesi={m:1,'2m':2,'3m':3,'6m':6,a:12,'2a':24}[r];if(!mesi)return null;const d=dd(s),g=d.getDate();const n=new Date(d.getFullYear(),d.getMonth()-mesi,1);n.setDate(Math.min(g,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()));return iso(n)}
+/* ===== bolletta da foto con Gemini ===== */
+const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+$('#foto').onclick=()=>$('#fotoF').click();
+$('#fotoF').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const b=$('#foto');b.textContent='Leggo la bolletta…';b.disabled=true;
+ try{const im=new Image();im.src=URL.createObjectURL(file);await im.decode();const sc=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=im.naturalWidth*sc;c.height=im.naturalHeight*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),30000);
+  const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({json:true,messages:[{role:'user',text:'Leggi questo documento di pagamento.',img:c.toDataURL('image/jpeg',.85).split(',')[1]}],
+   system:'Leggi bollette, avvisi di pagamento, F24, bollo, multe. Rispondi SOLO in JSON: {"nome":"cosa è, breve, es. Luce Enel","importo":numero in euro o null,"scadenza":"AAAA-MM-GG" o null,"categoria":"casa|bollette|auto|abbon|tasse|gatti|altro","ripete":"no|m|2m|3m|6m|a"}. Non inventare: se un dato non c\'è metti null.'})});
+  const j=await r.json();const d=JSON.parse(String(j.text||'').replace(/^```json|```$/g,'').trim());
+  if(d.nome)f.nome.value=d.nome;if(d.importo)f.imp.value=String(d.importo).replace('.',',');if(d.scadenza&&/^\d{4}-\d\d-\d\d$/.test(d.scadenza))f.data.value=d.scadenza;if(CAT[d.categoria])f.cat.value=d.categoria;if(RIP[d.ripete]!==undefined)f.rip.value=d.ripete;
+  cal();toast('Letta: controlla i dati e salva')}catch(_){toast('Non riesco a leggerla: serve internet, o rifai la foto più dritta')}
+ b.textContent='📷 Leggi da foto della bolletta';b.disabled=false};
 
 /* promemoria: all'apertura e ogni ora mentre è aperta */
 async function controlla(forza){if(!('Notification' in window)||Notification.permission!=='granted')return;
