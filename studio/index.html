@@ -28,7 +28,13 @@ async function tts(text,voice,style){let last;for(let k=0;k<4;k++){try{
 async function image(sc,i,W,H){const u=sc.img||(sc.prompt?`https://image.pollinations.ai/prompt/${encodeURIComponent(sc.prompt)}?width=${W}&height=${H}&nologo=true&model=flux&seed=${sc.seed||(1000+i)}`:null);
  const get=async u=>{const b=await fetch(u,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()});const bm=await createImageBitmap(b);if(bm.width<300)throw new Error('troppo piccola');return bm};
  if(sc.img){try{return await get(sc.img)}catch(e){log('  immagine '+(i+1)+': '+e.message)}}
- /* 1) foto libere (CC0 / pubblico dominio) da Openverse, poi Wikimedia Commons */
+ /* 1) foto libere da Wikimedia Commons (con crediti), poi Openverse */
+ if(sc.q){const strip=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+  for(const q of [sc.q,sc.q.split(' ').slice(0,2).join(' ')]){try{
+   const j=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q+' filetype:bitmap')}&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1400`).then(r=>r.json());
+   const P=Object.values((j.query||{}).pages||{}).sort((a,b)=>(a.index||0)-(b.index||0)).map(p=>({id:p.pageid,t:p.title,ii:(p.imageinfo||[])[0]})).filter(p=>p.ii&&p.ii.width>=1000&&p.ii.height>=700&&!USED.has('c'+p.id)&&!/\.(svg|tif|tiff|gif)$/i.test(p.t));
+   log('  Commons "'+q+'": '+P.length+' foto');
+   for(const p of P.slice(0,5)){try{const bm=await get(p.ii.thumburl||p.ii.url);USED.add('c'+p.id);const m=p.ii.extmetadata||{};CREDITS.push(p.t.replace(/^File:/,'').replace(/\.\w+$/,'')+' — '+(strip((m.Artist||{}).value)||'Wikimedia Commons').slice(0,60)+' ('+(strip((m.LicenseShortName||{}).value)||'licenza libera')+', '+p.ii.descriptionurl+')');return bm}catch(e){log('  foto Commons: '+e.message)}}}catch(e){log('  Commons: '+e.message)}}}
  if(sc.q){try{let R=[];for(const q of [sc.q,sc.q.split(' ').slice(0,2).join(' '),sc.q.split(' ')[0]]){const j=await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&license=cc0,pdm&page_size=20&mature=false`).then(r=>r.json());R=(j.results||[]).filter(x=>!USED.has(x.id)&&(x.width||1000)>=800);if(R.length)break}
    log('  Openverse: '+R.length+' foto trovate');const L=R;for(const x of L.slice(0,6)){try{const bm=await get(x.url);USED.add(x.id);CREDITS.push((x.title||'foto')+' — '+(x.creator||'autore sconosciuto')+' ('+(x.license||'').toUpperCase()+', '+(x.foreign_landing_url||x.url)+')');return bm}catch(e){log('  foto: '+e.message);try{const bm=await get(`https://api.openverse.org/v1/images/${x.id}/thumb/?full_size=true`);USED.add(x.id);CREDITS.push((x.title||'foto')+' — '+(x.creator||'')+' ('+(x.license||'').toUpperCase()+')');return bm}catch(e2){log('  anteprima: '+e2.message)}}}}catch(e){log('  Openverse: '+e.message)}}
  /* 2) immagine generata con l'AI */
