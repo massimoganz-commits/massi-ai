@@ -1,0 +1,15 @@
+{
+ "file":"pensieri-il-tempo-che-non-torna",
+ "channel":"Pensieri di Massi","accent":"#ffd08a",
+ "title":"Il tempo che non torna",
+ "voice":"Algieba","words":5,"outro":2.5,
+ "outroText":"Un pensiero ogni settimana. Seguimi ❤️",
+ "scenes":[
+  {"say":"C'è una cosa che nessuno potrà mai restituirti: il tempo.","prompt":"cinematic vertical photo, a man seen from behind sitting alone on a wooden bench at sunset overlooking Italian vineyard hills, warm golden light, soft mist, film grain, no text","pan":1},
+  {"say":"Puoi guadagnare di nuovo i soldi. Puoi ricomprare le cose che hai perso. Ma un pomeriggio passato lontano da chi ami, quello no.","prompt":"cinematic vertical photo, kitchen table with two cups of coffee, one untouched, soft morning window light, melancholic mood, film grain, no text","pan":-1},
+  {"say":"Spesso rimandiamo. Una telefonata a nostra madre, un caffè con un amico, un abbraccio. E ci diciamo: lo farò domani.","prompt":"cinematic vertical photo, smartphone lying on a wooden table in a cozy dim living room at evening, warm lamp light, bokeh, no text","pan":1},
+  {"say":"Ma domani non è una promessa. È solo una possibilità.","prompt":"cinematic vertical photo, empty country road through foggy Italian countryside at dawn, cypress trees, quiet atmosphere, film grain, no text","pan":-1},
+  {"say":"Allora oggi fai una cosa sola: scrivi a qualcuno a cui vuoi bene. Anche solo per dirgli: ti penso.","prompt":"cinematic vertical photo, close-up of hands holding a phone writing a message, warm golden light, soft focus background, no readable text","pan":1},
+  {"say":"Il tempo che dai agli altri non lo perdi. È l'unico tempo che resta davvero.","prompt":"cinematic vertical photo, elderly couple holding hands walking in a park with autumn leaves, seen from behind, warm sunset light, film grain, no text","pan":-1}
+ ]
+}
