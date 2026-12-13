@@ -1,0 +1,42 @@
+{
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Un trucco sull'AI ogni settimana. Seguimi!",
+ "file": "massi-ai-chiave-gemini-gratis",
+ "title": "Gemini nelle tue app, gratis",
+ "scenes": [
+  {
+   "say": "Vuoi mettere l'AI nella tua app senza spendere? Con Gemini si parte gratis.",
+   "q": "light bulb idea",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, light bulb idea, no text"
+  },
+  {
+   "say": "Vai su Google AI Studio e crei una chiave API. Il piano gratuito ha dei limiti al giorno, ma per iniziare bastano.",
+   "q": "key on table",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, key on table, no text"
+  },
+  {
+   "say": "Attenzione: la chiave non va mai messa nel sito, chiunque la potrebbe copiare.",
+   "q": "padlock security",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, padlock security, no text"
+  },
+  {
+   "say": "Io la metto in un piccolo server gratuito di Google Apps Script, che fa da ponte tra il sito e Gemini.",
+   "q": "bridge river",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, bridge river, no text"
+  },
+  {
+   "say": "Che cosa ci faresti tu con l'AI dentro un'app?",
+   "q": "notebook ideas pen",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, notebook ideas pen, no text"
+  }
+ ]
+}

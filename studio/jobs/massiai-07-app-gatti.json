@@ -1,0 +1,42 @@
+{
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Un trucco sull'AI ogni settimana. Seguimi!",
+ "file": "massi-ai-app-per-capire-i-gatti",
+ "title": "Ho fatto un'app per capire i gatti",
+ "scenes": [
+  {
+   "say": "Ho fatto un'app per capire cosa dicono i miei gatti. Ecco come funziona davvero.",
+   "q": "cat sitting window",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, cat sitting window, no text"
+  },
+  {
+   "say": "Gli studi dicono che un miagolio col tono che sale è una richiesta. Se scende, il gatto è scontento.",
+   "q": "cat meowing",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, cat meowing, no text"
+  },
+  {
+   "say": "L'app ascolta il miagolio, misura il tono e la durata, e ti dice cosa vuole: fame, coccole o fastidio.",
+   "q": "cat face close up",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, cat face close up, no text"
+  },
+  {
+   "say": "Non è una traduzione parola per parola. Ma aiuta a capire meglio chi vive con te.",
+   "q": "cat sleeping sofa",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, cat sleeping sofa, no text"
+  },
+  {
+   "say": "E il tuo gatto, cosa ti chiede più spesso?",
+   "q": "kitten playing",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, kitten playing, no text"
+  }
+ ]
+}

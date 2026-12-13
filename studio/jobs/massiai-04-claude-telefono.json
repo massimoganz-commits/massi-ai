@@ -1,0 +1,42 @@
+{
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Un trucco sull'AI ogni settimana. Seguimi!",
+ "file": "massi-ai-claude-code-sul-telefono",
+ "title": "Claude Code sul telefono Android",
+ "scenes": [
+  {
+   "say": "Programmare con l'AI senza computer? Sul telefono Android si può.",
+   "q": "android smartphone hand",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, android smartphone hand, no text"
+  },
+  {
+   "say": "Installi Termux, un terminale gratuito. Dentro metti Ubuntu con proot-distro.",
+   "q": "terminal command line",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, terminal command line, no text"
+  },
+  {
+   "say": "In Ubuntu installi Node e poi Claude Code. Scrivi claude, e parli con l'AI che scrive codice per te.",
+   "q": "programming code screen",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, programming code screen, no text"
+  },
+  {
+   "say": "Serve un abbonamento Claude. Ma il telefono diventa un piccolo computer da lavoro, ovunque.",
+   "q": "man working train phone",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, man working train phone, no text"
+  },
+  {
+   "say": "Tu lo useresti sul telefono, o preferisci il computer?",
+   "q": "coffee cup laptop",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, coffee cup laptop, no text"
+  }
+ ]
+}

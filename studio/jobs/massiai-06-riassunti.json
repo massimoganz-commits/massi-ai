@@ -1,0 +1,42 @@
+{
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Un trucco sull'AI ogni settimana. Seguimi!",
+ "file": "massi-ai-riassumere-un-pdf",
+ "title": "Fatti riassumere un PDF lungo",
+ "scenes": [
+  {
+   "say": "Un PDF di cinquanta pagine e niente tempo? Fallo leggere all'AI, ma chiediglielo bene.",
+   "q": "stack of papers documents",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, stack of papers documents, no text"
+  },
+  {
+   "say": "Non scrivere solo riassumi. Scrivi: riassumi in dieci punti, per chi non conosce l'argomento.",
+   "q": "checklist paper",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, checklist paper, no text"
+  },
+  {
+   "say": "Poi chiedi: quali sono le tre cose che devo fare? Così il riassunto diventa una lista pratica.",
+   "q": "todo list notebook",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, todo list notebook, no text"
+  },
+  {
+   "say": "E controlla sempre i numeri e le date nel documento originale: l'AI a volte sbaglia.",
+   "q": "magnifying glass document",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, magnifying glass document, no text"
+  },
+  {
+   "say": "Qual è il documento più noioso che faresti leggere all'AI?",
+   "q": "office desk papers",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, office desk papers, no text"
+  }
+ ]
+}

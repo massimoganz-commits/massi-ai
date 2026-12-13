@@ -1,0 +1,42 @@
+{
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Un trucco sull'AI ogni settimana. Seguimi!",
+ "file": "massi-ai-sito-diventa-app",
+ "title": "Il tuo sito diventa un'app, gratis",
+ "scenes": [
+  {
+   "say": "Sai che un sito può diventare un'app da installare sul telefono? Senza Play Store e senza pagare.",
+   "q": "smartphone home screen",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, smartphone home screen, no text"
+  },
+  {
+   "say": "Servono due file. Il primo è il manifest: nome, icona e colori dell'app.",
+   "q": "app icons smartphone",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, app icons smartphone, no text"
+  },
+  {
+   "say": "Il secondo è il service worker: salva le pagine sul telefono, così l'app si apre anche senza internet.",
+   "q": "airplane mode phone",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, airplane mode phone, no text"
+  },
+  {
+   "say": "Lo metti online gratis con GitHub Pages, e il telefono ti propone: installa app.",
+   "q": "laptop code screen",
+   "pan": -1,
+   "prompt": "cinematic vertical photo, laptop code screen, no text"
+  },
+  {
+   "say": "Io così ho fatto un'app per i miei turni di lavoro. Tu che app ti faresti?",
+   "q": "calendar planner desk",
+   "pan": 1,
+   "prompt": "cinematic vertical photo, calendar planner desk, no text"
+  }
+ ]
+}
