@@ -1005,10 +1005,20 @@ function updMe(c){
 $('#locBtn').onclick=()=>{follow=true;if(me)map.setView([me.lat,me.lon],navOn?17:16);locate(!me)};
 /* ricerca luoghi */
 let sugT=null;
+async function nomi(q,vb,n){const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=${n||6}&countrycodes=it&accept-language=it${vb||''}&q=${encodeURIComponent(q)}`);return r.json()}
+async function photon(q){try{const c=me?`&lat=${me.lat}&lon=${me.lon}`:'';const j=await (await fetch(`https://photon.komoot.io/api/?limit=6&lang=it${c}&q=${encodeURIComponent(q)}`)).json();return (j.features||[]).filter(f=>!f.properties.countrycode||f.properties.countrycode==='IT').map(f=>{const p=f.properties;return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],name:p.name||p.street||q,display_name:[p.street&&(p.street+(p.housenumber?' '+p.housenumber:'')),p.postcode,p.city||p.town||p.village,p.state].filter(Boolean).join(', ')}})}catch(e){return []}}
+const dKm=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+async function stazioni(q){
+ const paese=q.toLowerCase().replace(/\b(stazion[ei]|ferrovi[ae]|ferroviari[ao]|treni|treno|fs|trenitalia|dei|della|delle|di|del|a|ad|in|la|le)\b/g,' ').replace(/\s+/g,' ').trim();
+ let c=me?{lat:me.lat,lon:me.lon}:null,dove='vicino a te';
+ if(paese){const t=await nomi(paese,'',1).catch(()=>[]);if(t[0]){c={lat:+t[0].lat,lon:+t[0].lon};dove=t[0].name||paese}}
+ if(!c)return [];
+ const j=await overpass(`[out:json][timeout:20];(nwr(around:15000,${c.lat},${c.lon})[railway~"^(station|halt)$"];nwr(around:15000,${c.lat},${c.lon})[public_transport=station][train=yes];);out center 40;`).catch(()=>({}));
+ const vis=new Set();return (j.elements||[]).map(e=>{const g=e.tags||{};const la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);return {lat:la,lon:lo,name:'🚉 Stazione '+(g.name||''),display_name:dKm(c.lat,c.lon,la,lo).toFixed(1).replace('.',',')+' km da '+dove,d:dKm(c.lat,c.lon,la,lo),k:g.name}}).filter(x=>x.lat&&!(x.k&&vis.has(x.k))&&(vis.add(x.k),1)).sort((x,y)=>x.d-y.d).slice(0,8)}
 async function geoSearch(q){
-  const vb=me?`&viewbox=${me.lon-0.5},${me.lat+0.5},${me.lon+0.5},${me.lat-0.5}`:'';
-  const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=it&accept-language=it${vb}&q=${encodeURIComponent(q)}`);return r.json();
-}
+ if(/stazion|ferrovi|\btren[oi]\b|trenitalia/i.test(q)){const st=await stazioni(q);if(st.length)return st}
+ const vb=me?`&viewbox=${me.lon-0.5},${me.lat+0.5},${me.lon+0.5},${me.lat-0.5}`:'';
+ let l=await nomi(q,vb).catch(()=>[]);if(!l.length)l=await nomi(q,'').catch(()=>[]);if(!l.length)l=await photon(q);return l }
 function showSug(list,head){const el=$('#mapSug');if(!list.length){el.innerHTML='<div data-i class="muted">Nessun risultato</div>';el.hidden=false;return}
   el.innerHTML=(head?`<div class="sh">${esc(head)}</div>`:'')+list.map((x,i)=>`<div data-i="${i}"><b>${esc(x.name||x.display_name.split(',')[0])}</b><div class="muted" style="font-size:.82rem">${esc(x.display_name||'')}</div></div>`).join('');el.hidden=false;
   el.querySelectorAll('[data-i]').forEach(d=>{if(d.dataset.i==='')return;d.onclick=()=>{const x=list[+d.dataset.i];el.hidden=true;$('#mapI').blur();setDest(+x.lat,+x.lon,x.name||x.display_name.split(',')[0])}})}
@@ -1047,7 +1057,7 @@ const PLACES=[
  ['tobacco','🚬','Tabaccheria','[shop=tobacco]','tabacc'],
  ['hair','💇','Parrucchiere','[shop=hairdresser];[shop=beauty]','parrucch|barbier|estetist'],
  ['gym','🏋️','Palestra','[leisure=fitness_centre];[leisure=sports_centre]','palestr'],
- ['station','🚉','Stazione e bus','[railway=station];[highway=bus_stop]','stazion|treno|fermata|autobus|pullman'],
+ ['train','🚉','Stazione dei treni','[railway~"^(station|halt)$"]','stazion|tren|ferrovi'],  ['station','🚌','Fermata autobus','[highway=bus_stop]','fermata|autobus|pullman'],
  ['taxi','🚕','Taxi','[amenity=taxi]','taxi'],
  ['toilets','🚻','Bagni pubblici','[amenity=toilets]','bagn|toilet|wc'],
  ['church','⛪','Chiesa','[amenity=place_of_worship]','chies|parrocchi'],
@@ -1282,6 +1292,7 @@ $('#navShare').onclick=async()=>{if(!dest)return;const t=route?(navOn?etaLeft(ro
 async function navTo(q){show('map');await mapOpen();
   if(/^casa$|^a casa$/.test(q)){quick('casa');return}if(/lavoro/.test(q)){quick('lavoro');return}if(/(mia )?(auto|macchina)/.test(q)){quick('car');return}
   const pf=placeFor(q),k=pf&&pf[0];
+  if(k==='train'&&q.replace(/stazion\w*|ferrovi\w*|tren\w*|\b(di|della|del|la|a|più|qui)\b|vicin\w*/gi,'').trim().length>2){$('#mapI').value=q;const l=await geoSearch(q).catch(()=>[]);if(l.length)setDest(+l[0].lat,+l[0].lon,l[0].name);else toast('Non trovo '+q);return}
   if(k){if(!me){locate(true);await new Promise(r=>setTimeout(r,2500))}nearest(k);return}
   $('#mapI').value=q;try{const l=await geoSearch(q);if(l.length)setDest(+l[0].lat,+l[0].lon,l[0].name||q);else toast('Non trovo '+q)}catch(e){toast('Ricerca non riuscita')}}
 
