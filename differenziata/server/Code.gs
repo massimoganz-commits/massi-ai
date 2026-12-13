@@ -49,6 +49,21 @@ function cerca_(q) {
       web.push({ t: strip_(m[2]), u: u, s: strip_(m[3]) });
     }
   } catch (err) {}
+  if (web.length < 3) try {
+    const h = UrlFetchApp.fetch('https://www.bing.com/search?setlang=it&cc=IT&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
+    const blocks = h.split('<li class="b_algo"').slice(1);
+    blocks.forEach(b => { if (web.length >= 6) return;
+      const a = b.match(/<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/); if (!a) return;
+      const p = b.match(/<p[^>]*>([\s\S]*?)<\/p>/) || b.match(/class="b_caption"[^>]*>([\s\S]*?)<\/div>/);
+      let u = a[1].replace(/&amp;/g, '&'); const g = u.match(/[?&]u=a1([^&]+)/); if (g) { try { u = Utilities.newBlob(Utilities.base64DecodeWebSafe(g[1] + '==='.slice((g[1].length + 3) % 4))).getDataAsString(); } catch (err) {} }
+      web.push({ t: strip_(a[2]), u: u, s: strip_(p ? p[1] : '') });
+    });
+  } catch (err) {}
+  if (web.length < 3) try {
+    const h = UrlFetchApp.fetch('https://www.mojeek.com/search?lb=it&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
+    const re = /<a class="ob" href="([^"]+)"[^>]*>[\s\S]*?<h2><a[^>]*>([\s\S]*?)<\/a><\/h2>[\s\S]*?<p class="s">([\s\S]*?)<\/p>/g; let m;
+    while ((m = re.exec(h)) && web.length < 6) web.push({ t: strip_(m[2]), u: m[1], s: strip_(m[3]) });
+  } catch (err) {}
   try {
     const x = UrlFetchApp.fetch('https://news.google.com/rss/search?hl=it&gl=IT&ceid=IT:it&q=' + encodeURIComponent(q), { muteHttpExceptions: true, headers: ua }).getContentText();
     const items = XmlService.parse(x).getRootElement().getChild('channel').getChildren('item').slice(0, 6);
@@ -106,3 +121,5 @@ function doPost(e) {
   } catch (err) { return out_({ ok: false, error: String(err) }); }
   finally { lock.releaseLock(); }
 }
+
+function testCerca() { const r = cerca_('prezzo benzina oggi'); Logger.log('web ' + r.web.length + ' ' + JSON.stringify(r.web.slice(0, 2)) + ' news ' + r.news.length); }
