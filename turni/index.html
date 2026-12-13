@@ -64,7 +64,7 @@ input{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid va
 
 <div class="tim"><div class="t"><span id="tLab">Timer turno di oggi</span><b id="tVal">0:00:00</b></div><button id="tBtn">▶ Inizia</button></div>
 <p class="muted" id="tInfo" style="margin:6px 2px 0"></p>
-<div class="row"><button class="ib" id="auto">Riempi la settimana tipo</button></div>
+<div class="row"><button class="ib" id="auto">Riempi la settimana tipo</button><button class="ib" id="clr">🗑️ Svuota il mese</button></div>
 <div class="row"><button class="ib" id="exp">⬇️ Salva copia</button><button class="ib" id="imp">⬆️ Ripristina</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <p class="muted" id="msg">I dati restano solo su questo telefono. Ogni tanto fai "Salva copia".</p>
@@ -79,6 +79,8 @@ input{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid va
  <div class="row"><button class="ib" id="dOk">Salva</button><button class="ib" id="dNo">Chiudi</button></div>
 </div></dialog>
 
+<dialog id="cdlg"><div class="sh"><b id="cTit"></b><p class="muted" style="font-size:14px">Tutti i giorni del mese tornano vuoti. Gli altri mesi non si toccano.</p>
+ <div class="row"><button class="ib" id="cSi" style="background:var(--fes);color:#fff;border:0">Sì, svuota</button><button class="ib" id="cAn">Annulla</button></div></div></dialog>
 <dialog id="set"><div class="sh"><b>Impostazioni</b>
  <label>Ore di un turno normale (h:mm)</label><input id="cOre">
  <label>Giorni di ferie all'anno</label><input id="cFer" type="number" min="0">
@@ -158,5 +160,13 @@ $('#tBtn').onclick=()=>{if(!D.timer){D.timer={start:Date.now(),k:oggiK()};save()
  const [yy,mm]=k.split('-');Y=+yy;M=+mm-1;render();tick();
  $('#tInfo').textContent='Segnato: '+hm(tot)+' di lavoro'+(tot>D.conf.ore?' (straordinario '+hm(tot-D.conf.ore)+')':'')+' il '+k.split('-').reverse().join('/')};
 setInterval(()=>{if(D.timer)tick()},1000);
+/* svuota mese: tasto o tieni premuto sul nome del mese */
+const chiediSvuota=()=>{$('#cTit').textContent='Svuotare '+$('#mese').textContent+'?';apriM('#cdlg')};
+$('#clr').onclick=chiediSvuota;$('#cAn').onclick=()=>chiudiM('#cdlg');
+$('#cSi').onclick=()=>{const pre=Y+'-'+String(M+1).padStart(2,'0')+'-';let c=0;for(const k of Object.keys(D.giorni))if(k.startsWith(pre)){delete D.giorni[k];c++}
+ save();render();chiudiM('#cdlg');$('#msg').textContent='🗑️ '+$('#mese').textContent+' svuotato ('+c+' giorni)'};
+let pt;const mE=$('#mese');mE.style.userSelect='none';mE.style.webkitUserSelect='none';
+mE.addEventListener('pointerdown',()=>{pt=setTimeout(chiediSvuota,600)});['pointerup','pointerleave','pointercancel'].forEach(e=>mE.addEventListener(e,()=>clearTimeout(pt)));
+mE.addEventListener('contextmenu',e=>e.preventDefault());
 render();tick();
 </script></body></html>
