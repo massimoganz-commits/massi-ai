@@ -65,7 +65,7 @@ h2{font-size:17px;margin:4px 0 10px}a{color:var(--acc)}
 <header>
   <h1 id="ttl">♻️ Casteggio Pulita<small>Raccolta differenziata: segnala, guarda, commenta</small></h1>
   <button class="hbtn" id="inst" hidden>Installa</button>
-  <button class="hbtn" id="rld" title="Aggiorna">⟳</button>
+  <button class="hbtn" id="rld" title="Aggiorna" aria-label="Aggiorna">⟳ Aggiorna</button>
 </header>
 <main>
   <section class="view on" id="v-mappa">
@@ -299,9 +299,11 @@ $('#ttl').addEventListener('pointerdown',()=>lp=setTimeout(()=>{const p=prompt('
 ['pointerup','pointerleave'].forEach(ev=>$('#ttl').addEventListener(ev,()=>clearTimeout(lp)));
 
 // ---- install / sw
-let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
-$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true};
-$('#rld').onclick=()=>{toast('Aggiorno…',1200);load()};
+const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let dp;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(isApp||ls.get('cp-inst',false))return;dp=e;$('#inst').hidden=false});
+addEventListener('appinstalled',()=>{ls.set('cp-inst',true);$('#inst').hidden=true;toast('App installata: la trovi tra le app del telefono')});
+$('#inst').onclick=async()=>{if(!dp){$('#inst').hidden=true;return toast('Se è già installata aprila dall\'icona sul telefono. Altrimenti: menu ⋮ → Installa app')}try{dp.prompt();const c=await dp.userChoice;if(c.outcome==='accepted')ls.set('cp-inst',true)}catch(e){toast('Menu ⋮ del browser → Installa app')}dp=null;$('#inst').hidden=true};
+$('#rld').onclick=()=>{toast('Aggiorno l\'archivio…',1200);load()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(checkProm).catch(()=>{});
 render();load();setInterval(load,120000);
 </script>
