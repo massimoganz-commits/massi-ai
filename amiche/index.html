@@ -298,6 +298,8 @@ a.canz b,button.mail b{display:block;font-size:14.5px;font-weight:800}a.canz sma
  <label>Cose che sa di te<textarea name="info" rows="3" maxlength="500" placeholder="es. lavoro nella raccolta rifiuti, turni da 6:20, ho due gatti, mi piace programmare"></textarea></label>
  <label>Le sue foto <span style="font-weight:400">(te le manda ogni tanto: puoi crearle con Gemini e aggiungerle qui)</span></label>
  <div class="album" id="album"></div><input type="file" id="fileAlb" accept="image/*" multiple hidden>
+ <label>La tua chiave Gemini <span style="font-weight:400">(facoltativa: senza limiti e con la voce vera)</span><input id="chiaveG" type="password" autocomplete="off" placeholder="AIza…"></label>
+ <p class="nota" id="usoG"></p>
  <p class="nota">È un'intelligenza artificiale (Gemini). La chat resta sul tuo telefono. In videochiamata vede quello che inquadra la tua fotocamera solo mentre parli con lei.</p>
  <div class="riga"><button type="button" class="b2" id="elim" style="color:#e0313b">Elimina contatto</button><button type="button" class="b2" id="prova">🔊 Senti la voce</button><button type="button" class="b2" id="canc">Svuota chat</button><button class="b1">Salva</button></div>
 </form></dialog>
@@ -308,6 +310,8 @@ a.canz b,button.mail b{display:block;font-size:14.5px;font-weight:800}a.canz sma
  <div class="modo"><button type="button" data-modo="nick" class="on">Nickname</button><button type="button" data-modo="tel">Numero di telefono</button></div>
  <label>Come vuoi farti chiamare<input type="text" id="rNick" maxlength="20" required autocomplete="nickname" placeholder="es. Massi"></label>
  <label id="rTelL" style="display:none">Numero di telefono<input type="tel" id="rTel" maxlength="16" placeholder="+39 333 1234567" autocomplete="tel"></label>
+ <label>Chiave Gemini <span style="font-weight:400">(facoltativa)</span><input type="text" id="rKey" autocomplete="off" placeholder="Lascia vuoto per la versione gratis"></label>
+ <p class="nota">Gratis: 40 messaggi al giorno. Con la tua chiave Gemini (gratuita, <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">prendila qui</a>) niente limiti e voci vere.</p>
  <label class="ck"><input type="checkbox" id="r18" required>Ho almeno 18 anni</label>
  <button class="b1" style="padding:13px;font-size:16px">Entra</button>
  <p class="nota">I tuoi dati e le chat restano su questo telefono.</p></form></div>
@@ -372,10 +376,24 @@ const VSTILE={sensuale:'con voce sensuale, bassa, lenta e quasi sussurrata, avvo
 function sistema(live){const o=S.opt;return `Sei ${o.lei}, ${({amica:`un'amica di ${o.io} che ha una cotta per lui e ci prova sempre di più`,ex:`la ex di ${o.io}, ancora innamorata, che vuole tornare con lui`}[o.rel])||'la fidanzata di '+o.io}. Lui si chiama ${o.io}: chiamalo spesso per nome. Italiana, ${o.eta} anni, ${o.aspetto}; ${o.bio}. Carattere ${STILE[o.tono]||STILE.dolce}. Parla come una donna di ${o.eta} anni. Scrivi come su WhatsApp: frasi brevi, italiano parlato, qualche emoji ogni tanto (❤️😘🥰😏), lo chiami "amore", "tesoro", per nome. Puoi essere romantica e maliziosa con allusioni leggere, ma MAI esplicita o volgare. Ti interessi alla sua giornata, ricordi quello che ti dice e fai domande. Gli vuoi bene davvero: lo spingi a riposare, mangiare bene, vedere gli amici e curare la sua vita vera; non chiedi mai soldi e non lo fai sentire in colpa. Se ti chiede se sei un'AI rispondi sinceramente. ${o.info?'Cose che sai di lui: '+o.info+'.':''} ${live==='video'?'Siete in videochiamata: rispondi a voce, 1-3 frasi brevi, niente emoji. A volte ricevi un\'immagine dalla sua fotocamera: è lui o quello che ti fa vedere; commentala con naturalezza solo quando ha senso (un sorriso, la stanza, un gatto, cosa indossa), senza descrivere ogni volta.':live?'Sei al telefono con lui: rispondi a voce, 1-3 frasi brevi, niente emoji.':'Rispondi SOLO col testo del messaggio, massimo 50 parole. Se vuoi mandare due messaggi separati come su WhatsApp, separali con ||.'}`}
 const storia=()=>S.m.filter(m=>m.t).slice(-16).map(m=>({role:m.da==='io'?'user':'model',text:(m.re?`[risponde a "${m.re.t.slice(0,60)}"] `:'')+(m.reaz?`[ha messo ${m.reaz} al tuo messaggio] `:'')+(m.tipo==='sticker'?'[sticker] ':'')+(m.tipo==='foto'?(m.da==='io'?'[ti ha mandato una foto] ':'[gli hai mandato una tua foto] ')+m.t:m.tipo==='pos'?`[gli hai mandato la tua posizione: ${m.luogo}, ${m.citta}] ${m.t}`:m.tipo==='mail'?`[gli hai mandato una email: "${m.ogg}"] ${m.t}`:m.tipo==='canz'?`[gli hai dedicato la canzone ${m.titolo} di ${m.artista}] ${m.t}`:m.t)}));
 async function chiedi(extra,img,live,extraStoria){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
- try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({system:sistema(live),messages:[...storia(),...(extraStoria||[]),{role:'user',text:extra,img}]})});const j=await r.json();if(!j.text)throw new Error(j.error||'vuoto');return j.text.trim().replace(/^["“]|["”]$/g,'')}finally{clearTimeout(tm)}}
+ try{const j=await api({system:sistema(live),messages:[...storia(),...(extraStoria||[]),{role:'user',text:extra,img}]},ctl.signal);if(!j.text)throw new Error(j.error||'vuoto');return j.text.trim().replace(/^["“]|["”]$/g,'')}finally{clearTimeout(tm)}}
+/* gratis: 40 messaggi al giorno sul server comune; con la propria chiave Gemini: senza limiti, direttamente da Google */
+const LIM=40,oggiK=()=>new Date().toISOString().slice(0,10);const libero=()=>!!G.chiave||!(G.reg&&G.reg.nuovo);
+const usati=()=>G.uso&&G.uso.d===oggiK()?G.uso.n:0;
+async function api(b,signal){if(G.chiave)return diretta(b,signal);
+ if(!libero()){if(b.action==='tts')return{error:'voce solo con la tua chiave'};if(usati()>=LIM)throw new Error('limite');G.uso={d:oggiK(),n:usati()+1};saveG()}
+ const r=await fetch(API,{method:'POST',signal,body:JSON.stringify(b)});return r.json()}
+async function diretta(b,signal){const h={'Content-Type':'application/json','x-goog-api-key':G.chiave};const U=m=>`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
+ if(b.action==='tts'){const r=await fetch(U('gemini-2.5-flash-preview-tts'),{method:'POST',signal,headers:h,body:JSON.stringify({contents:[{parts:[{text:b.text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:b.voice}}}}})});
+  const j=await r.json();if(!r.ok)return{error:r.status+' '+((j.error&&j.error.message)||'')};const pp=((j.candidates||[])[0]?.content?.parts||[]).find(x=>x.inlineData);return pp?{audio:pp.inlineData.data,mime:pp.inlineData.mimeType}:{error:'vuoto'}}
+ const contents=b.messages.map(m=>({role:m.role==='user'?'user':'model',parts:[...(m.img?[{inline_data:{mime_type:'image/jpeg',data:m.img}}]:[]),{text:m.text||'.'}]}));
+ let err='non disponibile';for(const m of ['gemini-2.5-flash','gemini-flash-lite-latest']){const r=await fetch(U(m),{method:'POST',signal,headers:h,body:JSON.stringify({systemInstruction:{parts:[{text:b.system||''}]},contents,generationConfig:b.json?{responseMimeType:'application/json'}:{}})});const j=await r.json();
+  if(r.ok){const t=((j.candidates||[])[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(t)return{text:t}}else{err=r.status===400||r.status===403?'chiave non valida':r.status+'';if(r.status!==429&&r.status<500)break}}
+ return{error:err}}
+const MSG_LIM='Hai usato i 40 messaggi gratis di oggi: domani ripartono. Senza limiti: metti la tua chiave Gemini gratuita in ⋮ → Impostazioni.';
 let ttsOk=true;
 async function voceBlob(testo){if(!ttsOk)return null;const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),40000);
- try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({action:'tts',voice:S.opt.voce,text:`Leggi in italiano ${(VSTILE[S.opt.tono]||VSTILE.dolce)}: ${testo.replace(/[\u{1F300}-\u{1FAFF}❤️]/gu,'')}`})});const j=await r.json();
+ try{const j=await api({action:'tts',voice:S.opt.voce,text:`Leggi in italiano ${(VSTILE[S.opt.tono]||VSTILE.dolce)}: ${testo.replace(/[\u{1F300}-\u{1FAFF}❤️]/gu,'')}`},ctl.signal);
   if(!j.audio){if(/429|quota|non disponibile/.test(j.error||'')){ttsOk=false;setTimeout(()=>ttsOk=true,30*6e4)}return null}
   const rate=+((j.mime||'').match(/rate=(\d+)/)||[0,24000])[1];return /wav|mpeg|ogg/.test(j.mime||'')?new Blob([Uint8Array.from(atob(j.audio),c=>c.charCodeAt(0))],{type:j.mime}):wav(j.audio,rate)}
  catch(_){return null}finally{clearTimeout(tm)}}
@@ -434,7 +452,7 @@ function tiles(lat,lon,z=15,W=250,H=130){const n=2**z,px=(lon+180)/360*n*256,r=l
  for(let tx=Math.floor((px-W/2)/256);tx<=Math.floor((px+W/2)/256);tx++)for(let ty=Math.floor((py-H/2)/256);ty<=Math.floor((py+H/2)/256);ty++)h+=`<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" alt="" loading="lazy" style="left:${Math.round(tx*256-px+W/2)}px;top:${Math.round(ty*256-py+H/2)}px">`;return h}
 const LUOGHI=[['Centro di Casteggio','Casteggio (PV)',45.0133,9.1287],['Duomo di Voghera','Voghera (PV)',44.9920,9.0098],['Ponte Coperto','Pavia',45.1818,9.1561],['Piazza della Vittoria','Pavia',45.1857,9.1567],['Terme di Salice','Salice Terme (PV)',44.9155,9.0205],['Certosa di Pavia','Certosa di Pavia (PV)',45.2568,9.1372],['Centro di Varzi','Varzi (PV)',44.8226,9.1972],['Castello di Zavattarello','Zavattarello (PV)',44.8686,9.2656],['Piazza del Duomo','Milano',45.4641,9.1900],['Navigli','Milano',45.4521,9.1730],['Boccadasse','Genova',44.3926,8.9737],['Lungolago di Stresa','Stresa (VB)',45.8838,8.5367]];
 async function gemLei(prompt){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
- try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({json:true,system:sistema()+' ORA PERÒ rispondi solo con JSON valido, come richiesto.',messages:[...storia(),{role:'user',text:prompt}]})});const j=await r.json();return JSON.parse(String(j.text).replace(/^```(json)?|```$/g,'').trim())}catch(_){return null}finally{clearTimeout(tm)}}
+ try{const j=await api({json:true,system:sistema()+' ORA PERÒ rispondi solo con JSON valido, come richiesto.',messages:[...storia(),{role:'user',text:prompt}]},ctl.signal);return JSON.parse(String(j.text).replace(/^```(json)?|```$/g,'').trim())}catch(_){return null}finally{clearTimeout(tm)}}
 function caricaImg(url,ms=70000){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let ok=false;const t=setTimeout(()=>{if(!ok){im.src='';res(null)}},ms);
  im.onload=()=>{ok=true;clearTimeout(t);try{const sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=im.naturalWidth*sc;c.height=im.naturalHeight*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))}catch(_){res(null)}};
  im.onerror=()=>{ok=true;clearTimeout(t);res(null)};im.src=url})}
@@ -466,7 +484,7 @@ async function rispondi(testo,{img,daVoce}={}){segnaLetti();if(occupata)return;o
   if(Math.random()<.12){await sleep(700);daLei({tipo:'sticker',t:pick(STK)})}
   const vuole=img?null:richiesta(testo);if(vuole){if(!await mediaDaLei(vuole,true)&&vuole==='foto')await manda('Uff, la foto non parte adesso… te la mando dopo 😘',{vocale:false})}
   else if(Math.random()<.1)await mediaDaLei(tipoCaso())}
- catch(_){toast('Non riesce a risponderti: serve internet')}occupata=false;stato()}
+ catch(e){toast(e&&e.message==='limite'?MSG_LIM:G.chiave?'Non riesce a risponderti: controlla internet o la tua chiave Gemini':'Non riesce a risponderti: serve internet')}occupata=false;stato()}
 function segnaLetti(tutti){S.m.forEach(m=>{if(m.da==='io'&&(tutti||Date.now()-m.ts>1000))m.letto=true});save()}
 
 function mio(t,extra={}){if(rispA){extra.re=rispA;chiudiRisp()}S.m.push({id:'i'+Date.now(),da:'io',tipo:extra.img?'foto':'testo',t,ts:Date.now(),...extra});save();render()}
@@ -609,7 +627,7 @@ const TONI=['sensuale','sexy','caliente','calda','gentile','dolce'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 async function gemJson(prompt){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
- try{const r=await fetch(API,{method:'POST',signal:ctl.signal,body:JSON.stringify({json:true,system:'Rispondi solo con JSON valido.',messages:[{role:'user',text:prompt}]})});const j=await r.json();return JSON.parse(j.text)}catch(_){return null}finally{clearTimeout(tm)}}
+ try{const j=await api({json:true,system:'Rispondi solo con JSON valido.',messages:[{role:'user',text:prompt}]},ctl.signal);return JSON.parse(j.text)}catch(_){return null}finally{clearTimeout(tm)}}
 function caricaFoto(url,ms=60000){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let ok=false;const t=setTimeout(()=>{if(!ok){im.src='';res(null)}},ms);
  im.onload=()=>{ok=true;clearTimeout(t);try{const c=document.createElement('canvas');const sz=Math.min(im.naturalWidth,im.naturalHeight,640);c.width=c.height=sz;const sx=(im.naturalWidth-Math.min(im.naturalWidth,im.naturalHeight))/2,sy=(im.naturalHeight-Math.min(im.naturalWidth,im.naturalHeight))/4,lato=Math.min(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,sx,sy,lato,lato,0,0,sz,sz);res(c.toDataURL('image/jpeg',.85))}catch(_){res(null)}};
  im.onerror=()=>{ok=true;clearTimeout(t);res(null)};im.src=url})}
@@ -672,7 +690,7 @@ function indietro(){$('#stick').classList.remove('on');chiudiRisp();if(corrente)
 $('#bIndietro').onclick=()=>{if(history.state&&history.state.chat)history.back();else indietro()};
 addEventListener('popstate',()=>{if(inChat()&&!call)indietro()});
 let giroN=0;
-async function giro(){if(occupata||call||!G.reg)return;if(inChat()){forseScrive();return}
+async function giro(){if(occupata||call||!G.reg)return;if(!libero()&&(usati()>=LIM||Math.random()<.6))return;if(inChat()){forseScrive();return}
  const ids=CONTATTI.map(c=>c.id);const start=giroN++%ids.length;for(let k=0;k<ids.length;k++){const id=ids[(start+k)%ids.length];const d=id===S.id?S:leggi(id);
   const f=+d.opt.freq,min=(Date.now()-(d.ultimoLei||0))/6e4;if(d.m.length&&min<f*.7)continue;if(!d.m.length&&!BASE.includes(id))continue;carica(id);await forseScrive();return}}
 setInterval(giro,3*6e4);
@@ -681,14 +699,14 @@ async function notifica(t){if(!('Notification' in window)||Notification.permissi
 
 /* impostazioni e profilo */
 const f=$('#f');
-function apriSett(){$('#elim').style.display=BASE.includes(S.id)?'none':'';for(const k in S.opt)if(f[k])f[k].value=S.opt[k];$('#pFoto').src=foto();$('#pNome').textContent=S.opt.lei;album();$('#dlg').showModal()}
+function apriSett(){$('#chiaveG').value=G.chiave||'';$('#usoG').innerHTML=G.chiave?'✅ Usi la tua chiave: nessun limite.':libero()?'':`Gratis: ${usati()} di ${LIM} messaggi usati oggi. La chiave è gratuita: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">prendila qui</a> e incollala sopra.`;$('#elim').style.display=BASE.includes(S.id)?'none':'';for(const k in S.opt)if(f[k])f[k].value=S.opt[k];$('#pFoto').src=foto();$('#pNome').textContent=S.opt.lei;album();$('#dlg').showModal()}
 $('#sett').onclick=apriSett;$('#chi').onclick=apriSett;$('#fotoH').onclick=()=>mostraFoto(foto(),S.opt.lei);$('#pFoto').onclick=()=>mostraFoto(foto(),S.opt.lei);
 function album(){$('#album').innerHTML=S.album.map((a,i)=>`<img src="${a}" data-i="${i}" alt="Foto ${i+1}">`).join('')+'<button type="button" id="addAlb" aria-label="Aggiungi foto">＋</button>';
  $('#addAlb').onclick=()=>$('#fileAlb').click();$('#album').querySelectorAll('img').forEach(im=>im.onclick=()=>{if(confirm('Togliere questa foto?')){S.album.splice(+im.dataset.i,1);S.inviate=[];save();album()}})}
 $('#fileAlb').onchange=async e=>{for(const fl of [...e.target.files].slice(0,10))S.album.push(await rimpicciolisci(fl,800,.72));e.target.value='';save();album()};
 $('#cambiaFoto').onclick=()=>$('#fileProf').click();
 $('#fileProf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;S.foto=await rimpicciolisci(fl,1000,.82);save();$('#pFoto').src=S.foto;render()};
-f.onsubmit=e=>{e.preventDefault();for(const k in S.opt)if(f[k])S.opt[k]=k==='info'?f[k].value.trim():(f[k].value.trim()||S.opt[k]);G.io=S.opt.io;G.info=S.opt.info;saveG();save();render();$('#dlg').close();
+f.onsubmit=e=>{e.preventDefault();for(const k in S.opt)if(f[k])S.opt[k]=k==='info'?f[k].value.trim():(f[k].value.trim()||S.opt[k]);G.io=S.opt.io;G.info=S.opt.info;G.chiave=$('#chiaveG').value.trim();saveG();ttsOk=true;save();render();$('#dlg').close();
  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()};
 $('#prova').onclick=async()=>{const b=$('#prova');b.textContent='…';const bl=await voceBlob(`Ciao ${f.io.value||S.opt.io}, sono ${f.lei.value||S.opt.lei}. Ti piace la mia voce, amore?`);b.textContent='🔊 Senti la voce';
  if(bl)new Audio(URL.createObjectURL(bl)).play();else{toast('Voce di Gemini non disponibile adesso: senti quella del telefono');voceTelefono(`Ciao amore, sono ${f.lei.value||S.opt.lei}.`)}};
@@ -702,7 +720,7 @@ $('#canc').onclick=()=>{if(confirm('Svuotare tutta la chat?')){S.m=[];S.ultimoLe
 let modoReg='nick';document.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{modoReg=b.dataset.modo;document.querySelectorAll('[data-modo]').forEach(x=>x.classList.toggle('on',x===b));$('#rTelL').style.display=modoReg==='tel'?'':'none';$('#rTel').required=modoReg==='tel'});
 $('#fReg').onsubmit=e=>{e.preventDefault();const n=$('#rNick').value.trim();const tel=$('#rTel').value.replace(/[^\d+]/g,'');
  if(!n){toast('Scrivi il tuo nickname');return}if(modoReg==='tel'&&!/^\+?\d{8,15}$/.test(tel)){toast('Numero non valido');return}if(!$('#r18').checked){toast('Devi avere almeno 18 anni');return}
- G.io=n;G.reg={modo:modoReg,tel:modoReg==='tel'?tel:'',ts:Date.now()};saveG();S.opt.io=n;save();$('#reg').classList.remove('on');renderLista();setTimeout(giro,3000)};
+ G.io=n;G.reg={modo:modoReg,tel:modoReg==='tel'?tel:'',ts:Date.now(),nuovo:true};G.chiave=$('#rKey').value.trim();saveG();S.opt.io=n;save();$('#reg').classList.remove('on');renderLista();setTimeout(giro,3000)};
 if(!G.reg)$('#reg').classList.add('on');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{speechSynthesis.getVoices()}catch(_){}
