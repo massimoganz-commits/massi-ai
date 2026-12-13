@@ -244,15 +244,15 @@ const $=s=>document.querySelector(s);
 const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
 const CONTATTI=[
  {id:'erika',lei:'Erika',eta:30,tono:'sensuale',voce:'Sulafat',aspetto:'capelli castani lunghi e occhi nocciola',bio:'fa la fisioterapista, ama ballare, il mare e le serate lente',cap:['#4a2a1d','#2a160f'],mag:['#b8325a','#7d1d3c'],bg:'#f3d3d9'},
- {id:'giulia',lei:'Giulia',eta:33,tono:'sexy',voce:'Leda',aspetto:'capelli biondi mossi e occhi azzurri',bio:'personal trainer in palestra, adora i vestiti, i tacchi e le serate fuori',cap:['#e0bd72','#a9803e'],mag:['#2a2a2e','#0c0c0e'],bg:'#f6e6be'},
- {id:'francesca',lei:'Francesca',eta:37,tono:'caliente',voce:'Laomedeia',aspetto:'capelli neri ricci, occhi scuri, mamma spagnola',bio:'insegna salsa, cucina piccante, è esuberante e un po\' gelosa',cap:['#241815','#0a0706'],mag:['#e0452b','#a3261a'],bg:'#ffd2b8'},
- {id:'claudia',lei:'Claudia',eta:42,tono:'calda',voce:'Despina',aspetto:'capelli rossi ramati e occhi verdi',bio:'fa l\'architetta, ama il vino buono, il jazz e i weekend in collina',cap:['#b04a2c','#6e2716'],mag:['#2f5d50','#1c3b33'],bg:'#f1d0c2'},
- {id:'sabrina',lei:'Sabrina',eta:48,tono:'gentile',voce:'Vindemiatrix',aspetto:'caschetto castano chiaro e occhi grigi',bio:'insegnante di lettere, ama leggere, il giardinaggio e i gatti',cap:['#8a6a4a','#5e4630'],mag:['#5a6fb5','#3a4a85'],bg:'#dfe4f5'},
- {id:'patrizia',lei:'Patrizia',eta:55,tono:'dolce',voce:'Gacrux',aspetto:'capelli biondo cenere raccolti, occhi castani, sorriso dolce',bio:'ha un negozio di fiori, cucina benissimo, ama le passeggiate al tramonto',cap:['#cdbf9f','#9c8f78'],mag:['#9b5d8f','#6d3c64'],bg:'#efdcea'}];
+ {id:'giulia',lei:'Giulia',eta:33,tono:'sexy',voce:'Leda',aspetto:'capelli castani mossi e un sorriso solare',bio:'personal trainer in palestra, adora i vestiti, i tacchi e le serate fuori',cap:['#e0bd72','#a9803e'],mag:['#2a2a2e','#0c0c0e'],bg:'#f6e6be'},
+ {id:'francesca',lei:'Francesca',eta:37,tono:'caliente',voce:'Laomedeia',aspetto:'capelli scuri ricci, occhi scuri, orecchini a cerchio, mamma spagnola',bio:'insegna salsa, cucina piccante, è esuberante e un po\' gelosa',cap:['#241815','#0a0706'],mag:['#e0452b','#a3261a'],bg:'#ffd2b8'},
+ {id:'claudia',lei:'Claudia',eta:42,tono:'calda',voce:'Despina',aspetto:'capelli lunghi castano miele e occhi castani',bio:'fa l\'architetta, ama il vino buono, il jazz e i weekend in collina',cap:['#b04a2c','#6e2716'],mag:['#2f5d50','#1c3b33'],bg:'#f1d0c2'},
+ {id:'sabrina',lei:'Sabrina',eta:48,tono:'gentile',voce:'Vindemiatrix',aspetto:'capelli castani mossi alle spalle, sguardo sereno',bio:'insegnante di lettere, ama leggere, il giardinaggio e i gatti',cap:['#8a6a4a','#5e4630'],mag:['#5a6fb5','#3a4a85'],bg:'#dfe4f5'},
+ {id:'patrizia',lei:'Patrizia',eta:55,tono:'dolce',voce:'Gacrux',aspetto:'capelli lunghi grigio argento, occhi castani, sorriso dolce',bio:'ha un negozio di fiori, cucina benissimo, ama le passeggiate al tramonto',cap:['#cdbf9f','#9c8f78'],mag:['#9b5d8f','#6d3c64'],bg:'#efdcea'}];
 const CK=id=>'amiche-c-'+id;let G={io:'Massi',info:'',attiva:null};try{Object.assign(G,JSON.parse(localStorage.getItem('amiche-g'))||{})}catch(_){}
 const saveG=()=>{try{localStorage.setItem('amiche-g',JSON.stringify(G))}catch(_){}};
 function nuovo(c){return{id:c.id,opt:{lei:c.lei,io:G.io,voce:c.voce,tono:c.tono,freq:'240',info:G.info,eta:c.eta,aspetto:c.aspetto,bio:c.bio},m:[],ultimoLei:0,foto:'',album:[],inviate:[],nonLetti:0}}
-function leggi(id){const c=CONTATTI.find(x=>x.id===id);const d=nuovo(c);try{const x=JSON.parse(localStorage.getItem(CK(id)));if(x&&x.opt)Object.assign(d,x,{opt:Object.assign(d.opt,x.opt)})}catch(_){}d.opt.io=G.io;d.opt.info=G.info;return d}
+function leggi(id){const c=CONTATTI.find(x=>x.id===id);const d=nuovo(c);try{const x=JSON.parse(localStorage.getItem(CK(id)));if(x&&x.opt)Object.assign(d,x,{opt:Object.assign(d.opt,x.opt)})}catch(_){}d.opt.io=G.io;d.opt.info=G.info;if(!d.agg2){d.opt.aspetto=c.aspetto;d.agg2=1}return d}
 let S=leggi(CONTATTI[0].id);const KEY0=null;
 const save=()=>{for(let i=0;i<3;i++){try{localStorage.setItem(CK(S.id),JSON.stringify(S));return}catch(_){S.m=S.m.slice(-Math.floor(S.m.length*.7))}}};
 const scheda=()=>CONTATTI.find(x=>x.id===S.id);
@@ -264,7 +264,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const AV_SRC=new XMLSerializer().serializeToString($('#av')).replace('viewBox="45 55 310 465"','viewBox="85 105 230 230"');const AVC={};
 function avatarUrl(c){if(AVC[c.id])return AVC[c.id];let s=AV_SRC.replace('#4a2a1d',c.cap[0]).replace('#2a160f',c.cap[1]).replace('#b8325a',c.mag[0]).replace('#7d1d3c',c.mag[1]).replace('<svg ',`<svg style="background:${c.bg}" `);return AVC[c.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
 function vestiAv(c){const st=(g,a)=>{const l=document.querySelectorAll('#'+g+' stop');l[0].setAttribute('stop-color',a[0]);l[1].setAttribute('stop-color',a[1])};st('capelli',c.cap);st('maglia',c.mag)}
-const fotoDi=d=>d.foto||avatarUrl(CONTATTI.find(x=>x.id===d.id));
+const fotoDi=d=>d.foto||'foto/'+d.id+'.jpg';
 const foto=()=>fotoDi(S);
 const SPUNTE='<svg class="spunte" viewBox="0 0 16 11"><path d="M11.1.6 4.8 7 2 4.2.9 5.3l3.9 3.9L12.2 1.7zM15.1.6 8.8 7l-.9-.9-1.1 1.1 2 2L16.2 1.7z"/></svg>';
 
@@ -405,8 +405,7 @@ $('#bCall').onclick=()=>chiama(false);
 $('#bVideo').onclick=()=>chiama(true);
 async function chiama(video){if(!SR){toast('La chiamata funziona in Chrome');return}vestiAv(scheda());
  $('#cNome').textContent=S.opt.lei;$('#cFoto').src=foto();$('#cStato').textContent='';$('#cT').textContent='Squilla…';$('#cTipo').textContent=video?'🔒 Videochiamata':'🔒 Chiamata vocale';
- $('#call').className='on'+(video?' video':'')+(video&&S.foto?' foto':'');$('#fotoVid').src=S.foto||'';
- if(video&&!S.foto)setTimeout(()=>toast('Per vederla con un viso vero: ⋮ → Cambia foto profilo'),2500);
+ $('#call').className='on'+(video?' video':'')+(video?' foto':'');$('#fotoVid').src=foto();
  call={video,t0:0,muto:false,cam:video,attivo:true,rec:null,audio:null,sentito:[],stream:null,ctx:null,turni:0};
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}catch(_){chiudi();toast('Serve il permesso del microfono');return}
  if(video){try{call.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});$('#mioVideo').srcObject=call.stream;$('#mioVideo').classList.remove('spento')}catch(_){call.cam=false;$('#mioVideo').classList.add('spento');toast('Fotocamera non disponibile: lei ti sente ma non ti vede')}
