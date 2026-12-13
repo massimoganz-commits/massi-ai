@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Il Filosofo Massi</title>
+<meta name="description" content="Insegnamenti di vita del grande filosofo Massi. Solo per menti eccelse (o quasi).">
+<meta property="og:title" content="Il Filosofo Massi – Insegnamenti di vita">
+<meta property="og:description" content="Ho pensato a te mentre meditavo. Entra, ti aspettavo.">
+<meta name="theme-color" content="#f3ead8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏛️%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3ead8;--card:#fffaf0;--ink:#2b2118;--mut:#7a6a58;--gold:#b8862b;--red:#9b2c2c;--line:#e2d4b8;--me:#2b2118}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1611;--card:#252019;--ink:#f3ead8;--mut:#b5a48c;--line:#3a3127;--me:#b8862b}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif;overflow-x:hidden}
+button,input{font:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:22px 16px 60px}
+header{text-align:center;padding:18px 0 6px}
+.bust{font-size:64px;line-height:1}
+h1{font-size:32px;margin:6px 0 2px;letter-spacing:.5px}
+.sub{color:var(--mut);font-style:italic;margin:0}
+.laurel{color:var(--gold);letter-spacing:6px;font-size:13px;text-transform:uppercase;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0;box-shadow:0 6px 24px #0000000f}
+.name input{width:100%;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:19px;outline:none}
+.name input:focus{border-color:var(--gold)}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:13px 20px;font-weight:700;cursor:pointer;margin-top:12px;width:100%;font-family:system-ui,sans-serif;font-size:16px}
+.btn.gold{background:var(--gold);color:#1b1611}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px;margin:0}
+.roast{font-size:21px;text-align:center;line-height:1.45}
+.roast b{color:var(--red)}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);transform:rotate(-6deg);padding:4px 12px;border-radius:8px;font-family:system-ui,sans-serif;font-weight:900;letter-spacing:1px;font-size:13px;margin-top:10px}
+ol.rules{padding-left:22px;margin:6px 0}
+ol.rules li{margin:10px 0}
+ol.rules li b{display:block}
+h2{font-size:21px;margin:0 0 8px}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:56vh;overflow-y:auto;padding:4px 2px 8px}
+.m{max-width:86%;padding:10px 14px;border-radius:16px;font-family:system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45;white-space:pre-wrap}
+.m.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:4px}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--bg);border:2px solid var(--gold);flex:none}
+.av.talk{animation:t .35s ease-in-out infinite alternate}
+@keyframes t{from{transform:scale(1)}to{transform:scale(1.08)}}
+.who b{display:block;font-size:18px}.who small{color:var(--mut)}
+.inrow{display:flex;gap:8px;margin-top:8px}
+.inrow input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);outline:none;font-family:system-ui,sans-serif;font-size:16px}
+.ic{width:48px;height:48px;border-radius:14px;border:0;background:var(--gold);color:#1b1611;font-size:20px;cursor:pointer;flex:none}
+.ic.rec{background:var(--red);color:#fff;animation:t .6s infinite alternate}
+.typing{color:var(--mut);font-style:italic;font-size:14px;font-family:system-ui,sans-serif}
+.small{font-size:13px;color:var(--mut);font-family:system-ui,sans-serif}
+.gender{display:flex;gap:10px;margin-top:10px}.gender .btn{margin:0}
+.hidden{display:none}
+.share{display:flex;gap:8px;margin-top:10px}.share input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;font-size:14px}
+footer{text-align:center;color:var(--mut);font-size:13px;font-family:system-ui,sans-serif;margin-top:30px}
+.quote{font-style:italic;text-align:center;font-size:19px;margin:14px 6px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="bust">🏛️</div>
+ <h1>Il Filosofo Massi</h1>
+ <p class="sub">Pensatore, maestro di vita, campione regionale di pisolini</p>
+ <div class="laurel">✦ Scuola di Pensiero dal 2026 ✦</div>
+</header>
+
+<p class="quote" id="quote"></p>
+
+<section class="card name" id="ask">
+ <h2>Prima di entrare nel tempio del sapere…</h2>
+ <p style="margin:4px 0 12px">Il Maestro vuole sapere chi osa disturbare la sua meditazione.</p>
+ <input id="nome" placeholder="Come ti chiami?" maxlength="30" autocomplete="given-name">
+ <div class="gender hidden" id="gender"><button class="btn" data-g="m">Sono un lui</button><button class="btn" data-g="f">Sono una lei</button></div>
+ <button class="btn gold" id="entra">Entra nel tempio</button>
+ <p class="small" style="margin-top:10px">Il nome non viene salvato da nessuna parte. Il Maestro dimentica in fretta, come te.</p>
+</section>
+
+<section id="dopo" class="hidden">
+ <div class="card roast" id="roast"></div>
+
+ <div class="card" id="chatCard">
+  <div class="who"><div class="av" id="av"></div><div><b id="botName"></b><small id="botRole"></small></div><button class="btn sm" id="mute" style="margin-left:auto" title="Voce">🔊</button></div>
+  <div class="chat" id="chat"></div>
+  <div class="typing hidden" id="typing">sta scrivendo qualcosa di profondissimo…</div>
+  <div class="inrow"><input id="msg" placeholder="Rispondi, se ne hai il coraggio…" maxlength="400"><button class="ic" id="mic" title="Parla">🎤</button><button class="ic" id="send" title="Invia">➤</button></div>
+ </div>
+
+ <div class="card">
+  <h2>I 10 Comandamenti dello Stile di Vita</h2>
+  <ol class="rules" id="rules"></ol>
+ </div>
+
+ <div class="card">
+  <h2>Fai illuminare anche un amico</h2>
+  <p class="small">Scrivi il suo nome: aprendo il link verrà accolto personalmente dal Maestro.</p>
+  <div class="share"><input id="amico" placeholder="Nome dell'amico"><button class="btn sm gold" id="mkLink">Crea link</button></div>
+  <div class="share hidden" id="linkRow"><input id="link" readonly><button class="btn sm" id="cp">Copia</button><button class="btn sm" id="wa">WhatsApp</button></div>
+ </div>
+</section>
+
+<footer>© Il Filosofo Massi · Sito satirico, scritto per ridere tra amici · Le risposte sono generate con l'intelligenza artificiale</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const QUOTES=['«Penso, dunque mi stanco.» — Massi','«Il saggio non ha fretta. Il saggio ha sonno.» — Massi','«Conosci te stesso. Poi, se puoi, evitati.» — Massi','«Non è la meta che conta, è il parcheggio.» — Massi','«So di non sapere. Tu invece non sai nemmeno quello.» — Massi'];
+$('#quote').textContent=pick(QUOTES);
+const RULES=[['Svegliati presto.','Poi riaddormentati subito: il secondo sonno è quello dei filosofi.'],['Bevi due litri d\'acqua al giorno.','Meglio se dentro c\'è un caffè.'],['Fai attività fisica.','Alzarti per prendere il telecomando vale come squat.'],['Leggi un libro al mese.','Le istruzioni dello shampoo contano, se le leggi tutte.'],['Medita ogni sera.','Fissare il frigo aperto per dieci minuti è meditazione profonda.'],['Circondati di persone intelligenti.','Così, per contrasto, nessuno noterà te.'],['Non rimandare a domani.','Rimanda a dopodomani: è più elegante.'],['Ascolta il tuo corpo.','Se dice "pizza", non discutere con lui.'],['Sii sempre te stesso.','Salvo che tu possa essere qualcuno di più sveglio.'],['Segui il Maestro.','Soprattutto quando ti manda link come questo.']];
+$('#rules').innerHTML=RULES.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
+
+/* ---------- nome e genere ---------- */
+const FEM_NOT_A=['beatrice','alice','irene','agnese','adele','rachele','ester','noemi','matilde','carmen','ines','nicole','miriam','ingrid','desiree','désirée','chloe','zoe','joelle','isabel','michelle','rebecca','elisabeth','raquel','consuelo','dolores','mercedes','iris','ruth','esther','sharon','jennifer','vivien','vivienne','yasmin','jasmine','gioele_x','clio','ester','eleonor','leonor','violet','rose','grace','nives','ilary','mary','debby','kelly','emily','sally','betty','dalila','lilian','marion','madeleine','margot','nathalie','juliet','colette','manon','solange','agnes','gertrude','pamela','evelyn','abigail','hope','ashley','tiziana_x','asia','gaia','lia'];
+const MALE_A=['andrea','luca','nicola','mattia','elia','tobia','enea','gianluca','battista','isaia','geremia','zaccaria','evangelista','leonida','gianmaria','giosua','misha','sasha','kosta','joshua','noa','yona','jonah','luca','nikita','attila','barnaba','geremia','tommasa_x'];
+function gender(n){n=n.trim().toLowerCase().split(/\s+/)[0].normalize('NFD').replace(/[̀-ͯ]/g,'');if(!n)return null;if(MALE_A.includes(n))return'm';if(FEM_NOT_A.includes(n))return'f';if(/a$/.test(n))return'f';if(/[oei]$/.test(n)||/[^aeiou]$/.test(n))return'm';return null}
+const cap=s=>s.trim().split(/\s+/)[0].replace(/^./,c=>c.toUpperCase()).slice(0,20);
+let NOME='',G=null;
+const ROAST=[n=>`Benvenuto, <b>${n}</b>. Il Maestro ha misurato il tuo QI a distanza: è uscito un numero così piccolo che la calcolatrice ha chiesto scusa.`,n=>`Ciao <b>${n}</b>! Complimenti: hai aperto un link senza chiedere a nessuno come si fa. Per te è un grande traguardo.`,n=>`<b>${n}</b>, il Maestro ti aspettava. Gli avevano detto: "Arriva qualcuno che pensa". Evidentemente si erano sbagliati.`,n=>`Ah, <b>${n}</b>. Il Maestro ti ha visto nei suoi sogni: stavi cercando di spingere una porta con scritto TIRARE.`,n=>`Salve <b>${n}</b>. Studi scientifici confermano: leggere questa frase ti ha alzato il QI di 3 punti. Adesso sei a 7.`,n=>`<b>${n}</b>, non preoccuparti: anche Socrate all'inizio non capiva niente. Poi però ha imparato. Tu prenditela comoda.`];
+const FEM_ROAST=n=>[`Benvenuta, <b>${n}</b>. Il Maestro ha misurato il tuo QI a distanza: è uscito un numero così piccolo che la calcolatrice ha chiesto scusa.`,`Ciao <b>${n}</b>! Complimenti: hai aperto un link senza chiedere a nessuno come si fa. Per te è un grande traguardo.`,`<b>${n}</b>, il Maestro ti aspettava. Gli avevano detto: "Arriva una che pensa". Evidentemente si erano sbagliati.`,`Ah, <b>${n}</b>. Il Maestro ti ha vista nei suoi sogni: stavi cercando di spingere una porta con scritto TIRARE.`,`Salve <b>${n}</b>. Studi scientifici confermano: leggere questa frase ti ha alzato il QI di 3 punti. Adesso sei a 7.`,`<b>${n}</b>, non preoccuparti: anche Socrate all'inizio non capiva niente. Poi però ha imparato. Tu prenditela comoda.`];
+const STAMPS=['CERTIFICATO: MENTE IN STANDBY','DIAGNOSI: CRICETO IN FERIE','LIVELLO SAGGEZZA: DEMO GRATUITA','APPROVATO CON RISERVA (MOLTA RISERVA)'];
+
+$('#nome').addEventListener('input',()=>{$('#gender').classList.add('hidden')});
+$('#nome').addEventListener('keydown',e=>{if(e.key==='Enter')$('#entra').click()});
+$('#entra').onclick=()=>{const n=$('#nome').value.trim();if(!n){$('#nome').focus();$('#nome').placeholder='Scrivi il tuo nome, dai… non è difficile';return}NOME=cap(n);G=gender(n);if(!G){$('#gender').classList.remove('hidden');$('#entra').classList.add('hidden');return}start()};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G=b.dataset.g;start()});
+
+/* ---------- personaggi ---------- */
+const BOTS={
+ m:{name:'Madame Zenobia',role:'Oracolo personale del Maestro Massi',av:'🔮',voice:'f',sys:n=>`Sei Madame Zenobia, l'oracolo stravagante e teatrale del "Filosofo Massi", un sito satirico che Massi manda ai suoi amici per prenderli in giro con affetto. Stai chattando con ${n}, un amico di Massi (uomo).
+Regole: parla in italiano, in modo esagerato, eccentrico e comico (vedi segni nei fondi di caffè, nelle bollette, nel sugo). Prendi in giro ${n} con battute affettuose da barzelletta, facendolo sentire un po' "stupidino" in modo bonario e divertente (es. lentezza a capire, figure buffe, pigrizia). Fai spesso domande strane e personali ma innocue (cosa ha mangiato, qual è il suo superpotere inutile, se parla con le piante). Dai consigli di vita assurdi "del Maestro Massi". Risposte brevi: 2-4 frasi, quasi sempre chiuse da una domanda. Niente volgarità, niente contenuti sessuali, niente insulti su aspetto fisico, salute, origine, religione o temi seri: solo comicità leggera. Se ${n} si offende o è triste, diventa gentile e rassicurante. Non dire di essere un'intelligenza artificiale a meno che te lo chieda direttamente.`},
+ f:{name:'Professor Gaspare Sbadiglio',role:'Assistente ufficiale del Maestro Massi',av:'🧐',voice:'m',sys:n=>`Sei il Professor Gaspare Sbadiglio, l'assistente pomposo e stravagante del "Filosofo Massi", un sito satirico che Massi manda ai suoi amici per prenderli in giro con affetto. Stai chattando con ${n}, un'amica di Massi (donna).
+Regole: parla in italiano, con tono solenne da filosofo di provincia che si crede un genio, citazioni inventate e paroloni sbagliati. Prendi in giro ${n} con battute affettuose da barzelletta, facendola sentire un po' "stupidina" in modo bonario e divertente (es. distrazione, figure buffe, pigrizia). Sii galante in modo esagerato e ridicolo, mai volgare. Fai spesso domande strane ma innocue (il suo animale guida, cosa farebbe con un cucchiaio sull'isola deserta, se ha mai vinto a carta-forbice-sasso). Dai consigli di vita assurdi "del Maestro Massi". Risposte brevi: 2-4 frasi, quasi sempre chiuse da una domanda. Niente contenuti sessuali, niente insulti su aspetto fisico, salute, origine, religione o temi seri: solo comicità leggera. Se ${n} si offende o è triste, diventa gentile e rassicurante. Non dire di essere un'intelligenza artificiale a meno che te lo chieda direttamente.`}};
+const OPEN={m:n=>[`Ah, ${n}! Le carte me l'avevano detto: "Arriverà un uomo che ha appena perso le chiavi… mentre le teneva in mano". Dimmi, cosa hai mangiato a colazione? Devo leggerti il futuro nelle briciole.`,`${n}, caro! Ho visto il tuo arrivo nel fondo del caffè: c'era un asino che sorrideva. Sei tu? Dimmi, a che ora ti sei svegliato oggi?`],
+ f:n=>[`Gentilissima ${n}, il Professor Sbadiglio la riceve con tutti gli onori. Il Maestro sostiene che lei abbia un talento raro: dimenticare le cose mentre le dice. Mi conferma? E qual è il suo animale guida?`,`Madamigella ${n}, che onore! Ho preparato un discorso di benvenuto ma l'ho dimenticato, quindi le chiedo subito: se fosse un elettrodomestico, quale sarebbe?`]};
+let BOT,hist=[],muted=false;
+function start(){$('#ask').classList.add('hidden');$('#dopo').classList.remove('hidden');
+ const pool=G==='f'?FEM_ROAST(NOME):ROAST.map(f=>f(NOME));$('#roast').innerHTML=pick(pool)+`<br><span class="stamp">${pick(STAMPS)}</span>`;
+ BOT=BOTS[G==='f'?'f':'m'];$('#av').textContent=BOT.av;$('#botName').textContent=BOT.name;$('#botRole').textContent=BOT.role;
+ const first=pick(OPEN[G==='f'?'f':'m'](NOME));setTimeout(()=>{add('bot',first);speak(first)},900);
+ try{history.replaceState(null,'',location.pathname)}catch(e){}window.scrollTo({top:0,behavior:'smooth'})}
+function add(role,text){hist.push({role:role==='bot'?'model':'user',text});const d=document.createElement('div');d.className='m '+role;d.textContent=text;$('#chat').appendChild(d);$('#chat').scrollTop=1e9}
+let busy=false;
+async function send(t){t=(t||$('#msg').value).trim();if(!t||busy)return;$('#msg').value='';stopSpeak();add('me',t);busy=true;$('#typing').classList.remove('hidden');
+ let reply;try{const r=await fetch(API,{method:'POST',body:JSON.stringify({system:BOT.sys(NOME),messages:hist.map(h=>({role:h.role==='model'?'model':'user',text:h.text}))})});const j=await r.json();reply=j.text}catch(e){}
+ if(!reply)reply=pick(['Le stelle sono offuscate… o forse è il Wi-Fi. Ripeti, ma più lentamente: so che per te è difficile.','Un momento, sto consultando il Maestro. Lui dorme. Riprova tra poco!','Ho perso la concentrazione guardando la tua risposta. Ripetila, che stavolta mi impegno.']);
+ $('#typing').classList.add('hidden');busy=false;add('bot',reply);speak(reply)}
+$('#send').onclick=()=>send();$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+
+/* ---------- voce ---------- */
+function pickVoice(g){const v=speechSynthesis.getVoices().filter(x=>/^it/i.test(x.lang));if(!v.length)return null;
+ const male=/luca|diego|cosimo|giorgio|paolo|marco|roberto|benigno|giuseppe|alessandro|male|uomo|itc|itd/i,female=/alice|elsa|federica|paola|isabella|carla|chiara|bianca|female|donna|ita|itb/i;
+ return g==='m'?(v.find(x=>male.test(x.name))||null):(v.find(x=>female.test(x.name))||v.find(x=>/google/i.test(x.name))||v[0])}
+let speakingNow=false;
+function speak(t){if(muted||!('speechSynthesis' in window))return;stopSpeak();const g=BOT.voice;const voice=pickVoice(g);const parts=t.replace(/[*_#]/g,'').match(/[^.!?…]+[.!?…]*/g)||[t];let i=0;speakingNow=true;$('#av').classList.add('talk');
+ const next=()=>{if(!speakingNow)return;if(i>=parts.length){speakingNow=false;$('#av').classList.remove('talk');return}const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang='it-IT';if(voice)u.voice=voice;
+  if(g==='m'){u.pitch=voice?0.9:0.45;u.rate=0.93}else{u.pitch=1.2;u.rate=1.05}u.onend=next;u.onerror=next;speechSynthesis.speak(u)};next()}
+function stopSpeak(){speakingNow=false;try{speechSynthesis.cancel()}catch(e){}$('#av').classList.remove('talk')}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊';if(muted)stopSpeak()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$('#mic').onclick=()=>{if(!SR){alert('Il microfono funziona con Chrome. Scrivi pure!');return}if(rec){rec.stop();return}stopSpeak();rec=new SR();rec.lang='it-IT';rec.interimResults=true;$('#mic').classList.add('rec');
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('#msg').value=s};rec.onend=()=>{$('#mic').classList.remove('rec');rec=null;if($('#msg').value.trim())send()};rec.onerror=()=>{};rec.start()};
+
+/* ---------- link per amici ---------- */
+$('#mkLink').onclick=()=>{const n=$('#amico').value.trim();const u=location.origin+location.pathname+(n?'?per='+encodeURIComponent(cap(n)):'');$('#link').value=u;$('#linkRow').classList.remove('hidden')};
+$('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#link').value);$('#cp').textContent='Copiato!'};
+$('#wa').onclick=()=>{const t=`Ciao! Il grande Filosofo Massi ha un messaggio personale per te: ${$('#link').value}`;location.href='https://wa.me/?text='+encodeURIComponent(t)};
+const per=new URLSearchParams(location.search).get('per');if(per){$('#nome').value=cap(per);$('#ask h2').textContent=`${cap(per)}, il Maestro ti stava aspettando…`}
+</script>
+</body>
+</html>
