@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kit Claude Code</title>
+<meta name="description" content="Il kit gratis di Massi AI: le skill di Claude Code più utili per chi parte da zero, in un solo zip con installazione e backup.">
+<meta name="theme-color" content="#0b1433">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#101c45;--card:#16245a;--line:#26357a;--ink:#eef1ff;--mute:#aab4e0;--blu:#3b4fd8;--teal:#4fc1c6;--sun:#f7e463}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--teal)}
+code,pre{font-family:"Red Hat Mono",ui-monospace,monospace}
+.wrap{max-width:900px;margin:0 auto;padding-inline:max(4vw,16px)}
+nav{border-bottom:1px solid var(--line);padding:14px 0}
+nav a{font-weight:700;text-decoration:none}
+header{padding:48px 0 28px}
+h1{font-size:clamp(34px,6vw,56px)}
+.lead{color:var(--mute);font-size:18px;max-width:60ch;margin:14px 0 24px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none;border:0;font-size:17px;cursor:pointer}
+.p{background:var(--sun);color:#0b1433}
+.small{color:var(--mute);font-size:14px;margin-top:10px}
+section{padding:32px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,4vw,34px);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card .k{font-size:13px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em}
+.card h3{font-size:18px;margin:6px 0 4px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+ol{padding-left:22px}ol li{margin-bottom:14px}
+.cmd{display:flex;gap:8px;align-items:stretch;margin-top:6px}
+.cmd pre{flex:1;margin:0;background:#060c22;border-radius:10px;padding:12px 14px;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.cmd button{border:0;border-radius:10px;background:var(--blu);color:#fff;font-weight:700;padding:0 14px;min-width:72px;cursor:pointer}
+.box{background:var(--card);border-radius:16px;padding:16px 18px}
+footer{padding:32px 0 48px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="../">← Massi AI</a></div></nav>
+<header><div class="wrap">
+<h1>Il kit di Claude Code per chi parte da zero</h1>
+<p class="lead">Dieci skill scelte e controllate da Massi AI, le più utili per fare siti, app, video e crescere su YouTube. Un solo zip: dentro c'è l'installazione automatica e il backup.</p>
+<a class="btn p" href="kit-claude-code.zip" download>⬇ Scarica il kit (zip, 4 KB)</a>
+<p class="small">Gratis. Le skill sono progetti open source su GitHub: Massi AI le ha scelte e provate, non le ha scritte.</p>
+</div></header>
+
+<section><div class="wrap">
+<h2>Cosa c'è dentro</h2>
+<div class="grid" id="lista"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Come si installa</h2>
+<div class="box" style="margin-bottom:18px"><b>Il modo più facile:</b> estrai lo zip, apri Claude Code dentro la cartella <code>kit-claude-code</code> e scrivi:
+<div class="cmd"><pre>Leggi LEGGIMI.txt e installa tutto il kit, poi fai il backup.</pre><button data-cp>Copia</button></div></div>
+<p>Oppure a mano, un passaggio alla volta:</p>
+<ol>
+<li>Estrai lo zip nella cartella Download (o Scaricati).</li>
+<li>Apri il terminale ed entra nella cartella:
+<div class="cmd"><pre>cd ~/Scaricati/kit-claude-code</pre><button data-cp>Copia</button></div>
+<span class="small">Se non la trova, usa <code>~/Downloads/kit-claude-code</code>.</span></li>
+<li>Installa:
+<div class="cmd"><pre>bash installa-kit.sh</pre><button data-cp>Copia</button></div></li>
+<li>Chiudi e riapri Claude Code, poi scrivi <code>/skills</code> per vederle.</li>
+<li>Salva tutto con il backup:
+<div class="cmd"><pre>bash backup-claude.sh</pre><button data-cp>Copia</button></div>
+<span class="small">Se un giorno si rompe qualcosa: <code>bash backup-claude.sh ripristina</code></span></li>
+</ol>
+<p class="small">Serve Claude Code già installato e Node.js. Non hai ancora Claude Code? Parti dalle <a href="../#guide">guide del sito</a>. Il kit funziona su PC Linux, Mac e Android con Termux e Ubuntu.</p>
+</div></section>
+
+<footer><div class="wrap">Kit preparato da Massi AI · dicembre 2026 · <a href="https://www.youtube.com/@MassiAI-l2w">canale YouTube</a></div></footer>
+
+<script>
+const K=[
+['Siti e app','Frontend Design','La skill ufficiale di Anthropic: siti e app con un design curato, non il solito aspetto da AI.'],
+['Siti e app','UI UX Pro Max','Un catalogo di stili, colori e coppie di font: Claude sceglie il look giusto per il tuo progetto.'],
+['App','Expo','Per creare app vere per Android e iPhone.'],
+['Video','Remotion','Claude crea video con il codice: Shorts, animazioni, sottotitoli.'],
+['YouTube','Claude YouTube','Idee per i video, titoli, descrizioni, SEO e miniature.'],
+['Marketing','Marketing e SEO','160 skill solo testo per farsi trovare su Google e sui social.'],
+['Testi','Humanizer','Rende i testi più naturali, meno da robot.'],
+['Lavoro','Superpowers','Claude prima fa un piano, poi lavora a piccoli passi e controlla quello che fa.'],
+['Risparmio','Caveman','Risposte più corte: consumi meno token e il piano dura di più.'],
+['Gemini','Gemini Skills','Le skill ufficiali di Google, per chi usa anche Gemini.']];
+document.getElementById('lista').innerHTML=K.map(([k,t,d])=>`<div class="card"><div class="k">${k}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
+document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copiato';setTimeout(()=>b.textContent='Copia',1500)}catch(_){}});
+</script>
+</body>
+</html>
