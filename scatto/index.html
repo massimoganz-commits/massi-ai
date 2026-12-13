@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scatto</title>
+<meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0b0d12;--bg2:#12151d;--card:#181c26;--line:#262c3a;--tx:#eef1f7;--mut:#8b93a7;--acc:#f59e0b;--ok:#22c55e;--mid:#eab308;--bad:#ef4444;--dup:#64748b}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f5f6f9;--bg2:#fff;--card:#fff;--line:#e2e5ec;--tx:#141821;--mut:#5d6578;--acc:#d97706}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+header h1{flex:1;margin:0;font-size:21px;letter-spacing:.3px}header h1 span{color:var(--acc)}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+main{max-width:900px;margin:0 auto;padding:0 14px 120px}
+.drop{border:2px dashed var(--line);border-radius:20px;padding:22px 16px;text-align:center;background:var(--bg2);margin:6px 0 14px}
+.drop h2{margin:0 0 4px;font-size:18px}.drop p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--acc);color:#111;font-weight:700;border-radius:12px;padding:11px 16px}
+.btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--line);font-weight:600}
+.btn.small{padding:7px 12px;font-size:13px}
+.btn:disabled{opacity:.5}
+.prog{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.prog.on{display:block}
+.pbar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.stat b{display:block;font-size:20px}.stat small{color:var(--mut);font-size:11px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13px}
+.tab.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(5,1fr)}}
+.th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--card)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .sc{position:absolute;left:5px;top:5px;font-size:12px;font-weight:800;padding:1px 7px;border-radius:8px;color:#fff}
+.th .ic{position:absolute;right:5px;bottom:5px;font-size:13px;background:#000a;border-radius:8px;padding:0 4px}
+.c-buona{background:var(--ok)}.c-rivedere{background:var(--mid);color:#111!important}.c-scartare{background:var(--bad)}.c-doppione{background:var(--dup)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.sheet{position:fixed;inset:0;z-index:20;background:#000c;display:none;overflow-y:auto}
+.sheet.on{display:block}
+.sh{max-width:720px;margin:0 auto;background:var(--bg);min-height:100%;padding:0 14px 40px}
+.sh header{padding-left:0;padding-right:0}
+.big{position:relative;border-radius:16px;overflow:hidden;background:#000;touch-action:none}
+.big img,.big canvas{width:100%;display:block}
+.big .after{position:absolute;inset:0;overflow:hidden;border-right:2px solid #fff}
+.big .after img{width:auto;height:100%;max-width:none}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px;color:#fff}
+.meter{margin:7px 0}.meter div{display:flex;justify-content:space-between;font-size:13px}.meter div span{color:var(--mut)}
+.meter .pbar{height:6px;margin:4px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.box h3{margin:0 0 6px;font-size:15px}
+.box ul{margin:4px 0;padding-left:20px}
+.reasons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.reasons span{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+label{display:block;color:var(--mut);font-size:13px;margin:14px 0 5px}
+input[type=text],input[type=password],textarea,select{width:100%;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+.note{font-size:12px;color:var(--mut);margin-top:5px}.note.ok{color:var(--ok)}.note.bad{color:var(--bad)}
+.fab{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--acc);color:#111;font-size:26px;display:grid;place-items:center;box-shadow:0 6px 20px #0006;z-index:6}
+#inst{display:none}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>Scatto<span>.</span></h1>
+<button class="ib" id="inst" title="Installa">⬇️</button>
+<button class="ib" id="bSet" title="Impostazioni">⚙️</button></header>
+<main>
+ <div class="drop" id="drop">
+  <h2>Valuta le tue foto</h2>
+  <p>Una foto o migliaia insieme: trovo le sfocate, gli occhi chiusi, le troppo scure o bruciate e i doppioni, e le divido tra buone e da scartare.</p>
+  <div class="btns">
+   <button class="btn" id="bPick">🖼️ Scegli foto</button>
+   <button class="btn sec" id="bFolder">📁 Cartella intera</button>
+   <button class="btn sec" id="bCam">📷 Scatta</button>
+  </div>
+  <input type="file" id="fPick" accept="image/*" multiple hidden>
+  <input type="file" id="fFolder" webkitdirectory multiple hidden>
+  <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+ </div>
+ <div class="prog" id="prog"><div style="display:flex;justify-content:space-between"><b id="pTx">Analizzo…</b><button class="btn sec small" id="pStop">Ferma</button></div><div class="pbar"><i id="pBar"></i></div><div class="note" id="pSub"></div></div>
+ <div class="stats" id="stats"></div>
+ <div class="tabs" id="tabs"></div>
+ <div class="tools" id="tools"></div>
+ <div class="grid" id="grid"></div>
+</main>
+
+<div class="sheet" id="det"><div class="sh" id="detIn"></div></div>
+<div class="sheet" id="set"><div class="sh">
+ <header><h1>Impostazioni</h1><button class="ib" onclick="closeS('set')">✕</button></header>
+ <p class="note">Per l'analisi approfondita uso l'AI. Puoi mettere più chiavi: se una finisce i crediti passo da sola alla successiva. Le chiavi restano solo su questo telefono.</p>
+ <label>Chiavi Gemini (una per riga) — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">creane una gratis</a></label>
+ <textarea id="kGem" placeholder="AIza…"></textarea>
+ <label>Chiave OpenRouter (modelli gratuiti) — <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">creala</a></label>
+ <input type="password" id="kOR" placeholder="sk-or-…">
+ <label>Chiave Claude (facoltativa) — <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console</a></label>
+ <input type="password" id="kCl" placeholder="sk-ant-…">
+ <div style="margin-top:12px"><button class="btn" id="bTest">Prova le chiavi</button></div>
+ <div class="note" id="testNote"></div>
+ <label>Severità nel giudizio</label>
+ <select id="strict"><option value="0.85">Morbida</option><option value="1">Normale</option><option value="1.2">Severa (fotografo)</option></select>
+ <label>Cronologia</label>
+ <button class="btn sec" id="bClear">🗑️ Cancella tutta la cronologia</button>
+ <p class="note" style="margin-top:20px">Scatto 2.0 · l'analisi di base (nitidezza, esposizione, occhi, doppioni) avviene sul telefono, senza internet e senza chiavi.</p>
+</div></div>
+<button class="fab" id="fab" title="Aggiungi foto">＋</button>
+
+<script>
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem('scatto_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('scatto_'+k,JSON.stringify(v))}catch(e){}}};
+const K={gem:LS.get('gem',[]),or:LS.get('or',''),cl:LS.get('cl',''),strict:LS.get('strict',1)};
+const CAT={buona:'Buone',rivedere:'Da rivedere',scartare:'Da scartare',doppione:'Doppioni'};
+let items=[],files=new Map(),filter='tutte',stop=false;
+
+/* ---------- IndexedDB ---------- */
+let db;function idb(){return db?Promise.resolve(db):new Promise((ok,ko)=>{const r=indexedDB.open('scatto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>ok(db=r.result);r.onerror=()=>ko(r.error)})}
+async function put(it){try{const d=await idb();d.transaction('p','readwrite').objectStore('p').put(it)}catch(e){}}
+async function del(id){try{const d=await idb();d.transaction('p','readwrite').objectStore('p').delete(id)}catch(e){}}
+async function loadAll(){try{const d=await idb();return await new Promise(ok=>{const r=d.transaction('p').objectStore('p').getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return[]}}
+
+/* ---------- face mesh (occhi) ---------- */
+let fm=null,fmBusy=null;
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function faceMesh(){if(fm)return fm;if(fmBusy)return fmBusy;fmBusy=(async()=>{await loadScript('lib/face_mesh/face_mesh.js');const f=new FaceMesh({locateFile:x=>'lib/face_mesh/'+x});f.setOptions({maxNumFaces:6,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5,staticImageMode:true});await f.initialize();fm=f;return f})();return fmBusy}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+async function eyes(canvas){try{const f=await faceMesh();const res=await new Promise(ok=>{f.onResults(ok);f.send({image:canvas})});const W=canvas.width,H=canvas.height;
+ const faces=(res.multiFaceLandmarks||[]).map(L=>{const P=i=>({x:L[i].x*W,y:L[i].y*H});const ear=(u,d,a,b)=>dist(P(u),P(d))/Math.max(1,dist(P(a),P(b)));const l=ear(159,145,33,133),r=ear(386,374,362,263);const w=dist(P(234),P(454));return{ear:(l+r)/2,size:w/W}});
+ return faces.filter(f=>f.size>.06)}catch(e){console.warn('occhi',e);return null}}
+
+/* ---------- analisi locale ---------- */
+async function bitmap(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){return await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(file)})}}
+function draw(bm,max){const w=bm.width,h=bm.height,s=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c}
+function metrics(c){const w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;const g=new Float32Array(w*h);let sum=0,hi=0,lo=0,sat=0;
+ for(let i=0,j=0;i<d.length;i+=4,j++){const r=d[i],G=d[i+1],b=d[i+2];const y=.299*r+.587*G+.114*b;g[j]=y;sum+=y;if(y>=250)hi++;if(y<=6)lo++;const mx=Math.max(r,G,b),mn=Math.min(r,G,b);sat+=mx?(mx-mn)/mx:0}
+ const n=w*h,mean=sum/n;let v=0;for(let j=0;j<n;j++)v+=(g[j]-mean)**2;const std=Math.sqrt(v/n);
+ const T=3,tv=new Array(T*T).fill(0),tm=new Array(T*T).fill(0),tc=new Array(T*T).fill(0);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const k=y*w+x;const L=4*g[k]-g[k-1]-g[k+1]-g[k-w]-g[k+w];const t=Math.min(T-1,(y*T/h)|0)*T+Math.min(T-1,(x*T/w)|0);tv[t]+=L*L;tm[t]+=L;tc[t]++}
+ const lap=tv.map((s,i)=>s/tc[i]-(tm[i]/tc[i])**2);const sharp=Math.max(...lap),center=lap[4],sharpN=sharp/Math.max(std,15)**2*100;
+ return{mean,std,hi:hi/n,lo:lo/n,sat:sat/n,sharp,center,sharpN}}
+function dhash(c){const t=document.createElement('canvas');t.width=9;t.height=8;const x=t.getContext('2d');x.drawImage(c,0,0,9,8);const d=x.getImageData(0,0,9,8).data;let h='';for(let y=0;y<8;y++)for(let i=0;i<8;i++){const a=(y*9+i)*4,b=a+4;h+=(d[a]+d[a+1]+d[a+2])>(d[b]+d[b+1]+d[b+2])?'1':'0'}return h}
+const ham=(a,b)=>{let n=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])n++;return n};
+function judge(m,faces,w,h){const S=K.strict;let s=100;const R=[];
+ const sh=m.sharpN!=null?m.sharpN:m.sharp/40;if(sh<.4){s-=55*S;R.push('🌫️ Sfocata')}else if(sh<.9){s-=25*S;R.push('🌫️ Poco nitida')}else if(sh<1.4){s-=6*S}
+ if(m.mean<45){s-=30*S;R.push('🌑 Troppo scura')}else if(m.mean<58){s-=12*S;R.push('🌑 Un po\' scura')}
+ if(m.mean>215){s-=30*S;R.push('☀️ Troppo chiara')}else if(m.hi>.12){s-=18*S;R.push('☀️ Luci bruciate')}else if(m.hi>.05){s-=7*S;R.push('☀️ Qualche zona bruciata')}
+ if(m.lo>.25){s-=12*S;R.push('⬛ Ombre chiuse')}
+ if(m.std<28){s-=14*S;R.push('🩶 Piatta, poco contrasto')}
+ if(faces&&faces.length){const shut=faces.filter(f=>f.ear<.13).length;if(shut){s-=45*S;R.push(faces.length>1?`😑 Occhi chiusi (${shut} su ${faces.length})`:'😑 Occhi chiusi')}else R.push(faces.length>1?`🙂 ${faces.length} volti, occhi aperti`:'🙂 Occhi aperti')}
+ const mp=w*h/1e6;if(mp<1){s-=10;R.push('📏 Bassa risoluzione')}
+ s=Math.max(0,Math.min(100,Math.round(s)));return{score:s,cat:s>=70?'buona':s>=45?'rivedere':'scartare',reasons:R}}
+
+async function analyze(list){if(!list.length)return;stop=false;$('#prog').classList.add('on');const t0=Date.now();let done=0;
+ const fresh=[];for(const f of list){if(stop)break;$('#pTx').textContent=`Analizzo ${done+1} di ${list.length}`;$('#pBar').style.width=(done/list.length*100)+'%';
+  try{const bm=await bitmap(f);const W=bm.width,H=bm.height;const c=draw(bm,640);const m=metrics(c);const faces=await eyes(c);const j=judge(m,faces,W,H);
+   const tc=draw(c,260);const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,size:f.size,date:f.lastModified||Date.now(),added:Date.now(),w:W,h:H,thumb:tc.toDataURL('image/jpeg',.72),hash:dhash(c),m,faces,...j,auto:j.cat};
+   files.set(it.id,f);items.unshift(it);fresh.push(it);await put(it);bm.close&&bm.close()}catch(e){console.warn('foto non leggibile',f.name,e)}
+  done++;const el=(Date.now()-t0)/done;$('#pSub').textContent=`Circa ${Math.ceil(el*(list.length-done)/1000)} s rimanenti`;if(done%12===0)render()}
+ dupes();$('#prog').classList.remove('on');render()}
+function dupes(){items.forEach(i=>{if(i.cat==='doppione'&&!i.manual){i.cat=i.auto;i.dupOf=null}});
+ const byT=[...items].sort((a,b)=>a.date-b.date),seen=new Set();
+ for(let i=0;i<byT.length;i++){if(seen.has(byT[i].id))continue;const g=[byT[i]];for(let j=i+1;j<byT.length&&j<i+15;j++)if(!seen.has(byT[j].id)&&ham(byT[i].hash,byT[j].hash)<=6)g.push(byT[j]);
+  if(g.length<2)continue;g.forEach(x=>seen.add(x.id));g.sort((a,b)=>b.score-a.score);const keep=g[0];
+  g.slice(1).forEach(x=>{if(x.manual)return;x.dupOf=keep.id;if(x.cat!=='scartare')x.cat='doppione';put(x)})}}
+/* ---------- render ---------- */
+function render(){const n=c=>items.filter(i=>i.cat===c).length;
+ $('#stats').innerHTML=items.length?['buona','rivedere','scartare','doppione'].map(c=>`<div class="stat"><b style="color:var(--${c==='buona'?'ok':c==='rivedere'?'mid':c==='scartare'?'bad':'dup'})">${n(c)}</b><small>${CAT[c]}</small></div>`).join(''):'';
+ $('#tabs').innerHTML=items.length?[['tutte','Tutte ('+items.length+')'],...Object.entries(CAT).map(([k,v])=>[k,v+' ('+n(k)+')'])].map(([k,v])=>`<button class="tab ${filter===k?'on':''}" data-f="${k}">${v}</button>`).join(''):'';
+ const vis=items.filter(i=>filter==='tutte'||i.cat===filter);
+ $('#tools').innerHTML=items.length?`<button class="btn sec small" id="tZip">📦 Scarica ${filter==='tutte'?'le buone':CAT[filter].toLowerCase()} (zip)</button><button class="btn sec small" id="tAI">🤖 Analisi AI di queste (${vis.length})</button><button class="btn sec small" id="tDel">🗑️ Togli dalla lista</button>`:'';
+ $('#grid').innerHTML=vis.length?vis.map(i=>`<button class="th" data-id="${i.id}"><img src="${i.thumb}" loading="lazy" alt=""><span class="sc c-${i.cat}">${i.ai?i.ai.voto*10|0:i.score}</span>${i.ai?'<span class="ic">🤖</span>':''}</button>`).join(''):items.length?'<div class="empty" style="grid-column:1/-1">Nessuna foto qui.</div>':'';
+ $('#drop').style.display=items.length?'none':'';$('#fab').style.display=items.length?'grid':'none';
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
+ document.querySelectorAll('.th').forEach(b=>b.onclick=()=>openDet(b.dataset.id));
+ if($('#tZip'))$('#tZip').onclick=()=>zip(filter==='tutte'?items.filter(i=>i.cat==='buona'):vis);
+ if($('#tAI'))$('#tAI').onclick=()=>bulkAI(vis);
+ if($('#tDel'))$('#tDel').onclick=async()=>{if(!confirm(`Tolgo ${vis.length} foto dalla lista di Scatto? (le foto nella galleria restano)`))return;for(const i of vis){await del(i.id);files.delete(i.id)}items=items.filter(i=>!vis.includes(i));render()}}
+
+/* ---------- dettaglio ---------- */
+const col=c=>`var(--${c==='buona'?'ok':c==='rivedere'?'mid':c==='scartare'?'bad':'dup'})`;
+function meter(lbl,val,txt){return`<div class="meter"><div><b>${lbl}</b><span>${txt}</span></div><div class="pbar"><i style="width:${Math.max(3,Math.min(100,val))}%;background:${val>=65?'var(--ok)':val>=40?'var(--mid)':'var(--bad)'}"></i></div></div>`}
+let curId=null;
+function openDet(id){curId=id;const i=items.find(x=>x.id===id);if(!i)return;const f=files.get(id);const m=i.m;
+ const sN=i.m.sharpN!=null?i.m.sharpN:i.m.sharp/40,sharpV=Math.min(100,sN*35),expV=100-Math.min(100,Math.abs(m.mean-125)*1.1+m.hi*250),conV=Math.min(100,m.std*1.6);
+ $('#detIn').innerHTML=`<header><h1 style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.name)}</h1><button class="ib" onclick="closeS('det')">✕</button></header>
+ <div class="big" id="bigBox"><img id="bigImg" src="${i.thumb}" alt=""></div>
+ <div style="display:flex;align-items:center;gap:10px;margin:12px 0"><span class="badge" style="background:${col(i.cat)}">${CAT[i.cat]}</span><b style="font-size:22px">${i.score}/100</b><span class="note">${i.w}×${i.h} · ${(i.size/1e6).toFixed(1)} MB</span></div>
+ <div class="reasons">${i.reasons.map(r=>`<span>${r}</span>`).join('')}${i.dupOf?'<span>👯 C\'è uno scatto simile migliore</span>':''}</div>
+ <div class="box">${meter('Nitidezza',sharpV,sN<.4?'sfocata':sN<.9?'morbida':'nitida')}${meter('Esposizione',expV,m.mean<70?'scura':m.mean>200?'chiara':'giusta')}${meter('Contrasto',conV,m.std<28?'piatta':m.std>75?'forte':'buono')}${meter('Colore',Math.min(100,m.sat*220),m.sat<.12?'spento':m.sat>.45?'molto saturo':'naturale')}</div>
+ <div class="btns" style="justify-content:flex-start">
+  <button class="btn" id="dAI" ${f?'':'disabled'}>🤖 Analisi completa AI</button>
+  <button class="btn sec" id="dFix" ${f?'':'disabled'}>✨ Migliora</button>
+ </div>
+ ${f?'':'<p class="note">Per AI e Migliora riapri la foto: dalla cronologia ho solo l\'anteprima.</p>'}
+ <div id="aiBox">${i.ai?aiHtml(i.ai):''}</div>
+ <div id="fixBox"></div>
+ <label>Sposta in</label>
+ <div class="btns" style="justify-content:flex-start">${['buona','rivedere','scartare'].map(c=>`<button class="btn sec small" data-mv="${c}">${CAT[c]}</button>`).join('')}<button class="btn sec small" id="dDel" style="color:var(--bad)">🗑️ Elimina dalla cronologia</button></div>`;
+ $('#det').classList.add('on');$('#det').scrollTop=0;
+ if(f){const u=URL.createObjectURL(f);$('#bigImg').src=u}
+ $('#dAI').onclick=()=>runAI(i);$('#dFix').onclick=()=>enhance(i);
+ document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{i.cat=b.dataset.mv;i.manual=true;put(i);render();openDet(id)});
+ $('#dDel').onclick=async()=>{await del(id);files.delete(id);items=items.filter(x=>x.id!==id);closeS('det');render()}}
+function closeS(id){$('#'+id).classList.remove('on')}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- AI ---------- */
+const PROMPT=`Sei un fotografo professionista e giudice di concorsi. Analizza a fondo questa foto e rispondi SOLO con JSON valido, in italiano, con questi campi:
+{"voto":numero da 1 a 10 con un decimale,"giudizio":"2-3 frasi di giudizio complessivo","soggetto":"cosa ritrae","esposizione":"valutazione","messa_a_fuoco":"valutazione","composizione":"regola dei terzi, linee, equilibrio, inquadratura","luce":"qualità e direzione della luce","colori":"bilanciamento del bianco, saturazione, armonia","occhi_chiusi":true/false/null,"problemi":["elenco difetti concreti"],"punti_forti":["elenco"],"consigli":["consigli pratici per migliorarla o per lo scatto successivo"],"probabilita_ai":numero 0-100 che sia generata o pesantemente modificata con l'AI,"motivi_ai":"indizi trovati (mani, testo, texture, luci incoerenti) o perché sembra reale","tenere":true/false}`;
+async function jpeg(file,max){const bm=await bitmap(file);const c=draw(bm,max);return c.toDataURL('image/jpeg',.85).split(',')[1]}
+function parseJ(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('risposta non leggibile');return JSON.parse(m[0])}
+let gemModel=LS.get('gemModel',null);
+async function pickGem(key){if(gemModel)return[gemModel,'gemini-flash-latest','gemini-3.8-flash','gemini-3.5-flash-lite'];try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(key));const j=await r.json();const v=n=>parseFloat((n.match(/gemini-(\d+(\.\d+)?)/)||[0,0])[1]);
+ const l=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.slice(7)).filter(n=>/^gemini-.*flash/.test(n)&&!/image|tts|audio|live|exp/.test(n)).sort((a,b)=>(/latest/.test(b)?99:v(b))-(/latest/.test(a)?99:v(a))||(/lite/.test(a)?1:-1));return[...new Set([...l.slice(0,4),'gemini-flash-latest','gemini-3.8-flash'])]}catch(e){return['gemini-flash-latest','gemini-3.8-flash','gemini-3.5-flash-lite']}}
+async function viaGemini(key,b64){let last;for(const m of await pickGem(key)){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:b64}},{text:PROMPT}]}],generationConfig:{temperature:.4,responseMimeType:'application/json'}})});const j=await r.json().catch(()=>({}));
+ if(r.ok){const t=(j.candidates[0].content.parts||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('');gemModel=m;LS.set('gemModel',m);return{...parseJ(t),via:'Gemini · '+m}}
+ const msg=(j.error&&j.error.message)||r.status;last=new Error('Gemini: '+msg);if(/API key not valid/i.test(msg)||r.status===429)throw last}throw last}
+let orModel=null;
+async function viaOR(b64){if(!orModel){try{const r=await fetch('https://openrouter.ai/api/v1/models');const j=await r.json();const f=(j.data||[]).filter(m=>/:free$/.test(m.id)&&((m.architecture&&m.architecture.input_modalities)||[]).includes('image'));f.sort((a,b)=>(b.context_length||0)-(a.context_length||0));orModel=(f.find(m=>/gemini|qwen|llama-4|gemma|mistral/i.test(m.id))||f[0]||{}).id}catch(e){}}if(!orModel)throw new Error('OpenRouter: nessun modello gratuito con foto');
+ const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+K.or,'X-Title':'Scatto'},body:JSON.stringify({model:orModel,messages:[{role:'user',content:[{type:'text',text:PROMPT},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+b64}}]}]})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('OpenRouter: '+((j.error&&j.error.message)||r.status));return{...parseJ(j.choices[0].message.content),via:'OpenRouter · '+orModel}}
+async function viaClaude(b64){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':K.cl,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1500,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:PROMPT}]}]})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('Claude: '+((j.error&&j.error.message)||r.status));return{...parseJ(j.content.map(c=>c.text||'').join('')),via:'Claude'}}
+async function aiAnalyze(file){const b64=await jpeg(file,1280);const errs=[];
+ for(const k of K.gem){try{return await viaGemini(k,b64)}catch(e){errs.push(e.message)}}
+ if(K.or){try{return await viaOR(b64)}catch(e){errs.push(e.message)}}
+ if(K.cl){try{return await viaClaude(b64)}catch(e){errs.push(e.message)}}
+ throw new Error(errs.length?errs.join(' · '):'Nessuna chiave AI: mettine una nelle Impostazioni ⚙️')}
+const L=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+function aiHtml(a){const p=+a.probabilita_ai||0;return`<div class="box"><h3>🤖 Giudizio AI: ${esc(a.voto)}/10 ${a.tenere===false?'· da scartare':a.tenere?'· da tenere':''}</h3><p style="margin:4px 0">${esc(a.giudizio||'')}</p>${a.soggetto?`<p class="note">Soggetto: ${esc(a.soggetto)}</p>`:''}</div>
+ <div class="box">${[['Esposizione',a.esposizione],['Messa a fuoco',a.messa_a_fuoco],['Composizione',a.composizione],['Luce',a.luce],['Colori',a.colori]].filter(x=>x[1]).map(([k,v])=>`<p style="margin:6px 0"><b>${k}:</b> ${esc(v)}</p>`).join('')}${a.occhi_chiusi===true?'<p style="color:var(--bad)"><b>Occhi chiusi rilevati</b></p>':''}</div>
+ ${a.punti_forti&&a.punti_forti.length?`<div class="box"><h3>👍 Punti forti</h3>${L(a.punti_forti)}</div>`:''}${a.problemi&&a.problemi.length?`<div class="box"><h3>⚠️ Problemi</h3>${L(a.problemi)}</div>`:''}${a.consigli&&a.consigli.length?`<div class="box"><h3>💡 Consigli</h3>${L(a.consigli)}</div>`:''}
+ <div class="box"><h3>🧪 Fatta con l'AI? ${p}%</h3><div class="pbar"><i style="width:${p}%;background:${p>60?'var(--bad)':p>30?'var(--mid)':'var(--ok)'}"></i></div><p class="note">${esc(a.motivi_ai||'')}</p></div><p class="note">Analisi: ${esc(a.via||'')}</p>`}
+async function runAI(i){const f=files.get(i.id);if(!f)return;const b=$('#aiBox');b.innerHTML='<div class="box">🤖 Analizzo la foto a fondo…</div>';
+ try{const a=await aiAnalyze(f);i.ai=a;if(!i.manual&&i.cat!=='doppione'){const v=+a.voto||0;i.cat=a.occhi_chiusi===true||v<4.5?'scartare':v>=6.5&&a.tenere!==false?'buona':'rivedere'}put(i);render();if(curId===i.id){b.innerHTML=aiHtml(a)}}
+ catch(e){b.innerHTML=`<div class="box" style="border-color:var(--bad)"><b style="color:var(--bad)">Analisi AI non riuscita</b><p class="note">${esc(e.message)}</p></div>`}}
+async function bulkAI(list){list=list.filter(i=>files.has(i.id)&&!i.ai);if(!list.length){alert('Niente da analizzare: le foto della cronologia vanno riaperte, oppure hanno già il giudizio AI.');return}
+ if(list.length>30&&!confirm(`Analizzo con l'AI ${list.length} foto? Con le chiavi gratuite può volerci un po' e consumare la quota del giorno.`))return;
+ stop=false;$('#prog').classList.add('on');let n=0,bad=0;for(const i of list){if(stop)break;$('#pTx').textContent=`Analisi AI ${n+1} di ${list.length}`;$('#pBar').style.width=(n/list.length*100)+'%';
+  try{const a=await aiAnalyze(files.get(i.id));i.ai=a;if(!i.manual&&i.cat!=='doppione'){const v=+a.voto||0;i.cat=a.occhi_chiusi===true||v<4.5?'scartare':v>=6.5&&a.tenere!==false?'buona':'rivedere'}put(i)}catch(e){bad++;$('#pSub').textContent=e.message;if(bad>=3&&bad===n+1){alert('L\'AI non risponde: '+e.message);break}}n++;if(n%5===0)render()}
+ $('#prog').classList.remove('on');render()}
+
+/* ---------- Migliora ---------- */
+async function enhance(i){const f=files.get(i.id);const box=$('#fixBox');box.innerHTML='<div class="box">✨ Miglioro la foto…</div>';
+ const bm=await bitmap(f);const c=draw(bm,2400);const x=c.getContext('2d',{willReadFrequently:true});const im=x.getImageData(0,0,c.width,c.height),d=im.data,n=d.length/4;
+ const lo=[0,0,0],hi=[255,255,255];for(let ch=0;ch<3;ch++){const h=new Uint32Array(256);for(let p=ch;p<d.length;p+=4)h[d[p]]++;let a=0,k=0;while(a<n*.005&&k<255)a+=h[k++];lo[ch]=k;a=0;k=255;while(a<n*.005&&k>0)a+=h[k--];hi[ch]=k}
+ const mlo=Math.min(...lo),mhi=Math.max(...hi);const mean=i.m.mean;const gamma=mean<90?.82:mean>180?1.15:1;const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++){let t=(v-mlo)/Math.max(1,mhi-mlo);t=Math.max(0,Math.min(1,t));t=Math.pow(t,gamma);t=t<.5?2*t*t*.15+t*.85:t;lut[v]=t*255}
+ const satK=i.m.sat<.15?1.22:1.1;for(let p=0;p<d.length;p+=4){let r=lut[d[p]],g=lut[d[p+1]],b=lut[d[p+2]];const y=.299*r+.587*g+.114*b;d[p]=y+(r-y)*satK;d[p+1]=y+(g-y)*satK;d[p+2]=y+(b-y)*satK}x.putImageData(im,0,0);
+ if(i.m.sharp<300){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const tx=t.getContext('2d');tx.filter='blur(1.2px)';tx.drawImage(c,0,0);const B=tx.getImageData(0,0,c.width,c.height).data,O=x.getImageData(0,0,c.width,c.height);const o=O.data,amt=.6;for(let p=0;p<o.length;p+=4)for(let q=0;q<3;q++)o[p+q]=o[p+q]+(o[p+q]-B[p+q])*amt;x.putImageData(O,0,0)}
+ const url=c.toDataURL('image/jpeg',.92);const orig=URL.createObjectURL(f);
+ box.innerHTML=`<div class="box"><h3>✨ Prima / dopo</h3><p class="note">Trascina sulla foto per confrontare.</p><div class="big" id="cmp"><img src="${orig}" alt=""><div class="after" id="aft" style="width:50%"><img src="${url}" alt="" id="aftImg"></div></div><div class="btns" style="justify-content:flex-start;margin-top:10px"><a class="btn" download="${esc(i.name.replace(/\.\w+$/,''))}-migliorata.jpg" href="${url}">⬇️ Salva migliorata</a></div></div>`;
+ const cmp=$('#cmp'),aft=$('#aft'),ai=$('#aftImg');const fit=()=>{ai.style.width=cmp.clientWidth+'px';ai.style.height='auto'};fit();
+ const mv=e=>{const r=cmp.getBoundingClientRect();const X=(e.touches?e.touches[0].clientX:e.clientX)-r.left;aft.style.width=Math.max(0,Math.min(100,X/r.width*100))+'%'};cmp.addEventListener('pointermove',mv);cmp.addEventListener('pointerdown',mv);box.scrollIntoView({behavior:'smooth'})}
+
+/* ---------- zip ---------- */
+async function zip(list){list=list.filter(i=>files.has(i.id));if(!list.length){alert('Nessuna foto originale disponibile: riaprile in Scatto.');return}
+ if(!window.JSZip)await loadScript('lib/jszip.min.js');const z=new JSZip();const used=new Set();for(const i of list){let nm=i.name;while(used.has(nm))nm='1_'+nm;used.add(nm);z.file(nm,files.get(i.id))}
+ $('#prog').classList.add('on');$('#pTx').textContent='Preparo lo zip…';const b=await z.generateAsync({type:'blob'},m=>$('#pBar').style.width=m.percent+'%');$('#prog').classList.remove('on');
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='scatto-'+(filter==='tutte'?'buone':filter)+'.zip';a.click()}
+
+/* ---------- impostazioni ---------- */
+function openSet(){$('#kGem').value=K.gem.join('\n');$('#kOR').value=K.or;$('#kCl').value=K.cl;$('#strict').value=String(K.strict);$('#set').classList.add('on')}
+function saveKeys(){K.gem=$('#kGem').value.split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean);K.or=$('#kOR').value.trim();K.cl=$('#kCl').value.trim();LS.set('gem',K.gem);LS.set('or',K.or);LS.set('cl',K.cl);gemModel=null}
+['kGem','kOR','kCl'].forEach(id=>$('#'+id).addEventListener('change',saveKeys));
+$('#strict').onchange=e=>{K.strict=+e.target.value;LS.set('strict',K.strict);items.forEach(i=>{if(!i.manual&&!i.ai){Object.assign(i,judge(i.m,i.faces,i.w,i.h));i.auto=i.cat;put(i)}});dupes();render()};
+$('#bTest').onclick=async()=>{saveKeys();const n=$('#testNote');n.className='note';n.textContent='Provo…';const out=[];
+ for(const k of K.gem){try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(k));const j=await r.json();out.push(r.ok?'✓ Gemini …'+k.slice(-4):'✗ Gemini …'+k.slice(-4)+': '+(j.error&&j.error.message))}catch(e){out.push('✗ Gemini: rete')}}
+ if(K.or){try{const r=await fetch('https://openrouter.ai/api/v1/key',{headers:{Authorization:'Bearer '+K.or}});out.push(r.ok?'✓ OpenRouter':'✗ OpenRouter: '+r.status)}catch(e){out.push('✗ OpenRouter: rete')}}
+ if(K.cl)out.push('• Claude: verrà provata alla prima analisi');n.className=out.some(x=>x[0]==='✗')?'note bad':'note ok';n.innerHTML=out.length?out.map(esc).join('<br>'):'Nessuna chiave inserita.'};
+$('#bClear').onclick=async()=>{if(!confirm('Cancello tutta la cronologia di Scatto? Le foto nella galleria restano.'))return;const d=await idb();d.transaction('p','readwrite').objectStore('p').clear();items=[];files.clear();render();closeS('set')};
+
+/* ---------- avvio ---------- */
+const take=e=>{const l=[...e.target.files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));e.target.value='';analyze(l).then(()=>{if(l.length===1&&items[0])openDet(items[0].id)})};
+['fPick','fFolder','fCam'].forEach(id=>$('#'+id).addEventListener('change',take));
+$('#bPick').onclick=$('#fab').onclick=()=>$('#fPick').click();$('#bFolder').onclick=()=>$('#fFolder').click();$('#bCam').onclick=()=>$('#fCam').click();
+$('#pStop').onclick=()=>{stop=true};$('#bSet').onclick=openSet;
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();analyze([...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)))});
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').style.display='grid'});$('#inst').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;$('#inst').style.display='none'}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+loadAll().then(a=>{items=a.sort((x,y)=>y.added-x.added);render()});
+</script>
+</body>
+</html>
