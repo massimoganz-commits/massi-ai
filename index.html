@@ -338,7 +338,8 @@ const G=[
 ['Da ora Claude Code legge queste regole all\'inizio di ogni sessione in quella cartella.','']]},
 {c:'#3b4fd8',i:'SOS',t:'Quando qualcosa non funziona',s:'I controlli da fare prima di disperarsi',st:[
 ['Se il terminale dice che "claude" non esiste, chiudi e riapri il terminale: spesso basta.',''],
-['Dentro Claude Code lancia il controllo automatico: dice cosa non va nell\'installazione e nelle impostazioni.','/doctor'],
+['Dentro Claude Code lancia il controllo automatico: trova i problemi di installazione e impostazioni e ti propone le correzioni, che applica solo dopo il tuo ok.','/doctor'],
+['Se Claude Code non parte nemmeno, fai il controllo direttamente dal terminale, senza aprire una sessione.','claude doctor'],
 ['Se la conversazione è diventata lunga e confusa, ripulisci e riparti.','/clear'],
 ['Incolla l\'errore esatto, intero, e chiedi di spiegartelo in parole semplici prima di correggerlo.','']]}];
 const P=[
@@ -355,7 +356,9 @@ const P=[
 {k:'Lavoro',c:'#3b4fd8',t:'Organizza la settimana',d:'Con i turni e gli impegni veri.',p:'Lavoro con questi turni: TURNI. Questa settimana devo fare: ELENCO COSE. Organizzami la settimana giorno per giorno, lasciando spazio per riposare, e dimmi cosa conviene fare prima.'},
 {k:'Iniziare',c:'#4fc1c6',t:'Migliora il mio prompt',d:'Quando le risposte escono generiche.',p:'Voglio ottenere QUESTO RISULTATO. Prima di rispondere, fammi 3 domande per capire meglio cosa mi serve. Poi riscrivi la mia richiesta come un prompt chiaro e completo, e solo dopo eseguilo.'},
 {k:'Codice',c:'#e8452c',t:'Il comando giusto per il terminale',d:'Per Linux, Mac o Termux sul telefono.',p:'Uso SISTEMA (es. Linux, Mac, Termux su Android). Voglio FARE QUESTA COSA dal terminale. Dammi il comando esatto, spiegami in una riga cosa fa ogni parte e dimmi se può cancellare o modificare qualcosa prima che lo lanci.'},
-{k:'Iniziare',c:'#4fc1c6',t:'Controlla se è vero',d:'Prima di fidarti di un video o di una notizia.',p:'Ho sentito questa affermazione: AFFERMAZIONE. Dimmi cosa è vero, cosa è esagerato e cosa non si può sapere. Indica su quali fonti affidabili posso verificarlo.'}];
+{k:'Iniziare',c:'#4fc1c6',t:'Controlla se è vero',d:'Prima di fidarti di un video o di una notizia.',p:'Ho sentito questa affermazione: AFFERMAZIONE. Dimmi cosa è vero, cosa è esagerato e cosa non si può sapere. Indica su quali fonti affidabili posso verificarlo.'},
+{k:'Iniziare',c:'#4fc1c6',t:'Quale AI mi conviene?',d:'ChatGPT, Gemini, Claude: scegli in base a cosa devi fare.',p:'Devo fare QUESTA COSA (es. studiare, scrivere email, creare immagini, programmare). Uso un TELEFONO/COMPUTER e posso spendere BUDGET al mese. Confronta gli assistenti AI più diffusi per questo compito: cosa fa bene ognuno, cosa è gratis e cosa a pagamento. Consigliamene uno solo per iniziare e dimmi il primo passo per provarlo. Se un dato può essere cambiato di recente, dimmelo.'},
+{k:'Lavoro',c:'#3b4fd8',t:'Affida un compito a un agente AI',d:'Per gli assistenti che agiscono da soli: email, prenotazioni, file.',p:'Devo farti fare questo compito: COMPITO (es. rispondere alle email, prenotare, sistemare dei file). Prima di iniziare scrivimi il piano passo per passo. Fermati e chiedimi conferma prima di inviare messaggi, pagare, cancellare o condividere qualcosa. Alla fine dimmi cosa hai fatto e cosa è rimasto da fare.'}];
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const store=[];
 const cp=(txt,lab)=>{store.push(txt);return `<button class="cp" data-i="${store.length-1}" aria-label="Copia ${esc(lab)}">Copia</button>`};
