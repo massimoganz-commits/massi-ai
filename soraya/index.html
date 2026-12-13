@@ -193,10 +193,14 @@ let gAudio=null,gAC=null,gSeq=0;
 async function ttsModels(k){try{const m=JSON.parse(localStorage.getItem('ganz_models')||'null');if(m&&m.tts&&m.tts.length)return m.tts}catch(_){}
  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});const j=await r.json();const l=(j.models||[]).map(x=>x.name.slice(7)).filter(n=>/tts/.test(n));if(l.length)return l}catch(_){}
  return['gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts']}
+/* Solo il testo da dire: per l'italiano nessuna istruzione (prima il modello a volte la leggeva ad alta voce) */
+const ACC={roma:'Roman',napoli:'Neapolitan',milano:'Milanese',sicilia:'Sicilian',toscana:'Florentine'};
+function ttsText(c){const a=ACC[S.opt.dia||'it'];return a?'Say with a warm, friendly '+a+' Italian accent: '+c:c}
+let ttsFailAt=0;
 async function geminiSpeak(t,done){const k=gKey();if(!k)throw new Error('nokey');const my=++gSeq;
  const clean=t.replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'il link').slice(0,2500);
  talking=true;face.classList.add('talk');setSt('Sta pensando a come dirlo…');let j,ok=false;
- for(const m of (await ttsModels(k)).slice(0,3)){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:'Leggi in italiano '+DIA[S.opt.dia||'it'][2]+', con voce femminile naturale come una persona vera: '+clean}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});
+ for(const m of (await ttsModels(k)).slice(0,3)){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:ttsText(clean)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});
   j=await r.json().catch(()=>({}));if(r.ok){ok=true;break}}
  if(!ok)throw new Error('tts');if(my!==gSeq)return;
  const p=((j.candidates||[])[0]||{}).content.parts.find(x=>x.inlineData);if(!p)throw new Error('noaudio');
@@ -207,7 +211,12 @@ async function geminiSpeak(t,done){const k=gKey();if(!k)throw new Error('nokey')
  let sm=0;AV.say=()=>{an.getFloatTimeDomainData(data);let e=0;for(const x of data)e+=x*x;const rms=Math.sqrt(e/data.length);sm=sm*.55+Math.min(1,rms*7)*.45;AV.tA=sm>.06?sm:0;AV.tR=.3+.4*Math.sin(performance.now()/170)**2;AV.tS=.5};
  gAudio=src;setSt('Sta parlando…');src.onended=()=>{if(gAudio!==src)return;gAudio=null;lipStop();talking=false;face.classList.remove('talk');setSt();done&&done()};src.start()}
 function speak(t,done){
- if(S.opt.v==='__gemini'||(!S.opt.v&&gKey())){geminiSpeak(t,done).catch(()=>{talking=false;face.classList.remove('talk');phoneSpeak(t,done)});return}
+ if(S.opt.v==='__gemini'||(!S.opt.v&&gKey())){
+  const fail=e=>{talking=false;face.classList.remove('talk');lipStop();ttsFailAt=Date.now();
+   setSt('Voce Gemini non disponibile adesso (limite gratuito del giorno): rispondo per iscritto');setTimeout(()=>setSt(),6000);done&&done()};
+  geminiSpeak(t,done).catch(e=>{if(e&&e.message==='nokey')return fail(e);
+   /* un secondo tentativo dopo una breve pausa, poi niente voce del telefono */
+   setTimeout(()=>geminiSpeak(t,done).catch(fail),1500)});return}
  phoneSpeak(t,done)}
 function phoneSpeak(t,done){
  if(!('speechSynthesis' in window)){done&&done();return}
@@ -236,7 +245,7 @@ function addMsg(who,text,save=true,anim=true){
 const saveAll=()=>{S.chats.sort((a,b)=>b.t-a.t);save();renderList()};
 function render(){msgs.innerHTML='';const c=chat();
  if(!c.m.length){const h=new Date().getHours();const sal=h<12?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
-  addMsg('b',`${sal}! Sono Soraya. Chiedimi qualsiasi cosa, a voce o per iscritto. Posso anche salvarti note, compiti e ricordarmi le cose che mi dici.`,false)}
+  addMsg('b',`${sal} Massi, dimmi pure.`,false)}
  else c.m.forEach(x=>addMsg(x.r==='user'?'u':'b',x.t,false));renderList()}
 
 function persona(){
