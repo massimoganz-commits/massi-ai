@@ -26,7 +26,15 @@ async function tts(text,voice,style){let last;for(let k=0;k<4;k++){try{
 
 /* immagini: URL diretto o prompt (Pollinations, gratis) */
 async function image(sc,i,W,H){const u=sc.img||(sc.prompt?`https://image.pollinations.ai/prompt/${encodeURIComponent(sc.prompt)}?width=${W}&height=${H}&nologo=true&model=flux&seed=${sc.seed||(1000+i)}`:null);
- if(!u)return null;for(let k=0;k<7;k++){try{const b=await fetch(u,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()});return await createImageBitmap(b)}catch(e){log('  immagine '+(i+1)+' tentativo '+(k+1)+' fallito: '+e.message);await sleep(16000)}}return null}
+ const get=async u=>{const b=await fetch(u,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()});const bm=await createImageBitmap(b);if(bm.width<300)throw new Error('troppo piccola');return bm};
+ if(sc.img){try{return await get(sc.img)}catch(e){log('  immagine '+(i+1)+': '+e.message)}}
+ /* 1) foto libere (CC0 / pubblico dominio) da Openverse, poi Wikimedia Commons */
+ if(sc.q){try{const j=await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(sc.q)}&license=cc0,pdm&page_size=20&mature=false&aspect_ratio=${sc.ar||'tall'}`).then(r=>r.json());
+   const L=(j.results||[]).filter(x=>!USED.has(x.id));for(const x of L.slice(0,6)){try{const bm=await get(x.url);USED.add(x.id);CREDITS.push((x.title||'foto')+' — '+(x.creator||'autore sconosciuto')+' ('+(x.license||'').toUpperCase()+', '+(x.foreign_landing_url||x.url)+')');return bm}catch(e){try{const bm=await get(`https://api.openverse.org/v1/images/${x.id}/thumb/?full_size=true`);USED.add(x.id);CREDITS.push((x.title||'foto')+' — '+(x.creator||'')+' ('+(x.license||'').toUpperCase()+')');return bm}catch(_){}}}}catch(e){log('  Openverse: '+e.message)}}
+ /* 2) immagine generata con l'AI */
+ if(u)for(let k=0;k<3;k++){try{return await get(u)}catch(e){log('  immagine AI '+(i+1)+' tentativo '+(k+1)+': '+e.message);await sleep(12000)}}
+ return null}
+const USED=new Set(),CREDITS=[];
 
 function resample(p,from,to){if(from===to)return p;const n=Math.floor(p.length*to/from),o=new Float32Array(n),k=from/to;for(let i=0;i<n;i++){const x=i*k,a=Math.floor(x),f=x-a;o[i]=(p[a]||0)*(1-f)+(p[a+1]||0)*f}return o}
 function chunks(t,max){const w=t.split(/\s+/).filter(Boolean),out=[];let c=[];for(const x of w){c.push(x);if(c.length>=max||/[.!?;:,]$/.test(x)&&c.length>=3){out.push(c.join(' '));c=[]}}if(c.length)out.push(c.join(' '));return out}
@@ -35,7 +43,7 @@ function wrap(ctx,t,maxW){const w=t.split(' '),L=[];let l='';for(const x of w){c
 async function render(job){
  const W=job.w||1080,H=job.h||1920,FPS=job.fps||30,SR=48000,PAD=job.pad??0.35;
  $('#log').textContent='';st('Preparo voce e immagini…',0);
- const sc=job.scenes;const items=[];const imgs=[];
+ CREDITS.length=0;USED.clear();const sc=job.scenes;const items=[];const imgs=[];
  for(let i=0;i<sc.length;i++){st(`Immagine ${i+1} di ${sc.length}…`,i/sc.length*.3);imgs[i]=await image(sc[i],i,W,H);log(`Immagine ${i+1}: ${imgs[i]?'ok':'non arrivata'}`);if(i<sc.length-1)await sleep(6000)}
  if(job.needImages!==false&&imgs.filter(Boolean).length<Math.ceil(sc.length*.8))throw new Error('Troppe immagini non arrivate: riprovo più tardi');
  for(let i=0;i<sc.length;i++){st(`Voce ${i+1} di ${sc.length}…`,.3+i/sc.length*.15);
@@ -81,6 +89,6 @@ async function render(job){
  return {blob,dur:TOT}}
 
 window.renderJob=render;
-addEventListener('message',async e=>{const d=e.data||{};if(d.type!=='studio-job')return;try{const r=await render(d.job);e.source.postMessage({type:'studio-video',id:d.id,blob:r.blob,dur:r.dur,name:(d.job.file||'video')+'.webm'},'*')}catch(x){log('ERRORE: '+x.message);e.source.postMessage({type:'studio-error',id:d.id,error:x.message},'*')}});
+addEventListener('message',async e=>{const d=e.data||{};if(d.type!=='studio-job')return;try{const r=await render(d.job);e.source.postMessage({type:'studio-video',id:d.id,blob:r.blob,dur:r.dur,credits:CREDITS.slice(),name:(d.job.file||'video')+'.webm'},'*')}catch(x){log('ERRORE: '+x.message);e.source.postMessage({type:'studio-error',id:d.id,error:x.message},'*')}});
 (async()=>{const q=new URLSearchParams(location.search).get('job');if(q){try{const j=await fetch(q).then(r=>r.json());await render(j)}catch(x){log('ERRORE: '+x.message);st('Errore')}}else if(parent!==window)parent.postMessage({type:'studio-ready'},'*')})();
 </script></body></html>
