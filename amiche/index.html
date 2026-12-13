@@ -123,6 +123,8 @@ dialog h3{font-weight:800}
 body.inchat #lista{display:none}body:not(.inchat) #bIndietro{visibility:hidden}
 .lh{padding:calc(20px + env(safe-area-inset-top)) 20px 6px}
 .lh h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.3px;background:linear-gradient(135deg,#ff7aa8,#c04ad8);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+#bMe{position:absolute;right:16px;top:calc(18px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--mut)}#bMe img{width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px #e64883}.lh{position:relative}
+#dMe .profilo img{cursor:pointer}#dMe .uso{background:color-mix(in srgb,var(--mut) 10%,transparent);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45}#dMe .uso b{color:#c04ad8}#dMe ol{margin:4px 0 0;padding-left:20px;font-size:13.5px;line-height:1.5}#dMe a{color:#c04ad8;font-weight:700}
 .lh small{display:block;color:var(--mut);font-weight:600;font-size:13.5px;margin-top:2px}
 .storie{display:flex;gap:14px;overflow-x:auto;padding:12px 20px 10px;scrollbar-width:none}.storie::-webkit-scrollbar{display:none}
 .storie button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink);flex:none}
@@ -210,7 +212,7 @@ a.canz b,button.mail b{display:block;font-size:14.5px;font-weight:800}a.canz sma
  <button class="ic" id="bCall" aria-label="Chiamata vocale"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
  <button class="ic" id="sett" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
 </header>
-<section id="lista" aria-label="Chat"><div class="lh"><h1>Amiche</h1><small id="nChat">Sei chat · sono tutte intelligenze artificiali</small></div><div class="cerca"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><input id="q" type="search" placeholder="Cerca o crea un contatto (es. Pamela)" aria-label="Cerca o crea un contatto" autocomplete="off"></div><div class="storie" id="storie"></div><div class="tabs" id="tabs"></div><div id="elenco"></div></section>
+<section id="lista" aria-label="Chat"><div class="lh"><button id="bMe" aria-label="Il mio profilo e impostazioni"><img id="meMini" alt="">Profilo</button><h1>Amiche</h1><small id="nChat">Sei chat · sono tutte intelligenze artificiali</small></div><div class="cerca"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><input id="q" type="search" placeholder="Cerca o crea un contatto (es. Pamela)" aria-label="Cerca o crea un contatto" autocomplete="off"></div><div class="storie" id="storie"></div><div class="tabs" id="tabs"></div><div id="elenco"></div></section>
 <main id="chat" aria-live="polite"></main>
 <div id="rispBar"><div><b id="rbNome"></b><span id="rbT"></span></div><button id="rbX" aria-label="Annulla risposta">✕</button></div><div id="stick"></div>
 <footer>
@@ -303,6 +305,17 @@ a.canz b,button.mail b{display:block;font-size:14.5px;font-weight:800}a.canz sma
  <p class="nota">È un'intelligenza artificiale (Gemini). La chat resta sul tuo telefono. In videochiamata vede quello che inquadra la tua fotocamera solo mentre parli con lei.</p>
  <div class="riga"><button type="button" class="b2" id="elim" style="color:#e0313b">Elimina contatto</button><button type="button" class="b2" id="prova">🔊 Senti la voce</button><button type="button" class="b2" id="canc">Svuota chat</button><button class="b1">Salva</button></div>
 </form></dialog>
+<dialog id="dMe"><form method="dialog" id="fMe">
+ <div class="profilo"><img id="meFoto" alt="La tua foto profilo"><div><h3 id="meNome">Il mio profilo</h3><button type="button" class="b2" id="meCambia" style="margin-top:6px">Cambia la mia foto</button> <button type="button" class="b2" id="meTogli" style="margin-top:6px">Togli</button></div></div>
+ <input type="file" id="fileMe" accept="image/*" hidden>
+ <label>Il tuo nome<input id="meIo" maxlength="20" autocomplete="nickname"></label>
+ <label>Cose che sanno di te <span style="font-weight:400">(valgono per tutte le ragazze)</span><textarea id="meInfo" rows="3" maxlength="500" placeholder="es. lavoro nella raccolta rifiuti, turni da 6:20, ho due gatti"></textarea></label>
+ <div class="uso" id="meUso"></div>
+ <label>La tua chiave Gemini <span style="font-weight:400">(gratis: niente limiti e voci vere)</span><input id="meKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
+ <ol><li>Apri <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> con il tuo account Google</li><li>Tocca <b>Create API key</b> e copiala</li><li>Incollala qui sopra e tocca <b>Salva</b></li></ol>
+ <p class="nota">La chiave resta solo su questo telefono e va direttamente a Google.</p>
+ <div class="riga"><button type="button" class="b2" id="meProva">Prova la chiave</button><button class="b1">Salva</button></div>
+</form></dialog>
 <dialog id="dMail"><form method="dialog"><small class="nota" id="mDa"></small><h3 id="mOgg"></h3><div class="testo" id="mTesto"></div><div class="riga"><button type="button" class="b2" id="mRisp">Rispondi</button><button class="b1">Chiudi</button></div></form></dialog>
 <div id="velo"></div><div id="menuMsg" role="menu"><div class="rr"></div><div class="vv"><button id="mmR">↩️  Rispondi</button><button id="mmC">📋  Copia</button><button id="mmE" style="color:#e0313b">🗑  Elimina</button></div></div>
 <div id="storia" role="dialog" aria-label="Storia"><div class="barre" id="sBarre"></div><div class="sh"><img id="sFoto" alt=""><span><b id="sNome"></b><small id="sOra"></small></span><button id="sX" aria-label="Chiudi">✕</button></div><div class="simg" id="sImg"><img alt=""><div class="scap" id="sCap"></div></div><div class="srisp"><input id="sTxt" placeholder="Rispondi alla storia…" enterkeyhint="send"><button id="sInv" aria-label="Invia">➤</button></div></div>
@@ -390,7 +403,7 @@ async function diretta(b,signal){const h={'Content-Type':'application/json','x-g
  let err='non disponibile';for(const m of ['gemini-2.5-flash','gemini-flash-lite-latest']){const r=await fetch(U(m),{method:'POST',signal,headers:h,body:JSON.stringify({systemInstruction:{parts:[{text:b.system||''}]},contents,generationConfig:b.json?{responseMimeType:'application/json'}:{}})});const j=await r.json();
   if(r.ok){const t=((j.candidates||[])[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(t)return{text:t}}else{err=r.status===400||r.status===403?'chiave non valida':r.status+'';if(r.status!==429&&r.status<500)break}}
  return{error:err}}
-const MSG_LIM='Hai usato i 40 messaggi gratis di oggi: domani ripartono. Senza limiti: metti la tua chiave Gemini gratuita in ⋮ → Impostazioni.';
+const MSG_LIM='Hai usato i 40 messaggi gratis di oggi: domani ripartono. Senza limiti: metti la tua chiave Gemini gratuita in Profilo (in alto a destra nell’elenco chat).';
 let ttsOk=true;
 async function voceBlob(testo){if(!ttsOk)return null;const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),40000);
  try{const j=await api({action:'tts',voice:S.opt.voce,text:`Leggi in italiano ${(VSTILE[S.opt.tono]||VSTILE.dolce)}: ${testo.replace(/[\u{1F300}-\u{1FAFF}❤️]/gu,'')}`},ctl.signal);
@@ -706,7 +719,7 @@ function album(){$('#album').innerHTML=S.album.map((a,i)=>`<img src="${a}" data-
 $('#fileAlb').onchange=async e=>{for(const fl of [...e.target.files].slice(0,10))S.album.push(await rimpicciolisci(fl,800,.72));e.target.value='';save();album()};
 $('#cambiaFoto').onclick=()=>$('#fileProf').click();
 $('#fileProf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;S.foto=await rimpicciolisci(fl,1000,.82);save();$('#pFoto').src=S.foto;render()};
-f.onsubmit=e=>{e.preventDefault();for(const k in S.opt)if(f[k])S.opt[k]=k==='info'?f[k].value.trim():(f[k].value.trim()||S.opt[k]);G.io=S.opt.io;G.info=S.opt.info;G.chiave=$('#chiaveG').value.trim();saveG();ttsOk=true;save();render();$('#dlg').close();
+f.onsubmit=e=>{e.preventDefault();for(const k in S.opt)if(f[k])S.opt[k]=k==='info'?f[k].value.trim():(f[k].value.trim()||S.opt[k]);G.io=S.opt.io;G.info=S.opt.info;G.chiave=$('#chiaveG').value.trim();saveG();renderMe();ttsOk=true;save();render();$('#dlg').close();
  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()};
 $('#prova').onclick=async()=>{const b=$('#prova');b.textContent='…';const bl=await voceBlob(`Ciao ${f.io.value||S.opt.io}, sono ${f.lei.value||S.opt.lei}. Ti piace la mia voce, amore?`);b.textContent='🔊 Senti la voce';
  if(bl)new Audio(URL.createObjectURL(bl)).play();else{toast('Voce di Gemini non disponibile adesso: senti quella del telefono');voceTelefono(`Ciao amore, sono ${f.lei.value||S.opt.lei}.`)}};
@@ -720,8 +733,20 @@ $('#canc').onclick=()=>{if(confirm('Svuotare tutta la chat?')){S.m=[];S.ultimoLe
 let modoReg='nick';document.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{modoReg=b.dataset.modo;document.querySelectorAll('[data-modo]').forEach(x=>x.classList.toggle('on',x===b));$('#rTelL').style.display=modoReg==='tel'?'':'none';$('#rTel').required=modoReg==='tel'});
 $('#fReg').onsubmit=e=>{e.preventDefault();const n=$('#rNick').value.trim();const tel=$('#rTel').value.replace(/[^\d+]/g,'');
  if(!n){toast('Scrivi il tuo nickname');return}if(modoReg==='tel'&&!/^\+?\d{8,15}$/.test(tel)){toast('Numero non valido');return}if(!$('#r18').checked){toast('Devi avere almeno 18 anni');return}
- G.io=n;G.reg={modo:modoReg,tel:modoReg==='tel'?tel:'',ts:Date.now(),nuovo:true};G.chiave=$('#rKey').value.trim();saveG();S.opt.io=n;save();$('#reg').classList.remove('on');renderLista();setTimeout(giro,3000)};
+ G.io=n;G.reg={modo:modoReg,tel:modoReg==='tel'?tel:'',ts:Date.now(),nuovo:true};G.chiave=$('#rKey').value.trim();saveG();S.opt.io=n;save();$('#reg').classList.remove('on');renderMe();renderLista();setTimeout(giro,3000)};
 if(!G.reg)$('#reg').classList.add('on');
+/* ===== Il mio profilo ===== */
+function mioFoto(){if(G.foto)return G.foto;const n=G.io||'Tu',h=[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%360;return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${h},45%,55%)"/><text x="50" y="66" font-family="sans-serif" font-size="46" font-weight="700" fill="#fff" text-anchor="middle">${esc(n.charAt(0).toUpperCase())}</text></svg>`)}
+function renderMe(){$('#meMini').src=mioFoto();$('#meFoto').src=mioFoto();$('#meTogli').style.display=G.foto?'':'none';$('#meNome').textContent=G.io||'Il mio profilo';
+ $('#meUso').innerHTML=G.chiave?'✅ Usi <b>la tua chiave Gemini</b>: nessun limite.':libero()?'✅ Account del creatore: nessun limite.':`Gratis: oggi hai usato <b>${usati()} di ${LIM}</b> messaggi. Domani ripartono. Con la tua chiave niente limiti.`}
+function apriMe(){$('#meIo').value=G.io||'';$('#meInfo').value=G.info||'';$('#meKey').value=G.chiave||'';renderMe();$('#dMe').showModal()}
+$('#bMe').onclick=apriMe;$('#meFoto').onclick=()=>mostraFoto(mioFoto(),G.io||'Tu');$('#meCambia').onclick=()=>$('#fileMe').click();
+$('#meTogli').onclick=()=>{G.foto='';saveG();renderMe()};
+$('#fileMe').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{G.foto=await rimpicciolisci(fl,400,.82);saveG();renderMe();toast('Foto profilo aggiornata')}catch(_){toast('Non riesco a leggere la foto')}};
+$('#meProva').onclick=async()=>{const k=$('#meKey').value.trim();if(!k){toast('Incolla prima la chiave');return}const v=G.chiave;G.chiave=k;$('#meProva').textContent='Provo…';try{const j=await diretta({system:'Rispondi in una parola.',messages:[{role:'user',text:'Di\' ciao'}]});toast(j.text?'✅ La chiave funziona!':'❌ La chiave non funziona ('+(j.error||'')+')')}catch(_){toast('❌ Nessuna connessione')}finally{G.chiave=v;$('#meProva').textContent='Prova la chiave'}};
+$('#fMe').onsubmit=e=>{e.preventDefault();const n=$('#meIo').value.trim();if(n)G.io=n;G.info=$('#meInfo').value.trim();G.chiave=$('#meKey').value.trim();saveG();if(S&&S.opt){S.opt.io=G.io;S.opt.info=G.info;save()}ttsOk=true;$('#dMe').close();renderMe();render();toast(G.chiave?'Profilo salvato · chiave attiva':'Profilo salvato')};
+renderMe();
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{speechSynthesis.getVoices()}catch(_){}
 if(G.attiva&&CONTATTI.some(c=>c.id===G.attiva)){carica(G.attiva);document.body.classList.add('inchat');vestiAv(scheda());S.nonLetti=0;save();render();segnaLetti();setTimeout(forseScrive,1500)}else{renderLista();setTimeout(giro,4000)}
