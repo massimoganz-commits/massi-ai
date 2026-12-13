@@ -18,7 +18,11 @@ const $=s=>document.querySelector(s);const log=m=>{$('#log').textContent+=m+'\n'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* voce: Gemini TTS tramite il server di Massi (PCM 16 bit 24 kHz) */
-async function tts(text,voice,style){let last;for(let k=0;k<4;k++){try{
+const VDB=new Promise(ok=>{try{const r=indexedDB.open('studio-voce',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(_){ok(null)}});
+async function vget(k){const d=await VDB;if(!d)return null;return new Promise(ok=>{try{const r=d.transaction('v').objectStore('v').get(k);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)}catch(_){ok(null)}})}
+async function vput(k,v){const d=await VDB;if(!d)return;try{d.transaction('v','readwrite').objectStore('v').put(v,k)}catch(_){}}
+async function tts(text,voice,style){const key=(voice||'Aoede')+'|'+(style||'')+'|'+text;const c=await vget(key);if(c){log('  voce dalla memoria');return c}const r=await tts0(text,voice,style);vput(key,r);return r}
+async function tts0(text,voice,style){let last;for(let k=0;k<4;k++){try{
   const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'tts',text:style?style+': '+text:text,voice:voice||'Aoede'})}).then(r=>r.json());
   if(r.audio){const bin=atob(r.audio),n=bin.length>>1,o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=((bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8))<<16>>16)/32768;
    const rate=+((String(r.mime||'').match(/rate=(\d+)/)||[])[1]||24000);return {pcm:o,rate}}
@@ -28,6 +32,9 @@ async function tts(text,voice,style){let last;for(let k=0;k<4;k++){try{
 async function image(sc,i,W,H){const u=sc.img||(sc.prompt?`https://image.pollinations.ai/prompt/${encodeURIComponent(sc.prompt)}?width=${W}&height=${H}&nologo=true&model=flux&seed=${sc.seed||(1000+i)}`:null);
  const get=async u=>{const b=await fetch(u,{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()});const bm=await createImageBitmap(b);if(bm.width<300)throw new Error('troppo piccola');return bm};
  if(sc.img){try{return await get(sc.img)}catch(e){log('  immagine '+(i+1)+': '+e.message)}}
+ if(sc.file){try{const j=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&titles=${encodeURIComponent('File:'+sc.file)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1400`).then(r=>r.json());
+  const p=Object.values(j.query.pages)[0],ii=(p.imageinfo||[])[0];const bm=await get(ii.thumburl||ii.url);const m=ii.extmetadata||{},strip=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+  CREDITS.push(sc.file.replace(/\.\w+$/,'')+' — '+(strip((m.Artist||{}).value)||'Wikimedia Commons').slice(0,60)+' ('+(strip((m.LicenseShortName||{}).value)||'licenza libera')+', '+ii.descriptionurl+')');return bm}catch(e){log('  file Commons '+(i+1)+': '+e.message)}}
  /* 1) foto libere da Wikimedia Commons (con crediti), poi Openverse */
  if(sc.q){const strip=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
   for(const q of [sc.q,sc.q.split(' ').slice(0,2).join(' ')]){try{
