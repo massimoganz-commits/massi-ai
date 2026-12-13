@@ -54,6 +54,7 @@ dialog h3{margin:0;font-size:20px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin:0 0 14px;position:sticky;top:6px;z-index:800}
 .tabs button{border:0;background:transparent;border-radius:12px;padding:9px 4px;font-weight:700;font-size:14.5px;color:var(--mut)}
 .tabs button.on{background:var(--acc);color:var(--accInk)}
+#gMap{height:42vh;min-height:260px;border-radius:18px;border:1px solid var(--line);overflow:hidden;background:#1b2a1b;margin:10px 0}
 #mappa{height:62vh;min-height:340px;border-radius:18px;border:1px solid var(--line);overflow:hidden;background:var(--card)}
 .leaflet-popup-content{font:14px/1.4 system-ui,sans-serif;margin:10px 12px}.leaflet-popup-content img{width:160px;border-radius:8px;display:block;margin-top:6px}
 .legenda{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mut);margin-top:8px}.legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
@@ -87,6 +88,7 @@ dialog h3{margin:0;font-size:20px}
 <!-- giro in corso -->
 <section id="vGiro" class="hide">
  <div class="stato"><div><b id="gTit"></b><small id="gOra"></small></div><div class="gps"><span class="pt" id="gPt"></span><span id="gGps">GPS…</span></div></div>
+ <div id="gMap"></div>
  <div class="allerta" id="allerta" role="alert"></div>
  <div class="tasti" id="tasti"></div>
  <h2>Segnati oggi</h2>
@@ -163,7 +165,7 @@ $('#tasti').innerHTML=TIPI.map(([k,e,t])=>`<button data-k="${k}"><span class="e"
 /* ===== GPS ===== */
 let pos=null,watch=null,avvisati=new Set();
 function gpsOn(){if(!('geolocation' in navigator)){$('#gGps').textContent='GPS non disponibile';return}
- watch=navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)};$('#gPt').className='pt ok';$('#gGps').textContent='GPS ±'+pos.acc+' m';traccia();vicini()},
+ watch=navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy)};$('#gPt').className='pt ok';$('#gGps').textContent='GPS ±'+pos.acc+' m';traccia();vicini();gmAgg()},
   e=>{$('#gPt').className='pt no';$('#gGps').textContent=e.code===1?'GPS negato':'GPS debole'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
 function traccia(){const g=S.cur;if(!g||!pos||pos.acc>60)return;g.path=g.path||[];const l=g.path[g.path.length-1];
  if(!l||dist({lat:l[0],lon:l[1]},pos)>25){g.path.push([+pos.lat.toFixed(5),+pos.lon.toFixed(5)]);gOra();if(g.path.length%5==0)save()}}
@@ -171,7 +173,16 @@ const km=g=>{let d=0;const p=g.path||[];for(let i=1;i<p.length;i++)d+=dist({lat:
 const durMin=g=>Math.round(((g.fine||Date.now())-g.inizio)/6e4);
 const hm=m=>(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min';
 function gOra(){const g=S.cur;if(!g)return;$('#gOra').textContent=`Dalle ${ora(g.inizio)} · ${hm(durMin(g))} · ${km(g).toFixed(1)} km${g.mez?' · '+g.mez:''}`}
-setInterval(gOra,30000);
+setInterval(gOra,10000);
+/* mappa dal vivo durante il giro */
+let gm=null,gmLine=null,gmMe=null,gmEv=null,gmSegui=true;
+function gmInit(){if(!window.L||gm)return;gm=L.map('gMap',{zoomControl:true,attributionControl:false}).setView(pos?[pos.lat,pos.lon]:[45.01,9.12],pos?17:13);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(gm);gmLine=L.polyline([],{color:'#7ed957',weight:5}).addTo(gm);gmEv=L.layerGroup().addTo(gm);
+ gm.on('dragstart',()=>{gmSegui=false});const C=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','leaflet-bar');b.textContent='📍';b.title='Seguimi';b.style.cssText='width:36px;height:36px;background:#fff;font-size:18px';b.onclick=e=>{L.DomEvent.stop(e);gmSegui=true;if(pos)gm.setView([pos.lat,pos.lon],17)};return b}});new C({position:'topright'}).addTo(gm)}
+function gmAgg(){if(!S.cur)return;if(!gm)gmInit();if(!gm)return;setTimeout(()=>gm.invalidateSize(),50);const g=S.cur;gmLine.setLatLngs(g.path||[]);gmEv.clearLayers();
+ for(const e of g.ev){if(!e.lat)continue;L.circleMarker([e.lat,e.lon],{radius:8,color:'#fff',weight:2,fillColor:COL[e.k],fillOpacity:.95}).addTo(gmEv)}
+ for(const n of (noti||[]))if(n.lat)L.circleMarker([n.lat,n.lon],{radius:6,color:'#f59e0b',weight:2,fillOpacity:0,dashArray:'3'}).addTo(gmEv);
+ if(pos){if(!gmMe)gmMe=L.circleMarker([pos.lat,pos.lon],{radius:9,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(gm);else gmMe.setLatLng([pos.lat,pos.lon]);if(gmSegui)gm.setView([pos.lat,pos.lon],Math.max(gm.getZoom(),16))}}
 function gpsOff(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null}
 
 /* punti con problemi ricorrenti (dai giri passati) */
@@ -202,8 +213,8 @@ function aggiornaNoti(){noti=puntiNoti($('#iCom').value);$('#nPunti').textConten
 $('#iCom').onchange=aggiornaNoti;
 $('#parti').onclick=()=>{const g={id:Date.now(),inizio:Date.now(),com:$('#iCom').value,mat:$('#iMat').value,mez:$('#iMez').value.trim(),con:$('#iCon').value.trim(),ev:[]};
  S.ultimi={com:g.com,mat:g.mat,mez:g.mez,con:g.con};S.cur=g;save();avvio()};
-function avvio(){const g=S.cur;noti=puntiNoti(g.com);avvisati.clear();$('#gTit').textContent=`${g.mat} · ${g.com}`;gOra();vista('vGiro');lista();gpsOn();wake();coda.push(...g.ev);indirizzi()}
-function lista(){const g=S.cur;if(!g)return;const l=g.ev.slice().reverse();
+function avvio(){const g=S.cur;noti=puntiNoti(g.com);avvisati.clear();$('#gTit').textContent=`${g.mat} · ${g.com}`;gOra();vista('vGiro');lista();gpsOn();gmSegui=true;setTimeout(gmAgg,100);wake();coda.push(...g.ev);indirizzi()}
+function lista(){const g=S.cur;if(!g)return;setTimeout(gmAgg,0);const l=g.ev.slice().reverse();
  $('#lista').innerHTML=l.length?l.map(e=>`<div class="ev"><span class="e">${TT[e.k][1]}</span><div><b>${TT[e.k][2]}</b><small>${ora(e.ts)}${e.ind?' · '+esc(e.ind):e.lat?'':' · senza GPS'}${e.nota?' · '+esc(e.nota):''}</small></div>${e.foto?`<img src="${e.foto}" alt="">`:`<button data-x="${e.ts}" aria-label="Elimina">✕</button>`}</div>`).join(''):'<p class="vuoto">Tocca un tasto qui sopra quando trovi qualcosa. Tieni premuto per aggiungere foto o nota.</p>';
  $('#lista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{g.ev=g.ev.filter(e=>e.ts!=b.dataset.x);save();lista()})}
 function segna(k,extra={}){const g=S.cur;const e={k,ts:Date.now(),...(pos?{lat:+pos.lat.toFixed(6),lon:+pos.lon.toFixed(6),acc:pos.acc}:{}),...extra};g.ev.push(e);save();lista();vib(40);coda.push(e);indirizzi();toast(TT[k][2]+' segnato'+(pos?'':' (senza GPS)'));return e}
@@ -274,7 +285,8 @@ function mappa(){opzCom($('#mCom'));
  if(!map){map=L.map('mappa',{zoomControl:true}).setView([45.01,9.12],13);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);strato=L.layerGroup().addTo(map);
   $('#leg').innerHTML=TIPI.map(([k,e,t])=>`<span><i style="background:${COL[k]}"></i>${t}</span>`).join('')}
- setTimeout(()=>map.invalidateSize(),50);disegna()}
+ setTimeout(()=>map.invalidateSize(),50);disegna();
+ navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{const q=[p.coords.latitude,p.coords.longitude];if(window._mioPt)_mioPt.setLatLng(q);else window._mioPt=L.circleMarker(q,{radius:9,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).bindTooltip('Sei qui').addTo(map);if(!strato.getLayers().length)map.setView(q,16)},()=>{},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
 function disegna(){if(!map)return;strato.clearLayers();const com=$('#mCom').value,gg=+$('#mPer').value;const b=[];let n=0;
  for(const g of tuttiGiri()){if(!nelPeriodo(g,gg,com))continue;
   if(g.path&&g.path.length>1){L.polyline(g.path,{color:'#7ed957',weight:3,opacity:g===S.cur?.9:.35}).addTo(strato);b.push(...g.path)}
