@@ -52,33 +52,45 @@ label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
 input{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);margin-top:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .muted{color:var(--mut);font-size:12px}
+.top{display:flex;gap:8px;align-items:stretch}.top .tim{margin-top:0;flex:1;padding:8px 10px}.top .tim .t b{font-size:20px}.top .tim button{padding:10px 12px}
+#mic{border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;padding:8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;width:104px;flex:none}
+#mic span{font-size:26px;line-height:1}#mic.rec{background:var(--fes);animation:pul 1s infinite}@keyframes pul{50%{opacity:.7}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.tools button{font-size:13px;padding:7px 10px;flex:1 1 auto}
+button.st{text-align:left;position:relative;width:100%}button.st em{position:absolute;right:10px;top:8px;font-style:normal;color:var(--mut);font-size:18px}
+.vt{font-size:17px;min-height:64px}.vr{list-style:none;padding:0;margin:10px 0}.vr li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:8px}.vr li span{color:var(--mut);width:92px;flex:none}
+.irow{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:14px}.irow i{font-style:normal;color:var(--mut);font-size:12px}
+.tot{font-weight:700;margin:8px 0 2px}
 </style></head><body>
 <header><h1>🗓️ Turni</h1><div><button id="inst">Installa</button> <button class="ib" id="setBtn">⚙️</button></div></header>
 
+<div class="top">
+ <button id="mic"><span>🎤</span> Dimmi il turno</button>
+ <div class="tim"><div class="t"><span id="tLab">Timer turno di oggi</span><b id="tVal">0:00:00</b></div><button id="tBtn">▶ Inizia</button></div>
+</div>
+<p class="muted" id="tInfo" style="margin:4px 2px 0"></p>
+<div class="tools">
+ <button class="ib" id="shr">📤 Riepilogo</button><button class="ib" id="auto">📅 Settimana tipo</button><button class="ib" id="prt">🖨️ Stampa</button>
+ <button class="ib" id="ntf">🔔 Avvisi</button><button class="ib" id="exp">⬇️ Salva copia</button><button class="ib" id="imp">⬆️ Ripristina</button>
+ <button class="ib" id="clr">🗑️ Svuota mese</button>
+</div>
 <div class="nav"><button class="ib" id="prev">‹</button><b id="mese"></b><button class="ib" id="next">›</button></div>
 <div class="cal" id="cal"></div>
 <div class="leg"><span><i style="background:var(--lav)"></i>Lavoro</span><span><i style="background:var(--fer)"></i>Ferie</span><span><i style="background:var(--rip)"></i>Riposo</span><span><i style="background:var(--per)"></i>Permesso</span><span><i style="background:var(--fes)"></i>Festivo</span></div>
 
 <div class="stats">
- <div class="st"><span>Ore lavorate nel mese</span><b id="sOre">0</b></div>
- <div class="st"><span>Giorni di lavoro nel mese</span><b id="sGg">0</b></div>
- <div class="st"><span>Ore previste (giorni × turno)</span><b id="sPrev">0</b></div>
- <div class="st"><span>Straordinari nel mese</span><b id="sStr">0</b></div>
- <div class="st"><span>Ore lavorate nell'anno</span><b id="sOreA">0</b></div>
- <div class="st"><span>Ferie e permessi nel mese</span><b id="sFp">0</b></div>
- <div class="st"><span>Turni extra / mercato nel mese</span><b id="sEx">0</b></div>
- <div class="st"><span>Straordinari nell'anno</span><b id="sStrA">0</b></div>
- <div class="st" style="grid-column:1/3"><span>Ferie <b id="anno"></b>: usate <b id="fUs" style="font-size:15px">0</b> · restano <b id="fRe" style="font-size:15px">0</b></span><div class="bar"><i id="fBar"></i></div></div>
+ <button class="st" data-i="sOre"><span>Ore lavorate nel mese</span><b id="sOre">0</b><em>›</em></button>
+ <button class="st" data-i="sGg"><span>Giorni di lavoro nel mese</span><b id="sGg">0</b><em>›</em></button>
+ <button class="st" data-i="sPrev"><span>Ore previste (giorni × turno)</span><b id="sPrev">0</b><em>›</em></button>
+ <button class="st" data-i="sStr"><span>Straordinari nel mese</span><b id="sStr">0</b><em>›</em></button>
+ <button class="st" data-i="sOreA"><span>Ore lavorate nell'anno</span><b id="sOreA">0</b><em>›</em></button>
+ <button class="st" data-i="sFp"><span>Ferie e permessi nel mese</span><b id="sFp">0</b><em>›</em></button>
+ <button class="st" data-i="sEx"><span>Turni extra / mercato nel mese</span><b id="sEx">0</b><em>›</em></button>
+ <button class="st" data-i="sStrA"><span>Straordinari nell'anno</span><b id="sStrA">0</b><em>›</em></button>
+ <button class="st" data-i="fer" style="grid-column:1/3"><em>›</em><span>Ferie <b id="anno"></b>: usate <b id="fUs" style="font-size:15px">0</b> · restano <b id="fRe" style="font-size:15px">0</b></span><div class="bar"><i id="fBar"></i></div></button>
 </div>
 
 <div class="lst" id="lista"><h3 id="lTit">Dettaglio del mese</h3><div id="lBody"></div></div>
 <div class="det" id="ban" style="display:none"></div>
-<div class="tim"><div class="t"><span id="tLab">Timer turno di oggi</span><b id="tVal">0:00:00</b></div><button id="tBtn">▶ Inizia</button></div>
-<p class="muted" id="tInfo" style="margin:6px 2px 0"></p>
-<div class="row"><button class="ib" id="auto">Riempi la settimana tipo</button><button class="ib" id="clr">🗑️ Svuota il mese</button></div>
-<div class="row"><button class="ib" id="shr">📤 Riepilogo del mese</button><button class="ib" id="ntf">🔔 Attiva avvisi</button></div>
-<div class="row"><button class="ib" id="prt">🖨️ Stampa / PDF del mese</button></div>
-<div class="row"><button class="ib" id="exp">⬇️ Salva copia</button><button class="ib" id="imp">⬆️ Ripristina</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <p class="muted" id="msg">I dati restano solo su questo telefono. Ogni tanto fai "Salva copia".</p>
 
@@ -104,9 +116,20 @@ input{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid va
 
 <dialog id="cdlg"><div class="sh"><b id="cTit"></b><p class="muted" style="font-size:14px">Tutti i giorni del mese tornano vuoti. Gli altri mesi non si toccano.</p>
  <div class="row"><button class="ib" id="cSi" style="background:var(--fes);color:#fff;border:0">Sì, svuota</button><button class="ib" id="cAn">Annulla</button></div></div></dialog>
+<dialog id="vdlg"><div class="sh"><b>🎤 Dimmi il turno</b>
+ <p class="muted" id="vStato">Parla: "ieri ho lavorato dalle 6 alle 12:20 a Casteggio col camion 12"</p>
+ <textarea id="vTxt" class="vt" rows="3" placeholder="Quello che dici appare qui. Puoi anche scriverlo."></textarea>
+ <div id="vRis"></div>
+ <div class="row" id="vBtn1"><button class="ib" id="vPar">🎤 Parla</button><button class="ib" id="vCap" style="background:var(--acc);color:#fff;border:0">Capisci ›</button></div>
+ <div class="row" id="vBtn2" style="display:none"><button class="ib" id="vSi" style="background:var(--acc);color:#fff;border:0;font-weight:700">✅ Conferma</button><button class="ib" id="vMod">✏️ Modifica</button></div>
+ <div class="row"><button class="ib" id="vNo">Chiudi</button></div>
+</div></dialog>
+<dialog id="idlg"><div class="sh"><b id="iTit"></b><div id="iBody" style="margin-top:10px"></div><div class="row"><button class="ib" id="iNo">Chiudi</button></div></div></dialog>
 <dialog id="set"><div class="sh"><b>Impostazioni</b>
  <label>Ore di un turno normale (h:mm)</label><input id="cOre">
  <label>Giorni di ferie all'anno</label><input id="cFer" type="number" min="0">
+ <label>Chiave Gemini personale (facoltativa)</label><input id="cKey" type="password" autocomplete="off" placeholder="Senza chiave usa il servizio di Massi">
+ <p class="muted" style="margin:4px 0 0">Gratis su aistudio.google.com/apikey. Resta solo su questo telefono.</p>
  <label>Giorno di riposo fisso nella settimana tipo</label>
  <select id="cRip" style="font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);margin-top:4px">
   <option value="0">Domenica</option><option value="1">Lunedì</option><option value="2">Martedì</option><option value="3">Mercoledì</option><option value="4">Giovedì</option><option value="5">Venerdì</option><option value="6">Sabato</option></select>
@@ -179,10 +202,10 @@ $('#prev').onclick=()=>{if(--M<0){M=11;Y--}render()};$('#next').onclick=()=>{if(
 $('#auto').onclick=()=>{const fest=festivi(Y),n=new Date(Y,M+1,0).getDate();let c=0;
  for(let d=1;d<=n;d++){const k=key(Y,M,d);if(D.giorni[k]&&D.giorni[k].t)continue;const w=new Date(Y,M,d).getDay();
   D.giorni[k]=Object.assign(D.giorni[k]||{},{t:fest.has(k)?'X':(w==D.conf.riposo?'R':'L')});c++}
- save();render();$('#auto').textContent=`Fatto: ${c} giorni riempiti`;setTimeout(()=>$('#auto').textContent='Riempi la settimana tipo',2500)};
-$('#setBtn').onclick=()=>{$('#cOre').value=hm(D.conf.ore);$('#cFer').value=D.conf.ferie;$('#cRip').value=D.conf.riposo;apriM('#set')};
+ save();render();$('#auto').textContent=`✅ ${c} giorni`;setTimeout(()=>$('#auto').textContent='📅 Settimana tipo',2500)};
+$('#setBtn').onclick=()=>{$('#cKey').value=localStorage.getItem('turni-gkey')||'';$('#cOre').value=hm(D.conf.ore);$('#cFer').value=D.conf.ferie;$('#cRip').value=D.conf.riposo;apriM('#set')};
 $('#cNo').onclick=()=>chiudiM('#set');
-$('#cOk').onclick=()=>{const o=toMin($('#cOre').value);if(o)D.conf.ore=o;D.conf.ferie=Math.max(0,+$('#cFer').value||0);D.conf.riposo=+$('#cRip').value;save();render();chiudiM('#set')};
+$('#cOk').onclick=()=>{const o=toMin($('#cOre').value);if(o)D.conf.ore=o;D.conf.ferie=Math.max(0,+$('#cFer').value||0);D.conf.riposo=+$('#cRip').value;const ck=$('#cKey').value.trim();ck?localStorage.setItem('turni-gkey',ck):localStorage.removeItem('turni-gkey');save();render();chiudiM('#set')};
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='turni-copia-'+key(oggi.getFullYear(),oggi.getMonth(),oggi.getDate())+'.json';a.click()};
 $('#imp').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.giorni)throw 0;D=Object.assign({conf:{ore:380,ferie:26,riposo:0},giorni:{},timer:null},j);save();render();tick();$('#msg').textContent='✅ Dati ripristinati'}catch(_){$('#msg').textContent='❌ File non valido'}e.target.value=''};
@@ -257,6 +280,102 @@ $('#dCopia').onclick=()=>{const ul=Object.entries(D.giorni).filter(([k,g])=>k<se
  $('#dCopia').textContent='✅ Copiato dal '+ul[0].split('-').reverse().slice(0,2).join('/')};
 const _apri=apri;apri=function(k,d){$('#dCopia').textContent="↩️ Copia comune, camion e colleghi dall'ultimo turno";_apri(k,d)};
 $('#prt').onclick=()=>window.print();
+
+/* ===== assistente vocale ===== */
+const BRIDGE='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+const GMOD=['gemini-2.5-flash','gemini-flash-latest','gemini-flash-lite-latest'];
+const GIORNI=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const iso=d=>key(d.getFullYear(),d.getMonth(),d.getDate());
+function sysVoce(){const t=new Date(),noti=f=>[...new Set(Object.values(D.giorni).map(x=>x[f]).filter(Boolean))].slice(-20).join(', ')||'nessuno';
+ return `Estrai i dati di un turno di lavoro da una frase detta a voce in italiano da un operatore della raccolta rifiuti (provincia di Pavia, Oltrepò).
+Oggi è ${GIORNI[t.getDay()]} ${iso(t)}. Calcola la data esatta: "oggi", "ieri", "l'altro ieri", "lunedì" (= il lunedì più recente, oggi incluso), "il 12" (= questo mese, o il mese scorso se il 12 è nel futuro).
+Rispondi SOLO con un oggetto JSON con queste chiavi (metti null se non detto, non inventare):
+{"giorno":"AAAA-MM-GG","tipo":"L|F|R|P|X","entrata":"HH:MM","uscita":"HH:MM","ore":"H:MM","straordinario":"H:MM","comune":"","camion":"","dove":"","con":"","materiale":[],"extra":false,"note":""}
+- tipo: L lavoro (predefinito), F ferie, R riposo, P permesso, X festivo.
+- "dalle 6 alle 12:20" = entrata 06:00 uscita 12:20. "alle 12 e mezza" = 12:30, "e un quarto" = :15. Usa "ore" solo se dice la durata senza orari.
+- comune: scrivi il nome corretto; comuni della zona: ${COMUNI.join(', ')}.
+- camion: solo il nome o numero detto (es. "camion 12" -> "12", "il Porter 5" -> "Porter 5"). Camion già usati: ${noti('cm')}.
+- con: colleghi nominati. Colleghi già usati: ${noti('cn')}.
+- dove: via o giro, se detto. materiale: scegli tra Plastica, Carta, Vetro e lattine, Organico, Indifferenziato, Verde, Ingombranti, Spazzamento.
+- extra: true se dice turno extra o mercato.
+- note: tutto il resto utile (guasti, imprevisti), frase breve. Non ripetere nelle note i dati già messi negli altri campi.`}
+const pulisciJ=t=>{t=String(t||'').replace(/```json|```/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))};
+async function viaChiave(frase,k,signal){let last='';for(const m of GMOD){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},
+  body:JSON.stringify({systemInstruction:{parts:[{text:sysVoce()}]},contents:[{role:'user',parts:[{text:frase}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1,thinkingConfig:{thinkingBudget:0}}})});
+  last=r.status;if(!r.ok)continue;const j=await r.json();const t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');if(t)return pulisciJ(t)}throw new Error('gemini '+last)}
+async function viaPonte(frase,signal){const r=await fetch(BRIDGE,{method:'POST',signal,body:JSON.stringify({system:sysVoce(),json:true,messages:[{role:'user',text:frase}]})});const j=await r.json();if(!j.text)throw new Error(j.error||'ponte');return pulisciJ(j.text)}
+/* ultima riserva senza internet: capisce le frasi semplici */
+function capisciLocale(f){const s=' '+f.toLowerCase().replace(/[’']/g,"'")+' ',t=new Date(),r={tipo:'L',materiale:[]};let d=new Date(t);
+ if(/l'altro ieri|altroieri/.test(s))d.setDate(d.getDate()-2);else if(/\bieri\b/.test(s))d.setDate(d.getDate()-1);
+ else{const n=s.match(/\b(?:il|del|giorno)\s+(\d{1,2})\b/);const w=GIORNI.findIndex(g=>s.includes(' '+g)||s.includes(' '+g.replace('ì','i')));
+  if(n){d=new Date(t.getFullYear(),t.getMonth(),+n[1]);if(d>t)d.setMonth(d.getMonth()-1)}else if(w>=0){while(d.getDay()!==w)d.setDate(d.getDate()-1)}}
+ r.giorno=iso(d);
+ if(/\bferie\b/.test(s))r.tipo='F';else if(/\briposo\b/.test(s))r.tipo='R';else if(/\bpermesso\b/.test(s))r.tipo='P';
+ const ora=x=>{x=x.trim().replace(/\s+e\s+mezza/,':30').replace(/\s+e\s+un\s+quarto/,':15').replace(/\s+e\s+(\d{1,2})$/,':$1').replace(/[.,]/,':');const [h,m]=x.split(':');return String(+h).padStart(2,'0')+':'+String(+(m||0)).padStart(2,'0')};
+ const o=s.match(/dalle\s+(\d{1,2}(?:[:.,]\d{2}|\s+e\s+(?:mezza|un quarto|\d{1,2}))?)\s+(?:alle|fino alle)\s+(\d{1,2}(?:[:.,]\d{2}|\s+e\s+(?:mezza|un quarto|\d{1,2}))?)/);
+ if(o){r.entrata=ora(o[1]);r.uscita=ora(o[2])}
+ const c=COMUNI.concat(Object.values(D.giorni).map(x=>x.co).filter(Boolean)).sort((a,b)=>b.length-a.length).find(x=>s.includes(x.toLowerCase()));if(c)r.comune=c;
+ const cm=s.match(/camion\s+(?:numero\s+)?([a-z0-9-]+(?:\s+\d+)?)/);if(cm)r.camion=cm[1].toUpperCase().length<4?cm[1]:cm[1].replace(/^./,x=>x.toUpperCase());
+ const cn=s.match(/\bcon\s+([a-zà-ù]+(?:\s+e\s+[a-zà-ù]+)*)\s/);if(cn&&!/^(il|lo|la|i|gli|le|camion)$/.test(cn[1]))r.con=cn[1].replace(/\b./g,x=>x.toUpperCase()).replace(/ E /g,' e ');
+ if(/extra|mercato/.test(s))r.extra=true;return r}
+async function capisci(frase){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);const k=localStorage.getItem('turni-gkey');
+ try{if(k)try{return [await viaChiave(frase,k,ctl.signal),'Gemini']}catch(e){if(ctl.signal.aborted)throw e}
+  return [await viaPonte(frase,ctl.signal),'Gemini']}
+ catch(_){return [capisciLocale(frase),'senza internet']}finally{clearTimeout(tm)}}
+const matDa=l=>(l||[]).map(n=>MAT.find(m=>m.toLowerCase().includes(String(n).toLowerCase()))).filter(Boolean);
+let VR=null;
+function mostraVoce(r,fonte){VR=r;const d=new Date(r.giorno+'T12:00');let durata='';
+ if(r.entrata&&r.uscita){let x=toMin(r.uscita)-toMin(r.entrata);if(x<=0)x+=1440;durata=hm(x)}else if(r.ore)durata=r.ore;
+ const righe=[['📅 Giorno',d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})],['Tipo',NOMI[r.tipo||'L']],
+  ['⏰ Orario',r.entrata&&r.uscita?r.entrata+' – '+r.uscita:''],['Ore',durata+(r.straordinario?' + '+r.straordinario+' straord.':'')],['📍 Comune',r.comune],['🚛 Camion',r.camion],
+  ['Dove',r.dove],['👥 Con',r.con],['Materiale',matDa(r.materiale).join(' ')],['⭐',r.extra?'Turno extra / mercato':''],['📝 Note',r.note]].filter(x=>x[1]);
+ $('#vRis').innerHTML='<ul class="vr">'+righe.map(([a,b])=>`<li><span>${a}</span><b>${esc(b)}</b></li>`).join('')+'</ul>';
+ $('#vStato').textContent='Ho capito così ('+fonte+'). È giusto?';$('#vBtn1').style.display='none';$('#vBtn2').style.display='flex';
+ const parla=`Ho capito: ${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric'})}, ${r.tipo&&r.tipo!=='L'?NOMI[r.tipo]:'lavoro'}${r.entrata&&r.uscita?' dalle '+r.entrata.replace(':00','')+' alle '+r.uscita.replace(':00',''):''}${r.comune?' a '+r.comune:''}${r.camion?', camion '+r.camion:''}. Confermi?`;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(parla);u.lang='it-IT';speechSynthesis.speak(u)}catch(_){}}
+function datiVoce(g,r){g.t=r.tipo||'L';const c=x=>x&&String(x).trim()||undefined;
+ if(g.t==='L'){let tot=null;if(r.entrata&&r.uscita){tot=toMin(r.uscita)-toMin(r.entrata);if(tot<=0)tot+=1440;g.in=r.entrata;g.out=r.uscita}else if(r.ore)tot=toMin(r.ore);
+  if(tot!=null){tot+=toMin(r.straordinario)||0;const b=Math.min(tot,D.conf.ore);g.o=b!==D.conf.ore?b:undefined;g.s=tot>D.conf.ore?tot-D.conf.ore:undefined}else if(r.straordinario)g.s=toMin(r.straordinario)||undefined}
+ if(c(r.comune))g.co=c(r.comune);if(c(r.camion))g.cm=c(r.camion);if(c(r.dove))g.dv=c(r.dove);if(c(r.con))g.cn=c(r.con);const ma=matDa(r.materiale);if(ma.length)g.ma=ma;if(r.extra)g.ex=true;if(c(r.note))g.no=c(r.note);return g}
+function vaiA(k){const [y,m]=k.split('-');Y=+y;M=+m-1}
+$('#vSi').onclick=()=>{const r=VR;if(!r||!/^\d{4}-\d\d-\d\d$/.test(r.giorno))return;const g=datiVoce(D.giorni[r.giorno]||{},r);D.giorni[r.giorno]=JSON.parse(JSON.stringify(g));save();vaiA(r.giorno);render();chiudiM('#vdlg');
+ $('#tInfo').textContent='✅ Segnato il '+r.giorno.split('-').reverse().join('/')+(g.t==='L'?': '+hm(oreGiorno(g)+(g.s||0)):'');try{speechSynthesis.cancel()}catch(_){}};
+$('#vMod').onclick=()=>{const r=VR;if(!r)return;try{speechSynthesis.cancel()}catch(_){}chiudiM('#vdlg');vaiA(r.giorno);render();const g=datiVoce(JSON.parse(JSON.stringify(D.giorni[r.giorno]||{})),r);
+ apri(r.giorno,+r.giorno.slice(8));$('#dIn').value=g.in||'';$('#dOut').value=g.out||'';$('#dOre').value=hm(oreGiorno(g));$('#dStr').value=g.s?hm(g.s):'';$('#dCom').value=g.co||'';$('#dCam').value=g.cm||'';$('#dDove').value=g.dv||'';$('#dCon').value=g.cn||'';$('#dNo2').value=g.no||'';$('#dEx').checked=!!g.ex;
+ $('#dMat').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(g.ma||[]).includes(b.textContent)))};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function ascolta(){if(!SR){$('#vStato').textContent='Il riconoscimento vocale non c\'è su questo telefono: scrivi la frase e premi Capisci.';$('#vTxt').focus();return}
+ try{rec&&rec.abort()}catch(_){}rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=false;let fin='';
+ rec.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;$('#vTxt').value=t;if(e.results[e.results.length-1].isFinal)fin=t};
+ rec.onerror=e=>{$('#mic').classList.remove('rec');$('#vStato').textContent=e.error==='not-allowed'?'Permesso del microfono negato: attivalo nelle impostazioni dell\'app, oppure scrivi.':e.error==='no-speech'?'Non ho sentito niente. Premi 🎤 Parla e riprova.':'Errore microfono ('+e.error+'). Puoi scrivere la frase.'};
+ rec.onend=()=>{$('#mic').classList.remove('rec');$('#vPar').textContent='🎤 Parla';if(fin.trim())vai()};
+ $('#mic').classList.add('rec');$('#vPar').textContent='⏺ Ti ascolto…';$('#vStato').textContent='Ti ascolto… parla adesso.';try{rec.start()}catch(_){}}
+async function vai(){const f=$('#vTxt').value.trim();if(!f){ascolta();return}$('#vStato').textContent='Sto capendo…';$('#vCap').disabled=true;
+ const [r,fonte]=await capisci(f);$('#vCap').disabled=false;if(!r||!r.giorno){$('#vStato').textContent='Non ho capito, riprova.';return}mostraVoce(r,fonte)}
+function apriVoce(){VR=null;$('#vTxt').value='';$('#vRis').innerHTML='';$('#vBtn1').style.display='flex';$('#vBtn2').style.display='none';$('#vStato').textContent='Parla: "ieri ho lavorato dalle 6 alle 12:20 a Casteggio col camion 12"';apriM('#vdlg');ascolta()}
+$('#mic').onclick=apriVoce;$('#vPar').onclick=ascolta;$('#vCap').onclick=vai;$('#vNo').onclick=()=>{try{rec&&rec.abort();speechSynthesis.cancel()}catch(_){}chiudiM('#vdlg')};
+$('#vTxt').oninput=()=>{if($('#vBtn2').style.display!=='none'){$('#vBtn1').style.display='flex';$('#vBtn2').style.display='none';$('#vRis').innerHTML='';$('#vStato').textContent='Premi Capisci quando hai finito.'}};
+
+/* ===== dettagli dei totali ===== */
+function giorniMese(){const pre=Y+'-'+String(M+1).padStart(2,'0')+'-';return Object.entries(D.giorni).filter(([k])=>k.startsWith(pre)).sort()}
+function riga(k,g,val,sub){const d=new Date(k+'T12:00');return `<button class="irow" data-k="${k}"><span><b>${esc(d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}))}</b><br><i>${esc(sub||'')}</i></span><b>${esc(val)}</b></button>`}
+const sub=g=>[g.in&&g.out?g.in+'–'+g.out:'',g.co,g.cm&&'🚛 '+g.cm,g.ex&&'⭐ extra'].filter(Boolean).join(' · ');
+function perMese(f){const a=Array(12).fill(0);for(const [k,g] of Object.entries(D.giorni))if(k.startsWith(Y+'-'))a[+k.slice(5,7)-1]+=f(g);
+ return a.map((v,i)=>v?`<div class="irow" style="cursor:default"><span>${new Date(Y,i,1).toLocaleDateString('it-IT',{month:'long'})}</span><b>${hm(v)}</b></div>`:'').join('')}
+function dettaglio(id){const gm=giorniMese(),me=$('#mese').textContent,L=gm.filter(([,g])=>g.t==='L');let t='',h='';const vuoto='<p class="muted">Niente da mostrare.</p>';
+ if(id==='sOre'||id==='sGg'){t=(id==='sOre'?'Ore lavorate':'Giorni di lavoro')+' · '+me;h=L.map(([k,g])=>riga(k,g,hm(oreGiorno(g)+(g.s||0)),sub(g))).join('');
+  h+=`<p class="tot">Totale: ${L.length} ${L.length==1?"giorno":"giorni"} · ${hm(L.reduce((a,[,g])=>a+oreGiorno(g)+(g.s||0),0))}</p>`}
+ else if(id==='sPrev'){t='Ore previste · '+me;h=`<p>${L.length} giorni di lavoro × ${hm(D.conf.ore)} di turno = <b>${hm(L.length*D.conf.ore)}</b></p>`;
+  const fatte=L.reduce((a,[,g])=>a+oreGiorno(g)+(g.s||0),0),df=fatte-L.length*D.conf.ore;h+=`<p>Ore fatte davvero: <b>${hm(fatte)}</b> (${df>=0?'+':'−'}${hm(Math.abs(df))} rispetto al previsto)</p><p class="muted">Il turno normale si cambia da ⚙️.</p>`}
+ else if(id==='sStr'){t='Straordinari · '+me;const x=gm.filter(([,g])=>g.s);h=x.map(([k,g])=>riga(k,g,'+'+hm(g.s),sub(g))).join('')+`<p class="tot">Totale: ${hm(x.reduce((a,[,g])=>a+g.s,0))}</p>`}
+ else if(id==='sOreA'){t='Ore lavorate nel '+Y;h=perMese(g=>(g.t==='L'?oreGiorno(g):0)+(g.s||0))}
+ else if(id==='sStrA'){t='Straordinari nel '+Y;h=perMese(g=>g.s||0)}
+ else if(id==='sFp'){t='Ferie e permessi · '+me;h=gm.filter(([,g])=>g.t==='F'||g.t==='P').map(([k,g])=>riga(k,g,NOMI[g.t],g.no||'')).join('')}
+ else if(id==='sEx'){t='Turni extra / mercato · '+me;h=gm.filter(([,g])=>g.ex).map(([k,g])=>riga(k,g,hm(oreGiorno(g)+(g.s||0)),sub(g))).join('')}
+ else if(id==='fer'){t='Ferie del '+Y;const x=Object.entries(D.giorni).filter(([k,g])=>k.startsWith(Y+'-')&&g.t==='F').sort();h=x.map(([k,g])=>riga(k,g,'Ferie',g.no||'')).join('')+`<p class="tot">Usate ${x.length} di ${D.conf.ferie} · restano ${Math.max(0,D.conf.ferie-x.length)}</p>`}
+ $('#iTit').textContent=t;$('#iBody').innerHTML=h.replace(/^<p class="tot">Totale: (0 giorni · )?0:00<\/p>$/,'')||vuoto;
+ $('#iBody').querySelectorAll('.irow[data-k]').forEach(b=>b.onclick=()=>{chiudiM('#idlg');const k=b.dataset.k;vaiA(k);render();apri(k,+k.slice(8))});apriM('#idlg')}
+document.querySelectorAll('button.st').forEach(b=>b.onclick=()=>dettaglio(b.dataset.i));$('#iNo').onclick=()=>chiudiM('#idlg');
 aggNtf();promemoria();const _r=render;render=function(){_r();promemoria()};
 render();tick();
 </script></body></html>
