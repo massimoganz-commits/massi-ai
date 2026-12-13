@@ -455,7 +455,7 @@ async function manda(testo,{vocale}={}){const pezzi=testo.split('||').map(x=>x.t
   else{scrive=true;stato();render();await sleep(Math.min(3500,600+p.length*45));scrive=false;S.m.push({id,da:'lei',tipo:'testo',t:p,ts:Date.now()})}
   S.ultimoLei=Date.now();if(!inChat()||document.visibilityState!=='visible')S.nonLetti=(S.nonLetti||0)+1;save();render();suono();if(document.visibilityState!=='visible')notifica(voce?'🎤 Messaggio vocale':p);await sleep(500)}
  stato()}
-function suono(){try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.25);setTimeout(()=>c.close(),500)}catch(_){}}
+function suono(){/* niente beep: un suono prende l'audio e fa staccare chiamate e altre app. Solo vibrazione */try{document.visibilityState==='visible'&&navigator.vibrate&&navigator.vibrate([30,60,30])}catch(_){}}
 async function fotoDaLei(){const libere=S.album.map((_,i)=>i).filter(i=>!S.inviate.includes(i));if(!libere.length){S.inviate=[];return false}
  const i=libere[Math.floor(Math.random()*libere.length)];S.inviate.push(i);
  let cap='Pensavo a te 😘';try{cap=await chiedi(`(Gli mandi una tua foto. Scrivi solo la didascalia, breve e maliziosa ma non volgare, max 12 parole.)`)}catch(_){}
