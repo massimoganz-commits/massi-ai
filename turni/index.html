@@ -25,6 +25,7 @@ h1{font-size:22px;margin:0}button{font:inherit;color:inherit;cursor:pointer}
 .d.L{background:var(--lav);color:#fff;border-color:transparent}.d.F{background:var(--fer);color:#fff;border-color:transparent}
 .d.R{background:var(--rip);color:#fff;border-color:transparent}.d.P{background:var(--per);color:#fff;border-color:transparent}
 .d .nt{position:absolute;top:3px;left:4px;font-size:9px}
+.mat{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mat button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 10px;font-size:13px}.mat button.on{background:var(--acc);color:#fff;border-color:transparent}
 .det{font-size:12px;color:var(--mut);margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .d.X{background:var(--fes);color:#fff;border-color:transparent}.d .so{position:absolute;top:3px;right:4px;font-size:9px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
@@ -78,10 +79,12 @@ input{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid va
   <button data-t="X" style="background:var(--fes)">Festivo</button><button data-t="" style="background:#555">Cancella</button>
  </div>
  <div class="two"><div><label>Ore turno (h:mm)</label><input id="dOre" placeholder="6:20"></div><div><label>Straordinario (h:mm)</label><input id="dStr" placeholder="0:00"></div></div>
- <label>Dove (zona / giro)</label><input id="dDove" list="lDove" placeholder="es. Casteggio centro">
+ <label>Comune</label><input id="dCom" list="lCom" placeholder="es. Casteggio">
+ <label>Materiale raccolto</label><div class="mat" id="dMat"></div>
+ <label>Dove (via / giro)</label><input id="dDove" list="lDove" placeholder="es. giro centro">
  <label>Camion</label><input id="dCam" list="lCam" placeholder="es. Porter 12 / targa">
  <label>Con chi ha lavorato</label><input id="dCon" list="lCon" placeholder="es. Marco, Luca">
- <datalist id="lDove"></datalist><datalist id="lCam"></datalist><datalist id="lCon"></datalist>
+ <datalist id="lCom"></datalist><datalist id="lDove"></datalist><datalist id="lCam"></datalist><datalist id="lCon"></datalist>
  <div class="row"><button class="ib" id="dOk">Salva</button><button class="ib" id="dNo">Chiudi</button></div>
 </div></dialog>
 
@@ -98,6 +101,8 @@ input{font:inherit;width:100%;padding:9px;border-radius:10px;border:1px solid va
 
 <script>
 const $=s=>document.querySelector(s);
+const COMUNI=['Bagnaria','Bastida Pancarana','Borgo Priolo','Borgoratto Mormorolo','Brallo di Pregola','Casatisma','Casei Gerola','Casteggio','Castelletto di Branduzzo','Cecima','Cervesina','Codevilla','Corana','Cornale e Bastida','Fortunago','Godiasco Salice Terme','Lungavilla','Menconico','Montebello della Battaglia','Montesegale','Pancarana','Pizzale','Ponte Nizza','Retorbido','Rivanazzano Terme','Robecco Pavese','Rocca Susella','Romagnese','Santa Margherita di Staffora','Silvano Pietra','Torrazza Coste','Val di Nizza','Varzi','Verretto','Voghera','Zavattarello'];
+const MAT=['🟡 Plastica','🔵 Carta','🟢 Vetro e lattine','🟤 Organico','⚫ Indifferenziato','🌿 Verde','🛋️ Ingombranti','🧹 Spazzamento'];
 const apriM=id=>$(id).classList.add('open'),chiudiM=id=>$(id).classList.remove('open');
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.classList.remove('open')}));
 const KEY='turni-massi-v1';
@@ -123,7 +128,7 @@ function render(){
  for(let d=1;d<=n;d++){const k=key(Y,M,d),g=D.giorni[k]||{},t=g.t||'';
   if(t==='L'){ore+=oreGiorno(g);gg++}if(t==='F'||t==='P')fp++;str+=g.s||0;
   const b=document.createElement('button');b.className='d '+t+(k===key(oggi.getFullYear(),oggi.getMonth(),oggi.getDate())?' oggi':'');
-  b.innerHTML=`${d}${t==='L'?`<small>${hm(oreGiorno(g))}</small>`:''}${g.s?'<span class="so">+</span>':''}${(g.dv||g.cm||g.cn)?'<span class="nt">📍</span>':''}${!t&&fest.has(k)?'<small>festa</small>':''}`;
+  b.innerHTML=`${d}${t==='L'?`<small>${hm(oreGiorno(g))}</small>`:''}${g.s?'<span class="so">+</span>':''}${(g.co||g.ma||g.dv||g.cm||g.cn)?'<span class="nt">📍</span>':''}${!t&&fest.has(k)?'<small>festa</small>':''}`;
   b.onclick=()=>apri(k,d);c.appendChild(b)}
  $('#sOre').textContent=hm(ore+str);$('#sGg').textContent=gg;$('#sStr').textContent=hm(str);$('#sPrev').textContent=hm(gg*D.conf.ore);$('#sFp').textContent=fp;
  let oreA=0,fer=0;for(const [k,g] of Object.entries(D.giorni)){if(!k.startsWith(Y+'-'))continue;if(g.t==='L')oreA+=oreGiorno(g);oreA+=g.s||0;if(g.t==='F')fer++}
@@ -131,16 +136,18 @@ function render(){
  $('#fBar').style.width=Math.min(100,D.conf.ferie?fer/D.conf.ferie*100:0)+'%';
 }
 function apri(k,d){sel=k;const g=D.giorni[k]||{};$('#dTit').textContent=new Date(Y,M,d).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
- $('#dOre').value=hm(oreGiorno(g));$('#dStr').value=g.s?hm(g.s):'';$('#dDove').value=g.dv||'';$('#dCam').value=g.cm||'';$('#dCon').value=g.cn||'';
+ $('#dOre').value=hm(oreGiorno(g));$('#dStr').value=g.s?hm(g.s):'';$('#dCom').value=g.co||'';$('#dDove').value=g.dv||'';
+ $('#dMat').innerHTML=MAT.map(m=>`<button type="button" class="${(g.ma||[]).includes(m)?'on':''}">${m}</button>`).join('');$('#dMat').querySelectorAll('button').forEach(b=>b.onclick=()=>b.classList.toggle('on'));$('#dCam').value=g.cm||'';$('#dCon').value=g.cn||'';
  const vals=f=>[...new Set(Object.values(D.giorni).map(x=>x[f]).filter(Boolean))].slice(-30);
+ $('#lCom').innerHTML=[...new Set([...vals('co'),...COMUNI])].map(v=>`<option value="${v}">`).join('');
  [['#lDove','dv'],['#lCam','cm'],['#lCon','cn']].forEach(([id,f])=>$(id).innerHTML=vals(f).map(v=>`<option value="${v.replace(/"/g,'&quot;')}">`).join(''));apriM('#dlg')}
 function scrivi(t){const g=D.giorni[sel]||{};if(t!==undefined)g.t=t;const o=toMin($('#dOre').value),s=toMin($('#dStr').value);
  g.o=(o!=null&&o!==D.conf.ore)?o:undefined;g.s=s||undefined;
 
- g.dv=$('#dDove').value.trim()||undefined;g.cm=$('#dCam').value.trim()||undefined;g.cn=$('#dCon').value.trim()||undefined;
- if(t==='')g.dv=g.cm=g.cn=undefined;
- if(t===undefined&&!g.t&&(o||s||g.dv||g.cm||g.cn))g.t='L';
- if(!g.t&&!g.s&&!g.dv&&!g.cm&&!g.cn)delete D.giorni[sel];else D.giorni[sel]=JSON.parse(JSON.stringify(g));save();render()}
+ g.co=$('#dCom').value.trim()||undefined;const ma=[...$('#dMat').querySelectorAll('button.on')].map(b=>b.textContent);g.ma=ma.length?ma:undefined;g.dv=$('#dDove').value.trim()||undefined;g.cm=$('#dCam').value.trim()||undefined;g.cn=$('#dCon').value.trim()||undefined;
+ if(t==='')g.co=g.ma=g.dv=g.cm=g.cn=undefined;
+ if(t===undefined&&!g.t&&(o||s||g.co||g.ma||g.dv||g.cm||g.cn))g.t='L';
+ if(!g.t&&!g.s&&!g.co&&!g.ma&&!g.dv&&!g.cm&&!g.cn)delete D.giorni[sel];else D.giorni[sel]=JSON.parse(JSON.stringify(g));save();render()}
 document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{scrivi(b.dataset.t);chiudiM('#dlg')});
 $('#dOk').onclick=()=>{scrivi();chiudiM('#dlg')};$('#dNo').onclick=()=>chiudiM('#dlg');
 $('#prev').onclick=()=>{if(--M<0){M=11;Y--}render()};$('#next').onclick=()=>{if(++M>11){M=0;Y++}render()};
