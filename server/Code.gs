@@ -10,38 +10,73 @@ function doPost(e) {
   try {
     const cache = CacheService.getScriptCache();
     const n = Number(cache.get('n') || 0);
-    if (n > 400) return out({ error: 'troppe richieste' });
+    if (n > 600) return out({ error: 'troppe richieste' });
     cache.put('n', String(n + 1), 3600);
 
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (body.action) return out(pro(body));
-    const msgs = (body.messages || []).slice(-10).map(m => ({
-      role: m.role === 'user' ? 'user' : 'model',
-      parts: [{ text: String(m.text || '').slice(0, 1500) }]
-    }));
-    if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return out({ error: 'nessuna domanda' });
-
     const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+    if (body.action === 'tts') return out(tts(key, body));
+    if (body.action) return out(pro(body));
+    // img: foto in base64 (jpeg) da analizzare, per Scatto e Soraya
+    const msgs = (body.messages || []).slice(-10).map(m => {
+      const parts = [{ text: String(m.text || '').slice(0, 4000) }];
+      if (m.img && String(m.img).length < 4000000) parts.unshift({ inline_data: { mime_type: 'image/jpeg', data: String(m.img) } });
+      return { role: m.role === 'user' ? 'user' : 'model', parts: parts };
+    });
+    if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return out({ error: 'nessuna domanda' });
     if (!key) return out({ error: 'chiave mancante' });
 
-    const sys = (typeof body.system === 'string' && body.system.trim()) ? body.system.slice(0, 3000) : SYSTEM;
-    const payload = { systemInstruction: { parts: [{ text: sys }] }, contents: msgs, generationConfig: { maxOutputTokens: 700, temperature: 0.7, thinkingConfig: { thinkingBudget: 0 } } };
-    for (const model of MODELS) {
-      const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-        headers: { 'x-goog-api-key': key }, payload: JSON.stringify(payload)
-      });
-      if (r.getResponseCode() === 200) {
-        const j = JSON.parse(r.getContentText());
-        const t = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-        const text = t.map(p => p.text || '').join('').trim();
-        if (text) return out({ text: text });
+    const sys = (typeof body.system === 'string' && body.system.trim()) ? body.system.slice(0, 6000) : SYSTEM;
+    const gen = { maxOutputTokens: body.json ? 2000 : 900, temperature: 0.7, thinkingConfig: { thinkingBudget: 0 } };
+    if (body.json) gen.responseMimeType = 'application/json';
+    const payload = { systemInstruction: { parts: [{ text: sys }] }, contents: msgs, generationConfig: gen };
+    // search: cerca su Google per notizie e fatti di oggi
+    const tries = body.search && !body.json ? [true, false] : [false];
+    let serr = '';
+    for (const useSearch of tries) {
+      if (useSearch) payload.tools = [{ google_search: {} }]; else delete payload.tools;
+      for (const model of MODELS) {
+        const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+          method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+          headers: { 'x-goog-api-key': key }, payload: JSON.stringify(payload)
+        });
+        if (r.getResponseCode() !== 200 && useSearch) serr = model + ' ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 160);
+        if (r.getResponseCode() === 200) {
+          const j = JSON.parse(r.getContentText());
+          const c = (j.candidates || [])[0] || {};
+          const text = ((c.content || {}).parts || []).map(p => p.text || '').join('').trim();
+          if (text) {
+            const src = ((c.groundingMetadata || {}).groundingChunks || []).map(g => g.web && { t: g.web.title, u: g.web.uri }).filter(Boolean).slice(0, 4);
+            return out(src.length ? { text: text, sources: src, model: model } : { text: text, model: model, serr: serr || undefined });
+          }
+        }
       }
     }
     return out({ error: 'gemini non risponde' });
   } catch (err) {
     return out({ error: 'errore' });
   }
+}
+
+// Voce naturale di Gemini senza chiave nel telefono: restituisce audio PCM in base64
+const TTS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
+function tts(key, b) {
+  if (!key) return { error: 'chiave mancante' };
+  const text = String(b.text || '').slice(0, 2500);
+  if (!text) return { error: 'niente da dire' };
+  const voice = /^[A-Za-z]{3,20}$/.test(b.voice || '') ? b.voice : 'Aoede';
+  let last = '';
+  for (const model of TTS) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ parts: [{ text: text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } })
+    });
+    last = String(r.getResponseCode());
+    if (r.getResponseCode() !== 200) continue;
+    const f = findAudio(JSON.parse(r.getContentText()));
+    if (f) return { audio: f.data, mime: f.mime || 'audio/L16;rate=24000' };
+  }
+  return { error: 'voce non disponibile ' + last };
 }
 
 function doGet() { return out({ ok: true }); }

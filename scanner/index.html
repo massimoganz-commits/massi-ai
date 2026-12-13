@@ -517,7 +517,7 @@ const gradeColor={a:'#038141',b:'#85bb2f',c:'#e6a800',d:'#ee8100',e:'#e63e11'};
 const NL={high:['Alto','alto'],moderate:['Moderato','moderato'],low:['Basso','basso']};
 
 /* ---------- Banca dati ---------- */
-async function lookup(code){
+async function lookup(code){code=String(code||"").replace(/[^0-9A-Za-z]/g,"").slice(0,20);
   code=String(code).replace(/\D/g,'');
   if(code.length<6){toast('Codice non valido');return}
   show('res');

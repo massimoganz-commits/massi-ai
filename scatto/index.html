@@ -199,7 +199,7 @@ function judge(m,faces,w,h){const S=K.strict;let s=100;const R=[];
  const mp=w*h/1e6;if(mp<1){s-=10;R.push('📏 Bassa risoluzione')}
  if(m.bars>.15){s-=12*S;R.push('📱 Bordi neri: sembra uno screenshot')}
  let cap=100;if(sh<.4)cap=Math.min(cap,35);else if(sh<.9)cap=Math.min(cap,62);if(m.mean<45||m.mean>215)cap=Math.min(cap,38);if(faces&&faces.some(f=>f.ear<.13))cap=Math.min(cap,42);s=Math.min(s,cap);
- s=Math.max(0,Math.min(100,Math.round(s)));return{score:s,cat:s>=70?'buona':s>=45?'rivedere':'scartare',reasons:R}}
+ s=Math.max(0,Math.min(100,Math.round(s)));return{score:s,cat:s>=80?'buona':s>=50?'rivedere':'scartare',reasons:R}}
 
 async function analyze(list){if(!list.length)return;stop=false;$('#prog').classList.add('on');const t0=Date.now();let done=0;
  const fresh=[];for(const f of list){if(stop)break;$('#pTx').textContent=`Analizzo ${done+1} di ${list.length}`;$('#pBar').style.width=(done/list.length*100)+'%';
@@ -207,7 +207,8 @@ async function analyze(list){if(!list.length)return;stop=false;$('#prog').classL
    const tc=draw(c,260);const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,size:f.size,date:f.lastModified||Date.now(),added:Date.now(),w:W,h:H,thumb:tc.toDataURL('image/jpeg',.72),hash:dhash(c),m,faces,...j,auto:j.cat};
    files.set(it.id,f);items.unshift(it);fresh.push(it);await put(it);bm.close&&bm.close()}catch(e){console.warn('foto non leggibile',f.name,e)}
   done++;const el=(Date.now()-t0)/done;$('#pSub').textContent=`Circa ${Math.ceil(el*(list.length-done)/1000)} s rimanenti`;if(done%12===0)render()}
- dupes();$('#prog').classList.remove('on');render()}
+ dupes();$('#prog').classList.remove('on');render();
+ if(!stop&&fresh.length)bulkAI(fresh.slice(0,40),true)}
 function dupes(){items.forEach(i=>{if(i.cat==='doppione'&&!i.manual){i.cat=i.auto;i.dupOf=null}});
  const byT=[...items].sort((a,b)=>a.date-b.date),seen=new Set();
  for(let i=0;i<byT.length;i++){if(seen.has(byT[i].id))continue;const g=[byT[i]];for(let j=i+1;j<byT.length&&j<i+15;j++)if(!seen.has(byT[j].id)&&ham(byT[i].hash,byT[j].hash)<=6)g.push(byT[j]);
@@ -271,7 +272,7 @@ function closeS(id){$('#'+id).classList.remove('on')}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- AI ---------- */
-const PROMPT=`Sei un fotografo professionista e giudice di concorsi. Analizza a fondo questa foto e rispondi SOLO con JSON valido, in italiano, con questi campi:
+const PROMPT=`Sei un fotografo professionista e giudice di concorsi MOLTO SEVERO. Giudica la foto come la giudicherebbe un esperto, non essere gentile. Scala: 1-3 foto da buttare (mossa, sfocata, storta, scura, soggetto tagliato, inquadratura a caso, foto accidentale, pavimento, tasca, dito davanti); 4-5 scarsa; 6 discreta; 7 buona; 8 ottima; 9-10 eccezionale. Una normale foto da telefono senza nulla di speciale vale 5-6. "tenere" è true solo se vale la pena conservarla. Analizza a fondo questa foto e rispondi SOLO con JSON valido, in italiano, con questi campi:
 {"voto":numero da 1 a 10 con un decimale,"giudizio":"2-3 frasi di giudizio complessivo","soggetto":"cosa ritrae","esposizione":"valutazione","messa_a_fuoco":"valutazione","composizione":"regola dei terzi, linee, equilibrio, inquadratura","luce":"qualità e direzione della luce","colori":"bilanciamento del bianco, saturazione, armonia","occhi_chiusi":true/false/null,"problemi":["elenco difetti concreti"],"punti_forti":["elenco"],"consigli":["consigli pratici per migliorarla o per lo scatto successivo"],"probabilita_ai":numero 0-100 che sia generata o pesantemente modificata con l'AI,"motivi_ai":"indizi trovati (mani, testo, texture, luci incoerenti) o perché sembra reale","tenere":true/false}`;
 async function jpeg(file,max){const bm=await bitmap(file);const c=draw(bm,max);return c.toDataURL('image/jpeg',.85).split(',')[1]}
 function parseJ(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('risposta non leggibile');return JSON.parse(m[0])}
@@ -289,19 +290,23 @@ async function aiAnalyze(file){const b64=await jpeg(file,1280);const errs=[];
  for(const k of gemKeys()){try{return await viaGemini(k,b64)}catch(e){errs.push(e.message)}}
  if(K.or){try{return await viaOR(b64)}catch(e){errs.push(e.message)}}
  if(K.cl){try{return await viaClaude(b64)}catch(e){errs.push(e.message)}}
- throw new Error(errs.length?errs.join(' · '):'Nessuna chiave AI: mettine una nelle Impostazioni ⚙️')}
+ try{return await viaServer(b64)}catch(e){errs.push(e.message)}
+ throw new Error(errs.join(' · '))}
+/* senza chiavi: passa dal server Massi AI (Gemini) */
+const SRV='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+async function viaServer(b64){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),60000);try{const r=await fetch(SRV,{method:'POST',body:JSON.stringify({json:true,system:'Sei un fotografo professionista esperto. Rispondi in italiano.',messages:[{role:'user',text:PROMPT,img:b64}]}),signal:ctl.signal});const j=await r.json();if(!j.text)throw new Error('Server AI: '+(j.error||'nessuna risposta'));return{...parseJ(j.text),via:'Gemini (server Massi AI)'}}catch(e){throw new Error(e.name==='AbortError'?'Server AI: troppo lento, riprova':e.message)}finally{clearTimeout(tm)}}
 const L=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
 function aiHtml(a){const p=+a.probabilita_ai||0;return`<div class="box"><h3>🤖 Giudizio AI: ${esc(a.voto)}/10 ${a.tenere===false?'· da scartare':a.tenere?'· da tenere':''}</h3><p style="margin:4px 0">${esc(a.giudizio||'')}</p>${a.soggetto?`<p class="note">Soggetto: ${esc(a.soggetto)}</p>`:''}</div>
  <div class="box">${[['Esposizione',a.esposizione],['Messa a fuoco',a.messa_a_fuoco],['Composizione',a.composizione],['Luce',a.luce],['Colori',a.colori]].filter(x=>x[1]).map(([k,v])=>`<p style="margin:6px 0"><b>${k}:</b> ${esc(v)}</p>`).join('')}${a.occhi_chiusi===true?'<p style="color:var(--bad)"><b>Occhi chiusi rilevati</b></p>':''}</div>
  ${a.punti_forti&&a.punti_forti.length?`<div class="box"><h3>👍 Punti forti</h3>${L(a.punti_forti)}</div>`:''}${a.problemi&&a.problemi.length?`<div class="box"><h3>⚠️ Problemi</h3>${L(a.problemi)}</div>`:''}${a.consigli&&a.consigli.length?`<div class="box"><h3>💡 Consigli</h3>${L(a.consigli)}</div>`:''}
  <div class="box"><h3>🧪 Fatta con l'AI? ${p}%</h3><div class="pbar"><i style="width:${p}%;background:${p>60?'var(--bad)':p>30?'var(--mid)':'var(--ok)'}"></i></div><p class="note">${esc(a.motivi_ai||'')}</p></div><p class="note">Analisi: ${esc(a.via||'')}</p>`}
 async function runAI(i){const f=files.get(i.id);if(!f)return;const b=$('#aiBox');b.innerHTML='<div class="box">🤖 Analizzo la foto a fondo…</div>';
- try{const a=await aiAnalyze(f);i.ai=a;if(!i.manual&&i.cat!=='doppione'){const v=+a.voto||0;i.cat=a.occhi_chiusi===true||v<4.5?'scartare':v>=6.5&&a.tenere!==false?'buona':'rivedere'}put(i);render();if(curId===i.id){b.innerHTML=aiHtml(a)}}
+ try{const a=await aiAnalyze(f);i.ai=a;if(!i.manual&&i.cat!=='doppione'){const v=+a.voto||0;i.cat=a.occhi_chiusi===true||v<5||a.tenere===false&&v<6?'scartare':v>=7&&a.tenere!==false?'buona':'rivedere'}put(i);render();if(curId===i.id){b.innerHTML=aiHtml(a)}}
  catch(e){b.innerHTML=`<div class="box" style="border-color:var(--bad)"><b style="color:var(--bad)">Analisi AI non riuscita</b><p class="note">${esc(e.message)}</p></div>`}}
-async function bulkAI(list){list=list.filter(i=>files.has(i.id)&&!i.ai);if(!list.length){alert('Niente da analizzare: le foto della cronologia vanno riaperte, oppure hanno già il giudizio AI.');return}
- if(list.length>30&&!confirm(`Analizzo con l'AI ${list.length} foto? Con le chiavi gratuite può volerci un po' e consumare la quota del giorno.`))return;
- stop=false;$('#prog').classList.add('on');let n=0,bad=0;for(const i of list){if(stop)break;$('#pTx').textContent=`Analisi AI ${n+1} di ${list.length}`;$('#pBar').style.width=(n/list.length*100)+'%';
-  try{const a=await aiAnalyze(files.get(i.id));i.ai=a;if(!i.manual&&i.cat!=='doppione'){const v=+a.voto||0;i.cat=a.occhi_chiusi===true||v<4.5?'scartare':v>=6.5&&a.tenere!==false?'buona':'rivedere'}put(i)}catch(e){bad++;$('#pSub').textContent=e.message;if(bad>=3&&bad===n+1){alert('L\'AI non risponde: '+e.message);break}}n++;if(n%5===0)render()}
+async function bulkAI(list,auto){list=list.filter(i=>files.has(i.id)&&!i.ai);if(!list.length){if(auto)return;alert('Niente da analizzare: le foto della cronologia vanno riaperte, oppure hanno già il giudizio AI.');return}
+ if(!auto&&list.length>30&&!confirm(`Analizzo con l'AI ${list.length} foto? Con le chiavi gratuite può volerci un po' e consumare la quota del giorno.`))return;
+ stop=false;$('#prog').classList.add('on');let n=0,bad=0;for(const i of list){if(stop)break;$('#pTx').textContent=`Giudizio da esperto (AI) ${n+1} di ${list.length}`;$('#pBar').style.width=(n/list.length*100)+'%';
+  try{const a=await aiAnalyze(files.get(i.id));i.ai=a;if(!i.manual&&i.cat!=='doppione'){const v=+a.voto||0;i.cat=a.occhi_chiusi===true||v<5||a.tenere===false&&v<6?'scartare':v>=7&&a.tenere!==false?'buona':'rivedere'}put(i)}catch(e){bad++;$('#pSub').textContent=e.message;if(bad>=3&&bad===n+1){if(!auto)alert('L\'AI non risponde: '+e.message);else $('#pSub').textContent='AI non disponibile adesso: resta il giudizio tecnico';break}}n++;if(n%5===0)render()}
  $('#prog').classList.remove('on');render()}
 
 /* ---------- Social: titolo, didascalie e hashtag ---------- */
