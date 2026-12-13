@@ -80,6 +80,7 @@ async function render(job){
  const S=W/1080;
  function bg(it,k,lt){if(it.img){const z=1+.09*k,iw=it.img.width,ih=it.img.height,s=Math.max(W/iw,H/ih)*z,dx=(W-iw*s)/2+(it.pan||0)*S*40*(k-.5),dy=(H-ih*s)/2;x.drawImage(it.img,dx,dy,iw*s,ih*s)}
   else{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,it.c1||job.c1||'#1d2b64');g.addColorStop(1,it.c2||job.c2||'#f8cdda');x.fillStyle=g;x.fillRect(0,0,W,H)}}
+ const nImg=items.filter(q=>q.img).length,NOTE=job.aiNote||(CREDITS.length>=nImg&&nImg?"Voce realizzata con l'intelligenza artificiale · Foto: Wikimedia Commons":CREDITS.length?"Voce e alcune immagini realizzate con l'intelligenza artificiale":"Voce e immagini realizzate con l'intelligenza artificiale");
  const NF=Math.ceil(TOT*FPS);
  for(let f=0;f<NF;f++){if(err)throw err;const T=f/FPS;let i=items.findIndex(q=>T<q.t1);if(i<0)i=items.length-1;const it=items[i];const k=Math.min(1,(T-it.t0)/it.dur);
   x.globalAlpha=1;bg(it,k);const XF=.45;if(i>0&&T-it.t0<XF){x.globalAlpha=1-(T-it.t0)/XF;bg(items[i-1],1)}x.globalAlpha=1;
@@ -92,7 +93,7 @@ async function render(job){
    L.forEach((l,n)=>{x.lineWidth=14*S;x.strokeStyle='#000';x.strokeText(l,W/2,y0+n*80*S);x.fillStyle=it.speakerColor||'#fff';x.fillText(l,W/2,y0+n*80*S)});
    if(it.speaker){x.font=`700 ${38*S}px system-ui,sans-serif`;x.fillStyle=it.speakerColor||job.accent||'#f5a524';x.fillText(it.speaker,W/2,y0-80*S)}}
   if(T>TOT-END&&job.outroText){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,W,H);x.font=`800 ${64*S}px system-ui,sans-serif`;x.fillStyle='#fff';x.textAlign='center';wrap(x,job.outroText,W*.8).forEach((l,n)=>x.fillText(l,W/2,H*.45+n*80*S))}
-  x.font=`500 ${26*S}px system-ui,sans-serif`;x.textAlign='center';x.fillStyle='rgba(255,255,255,.75)';x.fillText(job.aiNote||"Voce e immagini realizzate con l'intelligenza artificiale",W/2,H-60*S);
+  x.font=`500 ${26*S}px system-ui,sans-serif`;x.textAlign='center';x.fillStyle='rgba(255,255,255,.75)';x.fillText(NOTE,W/2,H-60*S);
   const vf=new VideoFrame(cv,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:f%(FPS*2)===0});vf.close();
   if(f%15===0){px.drawImage(cv,0,0,pv.width,pv.height);st(`Monto il video: ${Math.round(T)} di ${Math.round(TOT)} s`,.45+.55*f/NF)}
   while(ve.encodeQueueSize>8)await sleep(5);if(f%30===0)await sleep(0)}
