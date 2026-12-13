@@ -116,6 +116,8 @@ select{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-
 <div class="tb" id="tb-s">
 <div class="row"><span>Risposte sempre a voce</span><input type="checkbox" class="sw" id="sv"></div>
 <div class="row"><span>Voce</span><select id="vs"></select></div>
+<div class="row"><span>Parla in</span><select id="dia"></select></div>
+<div class="row" id="gkrow"><span>Chiave Gemini per la voce</span><input type="password" id="gk" placeholder="La prendo da Ganz" autocomplete="off" style="max-width:55%"></div>
 <div class="row"><span>Velocità voce</span><select id="vr"><option value=".9">Lenta</option><option value="1" selected>Normale</option><option value="1.15">Veloce</option></select></div>
 <p class="hint" style="margin-top:16px">Soraya usa Gemini. Chat, note e compiti restano salvati solo su questo telefono.</p>
 <button class="big" id="wipe" style="background:var(--pan2);color:var(--tx)">Cancella tutte le chat</button>
@@ -175,11 +177,39 @@ function lipStop(){AV.say=null;AV.jump=null}
 /* ---------- voce ---------- */
 let voices=[];
 function loadVoices(){voices=('speechSynthesis' in window)?speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang)):[];
- const vs=$('#vs');vs.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/Google|Microsoft|\(.*?\)/g,'').trim()||v.name)}</option>`).join(''):'<option>Voce italiana del telefono</option>';
+ const vs=$('#vs');vs.innerHTML='<option value="__gemini">✨ Voce Gemini naturale (consigliata)</option>'+(voices.length?voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/Google|Microsoft|\(.*?\)/g,'').trim()||v.name)}</option>`).join(''):'<option value="">Voce italiana del telefono</option>');
  const fem=voices.find(v=>/elsa|alice|isabella|federica|paola|female|donna|it-it-x-itb|itb/i.test(v.name));
- if(!S.opt.v&&fem)S.opt.v=fem.name;if(S.opt.v)vs.value=S.opt.v;}
+ if(!S.opt.v)S.opt.v=gKey()?'__gemini':(fem?fem.name:'');vs.value=S.opt.v;}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+const DIA={it:['Italiano','Parli in italiano.','con voce femminile giovane, calda, dolce e sorridente'],
+ roma:['Romana','Sei romana di Trastevere: parli in romanesco simpatico e verace (aò, daje, mo, che te serve), sempre comprensibile e precisa nei fatti.','con forte accento romano, simpatica e verace'],
+ napoli:['Napoletana','Sei napoletana: parli con tante espressioni napoletane (uè, bello mio, jamme, nun ce sta problema), calorosa e un po\' teatrale, ma precisa nei fatti.','con forte accento napoletano, calorosa e allegra'],
+ milano:['Milanese','Sei milanese: pratica, veloce, vai dritta al punto con qualche espressione milanese (ué, taaac, andiamo al sodo) e un tocco di ironia.','con accento milanese, pratica e ironica'],
+ sicilia:['Siciliana','Sei siciliana: parli con espressioni siciliane (picciotto, talìa, amunì), affettuosa e solare, ma precisa nei fatti.','con forte accento siciliano, affettuosa e solare'],
+ toscana:['Toscana','Sei fiorentina: parli con la gorgia toscana scritta in modo leggero (la hasa, icché tu vuoi, bimbo), spiritosa, ma precisa nei fatti.','con forte accento fiorentino, aspirando la c, spiritosa']};
+/* voce Gemini: usa la chiave Gemini di Ganz (stesso sito) o quella messa qui */
+function gKey(){try{return S.opt.gkey||JSON.parse(localStorage.getItem('ganz_key')||'""')||''}catch(_){return S.opt.gkey||''}}
+let gAudio=null,gAC=null,gSeq=0;
+async function ttsModels(k){try{const m=JSON.parse(localStorage.getItem('ganz_models')||'null');if(m&&m.tts&&m.tts.length)return m.tts}catch(_){}
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});const j=await r.json();const l=(j.models||[]).map(x=>x.name.slice(7)).filter(n=>/tts/.test(n));if(l.length)return l}catch(_){}
+ return['gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts']}
+async function geminiSpeak(t,done){const k=gKey();if(!k)throw new Error('nokey');const my=++gSeq;
+ const clean=t.replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'il link').slice(0,2500);
+ talking=true;face.classList.add('talk');setSt('Sta pensando a come dirlo…');let j,ok=false;
+ for(const m of (await ttsModels(k)).slice(0,3)){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:'Leggi in italiano '+DIA[S.opt.dia||'it'][2]+', con voce femminile naturale come una persona vera: '+clean}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});
+  j=await r.json().catch(()=>({}));if(r.ok){ok=true;break}}
+ if(!ok)throw new Error('tts');if(my!==gSeq)return;
+ const p=((j.candidates||[])[0]||{}).content.parts.find(x=>x.inlineData);if(!p)throw new Error('noaudio');
+ const rate=+(((p.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000);const bin=atob(p.inlineData.data);const n=bin.length>>1;
+ gAC=gAC||new (window.AudioContext||window.webkitAudioContext)();await gAC.resume();
+ const buf=gAC.createBuffer(1,n,rate),ch=buf.getChannelData(0);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;ch[i]=v/32768}
+ const src=gAC.createBufferSource();src.buffer=buf;const an=gAC.createAnalyser();an.fftSize=1024;src.connect(an);an.connect(gAC.destination);const data=new Float32Array(an.fftSize);
+ let sm=0;AV.say=()=>{an.getFloatTimeDomainData(data);let e=0;for(const x of data)e+=x*x;const rms=Math.sqrt(e/data.length);sm=sm*.55+Math.min(1,rms*7)*.45;AV.tA=sm>.06?sm:0;AV.tR=.3+.4*Math.sin(performance.now()/170)**2;AV.tS=.5};
+ gAudio=src;setSt('Sta parlando…');src.onended=()=>{if(gAudio!==src)return;gAudio=null;lipStop();talking=false;face.classList.remove('talk');setSt();done&&done()};src.start()}
 function speak(t,done){
+ if(S.opt.v==='__gemini'||(!S.opt.v&&gKey())){geminiSpeak(t,done).catch(()=>{talking=false;face.classList.remove('talk');phoneSpeak(t,done)});return}
+ phoneSpeak(t,done)}
+function phoneSpeak(t,done){
  if(!('speechSynthesis' in window)){done&&done();return}
  speechSynthesis.cancel();
  const clean=t.replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'il link');
@@ -192,7 +222,7 @@ function speak(t,done){
   u.onend=()=>{lipStop();next()};u.onerror=()=>{lipStop();next()};speechSynthesis.speak(u)};
  next();
 }
-function stopSpeak(){if('speechSynthesis' in window)speechSynthesis.cancel();lipStop();talking=false;face.classList.remove('talk');setSt()}
+function stopSpeak(){gSeq++;if(gAudio){const a=gAudio;gAudio=null;try{a.stop()}catch(_){}}if('speechSynthesis' in window)speechSynthesis.cancel();lipStop();talking=false;face.classList.remove('talk');setSt()}
 const setSt=t=>$('#st').textContent=t||(live?'Live: parla quando vuoi':'La tua assistente personale');
 
 /* ---------- chat ---------- */
@@ -211,7 +241,7 @@ function render(){msgs.innerHTML='';const c=chat();
 
 function persona(){
  const d=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- let p=`Sei Soraya, l'assistente personale di Massi, in un'app sul suo telefono. Sei una donna, calda, sveglia e concreta. Rispondi sempre in italiano, in modo breve e naturale come in una conversazione parlata, senza elenchi lunghi e senza simboli di formattazione. Oggi è ${d}.`;
+ let p=`Sei Soraya, l'assistente personale di Massi, in un'app sul suo telefono. Sei una donna, calda, sveglia e concreta. ${DIA[S.opt.dia||'it'][1]} Rispondi in modo breve e naturale come in una conversazione parlata, senza elenchi lunghi e senza simboli di formattazione. Oggi è ${d}.`;
  if(S.mem.length)p+=' Cose che sai di Massi: '+S.mem.map(x=>x.t).join('; ')+'.';
  const open=S.tasks.filter(x=>!x.d);if(open.length)p+=' I suoi compiti aperti: '+open.map(x=>x.t).join('; ')+'.';
  if(S.notes.length)p+=' Le sue note: '+S.notes.slice(0,8).map(x=>x.t).join('; ')+'.';
@@ -292,7 +322,9 @@ $('#ma').onclick=()=>addFrom('#mi','mem',t=>({id:uid(),t}));
 for(const [i,b] of [['#ni','#na'],['#ki','#ka'],['#mi','#ma']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$(b).click()});
 $('#sv').checked=!!S.opt.voice;$('#sv').onchange=e=>{S.opt.voice=e.target.checked;save();$('#vo').classList.toggle('on',S.opt.voice)};
 $('#vo').classList.toggle('on',!!S.opt.voice);$('#vo').onclick=()=>{S.opt.voice=!S.opt.voice;$('#sv').checked=S.opt.voice;$('#vo').classList.toggle('on',S.opt.voice);save();if(!S.opt.voice)stopSpeak()};
-$('#vs').onchange=e=>{S.opt.v=e.target.value;save();speak('Ciao, questa è la mia voce.')};
+$('#vs').onchange=e=>{S.opt.v=e.target.value;save();speak('Ciao Massi, questa è la mia voce.')};
+$('#dia').innerHTML=Object.entries(DIA).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('#dia').value=S.opt.dia||'it';$('#dia').onchange=e=>{S.opt.dia=e.target.value;save();speak({it:'Ciao Massi, parlo in italiano.',roma:'Aò Massi, mo parlo romano, daje!',napoli:'Uè Massi, mo parlo napoletano!',milano:'Ué Massi, adesso parlo milanese, taaac.',sicilia:'Talìa Massi, ora parlo siciliano.',toscana:'Icché tu dici, Massi? Ora parlo toscano.'}[S.opt.dia])};
+$('#gk').value=S.opt.gkey||'';$('#gk').onchange=e=>{S.opt.gkey=e.target.value.replace(/\s+/g,'');save();S.opt.v='__gemini';$('#vs').value='__gemini';save();speak('Ciao Massi, adesso ho la voce nuova.')};
 $('#vr').value=String(S.opt.rate||1);$('#vr').onchange=e=>{S.opt.rate=+e.target.value;save()};
 $('#wipe').onclick=()=>{S.chats=[];newChat();dr.classList.remove('on')};
 
