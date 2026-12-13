@@ -113,7 +113,9 @@ h2{font-size:17px;margin:4px 0 10px}a{color:var(--acc)}
       <p class="meta">Esporre dalle 20 della sera prima alle 6 del mattino. Vetro/lattine e verde nei cassonetti stradali. Calendario indicativo: controlla sempre quello ufficiale di ASM Voghera.</p>
       <div class="row"><a class="btn sec" href="https://asmvoghera.trasparenzarifiuti.it/rt/comune-di-casteggio-2/" target="_blank" rel="noopener">Calendario ufficiale</a><button class="btn sec" id="bpromem">🔔 Promemoria la sera</button></div>
     </div>
-    <div class="card"><h2>🏘️ Periferia e frazioni</h2><p>Cassonetti stradali per tutte le frazioni. Indifferenziato e umido si aprono con la tessera elettronica data alle utenze TARI.</p></div>
+    <div class="card"><h2>🏘️ Periferia e frazioni</h2><p>Qui niente porta a porta: <b>cassonetti stradali</b> per tutti i rifiuti. <b>Indifferenziato e umido</b> si aprono con la <b>tessera elettronica</b> data alle utenze TARI; carta, plastica, vetro/lattine e verde sono liberi.</p>
+<p class="meta">Tocca la tua zona:</p><div class="chips" id="fraz" style="flex-wrap:wrap"></div><div id="frazbox"></div>
+<p class="meta">Tessera persa, rotta o cassonetto che non si apre? Chiama ASM <a href="tel:03833351">0383 3351</a> o fai una segnalazione "Tessera / serratura".</p></div>
     <div class="card"><h2>🏭 Centro di raccolta</h2><p><b>Via San Maiolo, Casteggio</b><br>Lunedì, mercoledì e sabato 8:00–12:00</p>
       <p><b>Centro Multiraccolta ASM, Strada Folciona, Voghera</b><br>Lun–sab 6:30–11:30; mar e ven anche 14:00–17:00</p>
       <a class="btn sec" href="https://www.google.com/maps/search/?api=1&query=Via+San+Maiolo+Casteggio" target="_blank" rel="noopener">Portami lì</a></div>
@@ -270,6 +272,21 @@ function rifShow(l){$('#rres').innerHTML=l.length?l.slice(0,30).map(([n,k,t])=>`
 $('#rq').addEventListener('input',()=>{const q=norm($('#rq').value.trim());if(q.length<2){$('#rres').innerHTML='';return}const w=q.split(/\s+/).map(x=>x.replace(/(i|e|a|o)$/,''));rifShow(RL.filter(([n])=>w.every(x=>norm(n).includes(x))))});
 $('#rcats').innerHTML=Object.entries(RB).map(([k,v])=>`<button class="chip" data-k="${k}">${v}</button>`).join('');
 $('#rcats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$('#rq').value='';rifShow(RL.filter(x=>x[1]===b.dataset.k))};
+
+
+// ---- frazioni
+const FRAZ=['Borghetto','Canova','Caretta','Crotesi','Fonderia','Mairano','Pirocchetta','Rivetta','San Biagio','Torchio','Tronconero','Periferia (fuori centro)'];
+$('#fraz').innerHTML=FRAZ.map(f=>`<button class="chip" data-f="${f}">${f}</button>`).join('');
+const geoC={};async function geo(f){if(geoC[f])return geoC[f];if(/^Periferia/.test(f))return geoC[f]={lat:CENTER[0],lng:CENTER[1],z:14};try{const j=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=it&q='+encodeURIComponent(f+', Casteggio, Pavia')).then(r=>r.json());if(j[0])return geoC[f]={lat:+j[0].lat,lng:+j[0].lon,z:16}}catch(e){}return null}
+$('#fraz').onclick=async e=>{const b=e.target.closest('.chip');if(!b)return;const f=b.dataset.f;document.querySelectorAll('#fraz .chip').forEach(x=>x.classList.toggle('on',x===b));
+  const k=norm(f.split(' (')[0]);const rel=/^periferia/.test(k)?items.filter(i=>!/via emilia|centro|piazza/i.test(i.luogo||'')):items.filter(i=>norm(i.luogo||'').includes(k));
+  $('#frazbox').innerHTML=`<div class="off"><b>${esc(f)}</b><br>🗑️ Cassonetti stradali · 💳 indifferenziato e umido con tessera<br>📋 Segnalazioni qui: <b>${rel.length}</b>${rel.filter(i=>!/risolta/.test(i.stato)).length?` (${rel.filter(i=>!/risolta/.test(i.stato)).length} da risolvere)`:''}</div>
+   <div class="row"><button class="btn sec" id="fzmap">🗺️ Vedi sulla mappa</button><button class="btn" id="fzseg">➕ Segnala qui</button><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent('cassonetti rifiuti '+f.split(' (')[0]+' Casteggio')}">🔎 Cassonetti su Google Maps</a></div>
+   ${rel.length?`<div style="margin-top:8px">${rel.slice(0,5).map(i=>`<div class="com" data-id="${esc(i.id)}" style="cursor:pointer"><b>${esc(i.titolo||(CM[i.categoria]||CM.altro)[1])}</b> <span class="badge b-${esc(String(i.stato).split(' ')[0])}">${ST[i.stato]||esc(i.stato)}</span></div>`).join('')}</div>`:''}`;
+  document.querySelectorAll('#frazbox .com').forEach(x=>x.onclick=()=>openItem(x.dataset.id));
+  $('#fzmap').onclick=async()=>{const g=await geo(f);show('mappa');if(g)setTimeout(()=>map.setView([g.lat,g.lng],g.z),100);else toast('Zona non trovata sulla mappa')};
+  $('#fzseg').onclick=async()=>{show('segnala');const g=await geo(f);if(g&&g.z>14){setPlace(g.lat,g.lng,true)}setTimeout(()=>{$('#nluogo').value=f.split(' (')[0]+', Casteggio'},1600)};
+};
 
 // ---- promemoria serale
 const RACC={1:'🟤 Umido',2:'🟡 Plastica',4:'🔵 Carta e cartone',5:'🟤 Umido',6:'⚫ Indifferenziato'};
