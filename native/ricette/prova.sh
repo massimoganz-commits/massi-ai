@@ -23,6 +23,7 @@ giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; 
 tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-home 6
+tap "🌙" fisso; shot 00b-scuro 3
 giu; shot 01-home-giu 2
 tap "Pasta e patate"; shot 02-ricetta 2
 tap "+" fisso; tap "+" fisso; shot 03-porzioni 2

@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Store.init(this); Voce.init(this)
+        Store.init(this); Voce.init(this); Aspetto.init(this)
         if (Store.s.settimana.isEmpty()) Store.nuovaSettimana()
         setContent {
             Tema {

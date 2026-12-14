@@ -27,11 +27,30 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-val Crema = Color(0xFFFFF8F0); val Bianco = Color.White; val Pomodoro = Color(0xFFD64B2A); val Basilico = Color(0xFF2F8F46)
-val Inchiostro = Color(0xFF2B211C); val Grigio = Color(0xFF8A7B70); val Sabbia = Color(0xFFF3E6D8); val Oro = Color(0xFFE9A23B)
+/* tema chiaro o scuro (scelta salvata sul telefono) */
+object Aspetto {
+    val scuro = androidx.compose.runtime.mutableStateOf(false)
+    private fun pref(c: android.content.Context) = c.getSharedPreferences("aspetto", android.content.Context.MODE_PRIVATE)
+    fun init(c: android.content.Context) { scuro.value = pref(c).getBoolean("scuro", false) }
+    fun cambia(c: android.content.Context) { scuro.value = !scuro.value; pref(c).edit().putBoolean("scuro", scuro.value).apply() }
+}
+private fun sc() = Aspetto.scuro.value
+val Crema: Color get() = if (sc()) Color(0xFF17120F) else Color(0xFFFFF8F0)
+val Bianco: Color get() = if (sc()) Color(0xFF241C18) else Color.White
+val Pomodoro = Color(0xFFD64B2A); val Basilico = Color(0xFF2F8F46)
+val Inchiostro: Color get() = if (sc()) Color(0xFFF5EDE6) else Color(0xFF2B211C)
+val Grigio: Color get() = if (sc()) Color(0xFFB3A398) else Color(0xFF8A7B70)
+val Sabbia: Color get() = if (sc()) Color(0xFF3A2E28) else Color(0xFFF3E6D8)
+val Oro = Color(0xFFE9A23B)
+/* colori chiari delle intestazioni: nel tema scuro diventano tinte scure */
+fun tinta(c: Long): Color = if (sc()) androidx.compose.ui.graphics.lerp(Color(c), Color(0xFF17120F), 0.82f) else Color(c)
 
 val COLORI = mapOf("Primi" to listOf(0xFFF6C177, 0xFFE8833A), "Zuppe" to listOf(0xFFF2D49B, 0xFFC98A3D), "Secondi" to listOf(0xFFE98B6D, 0xFFC0452B),
     "Uova" to listOf(0xFFFFE08A, 0xFFF2B33D), "Contorni" to listOf(0xFFA8D8A0, 0xFF4E9F5B), "Pizze e pane" to listOf(0xFFF4A28C, 0xFFD64B2A),
@@ -40,7 +59,17 @@ fun sfondo(r: Ricetta) = Brush.linearGradient((COLORI[if (r.estero) "Esteri" els
 
 @Composable
 fun Tema(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = lightColorScheme(primary = Pomodoro, secondary = Basilico, background = Crema, surface = Bianco, onSurface = Inchiostro, onBackground = Inchiostro), content = content)
+    val v = androidx.compose.ui.platform.LocalView.current
+    val scuro = Aspetto.scuro.value
+    SideEffect {
+        (v.context as? android.app.Activity)?.window?.let { w ->
+            w.statusBarColor = Crema.toArgb(); w.navigationBarColor = Bianco.toArgb()
+            androidx.core.view.WindowCompat.getInsetsController(w, v).apply { isAppearanceLightStatusBars = !scuro; isAppearanceLightNavigationBars = !scuro }
+        }
+    }
+    MaterialTheme(colorScheme = if (scuro) darkColorScheme(primary = Pomodoro, secondary = Basilico, background = Crema, surface = Bianco, onSurface = Inchiostro, onBackground = Inchiostro,
+        surfaceVariant = Sabbia, onSurfaceVariant = Grigio, surfaceContainer = Bianco)
+        else lightColorScheme(primary = Pomodoro, secondary = Basilico, background = Crema, surface = Bianco, onSurface = Inchiostro, onBackground = Inchiostro), content = content)
 }
 
 @Composable
@@ -65,7 +94,7 @@ fun App(a: MainActivity) {
 @Composable
 fun Chip(t: String, sel: Boolean, onClick: () -> Unit) {
     Box(Modifier.padding(end = 8.dp).clip(RoundedCornerShape(50)).background(if (sel) Pomodoro else Bianco).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp)) {
-        Text(t, color = if (sel) Bianco else Inchiostro, fontSize = 14.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium)
+        Text(t, color = if (sel) Color.White else Inchiostro, fontSize = 14.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium)
     }
 }
 
@@ -102,8 +131,13 @@ fun Elenco(a: MainActivity, estero: Boolean) {
     val regioni = Store.REGIONI.filter { g -> tutte.any { it.cucina == g } }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFFFFE3CC), Crema))).padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 8.dp)) {
-                Text(if (estero) "Cucine dal mondo" else "Ricette di casa", fontSize = 28.sp, fontWeight = FontWeight.Black, color = Inchiostro)
+            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(tinta(0xFFFFE3CC), Crema))).padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 8.dp)) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (estero) "Cucine dal mondo" else "Ricette di casa", Modifier.weight(1f), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Inchiostro)
+                    Text(if (Aspetto.scuro.value) "☀️" else "🌙", fontSize = 22.sp, modifier = Modifier.clip(CircleShape).background(Bianco).clickable { Aspetto.cambia(ctx) }
+                        .semantics { contentDescription = "Tema chiaro o scuro" }.padding(10.dp))
+                }
                 Text(if (estero) "Piatti semplici da tutto il mondo, con ingredienti che trovi qui" else "Cucina italiana buona, semplice e che costa poco", color = Grigio, fontSize = 14.sp)
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(cerca, { cerca = it }, Modifier.fillMaxWidth(), placeholder = { Text("Cerca piatto o ingrediente") }, singleLine = true,
@@ -114,11 +148,11 @@ fun Elenco(a: MainActivity, estero: Boolean) {
         if (!estero && cerca.isBlank() && cat == "Tutte" && filtro.isBlank()) item {
             val g = Store.delGiorno()
             Column(Modifier.fillMaxWidth().padding(14.dp).clip(RoundedCornerShape(22.dp)).background(sfondo(g)).clickable { a.aperta.value = g.id }.padding(18.dp)) {
-                Text("⭐ RICETTA DEL GIORNO", color = Bianco, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("⭐ RICETTA DEL GIORNO", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(g.nome, color = Bianco, fontSize = 22.sp, fontWeight = FontWeight.Black)
-                        Text("⏱ ${g.min} min · ${euro(g.costo)} · ${g.cucina}", color = Bianco.copy(alpha = .9f))
+                        Text(g.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                        Text("⏱ ${g.min} min · ${euro(g.costo)} · ${g.cucina}", color = Color.White.copy(alpha = .9f))
                     }
                     Text(Store.emoji(g), fontSize = 56.sp)
                 }
@@ -152,7 +186,7 @@ fun Dettaglio(a: MainActivity, r: Ricetta) {
     Column(Modifier.fillMaxSize().background(Crema).verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().height(220.dp).background(sfondo(r))) {
             Text(Store.emoji(r), fontSize = 110.sp, modifier = Modifier.align(Alignment.Center))
-            Text("←", fontSize = 26.sp, color = Bianco, modifier = Modifier.padding(10.dp).clip(CircleShape).background(Color(0x33000000)).clickable { a.aperta.value = null }.padding(horizontal = 14.dp, vertical = 4.dp))
+            Text("←", fontSize = 26.sp, color = Color.White, modifier = Modifier.padding(10.dp).clip(CircleShape).background(Color(0x33000000)).clickable { a.aperta.value = null }.padding(horizontal = 14.dp, vertical = 4.dp))
             Text(if (Store.preferito(r.id)) "❤️" else "🤍", fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(CircleShape).background(Color(0x33FFFFFF)).clickable { Store.cambiaPreferito(r.id) }.padding(10.dp))
         }
         Column(Modifier.padding(18.dp)) {
@@ -193,7 +227,7 @@ fun Dettaglio(a: MainActivity, r: Ricetta) {
             Text("Preparazione", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Inchiostro)
             r.passi.forEachIndexed { i, p ->
                 Row(Modifier.padding(top = 12.dp)) {
-                    Box(Modifier.size(30.dp).clip(CircleShape).background(Pomodoro), contentAlignment = Alignment.Center) { Text("${i + 1}", color = Bianco, fontWeight = FontWeight.Bold) }
+                    Box(Modifier.size(30.dp).clip(CircleShape).background(Pomodoro), contentAlignment = Alignment.Center) { Text("${i + 1}", color = Color.White, fontWeight = FontWeight.Bold) }
                     Spacer(Modifier.width(12.dp))
                     Text(p, fontSize = 16.sp, color = Inchiostro, lineHeight = 22.sp, modifier = Modifier.weight(1f))
                 }
@@ -216,13 +250,13 @@ fun Cucina(a: MainActivity, r: Ricetta) {
     LaunchedEffect(timer) { while (timer && secondi > 0) { kotlinx.coroutines.delay(1000); secondi--; if (secondi == 0) { timer = false; Voce.di("Tempo scaduto!") } } }
     Column(Modifier.fillMaxSize().background(Inchiostro).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("✕", color = Bianco, fontSize = 24.sp, modifier = Modifier.clickable { a.schermoAcceso(false) }.padding(8.dp))
-            Text(r.nome, color = Bianco.copy(alpha = .8f), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("✕", color = Color.White, fontSize = 24.sp, modifier = Modifier.clickable { a.schermoAcceso(false) }.padding(8.dp))
+            Text(r.nome, color = Color.White.copy(alpha = .8f), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text("${i + 1}/${r.passi.size}", color = Oro, fontWeight = FontWeight.Bold)
         }
         LinearProgressIndicator(progress = { (i + 1f) / r.passi.size }, Modifier.fillMaxWidth().padding(vertical = 12.dp), color = Oro, trackColor = Color(0xFF4A3D35))
         Spacer(Modifier.weight(1f))
-        Text(p, color = Bianco, fontSize = 28.sp, lineHeight = 38.sp, fontWeight = FontWeight.SemiBold)
+        Text(p, color = Color.White, fontSize = 28.sp, lineHeight = 38.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(20.dp))
         if (minuti != null) {
             Button(onClick = { if (timer) timer = false else { secondi = minuti * 60; timer = true } }, colors = ButtonDefaults.buttonColors(containerColor = Oro), shape = RoundedCornerShape(16.dp)) {
@@ -231,7 +265,7 @@ fun Cucina(a: MainActivity, r: Ricetta) {
         }
         Spacer(Modifier.weight(1f))
         Row {
-            OutlinedButton(onClick = { if (i > 0) i-- }, enabled = i > 0, modifier = Modifier.weight(1f).height(60.dp), shape = RoundedCornerShape(16.dp)) { Text("← Indietro", color = Bianco, fontSize = 16.sp) }
+            OutlinedButton(onClick = { if (i > 0) i-- }, enabled = i > 0, modifier = Modifier.weight(1f).height(60.dp), shape = RoundedCornerShape(16.dp)) { Text("← Indietro", color = Color.White, fontSize = 16.sp) }
             Spacer(Modifier.width(10.dp))
             OutlinedButton(onClick = { Voce.di(p) }, modifier = Modifier.height(60.dp), shape = RoundedCornerShape(16.dp)) { Text("🔊", fontSize = 20.sp) }
             Spacer(Modifier.width(10.dp))
@@ -264,7 +298,7 @@ fun Frigo(a: MainActivity) {
     }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFFDDF1E0), Crema))).padding(18.dp)) {
+            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(tinta(0xFFDDF1E0), Crema))).padding(18.dp)) {
                 Text("Cosa ho in casa?", fontSize = 28.sp, fontWeight = FontWeight.Black, color = Inchiostro)
                 Text("Scrivi o di' quello che hai in frigo e in dispensa", color = Grigio)
                 Spacer(Modifier.height(12.dp))
@@ -318,7 +352,7 @@ fun Settimana(a: MainActivity) {
     val w = Store.s.settimana
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFFFFE9B8), Crema))).padding(18.dp)) {
+            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(tinta(0xFFFFE9B8), Crema))).padding(18.dp)) {
                 Text("Menu della settimana", fontSize = 28.sp, fontWeight = FontWeight.Black, color = Inchiostro)
                 Text("Pranzo e cena, vario ed economico", color = Grigio)
                 Row(Modifier.padding(top = 10.dp)) {
@@ -354,7 +388,7 @@ fun SpesaUi(a: MainActivity) {
     val l = Store.s.spesa
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFFDDEBFA), Crema))).padding(18.dp)) {
+            Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(tinta(0xFFDDEBFA), Crema))).padding(18.dp)) {
                 Text("Lista della spesa", fontSize = 28.sp, fontWeight = FontWeight.Black, color = Inchiostro)
                 Text("${l.count { !it.fatto }} da prendere", color = Grigio)
                 Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
