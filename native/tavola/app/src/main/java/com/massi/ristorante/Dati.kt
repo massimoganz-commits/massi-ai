@@ -13,7 +13,8 @@ import java.util.Locale
 import kotlin.math.max
 
 /* Stessi nomi dei campi della versione web: i backup si scambiano tra web e app. */
-data class Loc(var nome: String? = "Tavola", var coperto: Double = 2.0, var iva: Double = 10.0, var indirizzo: String? = "")
+data class Loc(var nome: String? = "Tavola", var coperto: Double = 2.0, var iva: Double = 10.0, var indirizzo: String? = "",
+               var rtIp: String? = "", var rtAuto: Boolean? = false)
 data class Piatto(var id: String = "", var cat: String = "", var nome: String = "", var prezzo: Double = 0.0,
                   var dest: String? = "cucina", var desc: String? = "", var on: Boolean = true)
 data class Tavolo(var id: String = "", var nome: String = "", var zona: String = "Sala", var posti: Int = 4)
@@ -23,7 +24,8 @@ data class Parz(var imp: Double = 0.0, var metodo: String = "")
 data class Ordine(var id: String = "", var tav: String = "", var coperti: Int = 0, var aperto: Long = 0,
                   var righe: MutableList<Riga> = mutableListOf(), var conto: Boolean = false, var sconto: Double = 0.0,
                   var scontoTipo: String? = "€", var asporto: Boolean? = false, var nome: String? = null, var ora: String? = null,
-                  var tel: String? = null, var pagato: Double? = null, var parziali: MutableList<Parz>? = null)
+                  var tel: String? = null, var pagato: Double? = null, var parziali: MutableList<Parz>? = null,
+                  var assegna: MutableMap<String, Int>? = null, var pagatiP: MutableList<Int>? = null)
 data class RigaS(var nome: String = "", var qta: Int = 0, var prezzo: Double = 0.0, var cat: String? = "")
 data class Conto(var id: String = "", var data: String = "", var ora: Long = 0, var aperto: Long = 0, var tav: String = "",
                  var coperti: Int = 0, var righe: List<RigaS> = listOf(), var tot: Double = 0.0, var sconto: Double = 0.0,
@@ -38,7 +40,33 @@ data class Dati(var loc: Loc = Loc(), var cat: MutableList<String> = mutableList
 data class Tot(val sub: Double, val cop: Double, val tot: Double, val sconto: Double)
 
 val DEST = linkedMapOf("cucina" to "👨‍🍳 Cucina", "pizzeria" to "🍕 Pizzeria", "bar" to "🍷 Bar")
-val METODI = listOf("Contanti" to "💶", "Carta" to "💳", "Satispay" to "📱", "Buono" to "🎟️")
+/* niente buoni pasto: solo contanti ed elettronici */
+val METODI = listOf("Contanti" to "💶", "Carta / POS" to "💳", "Satispay" to "📱")
+fun elettronico(m: String) = m != "Contanti"
+
+fun emojiCat(c: String): String {
+    val x = c.lowercase()
+    return when {
+        "antipast" in x -> "🍞"; "prim" in x -> "🍝"; "second" in x -> "🥩"; "pizz" in x -> "🍕"; "contorn" in x -> "🥗"
+        "frutt" in x -> "🍎"; "dolc" in x || "dessert" in x -> "🍰"; "vin" in x -> "🍷"; "bevand" in x || "bibit" in x -> "🥤"
+        "birr" in x -> "🍺"; "caff" in x || "bar" in x -> "☕"; "pesce" in x || "mare" in x -> "🐟"; "panin" in x -> "🥪"; else -> "🍽️"
+    }
+}
+
+/* Conto separato: ogni piatto (una porzione alla volta) si assegna a una persona.
+   I piatti non assegnati si dividono tra tutti; il coperto lo paga ognuno per sé. */
+fun persone(o: Ordine): Int = if (o.asporto == true) maxOf(1, o.coperti) else maxOf(1, o.coperti)
+fun quote(o: Ordine): List<Double> {
+    val n = persone(o); val tt = totali(o)
+    val own = DoubleArray(n + 1); var shared = 0.0
+    o.righe.forEach { r -> for (k in 0 until r.qta) { val p = o.assegna?.get("${r.id}:$k") ?: 0; if (p in 1..n) own[p] += r.prezzo else shared += r.prezzo } }
+    val f = if (tt.sub + tt.cop > 0) tt.tot / (tt.sub + tt.cop) else 1.0
+    return (1..n).map { p -> Math.round((own[p] + tt.cop / n + shared / n) * f * 100) / 100.0 }
+}
+fun perPortata(righe: List<Pair<String, Double>>): List<Pair<String, Double>> {
+    val m = linkedMapOf<String, Double>(); righe.forEach { (c, v) -> m[c] = (m[c] ?: 0.0) + v }
+    return m.entries.sortedByDescending { it.value }.map { it.key to it.value }
+}
 
 private var cnt = 0
 fun uid(): String = java.lang.Long.toString(System.currentTimeMillis(), 36) + (cnt++ % 1296).toString(36).padStart(2, '0') + (0..1295).random().toString(36)
@@ -85,6 +113,7 @@ object Store {
         if (j == null) return false
         if (j.menu == null || j.tav == null) return false
         if (j.loc == null) j.loc = Loc()
+        j.tav.forEach { if (it.zona == null) it.zona = "Sala" }
         if (j.cat == null) j.cat = mutableListOf()
         if (j.ordini == null) j.ordini = linkedMapOf()
         if (j.storico == null) j.storico = mutableListOf()
@@ -162,7 +191,10 @@ object Store {
         val tt = totali(o)
         val pag = (o.parziali ?: mutableListOf()).toMutableList()
         val resto = tt.tot - (o.pagato ?: 0.0)
-        if (metodo != null && resto > 0.004) pag.add(Parz(resto, metodo))
+        if (metodo != null && resto > 0.004) {
+            pag.add(Parz(resto, metodo))
+            if (d.loc.rtAuto == true && !d.loc.rtIp.isNullOrBlank()) Rt.scontrino(o, metodo, if ((o.pagato ?: 0.0) > 0) resto else null)
+        }
         d.storico.add(Conto(uid(), oggi(), System.currentTimeMillis(), o.aperto,
             if (o.asporto == true) "Asporto " + (o.nome ?: "") else "Tavolo " + (d.tav.find { it.id == tid }?.nome ?: ""),
             o.coperti, o.righe.map { r -> RigaS(r.nome, r.qta, r.prezzo, d.menu.find { it.id == r.piatto }?.cat ?: "") },
@@ -195,4 +227,11 @@ object Store {
         sb.append("<hr><div style='display:flex;justify-content:space-between;font-size:15px'><b>TOTALE</b><b>${eur(tt.tot)}</b></div><br><div style='text-align:center'>Grazie!</div></body></html>")
         return sb.toString()
     }
+}
+
+/* aggiunge n tavoli numerati dopo l'ultimo numero */
+fun Store.aggiungiTavoli(n: Int, zona: String, posti: Int) {
+    var x = d.tav.mapNotNull { it.nome.toIntOrNull() }.maxOrNull() ?: 0
+    repeat(n.coerceIn(1, 100)) { x++; d.tav.add(Tavolo(uid(), "$x", zona, posti)) }
+    salva()
 }

@@ -34,27 +34,19 @@ object Col {
     var mut = Color(0xFF7A6E62); var libero = Color.White; var testo = Color(0xFF2A1F17)
 }
 
+/* Tema scuro caldo, sul modello di "Ordine Trattoria" */
 @Composable
 fun Tema(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    if (dark) { Col.occ = Color(0xFFE8795C); Col.conto = Color(0xFFF2BD4B); Col.pren = Color(0xFF7FB0F0); Col.ok = Color(0xFF5FCB8C); Col.mut = Color(0xFFB3A698); Col.libero = Color(0xFF241A14); Col.testo = Color(0xFFF4EBE1) }
-    else { Col.occ = Color(0xFFB5452B); Col.conto = Color(0xFFB07A0E); Col.pren = Color(0xFF2F6DB5); Col.ok = Color(0xFF2E7D4F); Col.mut = Color(0xFF7A6E62); Col.libero = Color.White; Col.testo = Color(0xFF2A1F17) }
-    val cs = if (dark) darkColorScheme(
-        primary = Color(0xFFE8795C), onPrimary = Color(0xFF2A120A),
-        background = Color(0xFF17110D), onBackground = Color(0xFFF4EBE1),
-        surface = Color(0xFF17110D), onSurface = Color(0xFFF4EBE1),
-        surfaceVariant = Color(0xFF241A14), onSurfaceVariant = Color(0xFFB3A698),
-        surfaceContainer = Color(0xFF211813), surfaceContainerHigh = Color(0xFF2A2019), surfaceContainerHighest = Color(0xFF33281F),
-        surfaceContainerLow = Color(0xFF1C1510), secondaryContainer = Color(0xFF4A2A1E), onSecondaryContainer = Color(0xFFF4EBE1),
-        outline = Color(0xFF3A2E25), outlineVariant = Color(0xFF3A2E25), error = Color(0xFFFF8A73), tertiary = Color(0xFFF2BD4B),
-    ) else lightColorScheme(
-        primary = Color(0xFFB5452B), onPrimary = Color.White,
-        background = Color(0xFFF7F1E8), onBackground = Color(0xFF2A1F17),
-        surface = Color(0xFFF7F1E8), onSurface = Color(0xFF2A1F17),
-        surfaceVariant = Color.White, onSurfaceVariant = Color(0xFF7A6E62),
-        surfaceContainer = Color.White, surfaceContainerHigh = Color(0xFFF1E8DC), surfaceContainerHighest = Color(0xFFEDE2D3),
-        surfaceContainerLow = Color(0xFFFBF7F1), secondaryContainer = Color(0xFFF6D9CE), onSecondaryContainer = Color(0xFF4A1C10),
-        outline = Color(0xFFE3D8C9), outlineVariant = Color(0xFFE3D8C9), error = Color(0xFFC0392B), tertiary = Color(0xFFB07A0E),
+    Col.occ = Color(0xFFDD7A62); Col.conto = Color(0xFFE9B44C); Col.pren = Color(0xFF7FB0F0); Col.ok = Color(0xFF6DB86A)
+    Col.mut = Color(0xFFA8978C); Col.libero = Color(0xFF261D1A); Col.testo = Color(0xFFF5EDE6)
+    val cs = darkColorScheme(
+        primary = Color(0xFFDD7A62), onPrimary = Color.White,
+        background = Color(0xFF1C1513), onBackground = Color(0xFFF5EDE6),
+        surface = Color(0xFF1C1513), onSurface = Color(0xFFF5EDE6),
+        surfaceVariant = Color(0xFF261D1A), onSurfaceVariant = Color(0xFFA8978C),
+        surfaceContainer = Color(0xFF261D1A), surfaceContainerHigh = Color(0xFF2E2420), surfaceContainerHighest = Color(0xFF3A2E29),
+        surfaceContainerLow = Color(0xFF211916), secondaryContainer = Color(0xFF4A2A20), onSecondaryContainer = Color(0xFFF5EDE6),
+        outline = Color(0xFF3E322C), outlineVariant = Color(0xFF3E322C), error = Color(0xFFFF8A73), tertiary = Color(0xFFE9B44C),
     )
     MaterialTheme(colorScheme = cs, content = content)
 }
@@ -149,18 +141,10 @@ fun Principale(act: MainActivity) {
                 }
             }
         },
-        floatingActionButton = {
-            when (Ui.tab) {
-                2 -> ExtendedFloatingActionButton(onClick = { Ui.piatto = Piatto(cat = Ui.mcat.ifBlank { d.cat.firstOrNull() ?: "" }) },
-                    icon = { Text("＋", fontSize = 18.sp) }, text = { Text("Nuovo piatto") })
-                3 -> ExtendedFloatingActionButton(onClick = { Ui.pren = Pren(data = Ui.pdata) },
-                    icon = { Text("＋", fontSize = 18.sp) }, text = { Text("Nuova prenotazione") })
-            }
-        },
         containerColor = MaterialTheme.colorScheme.background,
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
-            when (Ui.tab) { 0 -> Sala(); 1 -> Cucina(act); 2 -> MenuTab(); 3 -> PrenTab(act); else -> Cassa() }
+            when (Ui.tab) { 0 -> Sala(); 1 -> Cucina(act); 2 -> MenuTab(); 3 -> PrenTab(act); else -> Cassa(act) }
         }
     }
 }
@@ -202,7 +186,8 @@ fun Dialoghi() {
 /* ---------- pezzi comuni ---------- */
 
 @Composable
-fun Pagina(titolo: String, extra: String? = null, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
+fun Pagina(titolo: String, extra: String? = null, onBack: () -> Unit, onExtra: (() -> Unit)? = null,
+           bottom: (@Composable () -> Unit)? = null, content: LazyListScope.() -> Unit) {
     BackHandler { onBack() }
     Scaffold(
         topBar = {
@@ -210,11 +195,17 @@ fun Pagina(titolo: String, extra: String? = null, onBack: () -> Unit, content: L
                 navigationIcon = {
                     TextButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = "Indietro" }) { Text("←", fontSize = 24.sp) }
                 },
-                title = { Text(titolo, fontWeight = FontWeight.Bold, maxLines = 1) },
-                actions = { if (extra != null) Pill(extra, Col.mut); Spacer(Modifier.width(10.dp)) },
+                title = {
+                    Column {
+                        Text(titolo, fontWeight = FontWeight.Bold, maxLines = 1)
+                        if (extra != null) Text(extra + if (onExtra != null) " ✏️" else "", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary,
+                            modifier = if (onExtra != null) Modifier.clickable { onExtra() }.semantics { contentDescription = "Cambia persone" } else Modifier)
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
+        bottomBar = { bottom?.invoke() },
         containerColor = MaterialTheme.colorScheme.background,
     ) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize().imePadding(),

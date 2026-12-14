@@ -50,18 +50,21 @@ tap "In preparazione" fisso; shot 08-preparazione 2
 tap "Pronto" fisso; shot 09-pronto 2
 tap "Sala" fisso; shot 10-sala-campanella 2
 tap "Tavolo 1" fisso; sleep 2; su
-tap "💶 Conto"; shot 11-conto 3
-tap "Alla romana" fisso; shot 12-romana 2
-tap "Per piatti" fisso; shot 13-per-piatti 2
-tap "Conto unico" fisso
+tap "Conto" fisso; shot 11-conto 3
+tap "Parti uguali"; shot 12-romana 2
+tap "Per persona"; sleep 1
+tap "P1"; tap "P2"; shot 13-per-persona 2
+tap "💶 Contanti"; shot 13b-pagata-persona1 3
+su; tap "Unico" fisso || tap "Unico"
 tap "💶 Contanti"; shot 14-chiuso 3
 tap "Cassa" fisso; shot 15-cassa 3
 tap "Menu" fisso; shot 16-menu 3
-tap "Nuovo piatto" fisso || { adb shell input tap $((W*78/100)) $((H*837/1000)); echo "tocco tasto in basso a destra" >> $ESITO; }; sleep 2; scrivi "Nome" "Pasta%se%sfagioli"; scrivi "Prezzo" "9"; tap "Salva"; shot 17-piatto-salvato 3
-tap "Prenota" fisso; tap "Nuova prenotazione" fisso || { adb shell input tap $((W*78/100)) $((H*837/1000)); echo "tocco tasto in basso a destra" >> $ESITO; }; sleep 2; scrivi "Nome" "Rossi"; scrivi "Telefono" "3331234567"; tap "Salva"; shot 18-prenotazioni 3
+tap "Nuovo piatto" fisso; sleep 2; scrivi "Nome" "Pasta%se%sfagioli"; scrivi "Prezzo" "9"; tap "Salva"; shot 17-piatto-salvato 3
+tap "Prenota" fisso; tap "Nuova prenotazione" fisso; sleep 2; scrivi "Nome" "Rossi"; scrivi "Telefono" "3331234567"; tap "Salva"; shot 18-prenotazioni 3
 tap "Sala" fisso; tap "Asporto" fisso; scrivi "Nome" "Bianchi"; tap "Apri ordine"; shot 19-asporto 3
 tap "Pizze" fisso; tap "Capricciosa" fisso; tap "Manda in cucina"; tap "Indietro" fisso; tap "Indietro" fisso
-tap "Impostazioni" fisso; shot 20-impostazioni 3
+tap "+ Tavolo" fisso; tap "OK" fisso; tap "Sala" fisso; tap "OK" fisso; shot 19b-tavolo-aggiunto 3
+tap "Impostazioni" fisso; shot 20-impostazioni 3; giu; giu; shot 20b-cassa-vera 2; tap "Prova collegamento"; shot 20c-prova 2
 adb shell input keyevent 4; sleep 1
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null

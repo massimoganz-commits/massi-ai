@@ -2,7 +2,10 @@
 
 package com.massi.ristorante
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,7 +28,7 @@ fun MenuTab() {
     if (Ui.mcat !in d.cat) Ui.mcat = d.cat.firstOrNull() ?: ""
     val l = d.menu.filter { it.cat == Ui.mcat }.toList()
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        Chips(d.cat.toList(), Ui.mcat, { c -> "$c ${d.menu.count { it.cat == c }}" }, extra = {
+        Chips(d.cat.toList(), Ui.mcat, { c -> "${emojiCat(c)} $c ${d.menu.count { it.cat == c }}" }, extra = {
             AssistChip(onClick = {
                 Ui.scrivi("Nome della nuova categoria", "") { n ->
                     val x = n.trim(); if (x.isNotEmpty() && x !in d.cat) { d.cat.add(x); Ui.mcat = x; Store.salva() }
@@ -33,17 +36,22 @@ fun MenuTab() {
             }, label = { Text("＋ Categoria") })
         }) { Ui.mcat = it }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (l.isEmpty()) item { Vuoto("Nessun piatto. Tocca «Nuovo piatto» per aggiungerne.") }
+            item {
+                Bottone("＋ Nuovo piatto" + if (Ui.mcat.isNotBlank()) " in ${Ui.mcat}" else "", Modifier.fillMaxWidth(), 1) {
+                    Ui.piatto = Piatto(cat = Ui.mcat.ifBlank { d.cat.firstOrNull() ?: "" })
+                }
+            }
+            if (l.isEmpty()) item { Vuoto("Nessun piatto in questa categoria.") }
             items(l, key = { it.id }) { p ->
                 Store.ver.intValue
                 Card(onClick = { Ui.piatto = p.copy() }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface)) {
                     Row(Modifier.padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(p.nome, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            Text(p.nome, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                             Text(listOfNotNull(DEST[p.dest ?: "cucina"], p.desc?.takeIf { it.isNotBlank() }).joinToString(" · "), fontSize = 12.sp, color = Col.mut)
                         }
-                        Text(eur(p.prezzo), fontWeight = FontWeight.Bold)
+                        Text(eur(p.prezzo), fontWeight = FontWeight.Bold, fontSize = 17.sp, color = MaterialTheme.colorScheme.primary)
                         Switch(checked = p.on, onCheckedChange = { p.on = it; Store.salva(); Ui.toast(if (it) "${p.nome} di nuovo disponibile" else "${p.nome}: esaurito") },
                             modifier = Modifier.padding(start = 8.dp).semantics { contentDescription = "Disponibile ${p.nome}" })
                     }
@@ -111,7 +119,8 @@ fun PrenTab(act: MainActivity) {
         }
         if (giorno != oggi()) TextButton(onClick = { Ui.pdata = oggi() }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Torna a oggi") }
         if (l.isNotEmpty()) Text("${l.size} prenotazioni · ${l.sumOf { it.pers }} persone", color = Col.mut, fontSize = 14.sp)
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 8.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { Bottone("＋ Nuova prenotazione", Modifier.fillMaxWidth(), 1) { Ui.pren = Pren(data = Ui.pdata) } }
             if (l.isEmpty()) item { Vuoto("Nessuna prenotazione per questo giorno.") }
             items(l, key = { it.id }) { p ->
                 Store.ver.intValue
@@ -119,7 +128,8 @@ fun PrenTab(act: MainActivity) {
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface)) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("${p.ora} · ${p.nome} · ${p.pers} pers", fontWeight = FontWeight.Bold)
+                            Text("🕒 ${p.ora}  ${p.nome}", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text("👥 ${p.pers} persone", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
                             val tv = d.tav.find { it.id == p.tav }
                             Text(listOfNotNull(if (tv != null) "Tavolo ${tv.nome}" else "tavolo da assegnare", p.tel?.takeIf { it.isNotBlank() }, p.note?.takeIf { it.isNotBlank() }).joinToString(" · "),
                                 fontSize = 13.sp, color = Col.mut)
@@ -181,7 +191,7 @@ fun PrenPagina(p: Pren, act: MainActivity) {
 
 /* ---------- Incassi ---------- */
 @Composable
-fun Cassa() {
+fun Cassa(act: MainActivity) {
     Store.ver.intValue
     val d = Store.d
     val t = oggi()
@@ -193,33 +203,56 @@ fun Cassa() {
     }
     val tot = l.sumOf { it.tot }
     val cop = l.sumOf { it.coperti }
+    val contanti = l.sumOf { s -> s.pag.filter { !elettronico(it.metodo) }.sumOf { it.imp } }
+    val elettr = l.sumOf { s -> s.pag.filter { elettronico(it.metodo) }.sumOf { it.imp } }
     val pay = linkedMapOf<String, Double>(); l.forEach { s -> s.pag.forEach { pay[it.metodo] = (pay[it.metodo] ?: 0.0) + it.imp } }
+    val portate = perPortata(l.flatMap { s -> s.righe.map { (it.cat?.ifBlank { null } ?: "Altro") to it.qta * it.prezzo } })
     val top = linkedMapOf<String, Pair<Int, Double>>()
     l.forEach { s -> s.righe.forEach { r -> val x = top[r.nome] ?: (0 to 0.0); top[r.nome] = (x.first + r.qta) to (x.second + r.qta * r.prezzo) } }
     val tl = top.entries.sortedByDescending { it.value.first }.take(8)
     val mx = tl.firstOrNull()?.value?.first ?: 1
-    val nomi = linkedMapOf("oggi" to "Oggi", "ieri" to "Ieri", "7" to "7 giorni", "mese" to "Questo mese", "anno" to "Anno")
+    val nomi = linkedMapOf("oggi" to "Oggi", "ieri" to "Ieri", "7" to "7 giorni", "mese" to "Mese", "anno" to "Anno")
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentPadding = PaddingValues(bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Chips(nomi.keys.toList(), per, { nomi[it]!! }) { Ui.periodo = it } }
         item {
-            val k = listOf("Incasso" to eur(tot), "Conti" to "${l.size}", "Coperti" to "$cop", "Scontrino medio" to eur(if (l.isNotEmpty()) tot / l.size else 0.0))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                k.chunked(2).forEach { r ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        r.forEach { (a, b) ->
-                            Card(Modifier.weight(1f), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface)) {
-                                Column(Modifier.padding(14.dp)) { Text(a, fontSize = 12.sp, color = Col.mut); Text(b, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
-                            }
-                        }
-                    }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                nomi.forEach { (k, v) ->
+                    val on = per == k
+                    Text(v, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                            .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
+                            .clickable { Ui.periodo = k }.padding(vertical = 11.dp))
                 }
             }
         }
         item {
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSurface)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Incasso · " + nomi[per]!!.lowercase().let { if (per == "7") "ultimi 7 giorni" else if (per == "mese") "questo mese" else if (per == "anno") "quest'anno" else it }, color = Col.mut, fontSize = 14.sp)
+                    Text(eur(tot), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text("${l.size} conti · $cop coperti · scontrino medio ${eur(if (l.isNotEmpty()) tot / l.size else 0.0)}", fontSize = 13.sp, color = Col.mut)
+                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box2("💶 Contanti", eur(contanti), Col.ok, Modifier.weight(1f))
+                Box2("💳 Elettronici", eur(elettr), Col.pren, Modifier.weight(1f))
+            }
+        }
+        if (pay.size > 2 || pay.keys.any { it !in listOf("Contanti", "Carta / POS") }) item {
             Scheda {
-                Text("Pagamenti", fontWeight = FontWeight.Bold, fontSize = 16.sp); Spacer(Modifier.height(6.dp))
-                if (pay.isEmpty()) Text("Nessun incasso nel periodo.", color = Col.mut, fontSize = 14.sp)
+                Text("Dettaglio pagamenti", fontWeight = FontWeight.Bold, fontSize = 16.sp); Spacer(Modifier.height(6.dp))
                 pay.entries.sortedByDescending { it.value }.forEach { (k, v) -> Riga2(k, eur(v)); Barra(if (tot > 0) (v / tot).toFloat() else 0f); Spacer(Modifier.height(4.dp)) }
+            }
+        }
+        item {
+            Scheda {
+                Text("Per portata", fontWeight = FontWeight.Bold, fontSize = 16.sp); Spacer(Modifier.height(6.dp))
+                if (portate.isEmpty()) Text("Nessun incasso nel periodo.", color = Col.mut, fontSize = 14.sp)
+                val pm = portate.firstOrNull()?.second ?: 1.0
+                portate.forEach { (k, v) -> Riga2("${emojiCat(k)} $k", eur(v)); Barra((v / pm).toFloat()); Spacer(Modifier.height(4.dp)) }
             }
         }
         item {
@@ -227,6 +260,12 @@ fun Cassa() {
                 Text("Più venduti", fontWeight = FontWeight.Bold, fontSize = 16.sp); Spacer(Modifier.height(6.dp))
                 if (tl.isEmpty()) Text("Ancora niente.", color = Col.mut, fontSize = 14.sp)
                 tl.forEach { (k, v) -> Riga2(k, "${v.first} · ${eur(v.second)}"); Barra(v.first.toFloat() / mx); Spacer(Modifier.height(4.dp)) }
+            }
+        }
+        if (l.isNotEmpty()) item {
+            Bottone("📤 Manda il resoconto", Modifier.fillMaxWidth()) {
+                act.condividi("${d.loc.nome} — incasso ${nomi[per]}\nTotale ${eur(tot)}\nContanti ${eur(contanti)}\nElettronici ${eur(elettr)}\nConti ${l.size} · coperti $cop\n\n" +
+                    portate.joinToString("\n") { "${it.first}: ${eur(it.second)}" })
             }
         }
         if (l.isNotEmpty()) item { Titolo("Conti chiusi") }
@@ -275,6 +314,8 @@ fun Impostazioni(act: MainActivity) {
     var ind by remember { mutableStateOf(d.loc.indirizzo ?: "") }
     var cop by remember { mutableStateOf(d.loc.coperto.toString().removeSuffix(".0").replace('.', ',')) }
     var iva by remember { mutableStateOf(d.loc.iva.toInt().toString()) }
+    var rtIp by remember { mutableStateOf(d.loc.rtIp ?: "") }
+    var rtAuto by remember { mutableStateOf(d.loc.rtAuto == true) }
     Pagina("Impostazioni", null, { Ui.impostazioni = false }) {
         item { Campo("Nome del locale", nome) { nome = it } }
         item { Campo("Indirizzo (per il preconto)", ind) { ind = it } }
@@ -290,7 +331,23 @@ fun Impostazioni(act: MainActivity) {
                 Store.salva(); Ui.toast("Salvato")
             }
         }
+        item { Titolo("🧾 Cassa vera (registratore telematico)") }
+        item { Text("Funziona con i registratori Epson RT (es. FP-81 II RT, FP-90 III RT) collegati alla stessa rete Wi-Fi del telefono. L'indirizzo lo trovi nel menu della cassa o sul foglio di configurazione (es. 192.168.1.50).", color = Col.mut, fontSize = 13.sp) }
+        item { Campo("Indirizzo della cassa (IP)", rtIp) { rtIp = it.trim() } }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Stampa lo scontrino da solo quando incasso", modifier = Modifier.weight(1f), fontSize = 15.sp, color = MaterialTheme.colorScheme.onBackground)
+                Switch(rtAuto, { rtAuto = it }, modifier = Modifier.semantics { contentDescription = "Scontrino automatico" })
+            }
+        }
+        item {
+            Bottoni(
+                Triple("💾 Salva cassa", 1) { d.loc.rtIp = rtIp; d.loc.rtAuto = rtAuto; Store.salva(); Ui.toast("Cassa salvata") },
+                Triple("🔌 Prova collegamento", 0) { d.loc.rtIp = rtIp; Store.salva(); Rt.prova() },
+            )
+        }
         item { Titolo("Tavoli (${d.tav.size})") }
+        item { Bottone("＋ Aggiungi tavoli", Modifier.fillMaxWidth(), 1) { aggiungiTavoliDialogo() } }
         items(d.tav.toList(), key = { it.id }) { t ->
             Store.ver.intValue
             Scheda {
@@ -313,15 +370,6 @@ fun Impostazioni(act: MainActivity) {
                 }
             }
         }
-        item {
-            Bottone("＋ Aggiungi tavolo", Modifier.fillMaxWidth()) {
-                Ui.scrivi("Nome o numero del nuovo tavolo", "${d.tav.size + 1}") { n ->
-                    if (n.isNotBlank()) Ui.scrivi("Zona", d.tav.lastOrNull()?.zona ?: "Sala") { z ->
-                        d.tav.add(Tavolo(uid(), n.trim(), z.trim().ifBlank { "Sala" }, 4)); Store.salva()
-                    }
-                }
-            }
-        }
         item { Titolo("Dati") }
         item { Text("I dati restano su questo telefono. Fai un backup per non perderli o per passarli a un altro telefono o tablet (va bene anche col sito Tavola).", color = Col.mut, fontSize = 13.sp) }
         item {
@@ -339,5 +387,12 @@ fun Impostazioni(act: MainActivity) {
                 }
             }
         }
+    }
+}
+
+@Composable
+fun Box2(a: String, b: String, c: androidx.compose.ui.graphics.Color, m: Modifier) {
+    Card(m, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface)) {
+        Column(Modifier.padding(14.dp)) { Text(a, fontSize = 13.sp, color = Col.mut); Text(b, fontSize = 21.sp, fontWeight = FontWeight.Bold, color = c) }
     }
 }
