@@ -1,0 +1,39 @@
+# Errori già fatti con le app native — da non ripetere
+
+Leggere PRIMA di scrivere o provare una nuova app in `native/`.
+
+## Codice (Kotlin / Compose)
+1. **Liste che non si aggiornano.** I dati sono liste modificate "sul posto" (stesso oggetto). In una `LazyColumn`/`LazyVerticalGrid` Compose non ridisegna le righe se riceve la stessa lista o lo stesso oggetto.
+   - Passare sempre una copia: `Store.d.foto.toList()`.
+   - Leggere `Store.ver.intValue` dentro ogni `items { … }` e dentro i composable delle righe (es. `Fumetto`), altrimenti spunte, preferiti e "Mostra testo" non cambiano.
+2. **Aggiornare la UI a ogni elemento**, non ogni N: con una foto alla volta `n % 6 == 5` non scatta mai.
+3. **Lavori in background**: aggiungere alla lista dati solo sul thread principale (`withContext(Dispatchers.Main)`).
+4. **ML Kit `Tasks.await` senza tempo massimo può bloccarsi**: usare sempre `Tasks.await(task, 6, TimeUnit.SECONDS)` dentro try/catch.
+5. **Callback di TextToSpeech** (`onDone`) arrivano su un altro thread: riportarle sul main (`Handler(Looper.getMainLooper()).post`) prima di toccare `SpeechRecognizer` o la UI.
+6. **Etichette sotto i tasti tondi** devono essere toccabili: rendere cliccabile tutta la colonna (icona + testo), non solo l'icona.
+7. **Tasti fatti solo di emoji** (📞 📹 ⋮ 📵): aggiungere sempre `Modifier.semantics { contentDescription = "…" }` (accessibilità e prove automatiche).
+8. **Nomi uguali**: non chiamare un composable come una data class (es. `Ruota`): rinominare (`RuotaColore`).
+9. **Gson e numeri**: i campi che Gemini può mandare con decimali vanno dichiarati `Double`, non `Int`.
+10. **Ritagli bitmap**: limitare x/y/larghezza/altezza ai bordi (arrotondamenti → crash `createBitmap`).
+11. **CameraX**: usare `setSurfaceProvider(...)`, e per `imageProxy.image` mettere `@androidx.annotation.OptIn(ExperimentalGetImage::class)`.
+12. **Foto di base**: se un'app ha un avatar/foto predefinita sul web (es. Erika = amiche/foto/erika.jpg), metterla negli `assets` e usarla quando manca, anche dopo il recupero dei dati vecchi.
+13. **Recupero dati della vecchia app web**: stesso pacchetto (`com.massi.<cartella>`), WebView con `loadDataWithBaseURL("https://massimoganz-commits.github.io/massi-ai/<app>/")` e lettura del localStorage.
+14. **Funzioni chieste da Massi sul web vanno tutte riportate** (es. provenienza in Etichetta Chiara): controllare la memoria/le richieste prima di dire "fatto".
+
+## Prove automatiche (`native/<app>/prova.sh`)
+1. Copiando l'inizio di un altro `prova.sh` con `head -N`, controllare che ci siano **tutte** le funzioni (`trova`, `dump`, `giu`, `tap`): una volta mancavano `giu` e `tap` e nessun tasto veniva toccato.
+2. `trova` deve leggere **sia `text` sia `content-desc`** di ogni nodo (la vecchia regex prendeva solo il primo attributo, sempre `text=""`).
+3. Mai premere BACK "alla cieca" per chiudere la tastiera: se la tastiera non c'è, BACK chiude l'app. Prima: `dumpsys input_method | grep mInputShown=true`.
+4. Dopo schermate sovrapposte (risultato → confronto) tornare indietro in un ciclo finché ricompare la barra in basso, non con un numero fisso di BACK.
+5. Foto di prova: aspettare che il MediaStore le indicizzi (ciclo su `content query`) prima di mandarle all'app.
+6. L'analisi sul telefono virtuale è lenta: aspettare la scritta attesa ("foto controllate") con un ciclo, non un `sleep` fisso.
+7. Salvare sempre nel resoconto: `adb logcat -b crash -d` e le righe di log dell'app (`Log.w("<App>", …)`): "NESSUN CRASH" da solo non basta a capire cosa è successo.
+8. Il telefono virtuale a volte mostra "… isn't responding" (Pixel Launcher): la `dump()` preme "Wait" da sola.
+9. Il workflow prova solo le app cambiate nell'ultimo commit: se si cambia solo lo script di prova di un'app, quella viene riprovata; se serve riprovare un'altra app, toccarne un file.
+10. Annullare le esecuzioni superate (`gh api -X POST …/actions/runs/<id>/cancel`) per non far aspettare.
+11. Scaricare i risultati con l'API REST (`gh api repos/…/releases/tags/native-N`), non con `gh release download` (GraphQL bloccato).
+
+## Consegna a Massi
+- Dire "pronta" solo dopo aver **guardato le schermate** della prova, non solo "NESSUN CRASH".
+- Link: `https://github.com/massimoganz-commits/massi-ai/releases/tag/native-N` (file `<App>.apk` sotto "Assets"; i `.png` sono le schermate delle prove).
+- Notifica sul telefono quando un'app è pronta.
