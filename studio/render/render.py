@@ -7,9 +7,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 W, H, FPS = 1080, 1920, 30
 UA = {"User-Agent": "MassiAI-Studio/1.0 (https://massimoganz-commits.github.io/massi-ai/)"}
-VOCI = {"Ottavio": ("it-IT-DiegoNeural", "+4%", "-6Hz"), "Peppino": ("it-IT-GiuseppeMultilingualNeural", "+10%", "+8Hz"),
+VOCI = {"Ottavio": ("it-IT-DiegoNeural", "+4%", "-6Hz"), "Peppino": ("it-IT-GiuseppeMultilingualNeural", "+10%", "+8Hz"), "Pandoro": ("it-IT-GiuseppeMultilingualNeural", "+8%", "+10Hz"),
         "default": ("it-IT-IsabellaNeural", "+6%", "+0Hz")}
-COLORI = {"Ottavio": "#8fd18a", "Peppino": "#f7a8c8"}
+COLORI = {"Ottavio": "#8fd18a", "Peppino": "#f7a8c8", "Pandoro": "#ffb36b"}
 USATE = set()
 FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

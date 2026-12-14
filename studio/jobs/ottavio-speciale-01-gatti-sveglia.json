@@ -2,7 +2,7 @@
  "file": "ottavio-speciale-gatti-sveglia",
  "channel": "Ottavio e Peppino",
  "accent": "#f7a8c8",
- "title": "Mangiato dai suoi gatti? Perché il gatto miagola solo con te",
+ "title": "Svegliato dai miei gatti alle 2:53 – Pandoro e Ultimo",
  "voice": "Orus",
  "words": 5,
  "outro": 2.5,
@@ -14,60 +14,68 @@
    "q": "alarm clock night",
    "pan": 1,
    "prompt": "cinematic vertical photo, alarm clock on bedside table at night, no text",
-   "sfx": "sveglia"
+   "sfx": "sveglia",
+   "local": "gatti/g04.jpg"
   },
   {
-   "say": "Ma in cucina lo aspettano due capi molto esigenti. Miaaao!",
-   "speaker": "Peppino",
+   "say": "Ma di là lo aspettano Pandoro e Ultimo. Due capi molto esigenti. Miaaao!",
+   "speaker": "Ottavio",
    "voice": "Fenrir",
    "q": "two cats kitchen",
    "pan": -1,
-   "prompt": "cinematic vertical photo, two cats waiting in a kitchen, no text"
+   "prompt": "cinematic vertical photo, two cats waiting in a kitchen, no text",
+   "local": "gatti/g06.jpg"
   },
   {
    "say": "La scatoletta di stamattina? Ancora lì. Quella è vecchia, padrone. Noi vogliamo quella fresca.",
-   "speaker": "Peppino",
+   "speaker": "Pandoro",
    "voice": "Fenrir",
    "q": "cat food bowl",
    "pan": 1,
-   "prompt": "cinematic vertical photo, cat food bowl on floor, no text"
+   "prompt": "cinematic vertical photo, cat food bowl on floor, no text",
+   "local": "gatti/g09.jpg"
   },
   {
    "say": "Non è un capriccio. Il cibo umido lasciato all'aria si secca e perde profumo. E il gatto sceglie prima di tutto con il naso.",
    "speaker": "Ottavio",
    "q": "cat sniffing food",
    "pan": -1,
-   "prompt": "cinematic vertical photo, cat sniffing food, close up, no text"
+   "prompt": "cinematic vertical photo, cat sniffing food, close up, no text",
+   "local": "gatti/g03.jpg"
   },
   {
    "say": "E sapete una cosa curiosa? Tra loro i gatti adulti quasi non si miagolano. Il miagolio lo usano soprattutto per parlare con noi umani.",
    "speaker": "Ottavio",
    "q": "cat meowing",
    "pan": 1,
-   "prompt": "cinematic vertical photo, cat meowing with open mouth, no text"
+   "prompt": "cinematic vertical photo, cat meowing with open mouth, no text",
+   "local": "gatti/g01.jpg"
   },
   {
    "say": "Esatto. Abbiamo inventato una lingua apposta per comandarvi. E funziona benissimo.",
-   "speaker": "Peppino",
+   "speaker": "Pandoro",
    "voice": "Fenrir",
    "q": "cat looking up",
    "pan": -1,
-   "prompt": "cinematic vertical photo, cat looking up at camera, no text"
+   "prompt": "cinematic vertical photo, cat looking up at camera, no text",
+   "local": "gatti/g15.jpg"
   },
   {
    "say": "Lui si alza alle tre, va a lavorare, torna stanco. E loro? Dormono sul divano tutto il giorno.",
    "speaker": "Ottavio",
    "q": "cat sleeping couch",
    "pan": 1,
-   "prompt": "cinematic vertical photo, cat sleeping on sofa, no text"
+   "prompt": "cinematic vertical photo, cat sleeping on sofa, no text",
+   "local": "gatti/g14.jpg"
   },
   {
    "say": "Chi è il vero padrone di casa, secondo voi? Scrivetelo nei commenti. Noi gatti lo sappiamo già.",
-   "speaker": "Peppino",
+   "speaker": "Pandoro",
    "voice": "Fenrir",
    "q": "cat portrait proud",
    "pan": -1,
-   "prompt": "cinematic vertical photo, proud cat sitting like a king, no text"
+   "prompt": "cinematic vertical photo, proud cat sitting like a king, no text",
+   "local": "gatti/g13.jpg"
   }
  ],
  "hook": "Svegliato dai gatti alle 2:53"
