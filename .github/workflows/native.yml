@@ -67,7 +67,7 @@ jobs:
           disable-animations: true
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash native/giro/prova.sh
+          script: for p in native/*/prova.sh; do bash "$p"; done
       - name: Carica le schermate
         if: always()
         uses: softprops/action-gh-release@v2
@@ -75,4 +75,4 @@ jobs:
           tag_name: native-${{ github.run_number }}
           files: |
             shots/*.png
-            shots/esito.txt
+            shots/*.txt
