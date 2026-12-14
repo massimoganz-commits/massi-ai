@@ -161,14 +161,16 @@ fun Chat(act: MainActivity) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Tasto("☰", "Menu: chat, note, compiti, memoria, impostazioni") { act.pannello.value = true }
             Text("Soraya", Modifier.weight(1f).padding(start = 12.dp), fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 24.sp)
-            Tasto(if (Store.d.opt.voce) "🔊" else "🔈", "Risposte a voce", acceso = Store.d.opt.voce) {
-                Store.d.opt.voce = !Store.d.opt.voce; Store.salva(); if (!Store.d.opt.voce) Parla.ferma()
-                Ui.toast(if (Store.d.opt.voce) "Risposte lette a voce" else "Risposte solo scritte")
+            Etichetta(if (Store.d.opt.voce) "Voce sì" else "Voce no") {
+                Tasto(if (Store.d.opt.voce) "🔊" else "🔇", "Risposte a voce", acceso = Store.d.opt.voce) {
+                    Store.d.opt.voce = !Store.d.opt.voce; Store.salva(); if (!Store.d.opt.voce) Parla.ferma()
+                    Ui.toast(if (Store.d.opt.voce) "Risposte lette a voce" else "Risposte solo scritte")
+                }
             }
-            Spacer(Modifier.width(8.dp))
-            Tasto("〰", "Live: parla con Soraya") { act.iniziaLive() }
-            Spacer(Modifier.width(8.dp))
-            Tasto("＋", "Nuova conversazione") { Parla.ferma(); Store.nuova() }
+            Spacer(Modifier.width(6.dp))
+            Etichetta("Parla") { Tasto("〰", "Live: parla con Soraya") { act.iniziaLive() } }
+            Spacer(Modifier.width(6.dp))
+            Etichetta("Nuova") { Tasto("＋", "Nuova conversazione") { Parla.ferma(); Store.nuova() } }
         }
         // volto e stato
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -248,6 +250,11 @@ fun Tasto(e: String, desc: String, tondo: Boolean = false, acceso: Boolean = fal
         .semantics { contentDescription = desc }.clickable { fn() }, contentAlignment = Alignment.Center) {
         Text(e, fontSize = 18.sp, color = if (acceso) C.scuro else C.testo)
     }
+}
+
+@Composable
+fun Etichetta(t: String, contenuto: @Composable () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) { contenuto(); Text(t, fontSize = 10.sp, color = C.mut, maxLines = 1) }
 }
 
 @Composable

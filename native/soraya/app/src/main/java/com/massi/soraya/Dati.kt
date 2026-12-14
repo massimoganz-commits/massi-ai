@@ -27,8 +27,8 @@ data class Conv(var id: String = "", var title: String = "Nuova conversazione", 
 data class Voce(var id: String = "", var t: String = "", var d: Boolean = false, var w: Long = 0)
 data class Promemoria(var id: String = "", var at: Long = 0, var t: String = "")
 data class Opz(
-    var voce: Boolean = false, var v: String = "__gemini", var gv: String = "Aoede", var rate: Float = 1f,
-    var fid: Boolean = true, var tono: String = "passionale", var dia: String = "it", var gkey: String = "", var lat: Double? = null, var lon: Double? = null,
+    var voce: Boolean = true, var v: String = "__gemini", var gv: String = "Aoede", var rate: Float = 1f,
+    var fid: Boolean = true, var tono: String = "passionale", var dia: String = "it", var gkey: String = "", var lat: Double? = null, var lon: Double? = null, var voceAccesa1: Boolean = false,
 )
 data class Dati(
     var chats: MutableList<Conv> = mutableListOf(), var cur: String? = null,
@@ -59,6 +59,7 @@ object Store {
         d.chats.forEach { c -> if (c.m == null) c.m = mutableListOf(); if (c.title == null) c.title = "Nuova conversazione"; c.m.removeAll { it == null || it.t == null } }
         if (d.opt.gv.isNullOrBlank()) d.opt.gv = "Aoede"; if (d.opt.dia.isNullOrBlank()) d.opt.dia = "it"; if (d.opt.v.isNullOrBlank()) d.opt.v = "__gemini"
         if (d.opt.gkey == null) d.opt.gkey = ""; if (d.opt.tono.isNullOrBlank()) d.opt.tono = "passionale"; if (d.opt.rate <= 0f) d.opt.rate = 1f
+        if (!d.opt.voceAccesa1) { d.opt.voce = true; d.opt.voceAccesa1 = true }   // Massi: risposte lette a voce già accese
         if (chat() == null) nuova()
     }
 
