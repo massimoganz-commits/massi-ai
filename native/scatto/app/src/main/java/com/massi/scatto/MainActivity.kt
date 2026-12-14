@@ -77,7 +77,8 @@ class MainActivity : ComponentActivity() {
                     val f = Foto(System.currentTimeMillis().toString(36) + (1000..9999).random(), u.toString(), nome(u), dataFoto(u), System.currentTimeMillis(),
                         w, h, sc, cat, cat, mot, Tecnica.dhash(b), volto = v.box)
                     Img.jpeg(if (maxOf(b.width, b.height) > 360) android.graphics.Bitmap.createScaledBitmap(b, if (b.width >= b.height) 360 else 360 * b.width / b.height, if (b.height > b.width) 360 else 360 * b.height / b.width, true) else b, Store.miniatura(f), 78)
-                    withContext(Dispatchers.Main) { Store.d.foto.add(0, f); if (n % 6 == 5) Store.ver.intValue++ }
+                    withContext(Dispatchers.Main) { Store.d.foto.add(0, f); Store.ver.intValue++ }
+                    android.util.Log.w("Scatto", "fatta ${f.nome}: ${f.score}")
                     nuove.add(f)
                 }
             }

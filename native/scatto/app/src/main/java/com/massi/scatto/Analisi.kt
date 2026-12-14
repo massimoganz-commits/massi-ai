@@ -84,11 +84,11 @@ object Tecnica {
 
     /* volti e occhi chiusi con ML Kit (sul telefono, senza internet) */
     fun volti(b: Bitmap): Volti = try {
-        val l = Tasks.await(det.process(InputImage.fromBitmap(b, 0)))
+        val l = Tasks.await(det.process(InputImage.fromBitmap(b, 0)), 6, java.util.concurrent.TimeUnit.SECONDS)
         val chiusi = l.count { f -> val a = f.leftEyeOpenProbability; val c = f.rightEyeOpenProbability; a != null && c != null && a < 0.25f && c < 0.25f }
         val big = l.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() }
         Volti(l.size, chiusi, big?.boundingBox?.let { r -> floatArrayOf(r.left.toFloat() / b.width, r.top.toFloat() / b.height, r.width().toFloat() / b.width, r.height().toFloat() / b.height) })
-    } catch (_: Exception) { Volti(0, 0, null) }
+    } catch (e: Exception) { android.util.Log.w("Scatto", "volti: $e"); Volti(0, 0, null) }
 
     fun giudica(m: Misure, v: Volti, w: Int, h: Int): Triple<Int, String, List<String>> {
         val S = Store.d.severita.toDouble(); var s = 100.0; val R = ArrayList<String>()
