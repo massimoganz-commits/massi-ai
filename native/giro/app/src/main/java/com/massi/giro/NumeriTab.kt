@@ -52,6 +52,7 @@ fun NumeriTab(act: MainActivity) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Numeri del giro", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Scelta("Comune", com, opzioniComuni(), Modifier.weight(1f)) { com = it }
             Scelta("Periodo", per, listOf("7" to "Ultima settimana", "30" to "Ultimi 30 giorni", "365" to "Ultimo anno", "0" to "Tutto"), Modifier.weight(1f)) { per = it }

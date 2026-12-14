@@ -67,7 +67,7 @@ jobs:
           disable-animations: true
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash native/prova.sh
+          script: bash native/giro/prova.sh
       - name: Carica le schermate
         if: always()
         uses: softprops/action-gh-release@v2

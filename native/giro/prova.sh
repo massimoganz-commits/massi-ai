@@ -28,7 +28,9 @@ su(){ adb shell input swipe 12 $((H*25/100)) 12 $((H*75/100)) 300; sleep 1; }
 tap(){ for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 premi(){ for i in 1 2 3 4 5 6; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input swipe $b $b 1200; echo "premuto a lungo: $1" >> $ESITO; return 0; fi; giu; done; echo "NON TROVATO: $1" >> $ESITO; }
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
-shot 01-avvio 6
+shot 00-oggi 6
+tap "Inizia il turno" fisso; shot 00b-timer 3
+tap "Giro" fisso; shot 01-avvio 3
 tap "Inizia il giro"; shot 02-giro-iniziato 5
 gps 9.1235 45.0124; sleep 3; gps 9.1241 45.0128; sleep 3; gps 9.1248 45.0133
 shot 03-giro-gps 4
@@ -39,9 +41,15 @@ premi "Contenitore rotto"; shot 06-segnato-al-volo 2
 tap "Segnati oggi"; giu; shot 07-lista 2
 tap "Mappa" fisso; shot 08-mappa 6
 tap "Numeri" fisso; shot 09-numeri 3
+tap "Turni" fisso; shot 09b-turni 3
 tap "Giro" fisso; sleep 2
 tap "Fine giro"; sleep 2; tap "Sì" fisso; shot 10-resoconto 3
 giu; shot 11-resoconto-giu 2
+tap "Percorso nel navigatore"; shot 12-navigatore 2; adb shell input keyevent 4; sleep 1
+tap "Turni" fisso; shot 13-turni-dopo-giro 3
+tap "Oggi" fisso; shot 14-oggi-dopo 3
+tap "Fine turno"; sleep 2; tap "Sì" fisso; shot 15-turno-chiuso 3
+tap "Turni" fisso; sleep 2; dump; b=$(trova "14"); [ -n "$b" ] && adb shell input tap $b; shot 16-giorno 3
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO

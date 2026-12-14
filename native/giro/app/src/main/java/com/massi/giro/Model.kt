@@ -42,8 +42,21 @@ class Giro(
 
 class Ultimi(var com: String? = null, var mat: String? = null, var mez: String? = null, var con: String? = null)
 
+/* segnalibro sulla mappa, come i Preferiti di OsmAnd */
+class Segnalibro(var id: Long = 0L, var nome: String = "", var cat: String = "📍", var lat: Double = 0.0, var lon: Double = 0.0, var nota: String? = null, var ts: Long = 0L)
+
+val CAT_SEGNALIBRI = listOf(
+    "📍" to "Punto", "⭐" to "Preferito", "🏠" to "Casa", "🏢" to "Lavoro / deposito",
+    "🏥" to "Ospedale", "💊" to "Farmacia", "🛒" to "Alimentari", "☕" to "Bar",
+    "🍝" to "Ristorante", "⛽" to "Distributore", "🔧" to "Officina", "🅿️" to "Parcheggio",
+    "🚻" to "Bagno", "♻️" to "Isola ecologica", "🗑️" to "Cassonetti", "🚛" to "Sosta camion",
+    "🏫" to "Scuola", "⛪" to "Chiesa", "🚓" to "Carabinieri / Polizia", "🏧" to "Bancomat",
+    "📮" to "Posta", "🐕" to "Cane", "⚠️" to "Attenzione", "🚧" to "Lavori in corso",
+)
+
 class Dati(
     var giri: MutableList<Giro> = mutableListOf(),
+    var segnalibri: MutableList<Segnalibro>? = mutableListOf(),
     var cur: Giro? = null,
     var ultimi: Ultimi? = Ultimi(),
     var comExtra: MutableList<String>? = mutableListOf(),

@@ -5,6 +5,7 @@ import android.location.LocationManager
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -43,6 +44,8 @@ fun MappaTab() {
     var per by rememberSaveable { mutableStateOf("30") }
     var sel by remember { mutableStateOf<Ev?>(null) }
     var tap by remember { mutableStateOf<GeoPoint?>(null) }
+    var slSel by remember { mutableStateOf<Segnalibro?>(null) }
+    var lista by remember { mutableStateOf(false) }
     val mio = remember {
         Store.pos ?: try {
             val lm = ctx.getSystemService(LocationManager::class.java)
@@ -63,8 +66,10 @@ fun MappaTab() {
         OsmMap(
             Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(18.dp)),
             onTap = { tap = it },
+            onLong = { Store.nuovoSegnalibro = it to "" },
         ) { mv ->
             val tuttiPunti = mutableListOf<GeoPoint>()
+            segnalibriSullaMappa(mv) { slSel = it }
             for (g in giri) {
                 val p = g.path
                 if (p != null && p.size > 1) {
@@ -98,7 +103,24 @@ fun MappaTab() {
                 ". Tocca un pallino per i dettagli, una via per segnalare o navigare."
             else "Nessuna segnalazione in questo periodo. Tocca una via per il nome o per navigare.",
         )
+        Bottone("⭐ Segnalibri (${Store.segnalibri().size}) · tieni premuto sulla mappa per aggiungerne", Modifier.fillMaxWidth()) { lista = true }
     }
+    if (lista) AlertDialog(
+        onDismissRequest = { lista = false },
+        title = { Text("⭐ Segnalibri") },
+        text = {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                if (Store.segnalibri().isEmpty()) Text("Nessun segnalibro. Tieni premuto un punto della mappa per salvarlo (cassonetti, sosta camion, bar, isola ecologica…).")
+                Store.segnalibri().sortedBy { it.nome.lowercase() }.forEach { sl ->
+                    TextButton({ lista = false; slSel = sl }, Modifier.fillMaxWidth()) {
+                        Text("${sl.cat}  ${sl.nome}", Modifier.fillMaxWidth(), fontSize = 16.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton({ lista = false }) { Text("Chiudi") } },
+    )
+    slSel?.let { SegnalibroDettaglio(it) { slSel = null } }
     sel?.let { e -> DettaglioEv(e) { sel = null } }
     tap?.let { TapDialog(it) { tap = null } }
 }

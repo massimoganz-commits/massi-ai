@@ -120,6 +120,7 @@ fun SezioneGiro(act: MainActivity, g: Giro) {
     LaunchedEffect(g.id) { while (true) { delay(10000); tick++ } }
     var segui by remember { mutableStateOf(true) }
     var tap by remember { mutableStateOf<GeoPoint?>(null) }
+    var slSel by remember { mutableStateOf<Segnalibro?>(null) }
     val voce = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val t = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (t.isNullOrBlank()) Ui.toast("Non ho sentito, riprova") else Store.scheda = capisci(t)
@@ -142,9 +143,11 @@ fun SezioneGiro(act: MainActivity, g: Giro) {
                 Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(18.dp)),
                 onTap = { segui = false; tap = it },
                 onDrag = { segui = false },
+                onLong = { Store.nuovoSegnalibro = it to "" },
             ) { mv ->
                 Store.ver.intValue
                 val cur = Store.d.cur ?: return@OsmMap
+                segnalibriSullaMappa(mv) { slSel = it }
                 val pts = (cur.path ?: emptyList<DoubleArray>()).map { GeoPoint(it[0], it[1]) }
                 if (pts.size > 1) mv.overlays.add(linea(mv, pts, 0xFF7ED957.toInt(), 5f))
                 for (c in Store.noti) mv.overlays.add(punto(mv, c.lat, c.lon, 0, 7, 0xFFF59E0B.toInt(), pieno = false))
@@ -164,7 +167,7 @@ fun SezioneGiro(act: MainActivity, g: Giro) {
                 containerColor = Color.White, contentColor = Color(0xFF17251D),
             ) { Text("📍", fontSize = 20.sp) }
         }
-        Piccolo("Tocca una via sulla mappa per il nome, segnalare lì o navigare.", Modifier.padding(top = 0.dp))
+        Piccolo("Tocca una via per il nome, segnalare lì o navigare · tieni premuto per salvare un segnalibro ⭐", Modifier.padding(top = 0.dp))
 
         if (pausa) Surface(
             Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
@@ -210,7 +213,7 @@ fun SezioneGiro(act: MainActivity, g: Giro) {
         if (g.ev.isEmpty()) Piccolo("Tocca un tasto qui sopra quando trovi qualcosa: si apre la scheda con la via già scritta. Se vai di fretta, tienilo premuto e viene segnato al volo.")
         g.ev.asReversed().forEach { e -> RigaEv(e) }
 
-        Bottone("🗺️ Manda il percorso a OsmAnd", Modifier.fillMaxWidth()) { Azioni.gpx(ctx, g) }
+        Bottone("🧭 Vedi il percorso nel navigatore", Modifier.fillMaxWidth(), col = MaterialTheme.colorScheme.primary) { Store.navGiro = g }
         Grande("■  Fine giro", col = Rosso) {
             Ui.chiedi("Chiudere il giro?") {
                 Store.chiudi()
@@ -219,6 +222,7 @@ fun SezioneGiro(act: MainActivity, g: Giro) {
         }
     }
     tap?.let { TapDialog(it) { tap = null } }
+    slSel?.let { SegnalibroDettaglio(it) { slSel = null } }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -285,7 +289,7 @@ fun SezioneFine(g: Giro) {
                     if (r == null) Ui.toast("Email non scritta: serve internet, riprova") else mail = r
                 }
             }
-            Bottone("🗺️ Percorso per OsmAnd") { Azioni.gpx(ctx, g) }
+            Bottone("🧭 Percorso nel navigatore") { Store.navGiro = g }
         }
         mail?.let { m ->
             Riquadro { Text(m, fontSize = 14.5.sp) }
@@ -314,6 +318,7 @@ fun Storico() {
                     Text("${g.mat} · ${g.com}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Piccolo("${giorno(g.inizio)} · ${hm(g.durMin())} · ${g.ev.size} segnalazioni" + if (g.km() > 0.05) " · ${f1(g.km())} km" else "")
                 }
+                TextButton({ Store.navGiro = g }, contentPadding = PaddingValues(4.dp)) { Text("🧭", fontSize = 18.sp) }
                 TextButton({ Ui.chiedi("Eliminare il giro ${g.mat} di ${giorno(g.inizio)}?") { Store.eliminaGiro(g); Ui.toast("Giro eliminato") } }) {
                     Text("✕", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -321,4 +326,25 @@ fun Storico() {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         }
     }
+}
+
+@Composable
+fun NavigatoreDialog(g: Giro) {
+    val ctx = LocalContext.current
+    AlertDialog(
+        onDismissRequest = { Store.navGiro = null },
+        title = { Text("🧭 Percorso nel navigatore") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Piccolo("${g.mat} · ${g.com} · ${f1(g.km())} km, ${(g.path?.size ?: 0)} punti registrati")
+                Grande("🗺️ OsmAnd / altro navigatore") { Store.navGiro = null; Azioni.apriNelNavigatore(ctx, g) }
+                Piccolo("Apre la traccia intera (file GPX) in OsmAnd, Organic Maps, Locus…, con le segnalazioni come punti.")
+                Grande("📍 Google Maps", col = Color(0xFF1A73E8)) { Store.navGiro = null; Azioni.apriInGoogleMaps(ctx, g) }
+                Piccolo("Google Maps non legge le tracce: apre il percorso con 8 tappe prese dal giro registrato.")
+                Bottone("📤 Condividi il giro (WhatsApp, mail…)", Modifier.fillMaxWidth(), col = MaterialTheme.colorScheme.primary) { Store.navGiro = null; Azioni.condividiGiro(ctx, g) }
+                Piccolo("Manda il file del percorso e il link di Google Maps: chi ha Giro e Turni lo apre e lo vede sulla mappa, gli altri con OsmAnd o Maps.")
+            }
+        },
+        confirmButton = { TextButton({ Store.navGiro = null }) { Text("Chiudi") } },
+    )
 }

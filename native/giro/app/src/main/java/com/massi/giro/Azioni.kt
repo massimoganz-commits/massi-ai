@@ -124,6 +124,84 @@ object Azioni {
         try { ctx.startActivity(Intent.createChooser(i, "Apri con OsmAnd…")) } catch (_: Exception) { Ui.toast("Non riesco a inviare") }
     }
 
+    private fun fileGpx(ctx: Context, g: Giro): File? {
+        val p = g.path ?: return null
+        if (p.size < 2) return null
+        val nome = "Giro ${g.mat} ${g.com} ${dataBreve(g.inizio).replace("/", "-")}"
+        val sb = StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Giro\" xmlns=\"http://www.topografix.com/GPX/1/1\"><metadata><name>${x(nome)}</name></metadata>")
+        for (e in g.ev) if (e.lat != null) sb.append("<wpt lat=\"${e.lat}\" lon=\"${e.lon}\"><name>${x(tipo(e.k).t + (e.ind?.let { " – $it" } ?: ""))}</name></wpt>")
+        sb.append("<trk><name>${x(nome)}</name><trkseg>")
+        for (q in p) sb.append("<trkpt lat=\"${q[0]}\" lon=\"${q[1]}\"/>")
+        sb.append("</trkseg></trk></gpx>")
+        val f = File(ctx.cacheDir, nome.replace(Regex("[^\\w\\- ]+"), "").trim().replace(Regex(" +"), "_") + ".gpx")
+        f.writeText(sb.toString())
+        return f
+    }
+
+    /* il percorso registrato nel navigatore: OsmAnd, Organic Maps, Locus… (file GPX) */
+    fun apriNelNavigatore(ctx: Context, g: Giro) {
+        val f = fileGpx(ctx, g) ?: run { Ui.toast("Nessun percorso registrato in questo giro"); return }
+        val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri(ctx, f), "application/gpx+xml").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        try { ctx.startActivity(Intent.createChooser(i, "Apri il percorso con…")) }
+        catch (_: Exception) { gpx(ctx, g) }
+    }
+
+    fun linkMaps(g: Giro): String? {
+        val p = g.path ?: return null
+        if (p.size < 2) return null
+        val n = p.size
+        val tappe = (1..8).map { it * (n - 1) / 9 }.filter { it in 1 until n - 1 }.distinct()
+        val wp = tappe.joinToString("|") { "${p[it][0]},${p[it][1]}" }
+        return "https://www.google.com/maps/dir/?api=1&origin=${p[0][0]},${p[0][1]}&destination=${p[n - 1][0]},${p[n - 1][1]}" +
+            (if (wp.isNotEmpty()) "&waypoints=" + Uri.encode(wp) else "") + "&travelmode=driving"
+    }
+
+    /* condividi il giro salvato: file GPX (per OsmAnd o per Giro e Turni di un collega) + link Google Maps */
+    fun condividiGiro(ctx: Context, g: Giro) {
+        val f = fileGpx(ctx, g) ?: run { Ui.toast("Nessun percorso registrato in questo giro"); return }
+        val t = "🚛 Giro ${g.mat} – ${g.com}, ${giorno(g.inizio)} (${f1(g.km())} km, ${g.ev.size} segnalazioni)\n" +
+            "Aprilo con Giro e Turni, OsmAnd o un altro navigatore (file allegato)." + (linkMaps(g)?.let { "\nSu Google Maps: $it" } ?: "")
+        val i = Intent(Intent.ACTION_SEND).setType("application/gpx+xml").putExtra(Intent.EXTRA_STREAM, uri(ctx, f))
+            .putExtra(Intent.EXTRA_TEXT, t).putExtra(Intent.EXTRA_SUBJECT, "Giro ${g.mat} ${g.com}").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        try { ctx.startActivity(Intent.createChooser(i, "Condividi il giro con…")) } catch (_: Exception) { Ui.toast("Non riesco a condividere") }
+    }
+
+    /* apre un giro ricevuto (file GPX): lo aggiunge ai giri, così si vede sulla mappa e si apre nel navigatore */
+    suspend fun importaGpx(ctx: Context, u: Uri): Giro? {
+        val txt = withContext(Dispatchers.IO) {
+            try { ctx.contentResolver.openInputStream(u)?.use { it.readBytes().toString(Charsets.UTF_8) } } catch (_: Exception) { null }
+        } ?: return null
+        val num = """(-?\d+(?:\.\d+)?)"""
+        val pts = Regex("""<trkpt[^>]*?lat="$num"[^>]*?lon="$num"""").findAll(txt).map { doubleArrayOf(it.groupValues[1].toDouble(), it.groupValues[2].toDouble()) }.toMutableList()
+        Regex("""<trkpt[^>]*?lon="$num"[^>]*?lat="$num"""").findAll(txt).forEach { pts.add(doubleArrayOf(it.groupValues[2].toDouble(), it.groupValues[1].toDouble())) }
+        if (pts.size < 2) Regex("""<rtept[^>]*?lat="$num"[^>]*?lon="$num"""").findAll(txt).forEach { pts.add(doubleArrayOf(it.groupValues[1].toDouble(), it.groupValues[2].toDouble())) }
+        if (pts.size < 2) return null
+        val nome = Regex("""<name>([^<]{1,80})</name>""").find(txt)?.groupValues?.get(1)?.trim() ?: "Giro ricevuto"
+        val now = System.currentTimeMillis()
+        val ev = Regex("""<wpt[^>]*?lat="$num"[^>]*?lon="$num"[^>]*>\s*<name>([^<]*)</name>""").findAll(txt).map {
+            val n = it.groupValues[3]
+            Ev(k = TIPI.find { t -> n.startsWith(t.t) }?.k ?: "altro", ts = now, lat = it.groupValues[1].toDouble(), lon = it.groupValues[2].toDouble(),
+                ind = n.substringAfter(" – ", "").ifBlank { null }, nota = n)
+        }.toMutableList()
+        val g = Giro(id = now, inizio = now, fine = now, com = "📥 Ricevuto", mat = nome, ev = ev, path = pts)
+        Store.d.giri.add(g)
+        Store.save()
+        return g
+    }
+
+    /* Google Maps non legge i GPX: apre il percorso con fino a 8 tappe prese dalla traccia */
+    fun apriInGoogleMaps(ctx: Context, g: Giro) {
+        val p = g.path
+        if (p == null || p.size < 2) { Ui.toast("Nessun percorso registrato in questo giro"); return }
+        val n = p.size
+        val tappe = (1..8).map { it * (n - 1) / 9 }.filter { it in 1 until n - 1 }.distinct()
+        val wp = tappe.joinToString("|") { "${p[it][0]},${p[it][1]}" }
+        val url = "https://www.google.com/maps/dir/?api=1&origin=${p[0][0]},${p[0][1]}&destination=${p[n - 1][0]},${p[n - 1][1]}" +
+            (if (wp.isNotEmpty()) "&waypoints=" + Uri.encode(wp) else "") + "&travelmode=driving"
+        val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage("com.google.android.apps.maps")
+        try { ctx.startActivity(i) } catch (_: Exception) { apri(ctx, url) }
+    }
+
     /* foto: ridotta a 1200 px, girata nel verso giusto */
     suspend fun importaFoto(ctx: Context, u: Uri): String? = withContext(Dispatchers.IO) {
         try {

@@ -84,13 +84,14 @@ fun App(act: MainActivity) {
     val scope = rememberCoroutineScope()
     SideEffect { Ui.snack = snack; Ui.scope = scope }
     Store.ver.intValue
+    Turni.ver.intValue
     val inGiro = Store.d.cur != null
     DisposableEffect(inGiro) {
         if (inGiro) act.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose {}
     }
-    val voci = listOf("🚛" to "Giro", "🗺️" to "Mappa", "📊" to "Numeri")
+    val voci = listOf("☀️" to "Oggi", "🚛" to "Giro", "🗺️" to "Mappa", "🗓️" to "Turni", "📊" to "Numeri")
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -98,8 +99,8 @@ fun App(act: MainActivity) {
                 voci.forEachIndexed { i, (e, t) ->
                     NavigationBarItem(
                         selected = tab == i, onClick = { tab = i },
-                        icon = { Text(e, fontSize = 22.sp) },
-                        label = { Text(t, fontWeight = FontWeight.Bold) },
+                        icon = { Text(e, fontSize = 21.sp) },
+                        label = { Text(t, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1) },
                     )
                 }
             }
@@ -108,13 +109,19 @@ fun App(act: MainActivity) {
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
-                0 -> GiroTab(act)
-                1 -> MappaTab()
+                0 -> OggiTab(act) { tab = 1 }
+                1 -> GiroTab(act)
+                2 -> MappaTab()
+                3 -> TurniTab()
                 else -> NumeriTab(act)
             }
         }
     }
     Store.scheda?.let { s -> key(s) { SchedaDialog(s) } }
+    Turni.aperto?.let { k -> key(k) { GiornoDialog(k) } }
+    if (Turni.voce) VoceDialog()
+    Store.navGiro?.let { g -> NavigatoreDialog(g) }
+    Store.nuovoSegnalibro?.let { (p, n) -> key(p) { SegnalibroNuovo(p, n) } }
     Ui.domanda?.let { q ->
         AlertDialog(
             onDismissRequest = { Ui.domanda = null },

@@ -35,6 +35,8 @@ object Store {
     var vicino by mutableStateOf<Gruppo?>(null)
     var ultimo by mutableStateOf<Giro?>(null)
     var scheda by mutableStateOf<Scheda?>(null)
+    var navGiro by mutableStateOf<Giro?>(null)
+    var nuovoSegnalibro by mutableStateOf<Pair<org.osmdroid.util.GeoPoint, String>?>(null)
     var noti: List<Gruppo> = emptyList()
 
     private val avvisati = HashSet<String>()
@@ -174,7 +176,10 @@ object Store {
         avvisati.clear()
         vicino = null
         save()
-        Ui.toast("▶ Giro iniziato: buon lavoro!")
+        if (Turni.d.timer == null && Turni.g(oggiK())?.t.isNullOrEmpty()) {
+            Turni.timerAvvia()
+            Ui.toast("▶ Giro iniziato e timer del turno acceso: buon lavoro!")
+        } else Ui.toast("▶ Giro iniziato: buon lavoro!")
     }
 
     fun pausa() {
@@ -224,7 +229,23 @@ object Store {
         vicino = null
         ultimo = g
         save()
+        try { Turni.daGiro(g) } catch (_: Exception) {}
         return g
+    }
+
+    /* ===== segnalibri ===== */
+    fun segnalibri(): MutableList<Segnalibro> = d.segnalibri ?: mutableListOf<Segnalibro>().also { d.segnalibri = it }
+
+    fun aggiungiSegnalibro(nome: String, cat: String, lat: Double, lon: Double, nota: String?) {
+        val now = System.currentTimeMillis()
+        segnalibri().add(Segnalibro(now, nome.ifBlank { "Segnalibro" }, cat, r6(lat), r6(lon), nota, now))
+        save()
+        Ui.toast("⭐ Segnalibro salvato: ${nome.ifBlank { "Segnalibro" }}")
+    }
+
+    fun eliminaSegnalibro(sl: Segnalibro) {
+        segnalibri().removeAll { it.id == sl.id }
+        save()
     }
 
     fun eliminaGiro(g: Giro) {
