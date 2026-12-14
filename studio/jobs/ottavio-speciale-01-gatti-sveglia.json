@@ -1,0 +1,52 @@
+{
+ "file": "ottavio-speciale-gatti-sveglia",
+ "channel": "Ottavio e Peppino",
+ "accent": "#f7a8c8",
+ "title": "Mangiato dai suoi gatti? Perché il gatto miagola solo con te",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Episodio speciale 🐾 Iscriviti!",
+ "scenes": [
+  {
+   "say": "Sono le due e cinquantatré. Suona la sveglia. Il padrone deve andare a lavorare.",
+   "speaker": "Ottavio", "q": "alarm clock night", "pan": 1,
+   "prompt": "cinematic vertical photo, alarm clock on bedside table at night, no text"
+  },
+  {
+   "say": "Ma in cucina lo aspettano due capi molto esigenti. Miaaao!",
+   "speaker": "Peppino", "voice": "Fenrir", "q": "two cats kitchen", "pan": -1,
+   "prompt": "cinematic vertical photo, two cats waiting in a kitchen, no text"
+  },
+  {
+   "say": "La scatoletta di stamattina? Ancora lì. Quella è vecchia, padrone. Noi vogliamo quella fresca.",
+   "speaker": "Peppino", "voice": "Fenrir", "q": "cat food bowl", "pan": 1,
+   "prompt": "cinematic vertical photo, cat food bowl on floor, no text"
+  },
+  {
+   "say": "Non è un capriccio. Il cibo umido lasciato all'aria si secca e perde profumo. E il gatto sceglie prima di tutto con il naso.",
+   "speaker": "Ottavio", "q": "cat sniffing food", "pan": -1,
+   "prompt": "cinematic vertical photo, cat sniffing food, close up, no text"
+  },
+  {
+   "say": "E sapete una cosa curiosa? Tra loro i gatti adulti quasi non si miagolano. Il miagolio lo usano soprattutto per parlare con noi umani.",
+   "speaker": "Ottavio", "q": "cat meowing", "pan": 1,
+   "prompt": "cinematic vertical photo, cat meowing with open mouth, no text"
+  },
+  {
+   "say": "Esatto. Abbiamo inventato una lingua apposta per comandarvi. E funziona benissimo.",
+   "speaker": "Peppino", "voice": "Fenrir", "q": "cat looking up", "pan": -1,
+   "prompt": "cinematic vertical photo, cat looking up at camera, no text"
+  },
+  {
+   "say": "Lui si alza alle tre, va a lavorare, torna stanco. E loro? Dormono sul divano tutto il giorno.",
+   "speaker": "Ottavio", "q": "cat sleeping sofa", "pan": 1,
+   "prompt": "cinematic vertical photo, cat sleeping on sofa, no text"
+  },
+  {
+   "say": "Chi è il vero padrone di casa, secondo voi? Scrivetelo nei commenti. Noi gatti lo sappiamo già.",
+   "speaker": "Peppino", "voice": "Fenrir", "q": "cat on throne", "pan": -1,
+   "prompt": "cinematic vertical photo, proud cat sitting like a king, no text"
+  }
+ ]
+}
