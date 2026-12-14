@@ -106,7 +106,7 @@ fun SchedaDialog(s: Scheda) {
     }
 
     Dialog(onDismissRequest = { annulla() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth(0.94f).imePadding(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+        Surface(Modifier.fillMaxWidth(0.94f).imePadding(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(if (e != null) "✏️ Modifica segnalazione" else "${tipo(k).e} ${tipo(k).t}", fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Scelta("Problema", k, TIPI.map { it.k to "${it.e} ${it.t}" }) { k = it }

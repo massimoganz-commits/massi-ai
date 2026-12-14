@@ -16,9 +16,10 @@ dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdca
 trova(){ python3 - "$1" <<'P'
 import re,sys
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
-for m in re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x):
-    if t in m.group(1):
-        a,b,c,d=map(int,m.groups()[1:]);print((a+c)//2,(b+d)//2);break
+ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
+hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
+if hit:
+    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
 P
 }
 # scorre in basso dal bordo sinistro (fuori dalla mappa)
@@ -33,6 +34,7 @@ gps 9.1235 45.0124; sleep 3; gps 9.1241 45.0128; sleep 3; gps 9.1248 45.0133
 shot 03-giro-gps 4
 tap "Sacco non conforme"; shot 04-scheda 5
 tap "+" fisso; tap "Salva" fisso; shot 05-segnato 3
+tap "Sacco non conforme ×2" ; shot 05b-modifica 4; tap "Annulla" fisso; sleep 1
 premi "Contenitore rotto"; shot 06-segnato-al-volo 2
 tap "Segnati oggi"; giu; shot 07-lista 2
 tap "Mappa" fisso; shot 08-mappa 6
