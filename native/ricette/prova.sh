@@ -32,7 +32,7 @@ tap "+" fisso; tap "+" fisso; shot 03-porzioni 2
 giu; shot 04-ricetta-giu 2
 giu; shot 04b-costi 2
 tap "Raccontamelo"; sleep 25; giu; shot 04c-scopri 1
-adb shell input keyevent KEYCODE_BACK; sleep 2
+for k in 1 2 3; do adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 300; done; sleep 1; tap "Indietro" fisso; shot 04d-tasto-indietro 2; dump; grep -q "Cuciniamo" /tmp/u.xml && echo "ERRORE: il tasto ← non torna indietro" >> $ESITO || echo "tasto ← ok" >> $ESITO
 tap "Pasta e patate"; sleep 2
 tap "Cuciniamo" fisso; shot 05-cucina 3
 tap "Avanti →" fisso; shot 06-cucina-2 2
