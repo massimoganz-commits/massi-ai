@@ -238,12 +238,15 @@ const step=(id,st)=>{const e=$('#'+id);e.className=st||''};
 const bar=p=>$('#pb').style.width=p+'%';
 const showErr=t=>{const e=$('#err');e.textContent=t;e.classList.toggle('on',!!t)};
 
+function readLyr(t){const m=t.match(/\{[\s\S]*\}/);if(m){try{const o=JSON.parse(m[0]);if(o.lyrics)return{title:String(o.title||'Senza titolo').slice(0,60),lyrics:String(o.lyrics)}}catch(_){}}
+ const f=k=>{const x=t.match(new RegExp('"'+k+'"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"'));if(!x)return null;try{return JSON.parse('"'+x[1]+'"')}catch(_){return x[1].replace(/\\n/g,'\n')}};
+ const l=f('lyrics');return l?{title:String(f('title')||'Senza titolo').slice(0,60),lyrics:l}:null}
 async function writeLyrics(desc,g,v,d){
  const lines=d<=30?'una strofa breve e un ritornello':d<=60?'una strofa e un ritornello':d<=90?'due strofe e un ritornello ripetuto':'due strofe, un ritornello ripetuto e un bridge';
  const system=`Sei un paroliere bravissimo e madrelingua. Scrivi il testo di una canzone interamente in ${LG()[1]} (scritto correttamente, nell'alfabeto di quella lingua), il titolo invece in italiano, genere ${g[0]}, ${v[0]==='Strumentale'?'senza voce':'da cantare'}, durata circa ${d} secondi: ${lines}. Versi brevi, rime semplici, orecchiabile. Rispondi SOLO con JSON valido, senza altro testo, in questo formato: {"title":"titolo breve","lyrics":"[verse]\\n...\\n\\n[chorus]\\n..."}. Usa solo i tag [verse], [chorus], [bridge].`;
  for(let a=0;a<2;a++){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
   const r=await fetch(BRIDGE,{method:'POST',body:JSON.stringify({system,messages:[{role:'user',text:'Canzone su: '+desc}]}),signal:ctl.signal});clearTimeout(tm);
-  const j=await r.json();if(!j.text)continue;const m=j.text.match(/\{[\s\S]*\}/);if(!m)continue;const o=JSON.parse(m[0]);if(o.lyrics)return{title:String(o.title||'Senza titolo').slice(0,60),lyrics:String(o.lyrics)}}catch(_){}}
+  const j=await r.json();if(!j.text)continue;const o=readLyr(j.text);if(o)return o}catch(_){}}
  throw new Error('Non riesco a scrivere il testo adesso: controlla la connessione e riprova.')}
 
 async function makeMusic(tags,lyrics,d,onp){

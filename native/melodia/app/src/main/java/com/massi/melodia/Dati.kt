@@ -142,14 +142,23 @@ object Rete {
         repeat(2) {
             try {
                 val j = bridge(JSONObject().put("system", system).put("messages", JSONArray().put(JSONObject().put("role", "user").put("text", "Canzone su: $desc"))), 40000)
-                val t = j.optString("text"); val m = Regex("\\{[\\s\\S]*\\}").find(t)
-                if (m != null) {
-                    val o = JSONObject(m.value); val l = o.optString("lyrics")
-                    if (l.isNotBlank()) return@withContext o.optString("title", "Senza titolo").ifBlank { "Senza titolo" }.take(60) to l
-                }
+                leggiTesto(j.optString("text"))?.let { return@withContext it }
             } catch (e: Exception) { Log.w("Melodia", "testo: $e") }
         }
         throw Errore("Non riesco a scrivere il testo adesso: controlla la connessione e riprova.")
+    }
+
+    /* Gemini a volte sbaglia il JSON (es. "]}" in fondo): se non si legge, prendo titolo e testo a mano. */
+    fun leggiTesto(t: String): Pair<String, String>? {
+        val m = Regex("\\{[\\s\\S]*\\}").find(t)
+        if (m != null) try {
+            val o = JSONObject(m.value); val l = o.optString("lyrics")
+            if (l.isNotBlank()) return o.optString("title", "Senza titolo").ifBlank { "Senza titolo" }.take(60) to l
+        } catch (_: Exception) {}
+        fun campo(k: String): String? = Regex("\"$k\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(t)?.groupValues?.get(1)
+            ?.let { try { JSONObject("{\"x\":\"$it\"}").getString("x") } catch (_: Exception) { it.replace("\\n", "\n") } }
+        val l = campo("lyrics")?.takeIf { it.isNotBlank() } ?: return null
+        return (campo("title")?.ifBlank { null } ?: "Senza titolo").take(60) to l
     }
 
     /* Legge la coda di Gradio (eventi "data: {...}") finché la canzone è pronta. */
