@@ -39,7 +39,7 @@ tap "In lista"; sleep 1
 tap "Confronta"; sleep 3
 tap "Scrivi" fisso; sleep 2; adb shell input text "3017620422003"; sleep 1; tap "Cerca" fisso; sleep 12
 shot 06-confronto 1
-adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 2
+for i in 1 2 3 4 5; do dump; [ -n "$(trova Cronologia)" ] && break; adb shell input keyevent KEYCODE_BACK; sleep 2; done
 tap "Cronologia" fisso; shot 07-cronologia 3
 tap "Spesa" fisso; shot 08-lista 3
 tap "Dispensa" fisso; shot 09-dispensa 2
@@ -49,6 +49,7 @@ tap "Opzioni" fisso; shot 12-opzioni 3
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 13-riaperta 5
+adb logcat -b crash -d | head -60 >> $ESITO
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO

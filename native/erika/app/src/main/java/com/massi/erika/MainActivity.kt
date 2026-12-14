@@ -92,6 +92,7 @@ class MainActivity : ComponentActivity() {
     }
 
     fun invia(testo: String, foto: String = "") {
+        android.util.Log.w("Erika", "invio: $testo")
         if (testo.isBlank() && foto.isBlank()) return
         mio(testo, foto, if (foto.isNotBlank()) "foto" else "testo")
         rispondi(testo, foto.takeIf { it.isNotBlank() }?.let { Store.b64(it) })
@@ -116,6 +117,7 @@ class MainActivity : ComponentActivity() {
         for ((i, p) in pezzi.withIndex()) {
             val id = Store.id("m$i")
             val voce = vocale ?: (p.length > 40 && Math.random() < .55)
+            android.util.Log.w("Erika", "risposta (vocale=$voce): $p")
             if (voce) {
                 registra.value = true
                 val f = Cervello.voce(p, id)

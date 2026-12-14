@@ -45,7 +45,7 @@ tap "← Chat" fisso; sleep 2
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 09-riaperta 5
-adb logcat -d | grep -iE "Scatto|erika|AndroidRuntime|ActivityManager: (Killing|Process)|ANR" | tail -40 >> $ESITO
+echo "--- crash buffer" >> $ESITO; adb logcat -b crash -d | head -80 >> $ESITO; echo "--- log app" >> $ESITO; adb logcat -d | grep -E " W (Scatto|Erika) |lowmemorykiller|has died|Killing .*massi" | head -60 >> $ESITO
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO
