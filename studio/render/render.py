@@ -189,8 +189,17 @@ def main(job):
     # chiusura
     im = Image.new("RGB", (W, H), (11, 20, 51)); d = ImageDraw.Draw(im)
     f1 = ImageFont.truetype(FB, 84); f2 = ImageFont.truetype(FB, 52)
-    for t, ff, c, y in [(j["channel"], f1, acc, 800), (j.get("outroText", ""), f2, "white", 930)]:
-        tw = d.textlength(t, font=ff); d.text(((W - tw) / 2, y), t, font=ff, fill=c)
+    tw = d.textlength(j["channel"], font=f1); d.text(((W - tw) / 2, 760), j["channel"], font=f1, fill=acc)
+    righe = []
+    for par in j.get("outroText", "").split("\n"):
+        cur = ""
+        for w in par.split():
+            prova = (cur + " " + w).strip()
+            if d.textlength(prova, font=f2) > W - 140 and cur: righe.append(cur); cur = w
+            else: cur = prova
+        if cur: righe.append(cur)
+    for k, t in enumerate(righe):
+        tw = d.textlength(t, font=f2); d.text(((W - tw) / 2, 900 + k * 70), t, font=f2, fill="white")
     im.save(f"{tmp}/outro.png"); od = j.get("outro", 2.5)
     sh("-loop", "1", "-i", f"{tmp}/outro.png", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", str(od),
        "-vf", f"fps={FPS},fade=in:0:8,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", "-shortest", f"{tmp}/outro.mp4")
