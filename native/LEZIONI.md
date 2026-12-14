@@ -47,7 +47,7 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - **Voce del telefono che resta muta** (Soraya, 14/12): mai scegliere una voce con `KEY_FEATURE_NOT_INSTALLED`; dopo `speak` controllare che arrivi `onStart` entro 5 s, altrimenti tornare a `defaultVoice` e riprovare; `synthesizeToFile` sempre dentro `withTimeoutOrNull` (senza, la clessidra di Scarica resta per sempre). Avvisare se il volume multimediale è a zero.
 
 ## Aggiunte del 14/12 sera (Melodia)
-- **LazyColumn e Store.ver**: leggere `Store.ver.intValue` all'INIZIO di ogni `item { }`, non solo in cima al composable: i chip Voce/Durata restavano spenti anche se la scelta era salvata.
+- **Chip che non si accendono (Melodia)**: dentro `FlowRow { }` (e ogni composable con contenuto a lambda) Compose salta il ridisegno se la lambda non cattura valori che cambiano. Leggere il valore PRIMA (`val vi = Store.vi`) e usarlo nella lambda; leggere `Store.ver.intValue` anche all'inizio di ogni `item { }`.
 - **Gemini e JSON sbagliato**: a volte risponde con `"]}` o altro in fondo. Mai solo `JSONObject(...)`: se fallisce, prendere i campi con una regex (`leggiTesto` in melodia/Dati.kt).
 - **Campi di testo vuoti** non si trovano nelle prove (il segnaposto non è un testo): dare a ogni campo `semantics { contentDescription = segnaposto }`.
 - **Prova "tap … fisso"** non scorre: per tasti che possono essere sotto la tastiera o fuori schermo usare `tap` senza `fisso`.

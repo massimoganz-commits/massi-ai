@@ -156,9 +156,11 @@ fun Pagina(act: MainActivity) {
                     Text(Store.lingua().n, color = C.tx, modifier = Modifier.weight(1f)); Text("▾", color = C.mut)
                 }
                 Etichetta("Voce")
-                FlowRow { VOC.forEachIndexed { i, v -> Chip(v.first, Store.vi == i) { Store.vi = i; Store.ver.intValue++ } } }
+                val vi = Store.vi
+                FlowRow { VOC.forEachIndexed { i, v -> Chip(v.first, vi == i) { Store.vi = i; Store.ver.intValue++ } } }
                 Etichetta("Durata")
-                FlowRow { DUR.forEachIndexed { i, v -> Chip(v.first, Store.di == i) { Store.di = i; Store.ver.intValue++ } } }
+                val di = Store.di
+                FlowRow { DUR.forEachIndexed { i, v -> Chip(v.first, di == i) { Store.di = i; Store.ver.intValue++ } } }
                 Etichetta("Stile in più (facoltativo)")
                 Campo(extra, { Ui.extra = it }, "Es. sax, anni 80, voce roca, molto lenta")
                 HorizontalDivider(Modifier.padding(top = 14.dp), color = C.line)
@@ -169,9 +171,10 @@ fun Pagina(act: MainActivity) {
                 }
                 if (own) Campo(ownT, { Ui.ownT = it }, "[verse]\nPrima strofa…\n\n[chorus]\nRitornello…", Modifier.padding(top = 8.dp), righe = 9)
                 Etichetta("Qualità")
+                val eng = Store.eng
                 FlowRow {
-                    Chip("Gratis", Store.eng != "pro") { Store.eng = "free"; Store.ver.intValue++ }
-                    Chip("✦ Pro · qualità alta", Store.eng == "pro") { Store.eng = "pro"; Store.ver.intValue++; if (Store.pcode.isBlank()) Ui.pro = true }
+                    Chip("Gratis", eng != "pro") { Store.eng = "free"; Store.ver.intValue++ }
+                    Chip("✦ Pro · qualità alta", eng == "pro") { Store.eng = "pro"; Store.ver.intValue++; if (Store.pcode.isBlank()) Ui.pro = true }
                 }
                 val info = if (Store.eng != "pro") "Gratis con Hugging Face. Per una qualità molto più alta prova ✦ Pro."
                     else if (Store.pcode.isNotBlank()) "Codice Pro ${Store.pcode} · canzoni rimaste: ${if (Store.pcred < 0) "…" else Store.pcred} · ricarica"
@@ -319,7 +322,8 @@ fun Generi() {
         if (L.isEmpty()) Text("Nessun genere trovato. Scrivilo in \"Stile in più\".", color = C.mut, modifier = Modifier.padding(16.dp))
         L.groupBy { it.grp }.forEach { (g, l) ->
             Etichetta(g)
-            FlowRow { l.forEach { x -> Chip(x.n, x.n == Store.gn) { Store.scegliGenere(x.n); Ui.generi = false; Ui.toast("Genere: ${x.n}") } } }
+            FlowRow { val gsel = Store.gn
+            l.forEach { x -> Chip(x.n, x.n == gsel) { Store.scegliGenere(x.n); Ui.generi = false; Ui.toast("Genere: ${x.n}") } } }
         }
     }
 }
