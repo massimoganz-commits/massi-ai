@@ -79,7 +79,7 @@ fun SegnalaTab(act: MainActivity) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     r.forEach { c ->
                         val on = Bozza.cat == c.k
-                        Surface(Modifier.weight(1f).height(84.dp), shape = RoundedCornerShape(16.dp),
+                        Surface(modifier = Modifier.weight(1f).height(84.dp), shape = RoundedCornerShape(16.dp),
                             color = if (on) cs.primary else cs.surfaceContainerHigh, onClick = { Bozza.cat = c.k }) {
                             Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 Text(c.e, fontSize = 26.sp)

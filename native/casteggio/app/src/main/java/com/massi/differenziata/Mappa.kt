@@ -216,7 +216,7 @@ fun MappaTab(act: MainActivity) {
 
         // ---- barra di ricerca in alto
         Column(Modifier.fillMaxWidth().padding(12.dp).statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Surface(Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(28.dp)).semantics { contentDescription = "Cerca" },
+            Surface(modifier = Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(28.dp)).semantics { contentDescription = "Cerca" },
                 shape = RoundedCornerShape(28.dp), color = cs.surfaceContainer, onClick = { Mappa.cerca = true }) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("🔎", fontSize = 19.sp)
@@ -467,7 +467,7 @@ fun CercaSchermo(act: MainActivity, onClose: () -> Unit) {
                                 TIPI.chunked(3).forEach { r ->
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         r.forEach { t ->
-                                            Surface(Modifier.weight(1f), shape = RoundedCornerShape(16.dp), color = cs.surfaceContainer, border = BorderStroke(1.dp, cs.outline),
+                                            Surface(modifier = Modifier.weight(1f), shape = RoundedCornerShape(16.dp), color = cs.surfaceContainer, border = BorderStroke(1.dp, cs.outline),
                                                 onClick = { onClose(); Mappa.tipoAttivo = null; cercaTipo(t, null) }) {
                                                 Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                                     Text(t.e, fontSize = 26.sp); Text(t.t, color = cs.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -492,7 +492,7 @@ fun CercaSchermo(act: MainActivity, onClose: () -> Unit) {
                         }
                     } else {
                         item {
-                            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = cs.primaryContainer, onClick = { online() }) {
+                            Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = cs.primaryContainer, onClick = { online() }) {
                                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("🌐", fontSize = 22.sp); Spacer(Modifier.width(10.dp))
                                     Text("Cerca su internet: «${q.trim()}»", color = cs.onPrimaryContainer, fontWeight = FontWeight.Bold, fontSize = 15.sp)

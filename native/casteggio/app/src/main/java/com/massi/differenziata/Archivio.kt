@@ -104,7 +104,7 @@ fun ArchivioTab() {
 @Composable
 fun SegnRiga(s: Segn, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = cs.surfaceContainer, onClick = onClick) {
+    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = cs.surfaceContainer, onClick = onClick) {
         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(88.dp).clip(RoundedCornerShape(14.dp)).background(cs.surfaceContainerHigh), contentAlignment = Alignment.Center) {
                 Text(s.cat().e, fontSize = 34.sp)

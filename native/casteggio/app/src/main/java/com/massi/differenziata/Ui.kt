@@ -184,7 +184,7 @@ fun Stato(s: String?) {
 @Composable
 fun TastoTondo(e: String, desc: String, on: Boolean = false, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Surface(Modifier.size(48.dp).shadow(5.dp, CircleShape).semantics { contentDescription = desc }, shape = CircleShape,
+    Surface(modifier = Modifier.size(48.dp).shadow(5.dp, CircleShape).semantics { contentDescription = desc }, shape = CircleShape,
         color = if (on) cs.primary else cs.surfaceContainer, onClick = onClick) {
         Box(contentAlignment = Alignment.Center) { Text(e, fontSize = 21.sp) }
     }
