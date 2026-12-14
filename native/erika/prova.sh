@@ -14,10 +14,16 @@ dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/nul
 trova(){ python3 - "$1" <<'P'
 import re,sys
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
-ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
-hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
+ms=[]
+for n in re.findall(r'<node [^>]*>',x):
+    bb=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+    if not bb: continue
+    for k in ('text','content-desc'):
+        v=re.search(k+r'="([^"]*)"',n)
+        if v and v.group(1).strip(): ms.append((v.group(1).strip(),tuple(map(int,bb.groups()))))
+hit=[m for m in ms if m[0]==t] or [m for m in ms if t in m[0]]
 if hit:
-    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+    a,b,c,d=hit[0][1];print((a+c)//2,(b+d)//2)
 P
 }
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }

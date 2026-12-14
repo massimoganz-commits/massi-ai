@@ -14,18 +14,23 @@ dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/nul
 trova(){ python3 - "$1" <<'P'
 import re,sys
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
-ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
-hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
+ms=[]
+for n in re.findall(r'<node [^>]*>',x):
+    bb=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+    if not bb: continue
+    for k in ('text','content-desc'):
+        v=re.search(k+r'="([^"]*)"',n)
+        if v and v.group(1).strip(): ms.append((v.group(1).strip(),tuple(map(int,bb.groups()))))
+hit=[m for m in ms if m[0]==t] or [m for m in ms if t in m[0]]
 if hit:
-    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+    a,b,c,d=hit[0][1];print((a+c)//2,(b+d)//2)
 P
 }
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
 tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 adb shell mkdir -p /sdcard/Pictures/ProvaScatto
 for f in native/scatto/prova/*.jpg; do adb push "$f" /sdcard/Pictures/ProvaScatto/ >/dev/null; done
-sleep 6
-adb shell content query --uri content://media/external/images/media --projection _id:_display_name > /tmp/media.txt 2>&1
+for i in $(seq 1 20); do adb shell content query --uri content://media/external/images/media --projection _id:_display_name > /tmp/media.txt 2>&1; [ "$(grep -cE "nitida|sfocata|scura|doppione" /tmp/media.txt)" -ge 4 ] && break; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/ProvaScatto/nitida.jpg >/dev/null 2>&1; sleep 3; done
 cat /tmp/media.txt >> $ESITO
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-avvio 6
