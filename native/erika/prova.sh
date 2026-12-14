@@ -36,7 +36,7 @@ shot 01-inviato 3
 sleep 30; shot 02-risposta 1
 dump; grep -o 'text="[^"]*"' /tmp/u.xml | head -40 >> $ESITO
 dump; b=$(trova "▶"); [ -n "$b" ] && adb shell input tap $b && echo "ascolto vocale" >> $ESITO && sleep 3 && shot 03-vocale 1
-adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent KEYCODE_BACK; sleep 1
 dump; b=$(trova "Chiamata"); [ -n "$b" ] && adb shell input tap $b && echo "chiamata" >> $ESITO
 shot 04-chiamata 15
 dump; b=$(trova "📵"); [ -n "$b" ] && adb shell input tap $b && echo "chiusa" >> $ESITO
@@ -52,6 +52,7 @@ tap "← Chat" fisso; sleep 2
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 09-riaperta 5
+adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -3 >> $ESITO
 echo "--- crash buffer" >> $ESITO; adb logcat -b crash -d | head -80 >> $ESITO; echo "--- log app" >> $ESITO; adb logcat -d | grep -E " W (Scatto|Erika) |lowmemorykiller|has died|Killing .*massi" | head -60 >> $ESITO
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
