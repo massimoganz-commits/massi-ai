@@ -37,3 +37,4 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - Dire "pronta" solo dopo aver **guardato le schermate** della prova, non solo "NESSUN CRASH".
 - Link: `https://github.com/massimoganz-commits/massi-ai/releases/tag/native-N` (file `<App>.apk` sotto "Assets"; i `.png` sono le schermate delle prove).
 - Notifica sul telefono quando un'app è pronta.
+15. **Composable senza parametri** (es. `Riepilogo()`) dentro una lista non si ridisegnano mai da soli: leggere `Store.ver.intValue` anche dentro di loro (Scatto mostrava "1 foto controllate" con 4 foto).

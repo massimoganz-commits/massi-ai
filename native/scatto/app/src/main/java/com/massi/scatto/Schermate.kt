@@ -120,6 +120,7 @@ fun Galleria(act: MainActivity) {
 
 @Composable
 fun Riepilogo() {
+    Store.ver.intValue
     val n = Store.d.foto.size; val b = Store.conta("buona"); val pc = if (n > 0) b.toFloat() / n else 0f
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
