@@ -46,11 +46,14 @@ class Ascolto : NotificationListenerService() {
         if (msgs != null && msgs.isNotEmpty()) {
             val b = msgs.last() as? Bundle
             b?.getCharSequence("text")?.toString()?.let { msg = it }
+            @Suppress("DEPRECATION")
+            if (b != null && b.getCharSequence("sender") == null && b.get("sender_person") == null && pkg != "com.android.shell") return // messaggio mio
             if (conv == null) b?.getCharSequence("sender")?.toString()?.let { if (it.isNotBlank()) chi = it }
         }
         if (pkg == "com.google.android.gm") ex.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.let { msg = it.take(800) }
         chi = chi.replace(Regex("\\s*\\(\\d+ (messaggi|messages)\\)$"), "").trim()
         if (chi.isBlank() || msg.isBlank()) return
+        synchronized(inviati) { if (inviati.any { msg.trim() == it || msg.contains(it) && it.length > 20 }) return }
         if (chi.equals(app, true) || chi == "WhatsApp" || Regex("^\\d+ (nuovi )?messaggi").containsMatchIn(msg)) return
         if (msg.startsWith("📷") && msg.length < 4) return
         if (gruppo && !Store.d.gruppi) return
@@ -120,6 +123,7 @@ class Ascolto : NotificationListenerService() {
         var attivo = false
         val visti = mutableListOf<String>()
         val risposte = HashMap<Long, Notification.Action>()
+        val inviati = mutableListOf<String>()
 
         /** manda la risposta dentro la chat (WhatsApp, Telegram, SMS…) */
         fun manda(c: Context, v: Voce, testo: String, cambiaStato: Boolean = true): Boolean {
@@ -139,6 +143,7 @@ class Ascolto : NotificationListenerService() {
                 } catch (_: Exception) { false }
             }
             if (ok) {
+                synchronized(inviati) { inviati.add(finale.trim()); inviati.add(testo.trim()); while (inviati.size > 40) inviati.removeAt(0) }
                 Store.storia("${v.pkg}|${v.chi}", "Tu: $testo"); Store.contaRisposta("${v.pkg}|${v.chi}")
                 if (cambiaStato) v.stato = "inviato"
                 v.risposta = testo; risposte.remove(v.id)
