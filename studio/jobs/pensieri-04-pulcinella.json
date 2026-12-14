@@ -1,0 +1,48 @@
+{
+ "file": "pensieri-04-pulcinella",
+ "channel": "Pensieri di Massi",
+ "accent": "#ffd08a",
+ "title": "Scherzando scherzando",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Un pensiero ogni settimana ❤️",
+ "fonti": "Pulcinella, maschera della commedia dell'arte napoletana (inizio Seicento, Silvio Fiorillo)",
+ "scenes": [
+  {
+   "say": "Pulcinella, scherzando scherzando, diceva la verità.",
+   "pan": 1,
+   "q": "Pulcinella maschera"
+  },
+  {
+   "say": "La maschera napoletana, quattro secoli fa, faceva ridere tutti. Ma tra una risata e l'altra diceva quello che nessuno aveva il coraggio di dire.",
+   "pan": -1,
+   "q": "Pulcinella commedia dell'arte"
+  },
+  {
+   "say": "Perché una verità detta col sorriso entra dove una verità urlata trova la porta chiusa.",
+   "pan": 1,
+   "q": "old wooden door light"
+  },
+  {
+   "say": "Una battuta a volte vuol dire: ti voglio bene. Oppure: mi hai ferito. Oppure: ho paura.",
+   "pan": -1,
+   "q": "two cups coffee table"
+  },
+  {
+   "say": "Ma attenzione: lo scherzo non deve diventare un modo per non dire mai niente sul serio.",
+   "pan": 1,
+   "q": "venetian carnival mask"
+  },
+  {
+   "say": "A volte la cosa più coraggiosa è togliersi la maschera e dire la verità, senza ridere.",
+   "pan": -1,
+   "q": "Naples sunset Vesuvius"
+  },
+  {
+   "say": "E tu? C'è una verità che hai detto solo scherzando? Scrivila qui sotto, se ti va.",
+   "pan": 1,
+   "q": "Gulf of Naples panorama"
+  }
+ ]
+}
