@@ -57,7 +57,7 @@ import kotlin.math.roundToInt
 fun Galleria(act: MainActivity) {
     Store.ver.intValue
     var filtro by remember { mutableStateOf("tutte") }
-    val tutte = Store.d.foto
+    val tutte = Store.d.foto.toList()
     val l = if (filtro == "tutte") tutte else tutte.filter { it.cat == filtro }
     LazyVerticalGrid(GridCells.Adaptive(108.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -97,7 +97,7 @@ fun Galleria(act: MainActivity) {
         if (tutte.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
             Text("Nessuna foto ancora. Puoi anche condividere le foto a Scatto direttamente dalla Galleria.", color = C.mut, modifier = Modifier.padding(16.dp), textAlign = TextAlign.Center)
         }
-        items(l, key = { it.id }) { f -> Miniatura(f, Modifier.combinedClickable(onClick = { act.aperta.value = f.id },
+        items(l, key = { it.id }) { f -> Store.ver.intValue; Miniatura(f, Modifier.combinedClickable(onClick = { act.aperta.value = f.id },
             onLongClick = { f.preferita = !f.preferita; Store.salva(); Ui.toast(if (f.preferita) "⭐ Aggiunta alle preferite" else "Tolta dalle preferite") })) }
     }
 }
@@ -146,7 +146,7 @@ fun Migliori(act: MainActivity) {
             Column { Text("Le migliori", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold); Text("Da tenere e preferite, dalla più bella. Tieni premuto in Foto per mettere ⭐.", color = C.mut, fontSize = 13.sp) }
         }
         if (l.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text("Ancora nessuna. Scegli delle foto nella scheda Foto.", color = C.mut, modifier = Modifier.padding(16.dp)) }
-        items(l, key = { "m" + it.id }) { f ->
+        items(l, key = { "m" + it.id }) { f -> Store.ver.intValue;
             Column(Modifier.clip(RoundedCornerShape(14.dp)).background(C.card).clickable { act.aperta.value = f.id }) {
                 Miniatura(f, Modifier)
                 Text(f.ai?.soggetto?.takeIf { it.isNotBlank() } ?: f.nome, Modifier.padding(8.dp), fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)

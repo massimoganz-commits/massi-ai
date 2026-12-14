@@ -105,7 +105,7 @@ fun durata(s: Double): String { val t = s.toInt(); return "%d:%02d".format(t / 6
 fun Chat(act: MainActivity) {
     val ctx = LocalContext.current
     Store.ver.intValue
-    val m = Store.d.m
+    val m = Store.d.m.toList()
     var t by remember { mutableStateOf("") }
     var vedi by remember { mutableStateOf<String?>(null) }
     val lista = rememberLazyListState()
@@ -179,6 +179,7 @@ fun Puntini() {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Fumetto(act: MainActivity, x: Msg, apri: (String) -> Unit) {
+    Store.ver.intValue
     val ctx = LocalContext.current
     val io = x.da == "io"
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (io) Arrangement.End else Arrangement.Start) {

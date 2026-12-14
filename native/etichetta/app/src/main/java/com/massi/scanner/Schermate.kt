@@ -86,7 +86,7 @@ fun Home(act: MainActivity) {
         risultati?.let { r ->
             item { Row(verticalAlignment = Alignment.CenterVertically) { Sezione("Risultati (${r.size})"); Spacer(Modifier.weight(1f)); TextButton({ risultati = null }) { Text("Chiudi", color = C.mut) } } }
             if (r.isEmpty()) item { Text("Nessun prodotto trovato con questo nome.", color = C.mut) }
-            items(r, key = { "r" + it.code }) { p -> val a = remember(p.code) { analizza(p) }; RigaProdotto(p.nome, p.marca, p.immagine, a.score, a.alerts.any { it.lv == Lv.BAD }) { act.apriProdotto(p) } }
+            items(r, key = { "r" + it.code }) { p -> Store.ver.intValue; val a = remember(p.code) { analizza(p) }; RigaProdotto(p.nome, p.marca, p.immagine, a.score, a.alerts.any { it.lv == Lv.BAD }) { act.apriProdotto(p) } }
         }
         val scad = Store.inScadenza()
         if (scad.isNotEmpty()) item {
@@ -98,7 +98,7 @@ fun Home(act: MainActivity) {
         }
         if (d.storico.isNotEmpty()) {
             item { Sezione("Ultimi prodotti") }
-            items(d.storico.take(6), key = { "h" + it.code }) { h -> RigaProdotto(h.name, h.brand, h.img, h.score, h.alarm) { apriStorico(act, h) } }
+            items(d.storico.take(6), key = { "h" + it.code }) { h -> Store.ver.intValue; RigaProdotto(h.name, h.brand, h.img, h.score, h.alarm) { apriStorico(act, h) } }
         }
         item {
             Scheda {
@@ -499,7 +499,7 @@ fun Cronologia(act: MainActivity) {
             }
         }
         if (l.isEmpty()) item { Text(if (tutti.isEmpty()) "Ancora niente: scansiona il primo prodotto!" else "Nessun prodotto con questo filtro.", color = C.mut, modifier = Modifier.padding(20.dp)) }
-        items(l, key = { it.code }) { h ->
+        items(l, key = { it.code }) { h -> Store.ver.intValue;
             Box(Modifier.combinedClickable(onClick = { apriStorico(act, h) }, onLongClick = { Ui.chiedi("Togliere \"${h.name}\" dalla cronologia?") { Store.d.storico.remove(h); Store.salva() } })) {
                 RigaProdotto(h.name, h.brand, h.img, h.score, h.alarm, extra = { if (h.preferito) Text("⭐ ", fontSize = 16.sp) }) { apriStorico(act, h) }
             }
@@ -536,7 +536,7 @@ fun Spesa(act: MainActivity) {
             }
             val l = Store.d.lista.sortedBy { it.done }
             if (l.isEmpty()) item { Text("La lista è vuota. Scrivi, detta 🎙️ o aggiungi dai prodotti scansionati.", color = C.mut, modifier = Modifier.padding(12.dp)) }
-            items(l, key = { "l" + it.id }) { v ->
+            items(l, key = { "l" + it.id }) { v -> Store.ver.intValue;
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.card)
                     .combinedClickable(onClick = { v.done = !v.done; Store.salva() }, onLongClick = { Ui.chiedi("Togliere \"${v.name}\"?") { Store.d.lista.remove(v); Store.salva() } })
                     .padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -584,7 +584,7 @@ fun Spesa(act: MainActivity) {
             ricette?.let { r -> item { Scheda(colore = C.card2) { Row { Sezione("🍳 Idee per cucinare"); Spacer(Modifier.weight(1f)); TextButton({ ricette = null }) { Text("✕", color = C.mut) } }; Text(r, fontSize = 14.sp, lineHeight = 20.sp) } } }
             val l = Store.dispensaOrdinata()
             if (l.isEmpty()) item { Text("La dispensa è vuota. Aggiungi i prodotti con la scadenza: ti avviso io prima che scadano.", color = C.mut, modifier = Modifier.padding(12.dp)) }
-            items(l, key = { "d" + it.id }) { v ->
+            items(l, key = { "d" + it.id }) { v -> Store.ver.intValue;
                 val g = Store.giorni(v.exp)
                 val col = when { g == null -> C.mut; g < 0 -> C.rosso; g <= Store.d.giorniAvviso -> C.arancio; else -> C.verdeChiaro }
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.card)
@@ -650,7 +650,7 @@ fun Assistente(act: MainActivity) {
                         .forEach { s -> Pill(s) { invia(s) } }
                 }
             }
-            items(chat.size) { i ->
+            items(chat.size) { i -> Store.ver.intValue;
                 val m = chat[i]; val io = m.role == "user"
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (io) Arrangement.End else Arrangement.Start) {
                     Column(Modifier.widthIn(max = 310.dp).clip(RoundedCornerShape(18.dp)).background(if (io) Color(0xFF1E6B45) else C.card).padding(12.dp)) {
