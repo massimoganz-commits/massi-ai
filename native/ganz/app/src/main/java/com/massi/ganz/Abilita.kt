@@ -263,6 +263,7 @@ object Abilita {
     }
 
     fun serveWeb(t: String): Boolean {
+        if (Regex("^(ciao[,!]?\\s*)?(chi sei|come ti chiami|come stai|cosa sai fare|che sai fare)", RegexOption.IGNORE_CASE).containsMatchIn(t.trim())) return false
         if (t.length > 12 && (Regex("\\?\\s*$").containsMatchIn(t) || Regex("^(chi|cosa|che cos|quando|dove|quanto|quanti|quale|quali|come mai|perch|mi sai dire|sai se|dimmi|spiegami|informami)", RegexOption.IGNORE_CASE).containsMatchIn(t.trim()))) return true
         return Regex("\\b(oggi|ieri|stasera|domani|stamattina|adesso|ora|attual[ei]|ultim[aoei]|recent[ei]|notizi[ae]|news|novità|risultat[oi]|partita|campionato|classifica|prezz[oi]|cost[ao]|quotazion[ei]|borsa|bitcoin|elezion[ei]|governo|sindaco|presidente|ceo|orari[oe]?|aperto|chiuso|evento|eventi|concerto|uscit[ao]|nuov[oaie]|2025|2026|2027|cerca|cercami|internet|web|google|trova(mi)? informazioni|sciopero|traffico|incidente)\\b", RegexOption.IGNORE_CASE).containsMatchIn(t)
     }

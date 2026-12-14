@@ -201,6 +201,7 @@ fun Chat(act: MainActivity) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = lista, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (m.isEmpty()) item {
+                Store.ver.intValue
                 val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); val sal = if (h < 12) "Buongiorno" else if (h < 18) "Buon pomeriggio" else "Buonasera"
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Fumetto(act, Msg("model", "$sal Massi, sono ${Cervello.P().n}. Chiedimi qualsiasi cosa, a voce o scritta: cerco anche su internet e ti dico le fonti."), salva = false) {}
