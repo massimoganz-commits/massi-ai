@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+<linearGradient id="lp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5e7eb"/><stop offset="1" stop-color="#9ca3af"/></linearGradient></defs>
+<circle cx="100" cy="100" r="100" fill="url(#bg)"/>
+<circle cx="40" cy="45" r="3" fill="#fde68a"/><circle cx="160" cy="38" r="2.5" fill="#fde68a"/><circle cx="168" cy="80" r="2" fill="#a5f3fc"/><circle cx="30" cy="95" r="2" fill="#a5f3fc"/>
+<path d="M45 200 C48 150 70 135 100 135 C130 135 152 150 155 200Z" fill="#111827"/>
+<path d="M88 135 L100 152 L112 135Z" fill="#4fc1c6"/>
+<rect x="90" y="118" width="20" height="20" rx="6" fill="#f2c6a0"/>
+<ellipse cx="100" cy="92" rx="31" ry="35" fill="#f6d0ae"/>
+<path d="M68 88 C66 58 84 48 102 48 C122 48 136 60 132 88 C128 74 118 66 100 68 C86 69 74 74 68 88Z" fill="#3b2a20"/>
+<path d="M72 104 C76 124 88 130 100 130 C112 130 124 124 128 104 C124 116 112 120 100 120 C88 120 76 116 72 104Z" fill="#6b5b50" opacity=".55"/>
+<ellipse cx="88" cy="94" rx="4" ry="5" fill="#1f2937"/><ellipse cx="112" cy="94" rx="4" ry="5" fill="#1f2937"/>
+<circle cx="89.5" cy="92.5" r="1.4" fill="#fff"/><circle cx="113.5" cy="92.5" r="1.4" fill="#fff"/>
+<path d="M82 85 Q88 81 94 84" stroke="#3b2a20" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M106 84 Q112 81 118 85" stroke="#3b2a20" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M90 111 Q100 118 110 111" stroke="#9a3b2f" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M64 92 C62 52 138 52 136 92" stroke="#0f172a" stroke-width="7" fill="none" stroke-linecap="round"/>
+<rect x="56" y="84" width="16" height="26" rx="7" fill="#f7e463"/><rect x="128" y="84" width="16" height="26" rx="7" fill="#f7e463"/>
+<path d="M62 108 Q66 124 84 122" stroke="#0f172a" stroke-width="3" fill="none"/><circle cx="86" cy="122" r="3" fill="#0f172a"/>
+<path d="M52 170 L148 170 L160 196 L40 196Z" fill="url(#lp)"/>
+<rect x="58" y="146" width="84" height="26" rx="3" fill="#cbd5e1"/>
+<circle cx="100" cy="160" r="6" fill="#7c3aed"/><path d="M97 160 L100 157 L103 160 L100 163Z" fill="#fff"/>
+</svg>
