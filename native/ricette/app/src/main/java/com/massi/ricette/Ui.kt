@@ -107,6 +107,7 @@ fun euro(c: Int) = "€".repeat(c.coerceIn(1, 3))
 
 @Composable
 fun Scheda(a: MainActivity, r: Ricetta) {
+    Store.ver.intValue
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp).shadow(2.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(Bianco)
         .clickable { a.aperta.value = r.id }, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(84.dp).background(sfondo(r)), contentAlignment = Alignment.Center) { Text(Store.emoji(r), fontSize = 38.sp) }
@@ -114,7 +115,7 @@ fun Scheda(a: MainActivity, r: Ricetta) {
             Text(r.nome, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Inchiostro, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text("${r.cucina} · ⏱ ${r.min} min · ${euro(r.costo)}", color = Grigio, fontSize = 13.sp)
         }
-        Text(if (Store.preferito(r.id)) "❤️" else "🤍", fontSize = 20.sp, modifier = Modifier.clickable { Store.cambiaPreferito(r.id) }.padding(14.dp))
+        Text(if (Store.preferito(r.id)) "❤️" else "🤍", fontSize = 20.sp, modifier = Modifier.semantics { contentDescription = if (Store.preferito(r.id)) "Togli dai preferiti" else "Aggiungi ai preferiti" }.clickable { Store.cambiaPreferito(r.id) }.padding(14.dp))
     }
 }
 
@@ -206,7 +207,7 @@ fun Dettaglio(a: MainActivity, r: Ricetta) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Button(onClick = { a.schermoAcceso(true) }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp)) { Text("👨‍🍳  Cuciniamo! (passo per passo)", fontSize = 16.sp) }
+            Button(onClick = { a.schermoAcceso(true) }, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(16.dp)) { Text("👨‍🍳  Cuciniamo passo per passo", fontSize = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
             Spacer(Modifier.height(18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Ingredienti", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Inchiostro, modifier = Modifier.weight(1f))
