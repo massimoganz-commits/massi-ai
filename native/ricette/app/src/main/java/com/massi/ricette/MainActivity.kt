@@ -15,6 +15,7 @@ class MainActivity : ComponentActivity() {
     val scheda = mutableIntStateOf(0)
     val aperta = mutableStateOf<Int?>(null)
     val cucina = mutableStateOf(false)
+    val impostazioni = mutableStateOf(false)
     private var dopoDetta: ((String) -> Unit)? = null
     private val detta = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { dopoDetta?.invoke(it) }
@@ -26,7 +27,7 @@ class MainActivity : ComponentActivity() {
         if (Store.s.settimana.isEmpty()) Store.nuovaSettimana()
         setContent {
             Tema {
-                BackHandler(aperta.value != null) { if (cucina.value) schermoAcceso(false) else aperta.value = null }
+                BackHandler(aperta.value != null || impostazioni.value) { if (cucina.value) schermoAcceso(false) else if (aperta.value != null) aperta.value = null else impostazioni.value = false }
                 App(this)
             }
         }
@@ -36,7 +37,7 @@ class MainActivity : ComponentActivity() {
 
     fun schermoAcceso(si: Boolean) {
         cucina.value = si
-        if (si) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); Voce.zitto() }
+        if (si && Store.s.schermoAcceso) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else if (!si) { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); Voce.zitto() }
     }
 
     fun parla(fn: (String) -> Unit) {

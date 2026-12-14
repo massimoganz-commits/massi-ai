@@ -4518,5 +4518,557 @@
 "Servi col riso."
 ],
 "estero": true
+},
+{
+"id": 190,
+"nome": "Sfogliatella riccia",
+"cat": "Dolci",
+"cucina": "Napoletana",
+"min": 240,
+"costo": 2,
+"porz": 12,
+"ing": [
+"500 g farina 00 (meglio manitoba)",
+"200 ml acqua",
+"20 g miele",
+"10 g sale",
+"150 g strutto (o burro morbido)",
+"250 ml latte",
+"70 g semolino",
+"250 g ricotta di pecora (o vaccina) ben scolata",
+"100 g zucchero",
+"1 uovo",
+"50 g canditi di arancia a cubetti",
+"1/2 bustina vanillina",
+"scorza grattugiata di 1 arancia",
+"1 pizzico di cannella",
+"zucchero a velo"
+],
+"passi": [
+"Impasta farina, acqua, miele e sale fino a una pasta durissima; avvolgila nella pellicola e lasciala riposare 1 ora in frigo.",
+"Stendila a pezzi con la macchina della pasta (ultimo spessore) ottenendo strisce lunghissime e sottilissime; spennellale di strutto e arrotolale stringendo forte in un unico cilindro largo 6-7 cm.",
+"Avvolgi il cilindro nella pellicola e mettilo in frigo almeno 12 ore (meglio una notte).",
+"Per il ripieno: porta il latte a bollore, versa a pioggia il semolino e cuoci 3 minuti mescolando; lascia raffreddare.",
+"Lavora la ricotta con lo zucchero, unisci semolino, uovo, canditi, vanillina, scorza d'arancia e cannella fino a una crema liscia.",
+"Taglia il cilindro a dischi di 1 cm. Con le dita unte di strutto spingi dal centro verso l'esterno formando un cono a ventaglio (le sfoglie si devono aprire come pagine).",
+"Riempi ogni cono con un cucchiaio abbondante di ripieno e chiudi appena premendo i bordi.",
+"Cuoci in forno statico a 200 °C per 20-25 minuti finché sono dorate e croccanti. Servi tiepide con zucchero a velo."
+],
+"estero": false
+},
+{
+"id": 191,
+"nome": "Sfogliatella frolla",
+"cat": "Dolci",
+"cucina": "Napoletana",
+"min": 90,
+"costo": 1,
+"porz": 10,
+"ing": [
+"300 g farina 00",
+"100 g strutto (o burro)",
+"100 g zucchero",
+"1 uovo + 1 tuorlo",
+"1/2 bustina lievito per dolci",
+"250 ml latte",
+"70 g semolino",
+"250 g ricotta",
+"80 g zucchero per il ripieno",
+"1 uovo per il ripieno",
+"50 g canditi",
+"scorza di 1 arancia",
+"1 pizzico di cannella",
+"zucchero a velo"
+],
+"passi": [
+"Impasta farina, strutto, zucchero, uovo, tuorlo e lievito fino a un panetto liscio; riposo 30 minuti in frigo.",
+"Cuoci il semolino nel latte bollente per 3 minuti e lascia raffreddare.",
+"Mescola ricotta, zucchero, uovo, semolino, canditi, scorza d'arancia e cannella.",
+"Stendi la frolla a 4 mm e ritaglia dischi di 10 cm.",
+"Metti un cucchiaio di ripieno su metà disco, chiudi a conchiglia e sigilla bene i bordi.",
+"Inforna a 180 °C per 20-25 minuti. Servi con zucchero a velo."
+],
+"estero": false
+},
+{
+"id": 192,
+"nome": "Pastiera napoletana",
+"cat": "Dolci",
+"cucina": "Napoletana",
+"min": 180,
+"costo": 2,
+"porz": 10,
+"ing": [
+"Frolla: 300 g farina 00, 120 g burro o strutto, 120 g zucchero, 2 uova, scorza di limone",
+"400 g grano cotto (barattolo)",
+"200 ml latte",
+"20 g burro",
+"350 g ricotta di pecora",
+"250 g zucchero",
+"3 uova + 2 tuorli",
+"80 g canditi misti",
+"1 fialetta aroma fiori d'arancio",
+"scorza di 1 limone e 1 arancia",
+"1 pizzico di cannella"
+],
+"passi": [
+"Prepara la frolla impastando velocemente farina, burro, zucchero, uova e scorza; riposo 1 ora in frigo.",
+"Cuoci il grano con latte, burro e scorza di limone a fuoco basso per 15-20 minuti finché diventa cremoso; lascia raffreddare.",
+"Lavora la ricotta con lo zucchero (meglio passarla al setaccio), poi aggiungi uova e tuorli uno alla volta.",
+"Unisci il grano, i canditi, l'aroma ai fiori d'arancio, la scorza d'arancia e la cannella.",
+"Fodera una tortiera da 26 cm con la frolla, versa il ripieno e decora con 7 strisce di frolla incrociate a rombi.",
+"Cuoci a 170 °C per circa 1 ora e 30 minuti finché è ambrata. Lasciala raffreddare nel forno spento: è più buona il giorno dopo."
+],
+"estero": false
+},
+{
+"id": 193,
+"nome": "Zeppole di San Giuseppe",
+"cat": "Dolci",
+"cucina": "Napoletana",
+"min": 90,
+"costo": 2,
+"porz": 10,
+"ing": [
+"250 ml acqua",
+"100 g burro",
+"1 pizzico di sale",
+"150 g farina 00",
+"4 uova",
+"Crema: 500 ml latte, 4 tuorli, 120 g zucchero, 40 g amido di mais, scorza di limone",
+"amarene sciroppate",
+"zucchero a velo"
+],
+"passi": [
+"Porta a bollore acqua, burro e sale, versa la farina tutta insieme e mescola sul fuoco finché l'impasto si stacca dalle pareti.",
+"Lascia intiepidire e aggiungi le uova una alla volta, finché la pasta è liscia e lucida.",
+"Con la sac à poche (bocchetta a stella) forma dei cerchi doppi di 8 cm su carta forno.",
+"Cuoci a 200 °C per 25 minuti senza aprire il forno, poi 5 minuti a forno socchiuso (oppure friggi in olio a 170 °C).",
+"Per la crema: scalda il latte con la scorza; sbatti tuorli, zucchero e amido, versa il latte e cuoci mescolando finché si addensa.",
+"Farcisci le zeppole con la crema, metti un'amarena al centro e spolvera di zucchero a velo."
+],
+"estero": false
+},
+{
+"id": 194,
+"nome": "Graffe napoletane",
+"cat": "Dolci",
+"cucina": "Napoletana",
+"min": 150,
+"costo": 1,
+"porz": 12,
+"ing": [
+"500 g farina manitoba",
+"250 g patate lesse schiacciate",
+"2 uova",
+"60 g burro morbido",
+"60 g zucchero",
+"12 g lievito di birra fresco",
+"120 ml latte tiepido",
+"scorza di 1 limone",
+"1 pizzico di sale",
+"olio di semi per friggere",
+"zucchero semolato per passarle"
+],
+"passi": [
+"Sciogli il lievito nel latte tiepido con un cucchiaino di zucchero.",
+"Impasta farina, patate, zucchero, uova, scorza e il latte con il lievito; aggiungi il burro a pezzetti e il sale per ultimi.",
+"Lascia lievitare coperto finché raddoppia (circa 1 ora e mezza).",
+"Forma dei filoncini e chiudili ad anello; lasciali lievitare altri 30 minuti su quadrati di carta forno.",
+"Friggi in olio a 170 °C 2 minuti per lato finché sono dorate.",
+"Passale ancora calde nello zucchero semolato."
+],
+"estero": false
+},
+{
+"id": 195,
+"nome": "Delizia al limone (facile)",
+"cat": "Dolci",
+"cucina": "Napoletana",
+"min": 80,
+"costo": 2,
+"porz": 6,
+"ing": [
+"4 uova",
+"120 g zucchero",
+"120 g farina 00",
+"Crema: 500 ml latte, 4 tuorli, 120 g zucchero, 40 g amido, scorza di 2 limoni",
+"100 ml succo di limone",
+"200 ml panna da montare",
+"50 ml limoncello (facoltativo)"
+],
+"passi": [
+"Monta le uova con lo zucchero per 10 minuti finché sono gonfie, poi incorpora la farina a cucchiaiate dal basso verso l'alto.",
+"Versa in stampini a semisfera imburrati e cuoci a 180 °C per 15 minuti; lascia raffreddare.",
+"Prepara la crema al limone come una pasticcera, aromatizzata con la scorza; a fine cottura aggiungi metà del succo.",
+"Quando la crema è fredda unisci metà della panna montata.",
+"Svuota leggermente le cupolette, bagnale con succo di limone e limoncello allungati con un po' d'acqua, e riempile di crema.",
+"Ricopri con la crema rimasta allungata col resto della panna e tieni in frigo almeno 2 ore."
+],
+"estero": false
+},
+{
+"id": 196,
+"nome": "Torta caprese",
+"cat": "Dolci",
+"cucina": "Napoletana",
+"min": 60,
+"costo": 2,
+"porz": 8,
+"ing": [
+"200 g mandorle (o farina di mandorle)",
+"200 g cioccolato fondente",
+"150 g burro",
+"150 g zucchero",
+"4 uova",
+"zucchero a velo"
+],
+"passi": [
+"Trita finemente le mandorle con un cucchiaio di zucchero.",
+"Sciogli cioccolato e burro a bagnomaria e lascia intiepidire.",
+"Monta i tuorli con lo zucchero, unisci il cioccolato e le mandorle.",
+"Monta gli albumi a neve e incorporali delicatamente.",
+"Cuoci in tortiera da 24 cm a 170 °C per 40-45 minuti: dentro deve restare umida. Spolvera di zucchero a velo. È senza farina."
+],
+"estero": false
+},
+{
+"id": 197,
+"nome": "Cannoli siciliani (cialde fatte in casa)",
+"cat": "Dolci",
+"cucina": "Siciliana",
+"min": 150,
+"costo": 2,
+"porz": 12,
+"ing": [
+"250 g farina 00",
+"25 g strutto",
+"25 g zucchero",
+"1 cucchiaino di cacao amaro",
+"1 uovo",
+"60 ml marsala",
+"1 pizzico di sale",
+"1 albume per chiudere",
+"olio di semi per friggere",
+"Ripieno: 750 g ricotta di pecora scolata una notte",
+"200 g zucchero a velo",
+"80 g gocce di cioccolato",
+"scorze d'arancia candite e granella di pistacchi"
+],
+"passi": [
+"Impasta farina, strutto, zucchero, cacao, uovo, marsala e sale; riposo 1 ora coperto.",
+"Stendi sottilissima (2 mm), ritaglia dischi o ovali di 10 cm e avvolgili sui tubi da cannolo, chiudendo con un po' di albume.",
+"Friggi in olio a 175 °C finché sono bollosi e dorati; sfila i tubi quando sono tiepidi.",
+"Setaccia la ricotta e lavorala con lo zucchero a velo, poi aggiungi le gocce di cioccolato.",
+"Riempi i cannoli solo al momento di servirli, così restano croccanti.",
+"Decora le estremità con arancia candita e pistacchi, e spolvera di zucchero a velo."
+],
+"estero": false
+},
+{
+"id": 198,
+"nome": "Cassata siciliana (semplice)",
+"cat": "Dolci",
+"cucina": "Siciliana",
+"min": 120,
+"costo": 3,
+"porz": 10,
+"ing": [
+"1 pan di Spagna da 24 cm (pronto o fatto in casa)",
+"750 g ricotta di pecora scolata",
+"200 g zucchero a velo",
+"80 g gocce di cioccolato",
+"150 ml acqua + 50 g zucchero + 2 cucchiai di liquore per la bagna",
+"200 g pasta di mandorle verde",
+"Glassa: 200 g zucchero a velo + 2 cucchiai d'acqua",
+"frutta candita per decorare"
+],
+"passi": [
+"Lavora la ricotta con lo zucchero a velo e unisci le gocce di cioccolato.",
+"Fodera il fondo e i bordi di uno stampo svasato con strisce di pasta di mandorle alternate a strisce di pan di Spagna.",
+"Prepara la bagna e spennella il pan di Spagna.",
+"Riempi con la crema di ricotta e chiudi con un disco di pan di Spagna bagnato; tieni in frigo 3 ore.",
+"Capovolgi su un piatto, copri con la glassa di zucchero e decora con la frutta candita."
+],
+"estero": false
+},
+{
+"id": 199,
+"nome": "Cassatelle di ricotta",
+"cat": "Dolci",
+"cucina": "Siciliana",
+"min": 70,
+"costo": 1,
+"porz": 12,
+"ing": [
+"300 g farina 00",
+"50 g zucchero",
+"50 g burro o strutto",
+"1 uovo",
+"80 ml vino bianco o marsala",
+"400 g ricotta",
+"100 g zucchero per il ripieno",
+"50 g gocce di cioccolato",
+"cannella",
+"olio per friggere",
+"zucchero a velo"
+],
+"passi": [
+"Impasta farina, zucchero, burro, uovo e vino; riposo 30 minuti.",
+"Mescola ricotta, zucchero, gocce di cioccolato e un pizzico di cannella.",
+"Stendi sottile, ritaglia dischi da 10 cm, metti il ripieno e chiudi a mezzaluna sigillando con la forchetta.",
+"Friggi in olio a 170 °C finché sono dorate (o cuoci in forno a 180 °C per 20 minuti).",
+"Spolvera di zucchero a velo e cannella."
+],
+"estero": false
+},
+{
+"id": 200,
+"nome": "Pasticciotto leccese",
+"cat": "Dolci",
+"cucina": "Pugliese",
+"min": 90,
+"costo": 1,
+"porz": 10,
+"ing": [
+"Frolla: 500 g farina 00, 200 g strutto (o burro), 200 g zucchero, 3 tuorli + 1 uovo, 1 bustina lievito per dolci, scorza di limone",
+"Crema: 500 ml latte, 4 tuorli, 150 g zucchero, 50 g farina, scorza di limone",
+"1 uovo per spennellare"
+],
+"passi": [
+"Prepara la frolla impastando velocemente tutti gli ingredienti; riposo 1 ora in frigo.",
+"Cuoci la crema pasticcera e lasciala raffreddare coperta con pellicola.",
+"Fodera gli stampini ovali imburrati con la frolla, riempi di crema e chiudi con un coperchio di frolla.",
+"Spennella con l'uovo sbattuto e cuoci a 200 °C per 20-25 minuti finché sono ben dorati. Buoni tiepidi."
+],
+"estero": false
+},
+{
+"id": 201,
+"nome": "Bignè di San Giuseppe (romani)",
+"cat": "Dolci",
+"cucina": "Romana",
+"min": 90,
+"costo": 1,
+"porz": 12,
+"ing": [
+"250 ml acqua",
+"100 g burro",
+"1 pizzico di sale",
+"150 g farina 00",
+"4 uova",
+"Crema: 500 ml latte, 4 tuorli, 120 g zucchero, 40 g amido, scorza di limone",
+"olio per friggere",
+"zucchero a velo"
+],
+"passi": [
+"Prepara la pasta choux: acqua, burro e sale a bollore, farina tutta insieme, mescola finché si stacca; fuori dal fuoco aggiungi le uova una alla volta.",
+"Forma palline con due cucchiai su quadratini di carta forno.",
+"Friggi in olio a 160 °C partendo da olio non troppo caldo, così si gonfiano; girali spesso (oppure forno a 200 °C per 25 minuti).",
+"Prepara la crema pasticcera e lasciala raffreddare.",
+"Fai un buco sotto i bignè, riempili di crema e spolvera di zucchero a velo."
+],
+"estero": false
+},
+{
+"id": 202,
+"nome": "Crostata ricotta e visciole",
+"cat": "Dolci",
+"cucina": "Romana",
+"min": 90,
+"costo": 2,
+"porz": 8,
+"ing": [
+"Frolla: 300 g farina, 150 g burro, 120 g zucchero, 1 uovo + 1 tuorlo, scorza di limone",
+"500 g ricotta romana",
+"120 g zucchero",
+"1 uovo",
+"250 g confettura di visciole (o amarene)",
+"1 pizzico di cannella"
+],
+"passi": [
+"Prepara la frolla e lasciala riposare 30 minuti in frigo.",
+"Lavora la ricotta con zucchero, uovo e cannella.",
+"Fodera una tortiera con la frolla, spalma la confettura sul fondo e sopra la crema di ricotta.",
+"Chiudi con un disco di frolla o con le strisce, e cuoci a 175 °C per 45 minuti. Meglio il giorno dopo."
+],
+"estero": false
+},
+{
+"id": 203,
+"nome": "Tiramisù",
+"cat": "Dolci",
+"cucina": "Italiana",
+"min": 30,
+"costo": 2,
+"porz": 6,
+"ing": [
+"4 uova freschissime",
+"100 g zucchero",
+"500 g mascarpone",
+"300 g savoiardi",
+"400 ml caffè (moka) freddo",
+"cacao amaro"
+],
+"passi": [
+"Monta i tuorli con lo zucchero finché sono chiari, poi unisci il mascarpone.",
+"Monta gli albumi a neve ferma e incorporali delicatamente alla crema.",
+"Inzuppa velocemente i savoiardi nel caffè e fai uno strato in una pirofila.",
+"Copri con metà crema, poi un altro strato di savoiardi e il resto della crema.",
+"Tieni in frigo almeno 4 ore e spolvera di cacao prima di servire."
+],
+"estero": false
+},
+{
+"id": 204,
+"nome": "Panna cotta",
+"cat": "Dolci",
+"cucina": "Piemontese",
+"min": 20,
+"costo": 1,
+"porz": 6,
+"ing": [
+"500 ml panna fresca",
+"100 ml latte",
+"80 g zucchero",
+"8 g colla di pesce (gelatina in fogli)",
+"1 bustina vanillina",
+"caramello o frutti di bosco per servire"
+],
+"passi": [
+"Ammolla la gelatina in acqua fredda per 10 minuti.",
+"Scalda panna, latte, zucchero e vanillina senza farli bollire.",
+"Togli dal fuoco e sciogli la gelatina strizzata mescolando bene.",
+"Versa negli stampini e tieni in frigo almeno 5 ore.",
+"Sforma e servi con caramello, cioccolato fuso o frutti di bosco."
+],
+"estero": false
+},
+{
+"id": 205,
+"nome": "Cantucci toscani",
+"cat": "Dolci",
+"cucina": "Toscana",
+"min": 50,
+"costo": 1,
+"porz": 10,
+"ing": [
+"300 g farina 00",
+"200 g zucchero",
+"2 uova + 1 tuorlo",
+"150 g mandorle intere con la buccia",
+"1/2 bustina lievito per dolci",
+"1 pizzico di sale",
+"scorza di 1 arancia"
+],
+"passi": [
+"Mescola farina, zucchero, lievito, sale e scorza; aggiungi le uova e impasta, poi incorpora le mandorle.",
+"Forma due filoncini larghi 5 cm, spennellali col tuorlo e cuoci a 180 °C per 20 minuti.",
+"Tagliali ancora caldi in obliquo a fette di 1,5 cm.",
+"Rimettili in forno a 160 °C per 10 minuti finché sono asciutti. Si conservano settimane in barattolo."
+],
+"estero": false
+},
+{
+"id": 206,
+"nome": "Chiacchiere di Carnevale",
+"cat": "Dolci",
+"cucina": "Italiana",
+"min": 60,
+"costo": 1,
+"porz": 8,
+"ing": [
+"300 g farina 00",
+"40 g zucchero",
+"30 g burro morbido",
+"2 uova",
+"40 ml vino bianco (o grappa)",
+"1 pizzico di sale",
+"scorza di limone",
+"olio di semi per friggere",
+"zucchero a velo"
+],
+"passi": [
+"Impasta tutti gli ingredienti fino a una pasta liscia ed elastica; riposo 30 minuti.",
+"Stendila sottilissima (con la macchina della pasta, penultimo spessore).",
+"Taglia rettangoli con la rotella dentellata e fai due tagli al centro.",
+"Friggi pochi pezzi alla volta in olio a 175 °C per pochi secondi per lato.",
+"Scolale su carta assorbente e spolverale abbondantemente di zucchero a velo."
+],
+"estero": false
+},
+{
+"id": 207,
+"nome": "Seadas",
+"cat": "Dolci",
+"cucina": "Sarda",
+"min": 60,
+"costo": 2,
+"porz": 6,
+"ing": [
+"250 g semola di grano duro",
+"40 g strutto",
+"120 ml acqua tiepida",
+"1 pizzico di sale",
+"300 g formaggio fresco di pecora (o pecorino dolce fresco)",
+"scorza di 1 limone",
+"miele (meglio di corbezzolo o millefiori)",
+"olio per friggere"
+],
+"passi": [
+"Impasta semola, strutto, acqua e sale fino a una pasta liscia; riposo 30 minuti.",
+"Grattugia il formaggio, scaldalo appena in un pentolino con la scorza finché diventa filante e forma dei dischetti.",
+"Stendi la pasta sottile, metti il formaggio su un disco e copri con un altro, sigillando bene.",
+"Friggi in olio a 170 °C finché sono dorate.",
+"Servi calde con abbondante miele colato sopra."
+],
+"estero": false
+},
+{
+"id": 208,
+"nome": "Zuppa inglese",
+"cat": "Dolci",
+"cucina": "Emiliana",
+"min": 60,
+"costo": 1,
+"porz": 6,
+"ing": [
+"Crema gialla: 500 ml latte, 4 tuorli, 120 g zucchero, 40 g amido, scorza di limone",
+"Crema al cioccolato: la stessa base + 80 g cioccolato fondente",
+"300 g savoiardi o pan di Spagna",
+"150 ml alchermes allungato con 100 ml d'acqua"
+],
+"passi": [
+"Prepara la crema pasticcera e dividila in due; in una metà sciogli il cioccolato.",
+"Bagna i savoiardi nell'alchermes e fai uno strato in una coppa.",
+"Copri con la crema gialla, poi un altro strato di savoiardi bagnati e la crema al cioccolato.",
+"Continua alternando e tieni in frigo almeno 3 ore."
+],
+"estero": false
+},
+{
+"id": 209,
+"nome": "Bonet",
+"cat": "Dolci",
+"cucina": "Piemontese",
+"min": 90,
+"costo": 1,
+"porz": 6,
+"ing": [
+"4 uova",
+"100 g zucchero",
+"500 ml latte",
+"30 g cacao amaro",
+"100 g amaretti secchi",
+"2 cucchiai di rum",
+"Caramello: 100 g zucchero"
+],
+"passi": [
+"Fai il caramello con lo zucchero in un pentolino e versalo nello stampo da plumcake.",
+"Sbatti uova e zucchero, aggiungi cacao, amaretti sbriciolati, rum e il latte.",
+"Versa nello stampo e cuoci a bagnomaria in forno a 160 °C per 50-60 minuti.",
+"Lascia raffreddare e tieni in frigo almeno 4 ore, poi capovolgi."
+],
+"estero": false
 }
 ]

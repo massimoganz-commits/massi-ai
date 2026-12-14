@@ -26,7 +26,14 @@ data class Stato(
     var spesa: MutableList<Spesa> = mutableListOf(),
     var mie: MutableList<Ricetta> = mutableListOf(),
     var settimana: MutableList<Int> = mutableListOf(),
-    var chiave: String = ""
+    var chiave: String = "",
+    var persone: Int = 0,          // 0 = come la ricetta
+    var dieta: String = "tutto",   // tutto | vegetariano | vegano | senzaglutine | senzalattosio
+    var testoGrande: Boolean = false,
+    var voceCucina: Boolean = true,
+    var schermoAcceso: Boolean = true,
+    var economiche: Boolean = false, // mostra prima le più economiche
+    var extra: MutableMap<String, String> = mutableMapOf() // id -> JSON "scopri di più"
 )
 
 object Store {
@@ -60,6 +67,10 @@ object Store {
     fun bandiera(c: String) = mapOf("Spagna" to "🇪🇸", "Messico" to "🇲🇽", "Cina" to "🇨🇳", "India" to "🇮🇳", "Medio Oriente" to "🧆", "Marocco" to "🇲🇦",
         "Nord Africa" to "🌶️", "Grecia" to "🇬🇷", "Ungheria" to "🇭🇺", "Svizzera" to "🇨🇭", "Stati Uniti" to "🇺🇸", "Francia" to "🇫🇷", "Giappone" to "🇯🇵",
         "Vietnam" to "🇻🇳", "Thailandia" to "🇹🇭", "Corea" to "🇰🇷")[c] ?: "🌍"
+
+    fun vaBene(r: Ricetta) = when (s.dieta) {
+        "vegetariano" -> Info.vegetariano(r); "vegano" -> Info.vegano(r); "senzaglutine" -> Info.senzaGlutine(r); "senzalattosio" -> Info.senzaLattosio(r); else -> true
+    }
 
     fun preferito(id: Int) = id in s.preferiti
     fun cambiaPreferito(id: Int) { if (!s.preferiti.add(id)) s.preferiti.remove(id); salva() }
@@ -113,6 +124,8 @@ object Cervello {
         return try { val code = c.responseCode; code to ((if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: "") } finally { c.disconnect() }
     }
 
+    fun json(system: String, domanda: String): JSONObject? = chiedi(system, domanda)
+
     private fun chiedi(system: String, domanda: String): JSONObject? = try {
         val k = Store.s.chiave.trim()
         val t = if (k.isBlank()) {
@@ -142,6 +155,18 @@ object Cervello {
                 min = j.optInt("min", 30), costo = j.optInt("costo", 1), ing = lista("ing"), passi = lista("passi"), estero = j.optBoolean("estero"), mia = true)
                 .takeIf { it.nome.isNotBlank() && it.ing.isNotEmpty() && it.passi.isNotEmpty() }
         }
+    }
+}
+
+/* approfondimenti scritti da Gemini e salvati sul telefono */
+object Approfondisci {
+    suspend fun di(r: Ricetta): org.json.JSONObject? = withContext(Dispatchers.IO) {
+        Store.s.extra[r.id.toString()]?.let { return@withContext try { JSONObject(it) } catch (_: Exception) { null } }
+        val sys = "Sei uno chef e storico della cucina italiana, pratico e simpatico. Rispondi in italiano SOLO con JSON: " +
+            "{\"descrizione\":\"3-4 frasi che fanno venire voglia di cucinarlo\",\"storia\":\"origine e storia vera in 2-3 frasi\",\"segreti\":[\"3-4 trucchi dello chef\"]," +
+            "\"errori\":[\"2-3 errori da evitare\"],\"varianti\":[\"2-3 varianti\"],\"abbinamento\":\"vino o bevanda consigliati\",\"stagione\":\"periodo migliore\"," +
+            "\"risparmio\":\"come spendere meno su questo piatto\",\"curiosita\":\"una curiosità vera\"}. Non inventare fatti storici: se non sei sicuro, dillo."
+        Cervello.json(sys, "Piatto: ${r.nome} (${r.cucina}). Ingredienti: ${r.ing.joinToString()}.")?.also { Store.s.extra[r.id.toString()] = it.toString(); Store.salva() }
     }
 }
 

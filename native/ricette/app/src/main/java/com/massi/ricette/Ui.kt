@@ -67,9 +67,13 @@ fun Tema(content: @Composable () -> Unit) {
             androidx.core.view.WindowCompat.getInsetsController(w, v).apply { isAppearanceLightStatusBars = !scuro; isAppearanceLightNavigationBars = !scuro }
         }
     }
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val grande = Store.s.testoGrande
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(dens.density, dens.fontScale * (if (grande) 1.18f else 1f))) {
     MaterialTheme(colorScheme = if (scuro) darkColorScheme(primary = Pomodoro, secondary = Basilico, background = Crema, surface = Bianco, onSurface = Inchiostro, onBackground = Inchiostro,
         surfaceVariant = Sabbia, onSurfaceVariant = Grigio, surfaceContainer = Bianco)
         else lightColorScheme(primary = Pomodoro, secondary = Basilico, background = Crema, surface = Bianco, onSurface = Inchiostro, onBackground = Inchiostro), content = content)
+    }
 }
 
 @Composable
@@ -77,6 +81,7 @@ fun App(a: MainActivity) {
     Store.ver.intValue
     val id = a.aperta.value
     if (id != null) { Store.ricetta(id)?.let { if (a.cucina.value) Cucina(a, it) else Dettaglio(a, it) } ?: run { a.aperta.value = null }; return }
+    if (a.impostazioni.value) { Impostazioni(a); return }
     Scaffold(containerColor = Crema, bottomBar = {
         NavigationBar(containerColor = Bianco) {
             listOf("🇮🇹" to "Italiana", "🌍" to "Estere", "🧊" to "Cosa ho", "📅" to "Settimana", "🛒" to "Spesa").forEachIndexed { i, (ic, t) ->
@@ -121,7 +126,7 @@ fun Elenco(a: MainActivity, estero: Boolean) {
     var cat by remember { mutableStateOf("Tutte") }
     var filtro by remember { mutableStateOf("") }
     var regione by remember { mutableStateOf("") }
-    val tutte = Store.tutte().filter { it.estero == estero }
+    val tutte = Store.tutte().filter { it.estero == estero && Store.vaBene(it) }.let { l -> if (Store.s.economiche) l.sortedBy { Info.stima(it, it.porz).porzione } else l }
     val vis = tutte.filter { r ->
         (cat == "Tutte" || (if (estero) r.cucina == cat else r.cat == cat)) && (regione.isBlank() || r.cucina == regione) &&
             (cerca.isBlank() || (r.nome + " " + r.ing.joinToString(" ") + " " + r.cucina).lowercase().contains(cerca.lowercase().trim())) &&
@@ -137,6 +142,9 @@ fun Elenco(a: MainActivity, estero: Boolean) {
                     Text(if (estero) "Cucine dal mondo" else "Ricette di casa", Modifier.weight(1f), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Inchiostro)
                     Text(if (Aspetto.scuro.value) "☀️" else "🌙", fontSize = 22.sp, modifier = Modifier.clip(CircleShape).background(Bianco).clickable { Aspetto.cambia(ctx) }
                         .semantics { contentDescription = "Tema chiaro o scuro" }.padding(10.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("⚙️", fontSize = 22.sp, modifier = Modifier.clip(CircleShape).background(Bianco).clickable { a.impostazioni.value = true }
+                        .semantics { contentDescription = "Impostazioni" }.padding(10.dp))
                 }
                 Text(if (estero) "Piatti semplici da tutto il mondo, con ingredienti che trovi qui" else "Cucina italiana buona, semplice e che costa poco", color = Grigio, fontSize = 14.sp)
                 Spacer(Modifier.height(12.dp))
@@ -179,7 +187,7 @@ fun Elenco(a: MainActivity, estero: Boolean) {
 @Composable
 fun Dettaglio(a: MainActivity, r: Ricetta) {
     Store.ver.intValue
-    var porz by remember(r.id) { mutableIntStateOf(r.porz) }
+    var porz by remember(r.id) { mutableIntStateOf(if (Store.s.persone > 0) Store.s.persone else r.porz) }
     val f = porz.toDouble() / r.porz
     val ingr = r.ing.map { Store.scala(it, f) }
     var spunta by remember(r.id) { mutableStateOf(setOf<Int>()) }
@@ -224,6 +232,8 @@ fun Dettaglio(a: MainActivity, r: Ricetta) {
             }
             Text("Spunta quello che hai già: in spesa va solo il resto.", color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(18.dp))
+            SchedaInfo(r, porz)
+            Spacer(Modifier.height(18.dp))
             Text("Preparazione", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Inchiostro)
             r.passi.forEachIndexed { i, p ->
                 Row(Modifier.padding(top = 12.dp)) {
@@ -232,6 +242,8 @@ fun Dettaglio(a: MainActivity, r: Ricetta) {
                     Text(p, fontSize = 16.sp, color = Inchiostro, lineHeight = 22.sp, modifier = Modifier.weight(1f))
                 }
             }
+            Spacer(Modifier.height(18.dp))
+            ScopriDiPiu(r)
             if (r.mia) TextButton(onClick = { Store.s.mie.removeAll { it.id == r.id }; Store.salva(); a.aperta.value = null }, modifier = Modifier.padding(top = 16.dp)) { Text("🗑 Elimina questa ricetta", color = Pomodoro) }
             Spacer(Modifier.height(30.dp))
         }
@@ -246,9 +258,9 @@ fun Cucina(a: MainActivity, r: Ricetta) {
     var timer by remember { mutableStateOf(false) }
     val p = r.passi[i.coerceIn(0, r.passi.lastIndex)]
     val minuti = Regex("(\\d+)\\s*(minuti|minuto|min)").find(p)?.groupValues?.get(1)?.toIntOrNull()
-    LaunchedEffect(i) { Voce.di("Passo ${i + 1}. $p") }
+    LaunchedEffect(i) { if (Store.s.voceCucina) Voce.di("Passo ${i + 1}. $p") }
     LaunchedEffect(timer) { while (timer && secondi > 0) { kotlinx.coroutines.delay(1000); secondi--; if (secondi == 0) { timer = false; Voce.di("Tempo scaduto!") } } }
-    Column(Modifier.fillMaxSize().background(Inchiostro).padding(20.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF2B211C)).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("✕", color = Color.White, fontSize = 24.sp, modifier = Modifier.clickable { a.schermoAcceso(false) }.padding(8.dp))
             Text(r.nome, color = Color.White.copy(alpha = .8f), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -260,7 +272,7 @@ fun Cucina(a: MainActivity, r: Ricetta) {
         Spacer(Modifier.height(20.dp))
         if (minuti != null) {
             Button(onClick = { if (timer) timer = false else { secondi = minuti * 60; timer = true } }, colors = ButtonDefaults.buttonColors(containerColor = Oro), shape = RoundedCornerShape(16.dp)) {
-                Text(if (timer) "⏱ ${secondi / 60}:${"%02d".format(secondi % 60)}  (ferma)" else "⏱ Timer $minuti minuti", color = Inchiostro, fontSize = 18.sp)
+                Text(if (timer) "⏱ ${secondi / 60}:${"%02d".format(secondi % 60)}  (ferma)" else "⏱ Timer $minuti minuti", color = Color(0xFF2B211C), fontSize = 18.sp)
             }
         }
         Spacer(Modifier.weight(1f))
@@ -415,5 +427,147 @@ fun SpesaUi(a: MainActivity) {
             }
         }
         item { Spacer(Modifier.height(16.dp)) }
+    }
+}
+
+
+/* ---------------- Informazioni: costo, calorie, diete ---------------- */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SchedaInfo(r: Ricetta, porz: Int) {
+    val st = remember(r.id, porz) { Info.stima(r, porz) }
+    var dettaglio by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Bianco).padding(16.dp)) {
+        Text("Quanto costa e cosa contiene", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Inchiostro)
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Numero("💶", Info.euro(st.porzione), "a porzione")
+            Numero("🧾", Info.euro(st.totale), "per $porz")
+            Numero("🔥", "${st.kcal}", "kcal a porz.")
+        }
+        Spacer(Modifier.height(10.dp))
+        FlowRow {
+            val tag = mutableListOf("📊 ${Info.difficolta(r)}")
+            if (Info.vegano(r)) tag.add("🌱 Vegano") else if (Info.vegetariano(r)) tag.add("🥕 Vegetariano")
+            if (Info.senzaGlutine(r)) tag.add("🌾 Senza glutine")
+            if (Info.senzaLattosio(r)) tag.add("🥛 Senza lattosio")
+            tag.forEach { Box(Modifier.padding(end = 6.dp, bottom = 6.dp).clip(RoundedCornerShape(50)).background(Sabbia).padding(horizontal = 10.dp, vertical = 5.dp)) { Text(it, fontSize = 13.sp, color = Inchiostro) } }
+        }
+        Text("🧊 " + Info.conservazione(r), fontSize = 14.sp, color = Inchiostro, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp))
+        TextButton(onClick = { dettaglio = !dettaglio }, contentPadding = PaddingValues(0.dp)) { Text(if (dettaglio) "Nascondi i costi" else "Vedi quanto costa ogni ingrediente", color = Pomodoro) }
+        if (dettaglio) st.voci.forEach { (t, c) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                Text(Store.scala(t, porz.toDouble() / r.porz), Modifier.weight(1f), fontSize = 13.sp, color = Grigio)
+                Text(Info.euro(c), fontSize = 13.sp, color = Inchiostro, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Text("Prezzi medi da supermercato, indicativi. Calorie stimate dagli ingredienti.", fontSize = 11.sp, color = Grigio, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+fun Numero(e: String, v: String, t: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(e, fontSize = 20.sp)
+        Text(v, fontSize = 18.sp, fontWeight = FontWeight.Black, color = Pomodoro)
+        Text(t, fontSize = 11.sp, color = Grigio)
+    }
+}
+
+/* ---------------- Scopri di più (Gemini, salvato sul telefono) ---------------- */
+@Composable
+fun ScopriDiPiu(r: Ricetta) {
+    val scope = rememberCoroutineScope()
+    var j by remember(r.id) { mutableStateOf(Store.s.extra[r.id.toString()]?.let { try { org.json.JSONObject(it) } catch (_: Exception) { null } }) }
+    var carica by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(tinta(0xFFFFF1D6)).padding(16.dp)) {
+        Text("📖 Scopri di più", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Inchiostro)
+        val x = j
+        if (x == null) {
+            Text("Storia del piatto, segreti dello chef, errori da evitare, varianti, vino giusto e come risparmiare.", fontSize = 14.sp, color = Grigio, modifier = Modifier.padding(vertical = 6.dp))
+            Button(onClick = { carica = true; scope.launch { j = Approfondisci.di(r); carica = false } }, enabled = !carica, shape = RoundedCornerShape(12.dp)) {
+                Text(if (carica) "Sto scrivendo…" else "✨ Raccontamelo")
+            }
+            if (!carica && Cervello.errore.isNotBlank()) Text("Non riesco a collegarmi adesso: riprova tra poco.", fontSize = 12.sp, color = Grigio)
+        } else {
+            fun lista(k: String) = x.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()
+            @Composable fun blocco(t: String, v: String) { if (v.isNotBlank()) { Text(t, fontWeight = FontWeight.Bold, color = Pomodoro, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp)); Text(v, fontSize = 15.sp, color = Inchiostro, lineHeight = 21.sp) } }
+            blocco("Il piatto", x.optString("descrizione"))
+            blocco("📜 La storia", x.optString("storia"))
+            blocco("👨‍🍳 I segreti dello chef", lista("segreti").joinToString("\n") { "• $it" })
+            blocco("⚠️ Errori da evitare", lista("errori").joinToString("\n") { "• $it" })
+            blocco("🔄 Varianti", lista("varianti").joinToString("\n") { "• $it" })
+            blocco("🍷 Da bere", x.optString("abbinamento"))
+            blocco("📅 Stagione", x.optString("stagione"))
+            blocco("💡 Per spendere meno", x.optString("risparmio"))
+            blocco("🤓 Curiosità", x.optString("curiosita"))
+        }
+    }
+}
+
+/* ---------------- Impostazioni ---------------- */
+@Composable
+fun Impostazioni(a: MainActivity) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Store.ver.intValue
+    val s = Store.s
+    var k by remember { mutableStateOf(s.chiave) }
+    Column(Modifier.fillMaxSize().background(Crema).verticalScroll(rememberScrollState()).padding(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("←", fontSize = 26.sp, color = Inchiostro, modifier = Modifier.clip(CircleShape).clickable { a.impostazioni.value = false }.padding(horizontal = 12.dp, vertical = 4.dp))
+            Text("Impostazioni", fontSize = 26.sp, fontWeight = FontWeight.Black, color = Inchiostro)
+        }
+        Spacer(Modifier.height(14.dp))
+        Riquadro("🎨 Aspetto") {
+            Riga("Tema scuro", Aspetto.scuro.value) { Aspetto.cambia(ctx) }
+            Riga("Caratteri più grandi", s.testoGrande) { s.testoGrande = it; Store.salva() }
+        }
+        Riquadro("👥 Quante persone siete") {
+            Text(if (s.persone == 0) "Come scritto nella ricetta" else "Dosi calcolate per ${s.persone} ${if (s.persone == 1) "persona" else "persone"}", color = Grigio, fontSize = 14.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                Text("−", fontSize = 26.sp, modifier = Modifier.clip(CircleShape).background(Sabbia).clickable { if (s.persone > 0) { s.persone--; Store.salva() } }.padding(horizontal = 16.dp))
+                Text("  ${if (s.persone == 0) "ricetta" else s.persone}  ", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Inchiostro)
+                Text("+", fontSize = 26.sp, modifier = Modifier.clip(CircleShape).background(Sabbia).clickable { if (s.persone < 12) { s.persone++; Store.salva() } }.padding(horizontal = 14.dp))
+            }
+        }
+        Riquadro("🥗 Cosa mangi") {
+            listOf("tutto" to "Mangio di tutto", "vegetariano" to "Vegetariano", "vegano" to "Vegano", "senzaglutine" to "Senza glutine", "senzalattosio" to "Senza lattosio").forEach { (v, t) ->
+                Row(Modifier.fillMaxWidth().clickable { s.dieta = v; Store.salva() }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = s.dieta == v, onClick = { s.dieta = v; Store.salva() }); Text(t, color = Inchiostro, fontSize = 16.sp)
+                }
+            }
+            Text("Le ricette che non vanno bene vengono nascoste.", color = Grigio, fontSize = 12.sp)
+        }
+        Riquadro("💶 Spesa") {
+            Riga("Mostra prima le ricette più economiche", s.economiche) { s.economiche = it; Store.salva() }
+        }
+        Riquadro("👨‍🍳 Modalità cucina") {
+            Riga("Leggi i passaggi a voce", s.voceCucina) { s.voceCucina = it; Store.salva() }
+            Riga("Tieni lo schermo acceso", s.schermoAcceso) { s.schermoAcceso = it; Store.salva() }
+        }
+        Riquadro("✨ Intelligenza artificiale") {
+            Text("Chiave Gemini gratuita (facoltativa): senza chiave usa il server comune.", color = Grigio, fontSize = 13.sp)
+            OutlinedTextField(k, { k = it.trim() }, Modifier.fillMaxWidth().padding(top = 6.dp), singleLine = true, placeholder = { Text("Incolla qui la chiave") })
+            TextButton(onClick = { s.chiave = k; Store.salva() }) { Text("Salva chiave", color = Pomodoro) }
+            TextButton(onClick = { s.extra.clear(); Store.salva() }) { Text("Cancella gli approfondimenti salvati", color = Grigio) }
+        }
+        Text("${Store.tutte().size} ricette · ${Store.tutte().count { it.cat == "Dolci" }} dolci", color = Grigio, fontSize = 12.sp)
+        Spacer(Modifier.height(30.dp))
+    }
+}
+
+@Composable
+fun Riquadro(t: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(18.dp)).background(Bianco).padding(16.dp)) {
+        Text(t, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Inchiostro, modifier = Modifier.padding(bottom = 6.dp))
+        content()
+    }
+}
+
+@Composable
+fun Riga(t: String, v: Boolean, on: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { on(!v) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(t, Modifier.weight(1f), color = Inchiostro, fontSize = 15.sp)
+        Switch(checked = v, onCheckedChange = on, colors = SwitchDefaults.colors(checkedTrackColor = Pomodoro))
     }
 }
