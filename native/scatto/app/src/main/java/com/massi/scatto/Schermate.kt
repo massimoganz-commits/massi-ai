@@ -245,9 +245,15 @@ fun Studio(act: MainActivity, f: Foto) {
             Text("${i + 1}/${l.size}", color = C.mut, fontSize = 13.sp)
             TextButton({ if (i < l.size - 1) act.aperta.value = l[i + 1].id }, enabled = i < l.size - 1) { Text("›", fontSize = 24.sp) }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Valuta", "Colore", "Social").forEachIndexed { n, t -> Box(Modifier.weight(1f)) { Pill(t, pagina == n) { pagina = n } } }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(16.dp)).background(C.card).padding(4.dp)) {
+            listOf("🔍  Valuta", "🎨  Colore", "📣  Social").forEachIndexed { n, t ->
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (pagina == n) Brush.horizontalGradient(listOf(C.acc, Color(0xFFE5683B))) else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
+                    .clickable { pagina = n }.padding(vertical = 11.dp), contentAlignment = Alignment.Center) {
+                    Text(t, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (pagina == n) Color(0xFF2A1A00) else C.mut)
+                }
+            }
         }
+        Spacer(Modifier.height(4.dp))
         when (pagina) { 0 -> Valuta(act, f); 1 -> ColoreUi(act, f); else -> SocialUi(act, f) }
     }
 }
@@ -376,8 +382,22 @@ fun ColoreUi(act: MainActivity, f: Foto) {
         }
         Scheda {
             Titoletto("Look")
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                LOOKS.forEach { (k, n, lg) -> Pill(n, g.look == k) { g = lg.copia().also { it.look = k }; salvaStato(); ver++ } }
+            var anteprime by remember(src) { mutableStateOf<Map<String, Bitmap>>(emptyMap()) }
+            LaunchedEffect(src) {
+                val s0 = src ?: return@LaunchedEffect
+                val p = withContext(Dispatchers.Default) { Bitmap.createScaledBitmap(s0, 150, (150f * s0.height / s0.width).roundToInt().coerceAtLeast(1), true) }
+                anteprime = withContext(Dispatchers.Default) { LOOKS.associate { (k, _, lg) -> k to (if (k == "none") p else Colore.applica(p, lg)) } }
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LOOKS.forEach { (k, n, lg) ->
+                    val on = g.look == k
+                    Column(Modifier.width(84.dp).clickable { g = lg.copia().also { it.look = k }; salvaStato(); ver++ }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(84.dp, 64.dp).clip(RoundedCornerShape(12.dp)).background(C.card2).border(if (on) 2.5.dp else 0.dp, if (on) C.acc else Color.Transparent, RoundedCornerShape(12.dp))) {
+                            anteprime[k]?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                        }
+                        Text(n, fontSize = 11.sp, color = if (on) C.acc else C.mut, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                    }
+                }
             }
         }
         Scheda {
