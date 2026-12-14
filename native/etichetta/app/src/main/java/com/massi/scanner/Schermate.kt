@@ -215,6 +215,28 @@ fun Risultato(act: MainActivity, v: Vista.Risultato) {
                 }
             }
         }
+        // provenienza
+        if (p.src != "book") item {
+            Scheda {
+                Sezione("🌍 Provenienza")
+                val luogo = p.j.optString("manufacturing_places").trim()
+                val origini = p.j.optString("origin_it").ifBlank { p.j.optString("origins") }.ifBlank { p.j.optString("origin") }.trim()
+                val origTag = p.tags("origins_tags").map { Provenienza.paese(it) }.distinct()
+                val bolli = p.j.optString("emb_codes").split(",").map { it.trim() }.filter { it.isNotBlank() }
+                val venduto = p.tags("countries_tags").map { Provenienza.paese(it) }.distinct()
+                val gs1 = Provenienza.daCodice(p.code)
+                var qualcosa = false
+                if (luogo.isNotBlank()) { qualcosa = true; Text("🏭 Prodotto a: $luogo", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+                if (origini.isNotBlank()) { qualcosa = true; Text("🌾 Origine degli ingredienti: $origini", fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp)) }
+                else if (origTag.isNotEmpty()) { qualcosa = true; Text("🌾 Origine degli ingredienti: ${origTag.joinToString()}", fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp)) }
+                bolli.take(3).forEach { b -> qualcosa = true; Text("🏷️ Stabilimento (bollo CE): $b" + (Provenienza.bollo(b)?.let { " · $it" } ?: ""), fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp)) }
+                gs1?.let { qualcosa = true; Text("🔢 Codice a barre registrato in: $it", fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text("Il prefisso del codice dice dov'è registrata l'azienda, non sempre dove è prodotto.", color = C.mut, fontSize = 12.sp) }
+                if (venduto.isNotEmpty()) Text("🛒 Venduto in: ${venduto.take(8).joinToString()}", color = C.mut, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                if (!qualcosa) Text("Il produttore non ha indicato la provenienza nella banca dati.", color = C.mut, fontSize = 13.sp)
+                if (luogo.isNotBlank()) TextButton({ act.apri("https://www.google.com/maps/search/" + enc(luogo)) }) { Text("📍 Vedi sulla mappa", color = C.verdeChiaro) }
+            }
+        }
         // nutrienti
         if (a.food && p.j.optJSONObject("nutriments") != null) item {
             Scheda {
@@ -267,8 +289,6 @@ fun Risultato(act: MainActivity, v: Vista.Risultato) {
                 if (all.isNotEmpty()) Text("Allergeni: " + all.joinToString(), color = C.arancio, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                 val tr = p.tags("traces_tags").mapNotNull { ALLERGENI[it] }
                 if (tr.isNotEmpty()) Text("Può contenere tracce di: " + tr.joinToString(), color = C.mut, fontSize = 13.sp)
-                p.j.optString("origins").takeIf { it.isNotBlank() }?.let { Text("Origine: $it", color = C.mut, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
-                p.j.optString("manufacturing_places").takeIf { it.isNotBlank() }?.let { Text("Prodotto a: $it", color = C.mut, fontSize = 13.sp) }
             }
         }
         // prezzi

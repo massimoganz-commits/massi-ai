@@ -144,7 +144,7 @@ val COLORE_GRADO = mapOf('a' to 0xFF038141, 'b' to 0xFF85BB2F, 'c' to 0xFFE6A800
 object Banca {
     private const val OFF = "https://world.openfoodfacts.org"
     private val SOURCES = listOf("food" to OFF, "pet" to "https://world.openpetfoodfacts.org", "beauty" to "https://world.openbeautyfacts.org", "products" to "https://world.openproductsfacts.org")
-    const val FIELDS = "product_quantity_unit,code,product_name,product_name_it,generic_name_it,brands,image_front_url,image_front_small_url,image_url,quantity,nutriscore_grade,nutrition_grades,nova_group,additives_tags,allergens_tags,traces_tags,ingredients_text_it,ingredients_text,ingredients_tags,ingredients_analysis_tags,ecoscore_grade,environmental_score_grade,labels_tags,nutrient_levels,nutriments,categories_tags,categories_hierarchy,stores,origins,manufacturing_places"
+    const val FIELDS = "product_quantity_unit,code,product_name,product_name_it,generic_name_it,brands,image_front_url,image_front_small_url,image_url,quantity,nutriscore_grade,nutrition_grades,nova_group,additives_tags,allergens_tags,traces_tags,ingredients_text_it,ingredients_text,ingredients_tags,ingredients_analysis_tags,ecoscore_grade,environmental_score_grade,labels_tags,nutrient_levels,nutriments,categories_tags,categories_hierarchy,stores,origins,origins_tags,manufacturing_places,emb_codes,countries_tags,origin_it,origin"
 
     fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -221,5 +221,45 @@ object Banca {
             val a = JSONObject(get(url, 15000)).optJSONArray("products") ?: JSONArray()
             (0 until a.length()).map { Prodotto(a.getJSONObject(it).put("_src", "food")) }.filter { it.code.isNotBlank() }
         } catch (_: Exception) { emptyList() }
+    }
+}
+
+/* ---------- provenienza ---------- */
+object Provenienza {
+    /* prefisso GS1 del codice a barre: dice dove è registrata l'azienda, non per forza dove è prodotto */
+    private val GS1 = listOf(
+        0..139 to "Stati Uniti e Canada", 300..379 to "Francia", 380..380 to "Bulgaria", 383..383 to "Slovenia", 385..385 to "Croazia",
+        400..440 to "Germania", 450..459 to "Giappone", 460..469 to "Russia", 471..471 to "Taiwan", 489..489 to "Hong Kong", 490..499 to "Giappone",
+        500..509 to "Regno Unito", 520..521 to "Grecia", 528..528 to "Libano", 529..529 to "Cipro", 539..539 to "Irlanda", 540..549 to "Belgio e Lussemburgo",
+        560..560 to "Portogallo", 569..569 to "Islanda", 570..579 to "Danimarca", 590..590 to "Polonia", 594..594 to "Romania", 599..599 to "Ungheria",
+        600..601 to "Sudafrica", 611..611 to "Marocco", 619..619 to "Tunisia", 622..622 to "Egitto", 640..649 to "Finlandia", 690..699 to "Cina",
+        700..709 to "Norvegia", 729..729 to "Israele", 730..739 to "Svezia", 750..750 to "Messico", 754..755 to "Canada", 760..769 to "Svizzera",
+        770..771 to "Colombia", 773..773 to "Uruguay", 775..775 to "Perù", 778..779 to "Argentina", 780..780 to "Cile", 789..790 to "Brasile",
+        800..839 to "Italia", 840..849 to "Spagna", 850..850 to "Cuba", 858..858 to "Slovacchia", 859..859 to "Repubblica Ceca", 860..860 to "Serbia",
+        865..865 to "Mongolia", 867..867 to "Corea del Nord", 868..869 to "Turchia", 870..879 to "Paesi Bassi", 880..880 to "Corea del Sud",
+        885..885 to "Thailandia", 888..888 to "Singapore", 890..890 to "India", 893..893 to "Vietnam", 899..899 to "Indonesia", 900..919 to "Austria",
+        930..939 to "Australia", 940..949 to "Nuova Zelanda", 955..955 to "Malesia",
+    )
+
+    fun daCodice(code: String): String? {
+        if (code.length != 13 || code.startsWith("978") || code.startsWith("979") || code.startsWith("2")) return null
+        val n = code.take(3).toIntOrNull() ?: return null
+        return GS1.firstOrNull { n in it.first }?.second
+    }
+
+    private val PAESI = mapOf("italy" to "Italia", "france" to "Francia", "germany" to "Germania", "spain" to "Spagna", "belgium" to "Belgio",
+        "netherlands" to "Paesi Bassi", "switzerland" to "Svizzera", "austria" to "Austria", "united-kingdom" to "Regno Unito", "united-states" to "Stati Uniti",
+        "china" to "Cina", "poland" to "Polonia", "portugal" to "Portogallo", "greece" to "Grecia", "turkey" to "Turchia", "romania" to "Romania",
+        "european-union" to "Unione Europea", "india" to "India", "brazil" to "Brasile", "argentina" to "Argentina", "morocco" to "Marocco",
+        "tunisia" to "Tunisia", "egypt" to "Egitto", "vietnam" to "Vietnam", "thailand" to "Thailandia", "ireland" to "Irlanda", "denmark" to "Danimarca")
+
+    fun paese(tag: String) = tag.substringAfter(":").let { PAESI[it] ?: it.replace('-', ' ').replaceFirstChar { c -> c.uppercase() } }
+
+    /* stabilimento dal bollo CE (es. "IT 1234 L CE"): sigla del paese */
+    fun bollo(e: String): String? {
+        val m = Regex("^(IT|FR|DE|ES|PL|NL|BE|AT|PT|GR|IE|DK|RO|HU|CZ|UK|CH)\\b", RegexOption.IGNORE_CASE).find(e.trim()) ?: return null
+        return mapOf("IT" to "Italia", "FR" to "Francia", "DE" to "Germania", "ES" to "Spagna", "PL" to "Polonia", "NL" to "Paesi Bassi", "BE" to "Belgio",
+            "AT" to "Austria", "PT" to "Portogallo", "GR" to "Grecia", "IE" to "Irlanda", "DK" to "Danimarca", "RO" to "Romania", "HU" to "Ungheria",
+            "CZ" to "Repubblica Ceca", "UK" to "Regno Unito", "CH" to "Svizzera")[m.value.uppercase()]
     }
 }

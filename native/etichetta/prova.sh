@@ -37,6 +37,7 @@ codice 3017620422003
 shot 02-risultato 1
 dump; grep -q "Nutella\|nutella\|Prodotto non trovato\|Nessuna connessione" /tmp/u.xml && echo "RISULTATO OK" >> $ESITO || echo "RISULTATO ASSENTE" >> $ESITO
 giu; shot 03-risultato-giu 2
+dump; grep -q "Provenienza" /tmp/u.xml && echo "PROVENIENZA OK" >> $ESITO; grep -o "text=\"[^\"]*Prodotto a[^\"]*\"\|text=\"[^\"]*registrato in[^\"]*\"" /tmp/u.xml >> $ESITO
 giu; giu; shot 04-additivi 2
 adb shell input keyevent KEYCODE_BACK; sleep 2
 codice 8076809513753
