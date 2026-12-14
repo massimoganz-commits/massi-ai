@@ -207,13 +207,13 @@ fun Dettaglio(a: MainActivity, r: Ricetta) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Button(onClick = { a.schermoAcceso(true) }, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(16.dp)) { Text("👨‍🍳  Cuciniamo passo per passo", fontSize = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            Button(onClick = { a.schermoAcceso(true) }, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(16.dp)) { Text("👨‍🍳  Cuciniamo passo per passo", fontSize = 16.sp, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
             Spacer(Modifier.height(18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Ingredienti", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Inchiostro, modifier = Modifier.weight(1f))
-                Text("−", fontSize = 24.sp, modifier = Modifier.clip(CircleShape).background(Sabbia).clickable { if (porz > 1) porz-- }.padding(horizontal = 14.dp))
-                Text("  $porz ${if (porz == 1) "persona" else "persone"}  ", fontWeight = FontWeight.Bold)
-                Text("+", fontSize = 24.sp, modifier = Modifier.clip(CircleShape).background(Sabbia).clickable { if (porz < 12) porz++ }.padding(horizontal = 12.dp))
+                Text("−", fontSize = 24.sp, color = Inchiostro, modifier = Modifier.clip(CircleShape).background(Sabbia).clickable { if (porz > 1) porz-- }.padding(horizontal = 14.dp))
+                Text("  $porz ${if (porz == 1) "persona" else "persone"}  ", fontWeight = FontWeight.Bold, color = Inchiostro)
+                Text("+", fontSize = 24.sp, color = Inchiostro, modifier = Modifier.clip(CircleShape).background(Sabbia).clickable { if (porz < 12) porz++ }.padding(horizontal = 12.dp))
             }
             Spacer(Modifier.height(8.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Bianco).padding(8.dp)) {
