@@ -1,0 +1,148 @@
+package com.massi.soraya
+
+import android.content.Context
+import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.*
+import java.io.File
+import java.text.Normalizer
+import java.util.Locale
+
+/* Voce di Soraya + labiale: A = apertura bocca, R = bocca arrotondata (o/u) */
+object Parla {
+    val parla = mutableStateOf(false)
+    val stato = mutableStateOf("")
+    val A = mutableFloatStateOf(0f)
+    val R = mutableFloatStateOf(0f)
+    val suona = mutableStateOf<String?>(null)   // testo del messaggio che sta leggendo
+    private val main = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var tts: TextToSpeech? = null
+    private var ttsPronto = false
+    private var mp: MediaPlayer? = null
+    private var giro: Job? = null
+    private var seq = 0
+    private val h = Handler(Looper.getMainLooper())
+
+    fun init(c: Context) {
+        if (tts != null) return
+        tts = TextToSpeech(c.applicationContext) { s ->
+            ttsPronto = s == TextToSpeech.SUCCESS
+            if (ttsPronto) {
+                tts?.language = Locale.ITALY; tts?.setPitch(1.05f)
+                val fem = tts?.voices?.filter { it.locale.language == "it" && !it.isNetworkConnectionRequired }?.firstOrNull { Regex("itb|itc|female|-f-", RegexOption.IGNORE_CASE).containsMatchIn(it.name) }
+                if (fem != null) tts?.voice = fem
+            }
+        }
+    }
+
+    fun dici(testo: String, fine: () -> Unit = {}) {
+        ferma(); val my = ++seq
+        suona.value = testo; parla.value = true; stato.value = "Sta pensando a come dirlo…"
+        if (Store.d.opt.v == "__gemini") {
+            main.launch {
+                val f = Cervello.voce(testo)
+                if (my != seq) return@launch
+                if (f != null && suonaWav(f, my, fine)) return@launch
+                if (f == null) { stato.value = "Voce Gemini non disponibile adesso: uso la voce del telefono"; delay(1200) }
+                if (my == seq) telefono(testo, my, fine)
+            }
+        } else telefono(testo, my, fine)
+    }
+
+    private fun finito(my: Int, fine: () -> Unit) {
+        if (my != seq) return
+        giro?.cancel(); A.floatValue = 0f; R.floatValue = 0f; parla.value = false; suona.value = null; stato.value = ""
+        fine()
+    }
+
+    /* inviluppo del volume ogni 40 ms, letto dal file wav (16 bit mono) */
+    private fun inviluppo(f: File): FloatArray {
+        val b = f.readBytes(); if (b.size < 100) return FloatArray(0)
+        val rate = (b[24].toInt() and 0xff) or ((b[25].toInt() and 0xff) shl 8) or ((b[26].toInt() and 0xff) shl 16)
+        val per = maxOf(1, rate * 40 / 1000); val n = (b.size - 44) / 2
+        val out = FloatArray(n / per + 1)
+        var i = 0
+        while (i < out.size) {
+            var e = 0.0; val s = i * per; val end = minOf(n, s + per)
+            for (k in s until end) { var v = (b[44 + 2 * k].toInt() and 0xff) or (b[45 + 2 * k].toInt() shl 8); if (v > 32767) v -= 65536; val x = v / 32768.0; e += x * x }
+            out[i] = if (end > s) minOf(1f, (Math.sqrt(e / (end - s)) * 7).toFloat()) else 0f; i++
+        }
+        return out
+    }
+
+    private fun suonaWav(f: File, my: Int, fine: () -> Unit): Boolean = try {
+        val env = inviluppo(f)
+        val p = MediaPlayer().apply { setDataSource(f.path); setOnCompletionListener { finito(my, fine) }; prepare() }
+        mp = p; p.start(); stato.value = "Sta parlando…"
+        giro = main.launch {
+            var sm = 0f
+            while (isActive && mp === p) {
+                val pos = try { p.currentPosition } catch (_: Exception) { break }
+                val v = env.getOrElse(pos / 40) { 0f }; sm = sm * .5f + v * .5f
+                A.floatValue = if (sm > .06f) sm else 0f
+                R.floatValue = .3f + .4f * Math.pow(Math.sin(System.currentTimeMillis() / 170.0), 2.0).toFloat()
+                delay(40)
+            }
+        }
+        true
+    } catch (_: Exception) { false }
+
+    /* labiale dalle sillabe del testo, per la voce del telefono */
+    private data class Vis(val t: Long, val a: Float, val r: Float, val ci: Int)
+    private fun visemi(text: String, rate: Float): List<Vis> {
+        val w = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
+        val out = mutableListOf<Vis>(); val step = 165 / rate; var t = 0f
+        val re = Regex("([^aeiou\\s.,;:!?]*)([aeiou]+)|([.,;:!?]+)|(\\s+)")
+        for (m in re.findAll(w)) {
+            if (m.groups[3] != null) { out.add(Vis(t.toLong(), 0f, 0f, m.range.first)); t += if (m.value.contains(',')) 220 else 380; continue }
+            if (m.groups[4] != null) { t += 25; continue }
+            val c = m.groupValues[1]; val v = m.groupValues[2]
+            if (Regex("[mbp]$").containsMatchIn(c)) { out.add(Vis(t.toLong(), 0f, .1f, m.range.first)); t += 55 }
+            val tab = when (v[0]) { 'a' -> .95f to 0f; 'e' -> .6f to 0f; 'i' -> .38f to 0f; 'o' -> .72f to .65f; else -> .42f to .95f }
+            out.add(Vis(t.toLong(), tab.first * (.8f + Math.random().toFloat() * .25f), tab.second, m.range.first)); t += step * (1 + (v.length - 1) * .4f)
+        }
+        out.add(Vis(t.toLong(), 0f, 0f, w.length)); return out
+    }
+
+    private fun telefono(testo: String, my: Int, fine: () -> Unit) {
+        if (!ttsPronto) { finito(my, fine); return }
+        val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "")
+        val rate = Store.d.opt.rate
+        val vz = visemi(clean, rate); var t0 = 0L; var off = 0L
+        tts?.setSpeechRate(rate)
+        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(u: String?) { h.post {
+                if (my != seq) return@post
+                t0 = System.currentTimeMillis(); stato.value = "Sta parlando…"
+                giro?.cancel()
+                giro = main.launch {
+                    while (isActive) {
+                        val tt = System.currentTimeMillis() - t0 + off
+                        val v = vz.lastOrNull { it.t <= tt } ?: vz.first()
+                        A.floatValue = if (tt > vz.last().t + 300) 0f else v.a; R.floatValue = v.r
+                        delay(30)
+                    }
+                }
+            } }
+            override fun onRangeStart(u: String?, start: Int, end: Int, frame: Int) { h.post {
+                val v = vz.firstOrNull { it.ci >= start } ?: return@post
+                val cur = System.currentTimeMillis() - t0 + off
+                if (Math.abs(cur - v.t) > 120) off += v.t - cur
+            } }
+            override fun onDone(u: String?) { h.post { finito(my, fine) } }
+            @Deprecated("") override fun onError(u: String?) { h.post { finito(my, fine) } }
+        })
+        tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "s$my")
+    }
+
+    fun ferma() {
+        seq++; giro?.cancel()
+        try { mp?.stop(); mp?.release() } catch (_: Exception) {}; mp = null
+        tts?.stop(); A.floatValue = 0f; R.floatValue = 0f; parla.value = false; suona.value = null; stato.value = ""
+    }
+}

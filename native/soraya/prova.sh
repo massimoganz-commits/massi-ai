@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Prova automatica di Soraya sul telefono virtuale.
+set -u
+mkdir -p shots
+ESITO=shots/esito-soraya.txt; : > $ESITO
+PKG=com.massi.soraya
+adb install -r out/Soraya.apk >> $ESITO 2>&1
+for p in RECORD_AUDIO POST_NOTIFICATIONS ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p 2>/dev/null; done
+read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
+adb logcat -c
+shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/s-$1.png"; echo "foto $1" >> $ESITO; }
+dump0(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
+trova(){ python3 - "$1" <<'P'
+import re,sys
+t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
+ms=[]
+for n in re.findall(r'<node [^>]*>',x):
+    bb=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+    if not bb: continue
+    for k in ('text','content-desc'):
+        v=re.search(k+r'="([^"]*)"',n)
+        if v and v.group(1).strip(): ms.append((v.group(1).strip(),tuple(map(int,bb.groups()))))
+hit=[m for m in ms if m[0]==t] or [m for m in ms if t in m[0]]
+if hit:
+    a,b,c,d=hit[0][1];print((a+c)//2,(b+d)//2)
+P
+}
+giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
+tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
+chiudiTastiera(){ adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent KEYCODE_BACK; sleep 1; }
+scrivi(){ tap "Scrivi a Soraya" fisso; sleep 1; adb shell input text "$1"; sleep 1; tap "Invia" fisso; }
+testi(){ dump; grep -o 'text="[^"]*"' /tmp/u.xml | grep -v 'text=""' | tail -${1:-12} >> $ESITO; }
+
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+shot 00-avvio 20
+scrivi "Che%sore%ssono"; shot 01-ore 3; testi 6
+scrivi "Quanto%sfa%s18%sper%s23"; shot 02-calcolo 3; testi 6
+scrivi "Timer%s2%sminuti"; shot 03-timer 3; testi 6
+scrivi "Che%stempo%sfa%sa%sPavia"; sleep 10; chiudiTastiera; shot 04-meteo 1; testi 8
+scrivi "nota:%scomprare%sil%slatte"; chiudiTastiera; shot 05-nota 2
+scrivi "Raccontami%suna%sbarzelletta%sbreve"; sleep 25; chiudiTastiera; shot 06-gemini 1; testi 8
+tap "▶ Ascolta" fisso; shot 07-ascolta 6
+dump; grep -o 'text="Sta[^"]*"' /tmp/u.xml >> $ESITO
+tap "■ Ferma" fisso
+tap "Buongiorno" fisso; sleep 20; shot 08-buongiorno 1; testi 6
+tap "Menu: chat, note, compiti, memoria, impostazioni" fisso; shot 09-pannello 2
+tap "Note" fisso; shot 10-note 2
+tap "Compiti" fisso; shot 11-compiti 2
+tap "⚙" fisso; shot 12-impostazioni 2
+giu; shot 13-impostazioni-giu 2
+adb shell input keyevent KEYCODE_BACK; sleep 2
+tap "Live: parla con Soraya" fisso; shot 14-live 8
+tap "Chiudi Live" fisso; shot 15-dopo-live 2
+adb shell am force-stop $PKG; sleep 1
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+shot 16-riaperta 6
+adb shell dumpsys alarm | grep -A3 "com.massi.soraya" | head -12 >> $ESITO
+adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -3 >> $ESITO
+echo "--- crash buffer" >> $ESITO; adb logcat -b crash -d | head -80 >> $ESITO; echo "--- log app" >> $ESITO; adb logcat -d | grep -E " W Soraya |has died|Killing .*massi" | head -60 >> $ESITO
+if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
+adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
+cat $ESITO
