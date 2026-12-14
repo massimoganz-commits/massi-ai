@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
                     if (r.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE) && !has(Manifest.permission.RECORD_AUDIO)) need.add(Manifest.permission.RECORD_AUDIO);
                     if (r.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE) && !has(Manifest.permission.CAMERA)) need.add(Manifest.permission.CAMERA);
                 }
-                if (need.isEmpty()) { runOnUiThread(() -> req.grant(req.getResources())); return; }
+                if (need.isEmpty()) { req.grant(req.getResources()); return; }
                 pendingPerm = req;
                 requestPermissions(need.toArray(new String[0]), 2);
             }
@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        web.setDownloadListener((url, ua, cd, mime, len) -> {
+        web.setDownloadListener(new DownloadListener() { public void onDownloadStart(String url, String ua, String cd, String mime, long len) {
             if (url.startsWith("http")) {
                 try {
                     DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
                     ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(r);
                 } catch (Exception e) { open(url); }
             }
-        });
+        }});
 
         if (b != null) web.restoreState(b); else web.loadUrl(START);
     }
