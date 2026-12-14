@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND -> @Suppress("DEPRECATION") (i.getParcelableExtra(Intent.EXTRA_STREAM) as? android.net.Uri)
             else -> null
         } ?: return
-        i.action = null
+        i?.action = null
         lifecycleScope.launch {
             val g = Azioni.importaGpx(this@MainActivity, u)
             if (g == null) Ui.toast("Questo file non contiene un percorso")
