@@ -1,5 +1,2 @@
-# ricette a 5 euro: 4 napoletane
-studio/jobs/ricette-01-pasta-patate.json
-studio/jobs/ricette-02-frittata-maccheroni.json
-studio/jobs/ricette-03-puttanesca.json
+# ricette: pasta e fagioli (riquadro corretto)
 studio/jobs/ricette-04-pasta-fagioli.json
