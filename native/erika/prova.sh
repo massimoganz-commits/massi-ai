@@ -41,8 +41,8 @@ dump; b=$(trova "Chiamata"); [ -n "$b" ] && adb shell input tap $b && echo "chia
 shot 04-chiamata 15
 dump; b=$(trova "Riaggancia"); [ -n "$b" ] && adb shell input tap $b && echo "chiusa" >> $ESITO
 shot 05-dopo-chiamata 3
-dump; b=$(trova "Videochiamata"); [ -n "$b" ] && adb shell input tap $b && echo "videochiamata" >> $ESITO
-shot 06-videochiamata 12
+sleep 3; for i in 1 2 3 4; do dump; b=$(trova "Videochiamata"); [ -n "$b" ] && break; sleep 3; done; [ -n "$b" ] && adb shell input tap $b && echo "videochiamata ($b)" >> $ESITO; [ -z "$b" ] && grep -o "content-desc=\"[^\"]*\"" /tmp/u.xml | sort -u | head -20 >> $ESITO
+shot 06-videochiamata 15
 dump; b=$(trova "Riaggancia"); [ -n "$b" ] && adb shell input tap $b
 sleep 2
 dump; b=$(trova "Impostazioni"); [ -n "$b" ] && adb shell input tap $b
