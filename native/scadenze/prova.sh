@@ -21,7 +21,7 @@ P
 }
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
 tap(){ for i in 1 2 3 4 5 6; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
-scrivi(){ tap "$1" fisso && sleep 1 && adb shell input text "$2" && adb shell input keyevent 111; sleep 1; }
+scrivi(){ tap "$1" fisso && sleep 1 && adb shell input text "$2"; sleep 1; }
 nuova(){ tap "Nuova scadenza" fisso; sleep 2; tap "$1"; sleep 1; scrivi "Importo" "$2"; tap "Salva" fisso; sleep 2; }
 
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -33,7 +33,7 @@ nuova "Affitto" "450"
 nuova "Netflix" "13,99"
 nuova "Luce" "85"
 shot 04-lista 2
-tap "Pagato" fisso; shot 05-pagato 3
+tap "✓ Pagato" fisso; shot 05-pagato 3
 tap "Affitto" fisso; shot 06-modifica 3
 adb shell input keyevent 4; sleep 2
 tap "Calendario" fisso; shot 07-calendario 3
