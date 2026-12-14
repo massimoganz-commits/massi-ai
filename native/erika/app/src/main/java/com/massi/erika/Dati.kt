@@ -267,3 +267,30 @@ object Condividi {
         c.contentResolver.insert(col, v)?.let { u -> c.contentResolver.openOutputStream(u)?.use { o -> f.inputStream().use { it.copyTo(o) } }; true } ?: false
     } catch (_: Exception) { false }
 }
+
+/* ---------- vocale da un messaggio scritto: Gemini, se tarda voce del telefono ---------- */
+object Vocale {
+    suspend fun file(c: Context, x: Msg): File? {
+        if (x.file.endsWith(".wav") && Store.f(x.file).exists()) return Store.f(x.file)
+        val f = kotlinx.coroutines.withTimeoutOrNull(20000) { Cervello.voce(x.t, "t" + x.id) } ?: telefono(c, x.t, Store.f("t" + x.id + "tel.wav"))
+        if (f != null) { x.file = f.name; Store.salva() }
+        return f
+    }
+
+    private suspend fun telefono(c: Context, testo: String, out: File): File? = kotlinx.coroutines.withTimeoutOrNull(30000) {
+        kotlinx.coroutines.suspendCancellableCoroutine<File?> { k ->
+            var t: TextToSpeech? = null
+            t = TextToSpeech(c.applicationContext) { s ->
+                if (s != TextToSpeech.SUCCESS) { if (k.isActive) k.resumeWith(Result.success(null)) } else {
+                    t?.language = Locale.ITALY; t?.setPitch(1.1f); t?.setSpeechRate(.95f)
+                    t?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                        override fun onStart(u: String?) {}
+                        override fun onDone(u: String?) { t?.shutdown(); if (k.isActive) k.resumeWith(Result.success(if (out.length() > 1000) out else null)) }
+                        @Deprecated("") override fun onError(u: String?) { t?.shutdown(); if (k.isActive) k.resumeWith(Result.success(null)) }
+                    })
+                    t?.synthesizeToFile(Cervello.pulisci(testo), null, out, "f" + System.nanoTime())
+                }
+            }
+        }
+    }
+}

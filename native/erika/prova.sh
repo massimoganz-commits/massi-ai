@@ -35,6 +35,10 @@ dump; b=$(trova "➤"); [ -n "$b" ] && adb shell input tap $b && echo "inviato" 
 shot 01-inviato 3
 sleep 30; shot 02-risposta 1
 dump; grep -o 'text="[^"]*"' /tmp/u.xml | head -40 >> $ESITO
+dump; b=$(trova "▶ Ascolta"); [ -n "$b" ] && adb shell input tap $b && echo "ascolta messaggio scritto" >> $ESITO && shot 02b-ascolta 4
+for i in 1 2 3 4 5 6 7 8 9 10; do dump; grep -q "Preparo" /tmp/u.xml || break; sleep 3; done
+dump; b=$(trova "⬇ Scarica"); [ -n "$b" ] && adb shell input tap $b && echo "scarica messaggio scritto" >> $ESITO && shot 02c-scaricato 6
+adb shell ls /sdcard/Download/Erika >> $ESITO 2>&1
 dump; b=$(trova "▶"); [ -n "$b" ] && adb shell input tap $b && echo "ascolto vocale" >> $ESITO && sleep 3 && shot 03-vocale 1
 adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent KEYCODE_BACK; sleep 1
 dump; b=$(trova "Chiamata"); [ -n "$b" ] && adb shell input tap $b && echo "chiamata" >> $ESITO

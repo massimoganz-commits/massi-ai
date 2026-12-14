@@ -210,7 +210,28 @@ fun Fumetto(act: MainActivity, x: Msg, apri: (String) -> Unit) {
                     }
                     if (x.mostra) Text(x.t, fontSize = 14.sp, color = C.mut)
                 }
-                else -> Text(x.t, fontSize = 15.sp, lineHeight = 21.sp)
+                else -> {
+                    Text(x.t, fontSize = 15.sp, lineHeight = 21.sp)
+                    if (!io && x.t.isNotBlank()) {
+                        var prepara by remember(x.id) { mutableStateOf(false) }
+                        val attivo = Audio.suona.value == x.id
+                        fun conFile(fn: (java.io.File) -> Unit) {
+                            prepara = true
+                            act.lancia { val f = Vocale.file(ctx, x); prepara = false; if (f != null) fn(f) else Ui.toast("Non riesco a creare il vocale adesso") }
+                        }
+                        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            TextButton({ if (attivo) Audio.ferma() else conFile { f -> Audio.play(x.id, f, x.t) } }, enabled = !prepara, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                                Text(if (prepara) "⏳ Preparo…" else if (attivo) "⏸ Ferma" else "▶ Ascolta", fontSize = 13.sp, color = C.rosa, fontWeight = FontWeight.SemiBold)
+                            }
+                            TextButton({ conFile { f -> Ui.toast(if (Condividi.scarica(ctx, f, "Erika_${x.id}.wav")) "Vocale salvato in Download › Erika" else "Non riesco a salvarlo") } }, enabled = !prepara, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                                Text("⬇ Scarica", fontSize = 13.sp, color = C.rosa, fontWeight = FontWeight.SemiBold)
+                            }
+                            TextButton({ conFile { f -> Condividi.file(ctx, f, "audio/wav") } }, enabled = !prepara, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                                Text("↗ Condividi", fontSize = 13.sp, color = C.rosa, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
             }
             Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                 Text(ora(x.ts), fontSize = 11.sp, color = C.mut)
