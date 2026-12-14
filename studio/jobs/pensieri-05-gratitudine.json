@@ -1,0 +1,37 @@
+{
+ "file": "pensieri-05-gratitudine",
+ "channel": "Pensieri di Massi",
+ "accent": "#ffd08a",
+ "title": "Tre righe la sera che cambiano la settimana",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Tu per cosa diresti grazie, oggi?",
+ "scenes": [
+  {
+   "say": "Ci sono giorni in cui la sera pensiamo solo a quello che è andato storto.",
+   "pan": 1,
+   "file": "Raindrops on a window with vibrant bokeh lights creating an artistic, abstract effect.jpg"
+  },
+  {
+   "say": "Nel 2003 due ricercatori americani hanno chiesto a un gruppo di persone di scrivere, ogni settimana, alcune cose per cui erano grati.",
+   "pan": -1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "Dopo dieci settimane quelle persone erano più ottimiste sulla propria vita, rispetto a chi scriveva solo i fastidi della settimana.",
+   "pan": 1,
+   "file": "Sunrise in Crete dell'Orcia.jpg"
+  },
+  {
+   "say": "Non servono cose grandi. Un caffè caldo. Un saluto. Un gatto che ti aspetta alla porta.",
+   "pan": -1,
+   "file": "Person serving coffee into two cups at a wooden table indoors.jpg"
+  },
+  {
+   "say": "La giornata non cambia. Cambia dove guardi, prima di chiudere gli occhi.",
+   "pan": 1,
+   "file": "Walking into the sunset with you - Flickr - jh tan84.jpg"
+  }
+ ]
+}

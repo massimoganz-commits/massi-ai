@@ -1,4 +1,4 @@
-# fuori servizio 03-05
-studio/jobs/fuoriservizio-03-finto-figlio.json
-studio/jobs/fuoriservizio-04-finto-operatore.json
-studio/jobs/fuoriservizio-05-multa-falsa.json
+# ottavio 02-03 + pensieri 05
+studio/jobs/ottavio-pnc-02-fulmine.json
+studio/jobs/ottavio-pnc-03-pesce-rosso.json
+studio/jobs/pensieri-05-gratitudine.json

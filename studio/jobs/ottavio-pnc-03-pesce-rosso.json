@@ -1,0 +1,51 @@
+{
+ "file": "ottavio-peppino-pesce-rosso-memoria",
+ "title": "Peppino non ci crede: il pesce rosso ricorda solo 3 secondi",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. E tu, quale mito vuoi smontare?",
+ "scenes": [
+  {
+   "say": "Il pesce rosso ha una memoria di tre secondi. Gira nella boccia e ogni volta è tutto nuovo!",
+   "speaker": "Peppino",
+   "pan": 1,
+   "file": "Goldfish 3.jpg",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "Peppino, gli esperimenti dicono il contrario. I pesci rossi ricordano per settimane, anche per mesi.",
+   "speaker": "Ottavio",
+   "pan": -1,
+   "file": "Carassius auratus auratus (goldfish) 2.jpg"
+  },
+  {
+   "say": "Non ci credo. Un pesce che si ricorda le cose?",
+   "speaker": "Peppino",
+   "pan": 1,
+   "file": "Animal-Cat-Black-cat-watching-fish-bowl.jpg",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "Nei laboratori li hanno addestrati a spingere una leva per avere il cibo. E se lo ricordavano anche dopo molto tempo.",
+   "speaker": "Ottavio",
+   "pan": -1,
+   "file": "Fantail Goldfish Carrot.jpg"
+  },
+  {
+   "say": "Riconoscono anche chi gli dà da mangiare, e vanno verso il vetro quando arriva.",
+   "speaker": "Ottavio",
+   "pan": 1,
+   "file": "Carassius auratus 197778318.jpg"
+  },
+  {
+   "say": "Allora si ricorda anche che ieri l'ho guardato con fame. Meglio cambiare stanza.",
+   "speaker": "Peppino",
+   "pan": -1,
+   "file": "Animal-Cat-Black-cat-watching-fish-bowl.jpg",
+   "voice": "Fenrir"
+  }
+ ]
+}

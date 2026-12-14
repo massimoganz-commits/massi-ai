@@ -1,0 +1,51 @@
+{
+ "file": "ottavio-peppino-fulmine-due-volte",
+ "title": "Peppino non ci crede: il fulmine non cade mai due volte nello stesso posto",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. E tu, quale mito vuoi smontare?",
+ "scenes": [
+  {
+   "say": "Il fulmine non cade mai due volte nello stesso posto. Quindi dove è già caduto, io sto tranquillo!",
+   "speaker": "Peppino",
+   "pan": 1,
+   "file": "Yellow clouds before thunderstorm 3.JPG",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "Peppino, è una leggenda. Il fulmine cade dove trova la strada più facile verso terra: punti alti e appuntiti.",
+   "speaker": "Ottavio",
+   "pan": -1,
+   "file": "Cloud to ground lightning bangalore.jpg"
+  },
+  {
+   "say": "Non ci credo. Fammi un esempio!",
+   "speaker": "Peppino",
+   "pan": 1,
+   "file": "Lightning 14.07.2009 20-42-33.JPG",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "L'Empire State Building di New York viene colpito in media più di venti volte all'anno. Sempre lui.",
+   "speaker": "Ottavio",
+   "pan": -1,
+   "file": "2008.06.07.202332 Lightning Empire State NYC.jpg"
+  },
+  {
+   "say": "Per questo esistono i parafulmini: il fulmine li colpisce più volte e scarica a terra senza danni.",
+   "speaker": "Ottavio",
+   "pan": 1,
+   "file": "Lightning Pritzerbe 01 (MK).jpg"
+  },
+  {
+   "say": "Va bene, va bene. Al prossimo temporale resto in casa.",
+   "speaker": "Peppino",
+   "pan": -1,
+   "file": "The cat Kira warms herself with radiators (53475315464).jpg",
+   "voice": "Fenrir"
+  }
+ ]
+}
