@@ -12,10 +12,10 @@ shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/a-$1.png"; echo "fot
 dump0(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
 dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
 trova(){ python3 - "$1" <<'P'
-import re,sys
+import re,sys,html
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
 ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
-hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
+hit=[m for m in ms if html.unescape(m.group(1)).strip()==t] or [m for m in ms if t in html.unescape(m.group(1))]
 if hit:
     a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
 P
@@ -31,7 +31,7 @@ shot 02-inviato 3
 sleep 35; shot 03-risposta 1
 dump; grep -o 'text="[^"]*"' /tmp/u.xml | grep -v 'text=""' | head -30 >> $ESITO
 tap "＋" fisso; shot 04-allegati 2
-tap "🎵" fisso; shot 05-canzone 40
+tap "Canzone" fisso; shot 05-canzone 40
 tap "📞" fisso; shot 06-chiamata 15
 dump; b=$(trova "📵"); [ -n "$b" ] && adb shell input tap $b && echo "chiusa" >> $ESITO
 shot 07-dopo-chiamata 3

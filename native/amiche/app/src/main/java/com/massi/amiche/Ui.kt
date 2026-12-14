@@ -139,7 +139,7 @@ fun Elenco(act: MainActivity) {
         (cerca.isBlank() || c.lei.contains(cerca, true)) && when (cartella) {
             "Non lette" -> ch.nonLetti > 0; "Fidanzate" -> Store.rel(c) == "fidanzata"; "Amiche" -> Store.rel(c) == "amica"; "Ex" -> Store.rel(c) == "ex"; else -> true
         }
-    }.sortedWith(compareByDescending<Contatto> { it.id in Store.g.pin }.thenByDescending { Store.chat(it.id).m.lastOrNull()?.ts ?: 0 })
+    }.sortedWith(compareByDescending<Contatto> { it.id in Store.g.pin }.thenByDescending { Store.chat(it.id).m.lastOrNull()?.ts ?: 0L })
     val altre = if (cerca.length >= 2) Store.rubrica.filter { it.lei.startsWith(cerca, true) && it.id !in ids }.take(8) else emptyList()
     var nuova by remember { mutableStateOf(false) }
 
