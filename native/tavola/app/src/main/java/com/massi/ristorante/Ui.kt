@@ -126,7 +126,7 @@ fun Principale(act: MainActivity) {
     val d = Store.d
     val k = d.ordini.values.flatMap { it.righe }.count { it.stato == "nuovo" || it.stato == "cottura" }
     val p = d.pren.count { it.data == oggi() && it.arrivati != true }
-    val voci = listOf("🍽️" to "Sala", "👨‍🍳" to "Cucina", "📋" to "Menu", "📅" to "Prenota", "💶" to "Cassa")
+    val voci = listOf("🍴" to "Sala", "👨‍🍳" to "Cucina", "📋" to "Menu", "📅" to "Prenota", "💶" to "Cassa")
     Scaffold(
         topBar = {
             TopAppBar(

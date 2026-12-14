@@ -40,7 +40,7 @@ tap "Tavolo 1" fisso; shot 01-apri 3
 tap "3 persone" fisso; tap "Apri tavolo" fisso; shot 02-tavolo 3
 tap "Pizze" fisso; tap "Margherita" fisso; tap "Margherita" fisso; tap "Diavola" fisso
 tap "Primi" fisso; tap "Carbonara" fisso
-tap "Bevande" fisso; tap "Coca-Cola" fisso
+tap "Cerca piatto" fisso; sleep 1; adb shell input text "Coca"; sleep 1; tastiera; tap "Coca-Cola" fisso
 shot 03-ordine 2
 tap "Nota"; sleep 1; adb shell input text "senza%sbasilico"; tap "OK" fisso; shot 04-nota 2
 tap "Manda in cucina"; shot 05-inviato 3
@@ -50,11 +50,11 @@ tap "In preparazione" fisso; shot 08-preparazione 2
 tap "Pronto" fisso; shot 09-pronto 2
 tap "Sala" fisso; shot 10-sala-campanella 2
 tap "Tavolo 1" fisso; sleep 2; su
-tap "Conto"; shot 11-conto 3
+tap "💶 Conto"; shot 11-conto 3
 tap "Alla romana" fisso; shot 12-romana 2
 tap "Per piatti" fisso; shot 13-per-piatti 2
 tap "Conto unico" fisso
-tap "Contanti"; shot 14-chiuso 3
+tap "💶 Contanti"; shot 14-chiuso 3
 tap "Cassa" fisso; shot 15-cassa 3
 tap "Menu" fisso; shot 16-menu 3
 tap "Nuovo piatto" fisso; scrivi "Nome" "Pasta%se%sfagioli"; scrivi "Prezzo" "9"; tap "Salva"; shot 17-piatto-salvato 3
