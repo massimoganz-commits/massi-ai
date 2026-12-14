@@ -80,8 +80,8 @@ fun Tema(content: @Composable () -> Unit) {
 fun App(a: MainActivity) {
     Store.ver.intValue
     val id = a.aperta.value
-    if (id != null) { Store.ricetta(id)?.let { if (a.cucina.value) Cucina(a, it) else Dettaglio(a, it) } ?: run { a.aperta.value = null }; return }
-    if (a.impostazioni.value) { Impostazioni(a); return }
+    if (id != null) { Store.ricetta(id)?.let { if (a.cucina.value) Box(Modifier.fillMaxSize().systemBarsPadding()) { Cucina(a, it) } else Box(Modifier.fillMaxSize().navigationBarsPadding()) { Dettaglio(a, it) } } ?: run { a.aperta.value = null }; return }
+    if (a.impostazioni.value) { Box(Modifier.fillMaxSize().systemBarsPadding()) { Impostazioni(a) }; return }
     Scaffold(containerColor = Crema, bottomBar = {
         NavigationBar(containerColor = Bianco) {
             listOf("🇮🇹" to "Italiana", "🌍" to "Estere", "🧊" to "Cosa ho", "📅" to "Settimana", "🛒" to "Spesa").forEachIndexed { i, (ic, t) ->
@@ -194,8 +194,8 @@ fun Dettaglio(a: MainActivity, r: Ricetta) {
     Column(Modifier.fillMaxSize().background(Crema).verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().height(220.dp).background(sfondo(r))) {
             Text(Store.emoji(r), fontSize = 110.sp, modifier = Modifier.align(Alignment.Center))
-            Text("←", fontSize = 26.sp, color = Color.White, modifier = Modifier.padding(10.dp).clip(CircleShape).background(Color(0x33000000)).clickable { a.aperta.value = null }.padding(horizontal = 14.dp, vertical = 4.dp))
-            Text(if (Store.preferito(r.id)) "❤️" else "🤍", fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(CircleShape).background(Color(0x33FFFFFF)).clickable { Store.cambiaPreferito(r.id) }.padding(10.dp))
+            Text("←", fontSize = 26.sp, color = Color.White, modifier = Modifier.statusBarsPadding().semantics { contentDescription = "Indietro" }.padding(10.dp).clip(CircleShape).background(Color(0x33000000)).clickable { a.aperta.value = null }.padding(horizontal = 14.dp, vertical = 4.dp))
+            Text(if (Store.preferito(r.id)) "❤️" else "🤍", fontSize = 24.sp, modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(10.dp).clip(CircleShape).background(Color(0x33FFFFFF)).clickable { Store.cambiaPreferito(r.id) }.padding(10.dp))
         }
         Column(Modifier.padding(18.dp)) {
             Text(r.nome, fontSize = 26.sp, fontWeight = FontWeight.Black, color = Inchiostro)
