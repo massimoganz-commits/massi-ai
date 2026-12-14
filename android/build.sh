@@ -41,7 +41,10 @@ echo "$APPS" | while IFS='|' read -r dir name; do
   pkg="com.massi.$id"
   icon="$icondir/icon-512.png"; [ -f "$icon" ] || icon="$ROOT/icon-512.png"
   W="$(mktemp -d)"
-  mkdir -p "$W/res/drawable-nodpi" "$W/src" "$W/gen" "$W/classes" "$W/dex"
+  mkdir -p "$W/res/drawable-nodpi" "$W/src" "$W/gen" "$W/classes" "$W/dex" "$W/assets/www"
+  # tutto il codice dell'app va dentro l'APK
+  if [ "$dir" = "." ]; then find "$ROOT" -maxdepth 1 -type f ! -name '.*' -exec cp {} "$W/assets/www/" \;
+  else mkdir -p "$W/assets/www/$dir" && cp -r "$ROOT/$dir/." "$W/assets/www/$dir/"; fi
   cp "$icon" "$W/res/drawable-nodpi/ic_launcher.png"
   sed -e "s#__PKG__#$pkg#g" -e "s#__NAME__#$name#g" -e "s#__VER__#$VERSION#g" -e "s#__API__#$API#g" \
       "$ROOT/android/AndroidManifest.xml" > "$W/AndroidManifest.xml"
@@ -50,7 +53,7 @@ echo "$APPS" | while IFS='|' read -r dir name; do
 
   "$BT/aapt2" compile --dir "$W/res" -o "$W/res.zip"
   "$BT/aapt2" link -I "$JAR" --manifest "$W/AndroidManifest.xml" -o "$W/base.apk" \
-      --java "$W/gen" --min-sdk-version 24 --target-sdk-version "$API" "$W/res.zip"
+      --java "$W/gen" --min-sdk-version 24 --target-sdk-version "$API" -A "$W/assets" "$W/res.zip"
   javac -source 8 -target 8 -nowarn -bootclasspath "$JAR" -classpath "$JAR" -d "$W/classes" \
       $(find "$W/src" "$W/gen" -name '*.java')
   "$BT/d8" --min-api 24 --lib "$JAR" --output "$W/dex" $(find "$W/classes" -name '*.class')

@@ -13,6 +13,9 @@ import android.view.View;
 import android.view.Window;
 import android.webkit.*;
 import java.util.ArrayList;
+import java.io.InputStream;
+import java.io.ByteArrayInputStream;
+import java.util.HashMap;
 
 public class MainActivity extends Activity {
     static final String START = "__URL__";
@@ -45,6 +48,11 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                return local(r.getUrl());
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
@@ -99,6 +107,49 @@ public class MainActivity extends Activity {
         }});
 
         if (b != null) web.restoreState(b); else web.loadUrl(START);
+    }
+
+    // Il codice dell'app e' dentro l'APK (cartella assets): lo serviamo da li'.
+    WebResourceResponse local(Uri u) {
+        String url = u.getScheme() + "://" + u.getHost() + u.getPath();
+        if (!url.startsWith(SITE)) return null;
+        String path = url.substring(SITE.length());
+        if (path.isEmpty() || path.endsWith("/")) path += "index.html";
+        if (path.endsWith("sw.js")) {
+            WebResourceResponse no = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+            no.setStatusCodeAndReasonPhrase(404, "Not Found");
+            return no;
+        }
+        try {
+            InputStream in = getAssets().open("www/" + path);
+            HashMap<String, String> h = new HashMap<>();
+            h.put("Access-Control-Allow-Origin", "*");
+            h.put("Cache-Control", "no-cache");
+            return new WebResourceResponse(mime(path), null, 200, "OK", h, in);
+        } catch (Exception e) { return null; }
+    }
+
+    static String mime(String p) {
+        String e = p.substring(p.lastIndexOf('.') + 1).toLowerCase();
+        switch (e) {
+            case "html": return "text/html";
+            case "js": case "mjs": return "text/javascript";
+            case "css": return "text/css";
+            case "json": return "application/json";
+            case "webmanifest": return "application/manifest+json";
+            case "svg": return "image/svg+xml";
+            case "wasm": return "application/wasm";
+            case "png": return "image/png";
+            case "jpg": case "jpeg": return "image/jpeg";
+            case "webp": return "image/webp";
+            case "mp3": return "audio/mpeg";
+            case "wav": return "audio/wav";
+            case "mp4": return "video/mp4";
+            case "woff2": return "font/woff2";
+            case "onnx": case "bin": case "tflite": return "application/octet-stream";
+        }
+        String m = MimeTypeMap.getSingleton().getMimeTypeFromExtension(e);
+        return m != null ? m : "application/octet-stream";
     }
 
     boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
