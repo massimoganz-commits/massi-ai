@@ -49,6 +49,14 @@ jobs:
           name: App native n. ${{ github.run_number }}
           make_latest: false
           files: out/*.apk
+      - name: Pagina fissa con le ultime app
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app
+          name: "📲 Le mie app — sempre l'ultima versione"
+          body: "Qui ci sono sempre le ultime versioni di tutte le app native. Tocca il file che finisce in .apk per scaricarlo e installarlo sopra quello vecchio."
+          make_latest: true
+          files: out/*.apk
 
   prova:
     needs: build
