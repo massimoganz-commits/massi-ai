@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Prova automatica di Erika sul telefono virtuale.
+set -u
+mkdir -p shots
+ESITO=shots/esito-erika.txt; : > $ESITO
+PKG=com.massi.erika
+adb install -r out/Erika.apk >> $ESITO 2>&1
+for p in CAMERA RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p; done
+read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
+adb logcat -c
+shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/k-$1.png"; echo "foto $1" >> $ESITO; }
+dump0(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
+trova(){ python3 - "$1" <<'P'
+import re,sys
+t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
+ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
+hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
+if hit:
+    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+P
+}
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+shot 00-avvio 25
+tap "Messaggio" fisso; sleep 1; adb shell input text "Ciao%samore%scome%sstai"; sleep 1
+dump; b=$(trova "➤"); [ -n "$b" ] && adb shell input tap $b && echo "inviato" >> $ESITO
+shot 01-inviato 3
+sleep 30; shot 02-risposta 1
+dump; grep -o 'text="[^"]*"' /tmp/u.xml | head -40 >> $ESITO
+dump; b=$(trova "▶"); [ -n "$b" ] && adb shell input tap $b && echo "ascolto vocale" >> $ESITO && sleep 3 && shot 03-vocale 1
+dump; b=$(trova "📞"); [ -n "$b" ] && adb shell input tap $b && echo "chiamata" >> $ESITO
+shot 04-chiamata 15
+dump; b=$(trova "📵"); [ -n "$b" ] && adb shell input tap $b && echo "chiusa" >> $ESITO
+shot 05-dopo-chiamata 3
+dump; b=$(trova "📹"); [ -n "$b" ] && adb shell input tap $b && echo "videochiamata" >> $ESITO
+shot 06-videochiamata 12
+dump; b=$(trova "📵"); [ -n "$b" ] && adb shell input tap $b
+sleep 2
+dump; b=$(trova "⋮"); [ -n "$b" ] && adb shell input tap $b
+shot 07-impostazioni 3
+giu; shot 08-impostazioni-giu 2
+tap "← Chat" fisso; sleep 2
+adb shell am force-stop $PKG; sleep 1
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+shot 09-riaperta 5
+if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
+adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
+cat $ESITO
