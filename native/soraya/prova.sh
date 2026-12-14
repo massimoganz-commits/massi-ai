@@ -44,6 +44,7 @@ tap "▶ Ascolta" fisso; shot 07-ascolta 6
 dump; grep -o 'text="Sta[^"]*"' /tmp/u.xml >> $ESITO
 tap "■ Ferma" fisso
 tap "Buongiorno" fisso; sleep 20; shot 08-buongiorno 1; testi 6
+sleep 8; adb shell cmd statusbar collapse; sleep 2
 tap "Menu: chat, note, compiti, memoria, impostazioni" fisso; shot 09-pannello 2
 tap "Note" fisso; shot 10-note 2
 tap "Compiti" fisso; shot 11-compiti 2
