@@ -49,6 +49,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -246,6 +247,7 @@ fun Puntini() {
 }
 
 private val ORA = SimpleDateFormat("HH:mm", Locale.ITALY)
+private val ORA2 = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ITALY)
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -254,6 +256,7 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
     val ctx = LocalContext.current
     val io = x.r == "user"
     var menu by remember { mutableStateOf(false) }
+    var prepara by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (io) Arrangement.End else Arrangement.Start) {
         Box {
             Column(Modifier.widthIn(max = 310.dp).clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (io) 18.dp else 6.dp, bottomEnd = if (io) 6.dp else 18.dp))
@@ -276,6 +279,20 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                     if (!io) {
                         val attivo = Parla.suona.value == x.t
                         Text(if (attivo) "■ Ferma" else "▶ Ascolta", Modifier.padding(top = 6.dp).clickable { if (attivo) Parla.ferma() else Parla.dici(x.t) }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (prepara) "  ⏳" else "   ⬇ Scarica", Modifier.padding(top = 6.dp).clickable(enabled = !prepara) {
+                            prepara = true
+                            act.lifecycleScope.launch {
+                                val f = Vocale.file(ctx, x.t); prepara = false
+                                Ui.toast(if (f != null && Vocale.scarica(ctx, f, "Soraya_" + ORA2.format(Date(if (x.ts > 0) x.ts else System.currentTimeMillis())) + ".wav")) "Vocale salvato in Download › Soraya" else "Non riesco a creare il vocale adesso")
+                            }
+                        }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("   ↗ Condividi", Modifier.padding(top = 6.dp).clickable(enabled = !prepara) {
+                            prepara = true
+                            act.lifecycleScope.launch {
+                                val f = Vocale.file(ctx, x.t); prepara = false
+                                if (f != null) Vocale.condividi(ctx, f, "Soraya_" + ORA2.format(Date(if (x.ts > 0) x.ts else System.currentTimeMillis())) + ".wav") else Ui.toast("Non riesco a creare il vocale adesso")
+                            }
+                        }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f, false).width(12.dp))
                     }
                     if (x.ts > 0) Text(ORA.format(Date(x.ts)), Modifier.padding(top = 6.dp, start = 10.dp), fontSize = 11.sp, color = C.mut)

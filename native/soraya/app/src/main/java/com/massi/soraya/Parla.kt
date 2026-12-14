@@ -146,3 +146,49 @@ object Parla {
         tts?.stop(); A.floatValue = 0f; R.floatValue = 0f; parla.value = false; suona.value = null; stato.value = ""
     }
 }
+
+/* ---------- vocali: crea il file audio, lo salva in Download o lo condivide ---------- */
+object Vocale {
+    /* voce Gemini se disponibile, altrimenti la voce del telefono registrata in un file */
+    suspend fun file(c: android.content.Context, testo: String): File? {
+        if (Store.d.opt.v == "__gemini") Cervello.voce(testo)?.let { return it }
+        return telefono(c, testo)
+    }
+
+    private suspend fun telefono(c: android.content.Context, testo: String): File? = kotlinx.coroutines.suspendCancellableCoroutine<File?> { k ->
+        val out = File(File(c.cacheDir, "voce").apply { mkdirs() }, "tel" + testo.hashCode() + ".wav")
+        if (out.exists() && out.length() > 1000) { k.resumeWith(Result.success(out)); return@suspendCancellableCoroutine }
+        var t: TextToSpeech? = null
+        t = TextToSpeech(c.applicationContext) { s ->
+            if (s != TextToSpeech.SUCCESS) { if (k.isActive) k.resumeWith(Result.success(null)) } else {
+            t?.language = Locale.ITALY; t?.setSpeechRate(Store.d.opt.rate)
+            t?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(u: String?) {}
+                override fun onDone(u: String?) { t?.shutdown(); if (k.isActive) k.resumeWith(Result.success(if (out.length() > 1000) out else null)) }
+                @Deprecated("") override fun onError(u: String?) { t?.shutdown(); if (k.isActive) k.resumeWith(Result.success(null)) }
+            })
+            val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "")
+            t?.synthesizeToFile(clean, null, out, "f" + System.nanoTime())
+            }
+        }
+    }
+
+    fun scarica(c: android.content.Context, f: File, nome: String): Boolean = try {
+        val v = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome); put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "audio/wav")
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/Soraya")
+        }
+        val col = if (android.os.Build.VERSION.SDK_INT >= 29) android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI else android.provider.MediaStore.Files.getContentUri("external")
+        c.contentResolver.insert(col, v)?.let { u -> c.contentResolver.openOutputStream(u)?.use { o -> f.inputStream().use { it.copyTo(o) } }; true } ?: false
+    } catch (_: Exception) { false }
+
+    fun condividi(c: android.content.Context, f: File, nome: String) {
+        try {
+            val dst = File(File(c.cacheDir, "manda").apply { mkdirs() }, nome); f.copyTo(dst, true)
+            val u = androidx.core.content.FileProvider.getUriForFile(c, c.packageName + ".files", dst)
+            c.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("audio/wav")
+                .putExtra(android.content.Intent.EXTRA_STREAM, u).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION), "Condividi il vocale")
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {}
+    }
+}
