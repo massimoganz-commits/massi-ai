@@ -1,0 +1,99 @@
+package com.massi.agente
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/* Gemini: server di Massi (gratis), oppure la tua chiave Gemini */
+object Cervello {
+    private const val API = "https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec"
+    var ultimoErrore = ""
+
+    private fun http(url: String, body: String, timeout: Int, chiave: String? = null): Pair<Int, String> {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.requestMethod = "POST"; c.doOutput = true; c.instanceFollowRedirects = true; c.connectTimeout = 15000; c.readTimeout = timeout
+        if (chiave != null) { c.setRequestProperty("Content-Type", "application/json"); c.setRequestProperty("x-goog-api-key", chiave) }
+        else c.setRequestProperty("Content-Type", "text/plain;charset=utf-8")
+        c.outputStream.use { it.write(body.toByteArray()) }
+        return try {
+            val code = c.responseCode
+            code to ((if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: "")
+        } finally { c.disconnect() }
+    }
+
+    private fun gm(m: String) = "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent"
+
+    private fun testo(system: String, domanda: String): String? {
+        val k = Store.d.chiave.trim()
+        if (k.isBlank()) {
+            val msgs = JSONArray().put(JSONObject().put("role", "user").put("text", domanda))
+            val b = JSONObject().put("system", system).put("messages", msgs).put("json", true)
+            val (code, r) = http(API, b.toString(), 40000)
+            val t = try { JSONObject(r).optString("text") } catch (_: Exception) { "" }
+            if (t.isBlank()) ultimoErrore = "server $code: ${r.take(120)}"
+            return t.takeIf { it.isNotBlank() }
+        }
+        val body = JSONObject()
+            .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+            .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", domanda)))))
+            .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
+        for (mod in listOf("gemini-2.5-flash", "gemini-flash-lite-latest")) {
+            val (code, r) = http(gm(mod), body.toString(), 40000, k)
+            if (code < 400) {
+                val p = JSONObject(r).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts") ?: continue
+                val t = (0 until p.length()).map { p.getJSONObject(it) }.filter { !it.optBoolean("thought") }.joinToString("") { it.optString("text") }
+                if (t.isNotBlank()) return t
+            } else { ultimoErrore = "Gemini $code"; if (code != 429 && code < 500) break }
+        }
+        return null
+    }
+
+    private fun json(system: String, domanda: String): JSONObject? = try {
+        testo(system, domanda)?.let { JSONObject(it.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()) }
+    } catch (e: Exception) { ultimoErrore = e.message ?: "risposta non valida"; null }
+
+    fun adesso(): String = LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, 'ore' HH:mm", Locale.ITALIAN))
+
+    data class Decisione(val azione: String, val testo: String, val motivo: String)
+
+    /** decide come rispondere a un messaggio arrivato */
+    suspend fun rispondi(p: Profilo, app: String, chi: String, storia: List<String>, msg: String, gruppo: Boolean): Decisione? = withContext(Dispatchers.IO) {
+        val sys = "${p.chi}\n\nREGOLE: ${p.regole}\n\nPASSA A LUI (non rispondere tu) quando: ${p.passa}\n\n" +
+            "Adesso è ${adesso()}. Il messaggio arriva da $app${if (gruppo) " (in un gruppo)" else ""}. " +
+            "Scrivi come in chat: corto (massimo 45 parole), naturale, niente elenchi. Se la persona ti chiede se sei un'AI rispondi sinceramente di sì. " +
+            "Rispondi SOLO con JSON: {\"azione\":\"rispondi\"|\"passa\"|\"ignora\",\"testo\":\"messaggio da mandare (anche quando passi: un breve 'glielo dico subito')\",\"motivo\":\"perché, in 6 parole\"}. " +
+            "Usa \"ignora\" per spam, pubblicità, codici di verifica, messaggi automatici, o quando non serve rispondere (es. solo 'ok', un pollice)."
+        val dom = (if (storia.isNotEmpty()) "Conversazione precedente con $chi:\n" + storia.joinToString("\n") + "\n\n" else "") + "Nuovo messaggio da $chi: \"$msg\""
+        json(sys, dom)?.let { Decisione(it.optString("azione", "rispondi"), it.optString("testo").trim(), it.optString("motivo")) }
+    }
+
+    /** messaggio per chi ha chiamato e non ha trovato risposta */
+    suspend fun chiamataPersa(p: Profilo, chi: String): String? = withContext(Dispatchers.IO) {
+        json("${p.chi}\nREGOLE: ${p.regole}\nRispondi solo con JSON {\"testo\":\"...\"}.",
+            "Adesso è ${adesso()}. $chi ha chiamato ma non ha potuto rispondere nessuno. Scrivi un SMS breve (massimo 30 parole) che spiega che al momento non può rispondere, che richiamerà appena può, e invita a scrivere qui il motivo della chiamata.")
+            ?.optString("testo")?.takeIf { it.isNotBlank() }
+    }
+
+    /** trasforma un comando parlato in un'azione */
+    suspend fun comando(frase: String, profilo: Profilo, contatti: List<String>, app: List<String>): JSONObject? = withContext(Dispatchers.IO) {
+        val sys = "Sei Agente, l'assistente vocale sul telefono Android di Massi (profilo attivo: ${profilo.nome}). Adesso è ${adesso()}. " +
+            "Trasforma la richiesta in UNA azione. Rispondi SOLO con JSON: {\"azione\":..., \"chi\":\"nome contatto o numero\", \"testo\":\"testo del messaggio\", \"oggetto\":\"\", \"app\":\"nome app\", " +
+            "\"inizio\":\"yyyy-MM-ddTHH:mm\", \"minuti\":0, \"dove\":\"\", \"dire\":\"cosa rispondi a voce, breve e naturale\"}. " +
+            "Azioni possibili: whatsapp (manda messaggio WhatsApp), telegram, sms, chiama, email, apri (apre un'app), evento (aggiunge al calendario, usa inizio e minuti di durata), " +
+            "agenda (legge gli impegni; inizio = giorno richiesto), sveglia (inizio = orario), timer (minuti), naviga (dove), cerca (testo = cosa cercare sul web), youtube (testo), " +
+            "modo (testo = auto|chiedi|spento: come risponde l'agente ai messaggi), profilo (testo = massi|francy|massiai), leggi (legge gli ultimi messaggi arrivati), " +
+            "rispondi (solo una risposta a voce: domande, conti, consigli). " +
+            "Se l'utente detta il messaggio, scrivilo bene in italiano corretto come lo scriverebbe lui, senza firma. " +
+            "Contatti in rubrica (alcuni): ${contatti.take(150).joinToString(", ")}. App installate: ${app.take(120).joinToString(", ")}."
+        json(sys, frase)
+    }
+
+    /** prova di un profilo, dalla schermata Profili */
+    suspend fun prova(p: Profilo, msg: String): Decisione? = rispondi(p, "WhatsApp", "Cliente di prova", emptyList(), msg, false)
+}
