@@ -52,6 +52,7 @@ tap "Compiti" fisso; shot 11-compiti 2
 tap "⚙" fisso; shot 12-impostazioni 2
 giu; shot 13-impostazioni-giu 2
 adb shell input keyevent KEYCODE_BACK; sleep 2
+tap "Allegati: foto, selfie, posizione, vocale" fisso; shot 13b-allegati 2; tap "Allegati: foto, selfie, posizione, vocale" fisso
 tap "Live: parla con Soraya" fisso; shot 14-live 8
 tap "Chiudi Live" fisso; shot 15-dopo-live 2
 adb shell am force-stop $PKG; sleep 1
