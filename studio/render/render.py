@@ -8,6 +8,7 @@ W, H = 1080, 1920
 UA = {"User-Agent": "MassiAI-Studio/1.0 (https://massimoganz-commits.github.io/massi-ai/)"}
 VOCI = {"Ottavio": ("it-IT-DiegoNeural", "-6%", "-4Hz"), "Peppino": ("it-IT-GiuseppeMultilingualNeural", "+4%", "+6Hz"),
         "default": ("it-IT-IsabellaNeural", "+0%", "+0Hz")}
+USATE = set()
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 
@@ -17,16 +18,19 @@ def get(url):
 
 def commons(s, out):
     f = s.get("file")
-    if not f:
-        q = urllib.parse.quote(s["q"])
+    prove = [s["q"], " ".join(s["q"].split()[:2]), s["q"].split()[0]] if not f else []
+    for qq in prove:
+        if f: break
+        q = urllib.parse.quote(qq)
         j = json.loads(get(f"https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch={q}%20filetype:bitmap&prop=imageinfo&iiprop=url|size|mime"))
         pages = sorted(j.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
         for p in pages:
             ii = (p.get("imageinfo") or [{}])[0]
-            if ii.get("mime") in ("image/jpeg", "image/png") and ii.get("width", 0) >= 800:
+            if ii.get("mime") in ("image/jpeg", "image/png") and ii.get("width", 0) >= 800 and p["title"].removeprefix("File:") not in USATE:
                 f = p["title"].removeprefix("File:"); break
     if not f:
         raise SystemExit("nessuna foto per " + s["q"])
+    USATE.add(f)
     t = urllib.parse.quote(f.replace(" ", "_"))
     data = get(f"https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/{t}&width=1400")
     open(out, "wb").write(data)
