@@ -1,0 +1,53 @@
+package com.massi.ricette
+
+import android.content.Intent
+import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+
+class MainActivity : ComponentActivity() {
+    val scheda = mutableIntStateOf(0)
+    val aperta = mutableStateOf<Int?>(null)
+    val cucina = mutableStateOf(false)
+    private var dopoDetta: ((String) -> Unit)? = null
+    private val detta = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { dopoDetta?.invoke(it) }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Store.init(this); Voce.init(this)
+        if (Store.s.settimana.isEmpty()) Store.nuovaSettimana()
+        setContent {
+            Tema {
+                BackHandler(aperta.value != null) { if (cucina.value) schermoAcceso(false) else aperta.value = null }
+                App(this)
+            }
+        }
+    }
+
+    override fun onPause() { super.onPause(); Voce.zitto() }
+
+    fun schermoAcceso(si: Boolean) {
+        cucina.value = si
+        if (si) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); Voce.zitto() }
+    }
+
+    fun parla(fn: (String) -> Unit) {
+        dopoDetta = fn
+        try {
+            detta.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT").putExtra(RecognizerIntent.EXTRA_PROMPT, "Cosa hai in casa?"))
+        } catch (_: Exception) {}
+    }
+
+    fun condividi(testo: String) {
+        try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo), "Condividi")) } catch (_: Exception) {}
+    }
+}

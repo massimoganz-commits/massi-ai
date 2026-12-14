@@ -1,0 +1,1996 @@
+[
+{
+"id": 1,
+"nome": "Pasta e fagioli",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 35,
+"costo": 1,
+"porz": 2,
+"ing": [
+"160 g pasta mista",
+"1 barattolo fagioli borlotti (240 g)",
+"1 cipolla",
+"1 carota",
+"1 costa di sedano",
+"2 cucchiai passata di pomodoro",
+"olio, sale, pepe",
+"1 rametto di rosmarino"
+],
+"passi": [
+"Trita cipolla, carota e sedano e falli soffriggere 5 minuti in 3 cucchiai d'olio.",
+"Aggiungi i fagioli scolati, la passata e il rosmarino, copri con 700 ml d'acqua calda e cuoci 15 minuti.",
+"Frulla metà dei fagioli con il minipimer per rendere cremoso.",
+"Butta la pasta direttamente nella pentola e cuocila mescolando, aggiungendo acqua se serve.",
+"Sala, pepa e servi con un filo d'olio crudo."
+],
+"estero": false
+},
+{
+"id": 2,
+"nome": "Pasta e ceci",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 30,
+"costo": 1,
+"porz": 2,
+"ing": [
+"160 g ditalini",
+"1 barattolo ceci (240 g)",
+"1 spicchio d'aglio",
+"1 rametto di rosmarino",
+"1 cucchiaio concentrato di pomodoro",
+"olio, sale, pepe"
+],
+"passi": [
+"Rosola l'aglio e il rosmarino in 3 cucchiai d'olio.",
+"Aggiungi i ceci scolati e il concentrato, mescola 2 minuti.",
+"Copri con 700 ml d'acqua calda, cuoci 10 minuti e schiaccia metà dei ceci con la forchetta.",
+"Togli l'aglio e cuoci la pasta nella zuppa finché è al dente.",
+"Lascia riposare 2 minuti e servi con pepe e olio crudo."
+],
+"estero": false
+},
+{
+"id": 3,
+"nome": "Pasta e patate",
+"cat": "Primi",
+"cucina": "Campania",
+"min": 35,
+"costo": 1,
+"porz": 2,
+"ing": [
+"160 g pasta mista",
+"2 patate medie",
+"1 cipolla",
+"1 pomodoro o 2 cucchiai di passata",
+"30 g formaggio grattugiato o provola",
+"olio, sale, pepe"
+],
+"passi": [
+"Soffriggi la cipolla tritata in olio.",
+"Aggiungi le patate a cubetti e il pomodoro, rosola 3 minuti.",
+"Copri d'acqua calda e cuoci 15 minuti finché le patate si sfaldano.",
+"Aggiungi la pasta e cuocila nel brodo, mescolando spesso.",
+"Spegni, aggiungi il formaggio, mescola e lascia riposare 2 minuti."
+],
+"estero": false
+},
+{
+"id": 4,
+"nome": "Spaghetti aglio, olio e peperoncino",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 15,
+"costo": 1,
+"porz": 2,
+"ing": [
+"180 g spaghetti",
+"2 spicchi d'aglio",
+"1 peperoncino",
+"5 cucchiai olio extravergine",
+"prezzemolo",
+"sale"
+],
+"passi": [
+"Cuoci gli spaghetti in acqua salata.",
+"Intanto scalda l'olio a fuoco basso con aglio a fettine e peperoncino, senza bruciare l'aglio.",
+"Scola la pasta al dente tenendo un mestolo d'acqua.",
+"Salta la pasta nell'olio con un po' d'acqua di cottura per 1 minuto.",
+"Finisci con prezzemolo tritato."
+],
+"estero": false
+},
+{
+"id": 5,
+"nome": "Pasta al pomodoro e basilico",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"180 g pasta",
+"400 g passata o pelati",
+"1 spicchio d'aglio",
+"basilico",
+"olio, sale",
+"formaggio grattugiato"
+],
+"passi": [
+"Rosola l'aglio in 3 cucchiai d'olio e toglilo.",
+"Versa il pomodoro, sala e cuoci 12 minuti a fuoco medio.",
+"Cuoci la pasta e scolala al dente.",
+"Saltala nel sugo con basilico spezzato a mano.",
+"Servi con formaggio e un filo d'olio."
+],
+"estero": false
+},
+{
+"id": 6,
+"nome": "Pasta alla carbonara",
+"cat": "Primi",
+"cucina": "Lazio",
+"min": 20,
+"costo": 2,
+"porz": 2,
+"ing": [
+"180 g spaghetti o rigatoni",
+"100 g guanciale o pancetta",
+"2 tuorli + 1 uovo intero",
+"40 g pecorino",
+"pepe nero"
+],
+"passi": [
+"Taglia il guanciale a listarelle e rosolalo in padella senza olio finché è croccante.",
+"Sbatti uova, pecorino e tanto pepe.",
+"Cuoci la pasta, scolala e versala nella padella spenta col guanciale.",
+"Aggiungi le uova e un po' d'acqua di cottura mescolando veloce: deve diventare crema, non frittata.",
+"Servi subito con altro pepe."
+],
+"estero": false
+},
+{
+"id": 7,
+"nome": "Pasta all'amatriciana",
+"cat": "Primi",
+"cucina": "Lazio",
+"min": 25,
+"costo": 2,
+"porz": 2,
+"ing": [
+"180 g bucatini o spaghetti",
+"100 g guanciale",
+"300 g pelati",
+"30 g pecorino",
+"1 peperoncino",
+"sale"
+],
+"passi": [
+"Rosola il guanciale a listarelle con il peperoncino.",
+"Aggiungi i pelati schiacciati e cuoci 12 minuti.",
+"Cuoci la pasta al dente.",
+"Saltala nel sugo e completa con il pecorino."
+],
+"estero": false
+},
+{
+"id": 8,
+"nome": "Pasta cacio e pepe",
+"cat": "Primi",
+"cucina": "Lazio",
+"min": 15,
+"costo": 1,
+"porz": 2,
+"ing": [
+"180 g spaghetti o tonnarelli",
+"80 g pecorino grattugiato fine",
+"pepe nero in grani"
+],
+"passi": [
+"Tosta il pepe macinato in padella per 1 minuto e aggiungi un mestolo d'acqua di cottura.",
+"In una ciotola mescola il pecorino con poca acqua tiepida fino a fare una crema.",
+"Scola la pasta al dente nella padella, mescola, spegni il fuoco.",
+"Aggiungi la crema di pecorino mescolando forte, con acqua di cottura se serve."
+],
+"estero": false
+},
+{
+"id": 9,
+"nome": "Pasta con le zucchine",
+"cat": "Primi",
+"cucina": "Campania",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"180 g pasta",
+"2 zucchine",
+"1 spicchio d'aglio",
+"40 g formaggio grattugiato",
+"basilico",
+"olio, sale"
+],
+"passi": [
+"Taglia le zucchine a rondelle sottili e friggile o rosolale in olio finché sono dorate.",
+"Cuoci la pasta e scolala al dente con un mestolo d'acqua.",
+"Mescola pasta, zucchine, formaggio e acqua di cottura fino a fare una crema.",
+"Finisci con basilico."
+],
+"estero": false
+},
+{
+"id": 10,
+"nome": "Pasta con broccoli",
+"cat": "Primi",
+"cucina": "Puglia",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"180 g orecchiette o pasta corta",
+"300 g broccoli o cime di rapa",
+"2 spicchi d'aglio",
+"2 acciughe (facoltative)",
+"peperoncino",
+"olio, sale"
+],
+"passi": [
+"Cuoci le cime nell'acqua salata per 5 minuti, poi aggiungi la pasta nella stessa acqua.",
+"In padella sciogli aglio, acciughe e peperoncino in olio.",
+"Scola pasta e broccoli e saltali in padella 2 minuti.",
+"Servi con olio crudo."
+],
+"estero": false
+},
+{
+"id": 11,
+"nome": "Pasta e lenticchie",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 35,
+"costo": 1,
+"porz": 2,
+"ing": [
+"160 g pasta corta",
+"1 barattolo lenticchie (240 g)",
+"1 cipolla",
+"1 carota",
+"1 cucchiaio concentrato di pomodoro",
+"olio, sale, pepe"
+],
+"passi": [
+"Soffriggi cipolla e carota tritate.",
+"Aggiungi lenticchie e concentrato, copri con 700 ml d'acqua calda.",
+"Cuoci 10 minuti, poi butta la pasta e cuocila nella zuppa.",
+"Servi con olio e pepe."
+],
+"estero": false
+},
+{
+"id": 12,
+"nome": "Pasta al tonno",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"180 g pasta",
+"1 scatoletta di tonno (80 g)",
+"300 g passata",
+"1 spicchio d'aglio",
+"prezzemolo",
+"olio, sale"
+],
+"passi": [
+"Rosola l'aglio in olio, aggiungi la passata e cuoci 10 minuti.",
+"Aggiungi il tonno sgocciolato e cuoci altri 2 minuti.",
+"Scola la pasta al dente e saltala nel sugo.",
+"Finisci con prezzemolo."
+],
+"estero": false
+},
+{
+"id": 13,
+"nome": "Pasta con pangrattato e acciughe",
+"cat": "Primi",
+"cucina": "Sicilia",
+"min": 15,
+"costo": 1,
+"porz": 2,
+"ing": [
+"180 g spaghetti",
+"4 acciughe sott'olio",
+"4 cucchiai pangrattato",
+"1 spicchio d'aglio",
+"peperoncino",
+"olio"
+],
+"passi": [
+"Tosta il pangrattato in padella con un cucchiaio d'olio finché è dorato e mettilo da parte.",
+"Sciogli acciughe, aglio e peperoncino in 4 cucchiai d'olio.",
+"Salta gli spaghetti scolati nell'olio.",
+"Servi con il pangrattato croccante sopra."
+],
+"estero": false
+},
+{
+"id": 14,
+"nome": "Risotto alla parmigiana",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 25,
+"costo": 2,
+"porz": 2,
+"ing": [
+"160 g riso carnaroli o arborio",
+"1/2 cipolla",
+"800 ml brodo (anche di dado)",
+"30 g burro",
+"40 g parmigiano",
+"sale"
+],
+"passi": [
+"Soffriggi la cipolla tritata in metà burro.",
+"Tosta il riso 2 minuti.",
+"Aggiungi il brodo caldo un mestolo alla volta, mescolando, per 16-17 minuti.",
+"Spegni, manteca con burro rimasto e parmigiano, riposa 1 minuto."
+],
+"estero": false
+},
+{
+"id": 15,
+"nome": "Risotto alla zucca",
+"cat": "Primi",
+"cucina": "Lombardia",
+"min": 30,
+"costo": 1,
+"porz": 2,
+"ing": [
+"160 g riso",
+"300 g zucca",
+"1/2 cipolla",
+"800 ml brodo",
+"30 g formaggio grattugiato",
+"burro o olio"
+],
+"passi": [
+"Rosola la cipolla, aggiungi la zucca a cubetti e cuoci 5 minuti.",
+"Aggiungi il riso e tostalo.",
+"Cuoci con il brodo caldo per 17 minuti mescolando.",
+"Manteca con burro e formaggio."
+],
+"estero": false
+},
+{
+"id": 16,
+"nome": "Riso e patate",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 30,
+"costo": 1,
+"porz": 2,
+"ing": [
+"120 g riso",
+"2 patate",
+"1 cipolla",
+"1 litro brodo o acqua e dado",
+"30 g formaggio grattugiato",
+"olio, sale"
+],
+"passi": [
+"Soffriggi la cipolla, aggiungi le patate a cubetti.",
+"Copri col brodo e cuoci 10 minuti.",
+"Aggiungi il riso e cuoci 15 minuti.",
+"Spegni e manteca col formaggio."
+],
+"estero": false
+},
+{
+"id": 17,
+"nome": "Gnocchi di patate al pomodoro",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 60,
+"costo": 1,
+"porz": 2,
+"ing": [
+"500 g patate farinose",
+"150 g farina",
+"1 uovo (facoltativo)",
+"sale",
+"sugo di pomodoro",
+"formaggio grattugiato"
+],
+"passi": [
+"Lessa le patate con la buccia, sbucciale e schiacciale calde.",
+"Impasta con farina, uovo e un pizzico di sale senza lavorare troppo.",
+"Fai dei cordoni e taglia gnocchi di 2 cm.",
+"Cuocili in acqua salata: quando salgono a galla scolali.",
+"Condiscili con il sugo e il formaggio."
+],
+"estero": false
+},
+{
+"id": 18,
+"nome": "Minestrone di verdure",
+"cat": "Zuppe",
+"cucina": "Italiana",
+"min": 45,
+"costo": 1,
+"porz": 2,
+"ing": [
+"1 patata",
+"1 carota",
+"1 zucchina",
+"1 cipolla",
+"1 costa di sedano",
+"100 g fagioli in barattolo",
+"una manciata di verdura di stagione",
+"80 g pasta o riso (facoltativo)",
+"olio, sale"
+],
+"passi": [
+"Taglia tutte le verdure a cubetti.",
+"Rosola la cipolla in olio e aggiungi le altre verdure.",
+"Copri con 1 litro d'acqua calda e sala.",
+"Cuoci 30 minuti, aggiungi i fagioli ed eventualmente la pasta.",
+"Servi con olio crudo e formaggio."
+],
+"estero": false
+},
+{
+"id": 19,
+"nome": "Zuppa di lenticchie",
+"cat": "Zuppe",
+"cucina": "Italiana",
+"min": 40,
+"costo": 1,
+"porz": 2,
+"ing": [
+"200 g lenticchie secche (o 2 barattoli)",
+"1 cipolla",
+"1 carota",
+"1 costa di sedano",
+"1 cucchiaio concentrato di pomodoro",
+"pane raffermo",
+"olio, sale"
+],
+"passi": [
+"Soffriggi il trito di cipolla, carota e sedano.",
+"Aggiungi lenticchie e concentrato, copri con 1 litro d'acqua.",
+"Cuoci 30 minuti (10 se in barattolo).",
+"Servi con fette di pane tostato."
+],
+"estero": false
+},
+{
+"id": 20,
+"nome": "Pancotto",
+"cat": "Zuppe",
+"cucina": "Puglia",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"200 g pane raffermo",
+"2 patate",
+"un mazzo di verdura (bietole, cicoria)",
+"2 spicchi d'aglio",
+"peperoncino",
+"olio, sale"
+],
+"passi": [
+"Lessa le patate a pezzi e la verdura in acqua salata.",
+"Aggiungi il pane a pezzi e lascialo ammorbidire 3 minuti.",
+"Scola bene.",
+"Condisci con olio, aglio e peperoncino scaldati in padella."
+],
+"estero": false
+},
+{
+"id": 21,
+"nome": "Ribollita",
+"cat": "Zuppe",
+"cucina": "Toscana",
+"min": 60,
+"costo": 1,
+"porz": 2,
+"ing": [
+"200 g cavolo nero o verza",
+"1 barattolo cannellini",
+"1 patata",
+"1 carota",
+"1 cipolla",
+"2 cucchiai passata",
+"pane toscano raffermo",
+"olio, sale"
+],
+"passi": [
+"Soffriggi cipolla e carota, aggiungi cavolo e patata a pezzi.",
+"Aggiungi passata, metà fagioli e metà frullati, copri d'acqua.",
+"Cuoci 40 minuti.",
+"Alterna in una pentola strati di pane e zuppa, lascia riposare e riscalda: più riposa più è buona."
+],
+"estero": false
+},
+{
+"id": 22,
+"nome": "Stracciatella in brodo",
+"cat": "Zuppe",
+"cucina": "Lazio",
+"min": 10,
+"costo": 1,
+"porz": 2,
+"ing": [
+"700 ml brodo (anche di dado)",
+"2 uova",
+"30 g parmigiano",
+"noce moscata",
+"prezzemolo"
+],
+"passi": [
+"Porta il brodo a bollore.",
+"Sbatti uova, parmigiano e un pizzico di noce moscata.",
+"Versa nel brodo mescolando con la forchetta: si formano gli straccetti.",
+"Cuoci 1 minuto e servi con prezzemolo."
+],
+"estero": false
+},
+{
+"id": 23,
+"nome": "Crema di zucca",
+"cat": "Zuppe",
+"cucina": "Italiana",
+"min": 30,
+"costo": 1,
+"porz": 2,
+"ing": [
+"500 g zucca",
+"1 patata",
+"1 cipolla",
+"600 ml brodo",
+"olio, sale, pepe"
+],
+"passi": [
+"Rosola la cipolla, aggiungi zucca e patata a pezzi.",
+"Copri col brodo e cuoci 20 minuti.",
+"Frulla tutto fino a crema.",
+"Servi con olio crudo, pepe e crostini."
+],
+"estero": false
+},
+{
+"id": 24,
+"nome": "Frittata di patate e cipolle",
+"cat": "Uova",
+"cucina": "Italiana",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 uova",
+"2 patate",
+"1 cipolla",
+"30 g formaggio grattugiato",
+"olio, sale, pepe"
+],
+"passi": [
+"Taglia patate e cipolla a fettine sottili e cuocile in padella con olio per 12 minuti.",
+"Sbatti le uova con formaggio, sale e pepe.",
+"Versa sulle patate e cuoci a fuoco basso coperto 6 minuti.",
+"Gira la frittata con un piatto e cuoci altri 3 minuti."
+],
+"estero": false
+},
+{
+"id": 25,
+"nome": "Frittata di zucchine",
+"cat": "Uova",
+"cucina": "Italiana",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 uova",
+"2 zucchine",
+"30 g formaggio grattugiato",
+"menta o basilico",
+"olio, sale"
+],
+"passi": [
+"Rosola le zucchine a rondelle in padella.",
+"Sbatti le uova con formaggio, sale ed erbe.",
+"Versa sulle zucchine e cuoci coperto a fuoco basso.",
+"Gira e completa la cottura."
+],
+"estero": false
+},
+{
+"id": 26,
+"nome": "Uova al pomodoro",
+"cat": "Uova",
+"cucina": "Italiana",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 uova",
+"400 g passata",
+"1 spicchio d'aglio",
+"basilico",
+"olio, sale",
+"pane"
+],
+"passi": [
+"Rosola l'aglio, aggiungi la passata, sala e cuoci 10 minuti.",
+"Fai 4 buchi nel sugo e rompi dentro le uova.",
+"Copri e cuoci 5-6 minuti finché l'albume è bianco.",
+"Servi con basilico e pane per la scarpetta."
+],
+"estero": false
+},
+{
+"id": 27,
+"nome": "Uova sode con insalata",
+"cat": "Uova",
+"cucina": "Italiana",
+"min": 15,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 uova",
+"1 cespo di insalata",
+"1 pomodoro",
+"1 carota",
+"olio, aceto, sale"
+],
+"passi": [
+"Metti le uova in acqua fredda, dal bollore conta 9 minuti, poi raffreddale.",
+"Lava e taglia insalata, pomodoro e carota grattugiata.",
+"Sbuccia le uova e tagliale a spicchi.",
+"Condisci con olio, aceto e sale."
+],
+"estero": false
+},
+{
+"id": 28,
+"nome": "Frittata di pasta",
+"cat": "Uova",
+"cucina": "Campania",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"200 g pasta avanzata (anche col sugo)",
+"3 uova",
+"40 g formaggio grattugiato",
+"olio, sale, pepe"
+],
+"passi": [
+"Mescola la pasta con uova sbattute e formaggio.",
+"Scalda olio in padella e versa il composto schiacciandolo.",
+"Cuoci 7 minuti a fuoco medio finché fa la crosticina.",
+"Gira e cuoci altri 5 minuti."
+],
+"estero": false
+},
+{
+"id": 29,
+"nome": "Polpette al sugo",
+"cat": "Secondi",
+"cucina": "Italiana",
+"min": 45,
+"costo": 2,
+"porz": 2,
+"ing": [
+"250 g carne macinata",
+"1 uovo",
+"50 g pane raffermo ammollato nel latte",
+"30 g formaggio grattugiato",
+"prezzemolo",
+"500 g passata",
+"olio, sale"
+],
+"passi": [
+"Impasta carne, uovo, pane strizzato, formaggio, prezzemolo e sale.",
+"Forma polpette grandi come una noce.",
+"Rosolale in padella con olio.",
+"Aggiungi la passata e cuoci 25 minuti a fuoco basso.",
+"Con il sugo condisci anche la pasta."
+],
+"estero": false
+},
+{
+"id": 30,
+"nome": "Polpette di lenticchie",
+"cat": "Secondi",
+"cucina": "Italiana",
+"min": 35,
+"costo": 1,
+"porz": 2,
+"ing": [
+"1 barattolo lenticchie",
+"1 patata lessa",
+"3 cucchiai pangrattato",
+"30 g formaggio grattugiato",
+"prezzemolo",
+"olio, sale"
+],
+"passi": [
+"Schiaccia lenticchie scolate e patata.",
+"Aggiungi formaggio, prezzemolo, sale e pangrattato finché si forma un impasto.",
+"Forma polpettine e passale nel pangrattato.",
+"Cuoci in forno a 200° per 20 minuti o in padella con poco olio."
+],
+"estero": false
+},
+{
+"id": 31,
+"nome": "Petto di pollo al limone",
+"cat": "Secondi",
+"cucina": "Italiana",
+"min": 15,
+"costo": 2,
+"porz": 2,
+"ing": [
+"300 g petto di pollo a fettine",
+"1 limone",
+"2 cucchiai farina",
+"20 g burro o olio",
+"prezzemolo",
+"sale"
+],
+"passi": [
+"Infarina le fettine.",
+"Rosolale in padella con burro 2 minuti per lato.",
+"Aggiungi il succo di limone e un po' d'acqua, fai addensare 1 minuto.",
+"Sala e servi con prezzemolo."
+],
+"estero": false
+},
+{
+"id": 32,
+"nome": "Pollo con patate al forno",
+"cat": "Secondi",
+"cucina": "Italiana",
+"min": 60,
+"costo": 2,
+"porz": 2,
+"ing": [
+"4 sovracosce di pollo",
+"4 patate",
+"2 spicchi d'aglio",
+"rosmarino",
+"olio, sale, pepe"
+],
+"passi": [
+"Taglia le patate a spicchi.",
+"Metti in teglia pollo e patate con aglio, rosmarino, olio, sale e pepe.",
+"Mescola bene con le mani.",
+"Inforna a 200° per 50 minuti girando a metà."
+],
+"estero": false
+},
+{
+"id": 33,
+"nome": "Spezzatino con patate",
+"cat": "Secondi",
+"cucina": "Italiana",
+"min": 90,
+"costo": 2,
+"porz": 2,
+"ing": [
+"400 g spezzatino di manzo",
+"3 patate",
+"1 cipolla",
+"1 carota",
+"2 cucchiai concentrato di pomodoro",
+"1 bicchiere di vino o acqua",
+"olio, sale"
+],
+"passi": [
+"Rosola la carne in olio a fuoco alto.",
+"Aggiungi cipolla e carota tritate, poi sfuma col vino.",
+"Aggiungi concentrato e acqua a coprire, cuoci coperto 60 minuti.",
+"Aggiungi le patate a pezzi e cuoci altri 25 minuti."
+],
+"estero": false
+},
+{
+"id": 34,
+"nome": "Salsiccia e fagioli",
+"cat": "Secondi",
+"cucina": "Toscana",
+"min": 25,
+"costo": 2,
+"porz": 2,
+"ing": [
+"4 salsicce",
+"1 barattolo cannellini",
+"300 g passata",
+"1 spicchio d'aglio",
+"salvia",
+"olio, sale"
+],
+"passi": [
+"Rosola le salsicce bucherellate in padella.",
+"Aggiungi aglio, salvia e la passata, cuoci 10 minuti.",
+"Aggiungi i fagioli e cuoci altri 10 minuti.",
+"Servi con pane."
+],
+"estero": false
+},
+{
+"id": 35,
+"nome": "Fegato alla veneziana",
+"cat": "Secondi",
+"cucina": "Veneto",
+"min": 25,
+"costo": 2,
+"porz": 2,
+"ing": [
+"300 g fegato a fettine",
+"3 cipolle",
+"olio o burro",
+"prezzemolo",
+"sale, pepe"
+],
+"passi": [
+"Affetta sottili le cipolle e cuocile coperte a fuoco basso 15 minuti.",
+"Alza la fiamma e aggiungi il fegato a striscioline.",
+"Cuoci 3 minuti, non di più.",
+"Sala solo alla fine e servi con prezzemolo."
+],
+"estero": false
+},
+{
+"id": 36,
+"nome": "Sgombro in scatola con patate",
+"cat": "Secondi",
+"cucina": "Italiana",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"2 scatolette di sgombro",
+"3 patate",
+"1/2 cipolla rossa",
+"prezzemolo",
+"olio, aceto, sale"
+],
+"passi": [
+"Lessa le patate a pezzi 15 minuti.",
+"Affetta sottile la cipolla.",
+"Mescola patate tiepide, sgombro, cipolla e prezzemolo.",
+"Condisci con olio, poco aceto e sale."
+],
+"estero": false
+},
+{
+"id": 37,
+"nome": "Merluzzo alla pizzaiola",
+"cat": "Secondi",
+"cucina": "Campania",
+"min": 20,
+"costo": 2,
+"porz": 2,
+"ing": [
+"2 filetti di merluzzo (anche surgelato)",
+"300 g pomodorini o passata",
+"1 spicchio d'aglio",
+"origano",
+"capperi",
+"olio, sale"
+],
+"passi": [
+"Rosola l'aglio, aggiungi pomodoro, origano e capperi, cuoci 5 minuti.",
+"Adagia i filetti nel sugo.",
+"Copri e cuoci 8-10 minuti.",
+"Servi con pane."
+],
+"estero": false
+},
+{
+"id": 38,
+"nome": "Torta salata di verdure",
+"cat": "Secondi",
+"cucina": "Italiana",
+"min": 45,
+"costo": 1,
+"porz": 2,
+"ing": [
+"1 rotolo pasta sfoglia o brisée",
+"300 g spinaci o bietole",
+"2 uova",
+"150 g ricotta",
+"40 g formaggio grattugiato",
+"sale"
+],
+"passi": [
+"Cuoci la verdura e strizzala bene.",
+"Mescola verdura, ricotta, uova, formaggio e sale.",
+"Stendi la pasta in una teglia e versa il ripieno.",
+"Inforna a 190° per 35 minuti."
+],
+"estero": false
+},
+{
+"id": 39,
+"nome": "Parmigiana di melanzane",
+"cat": "Secondi",
+"cucina": "Campania",
+"min": 75,
+"costo": 2,
+"porz": 2,
+"ing": [
+"2 melanzane",
+"500 g passata",
+"1 mozzarella",
+"50 g parmigiano",
+"basilico",
+"olio, sale"
+],
+"passi": [
+"Affetta le melanzane, salale e lasciale 20 minuti, poi asciugale.",
+"Grigliale o friggile.",
+"Cuoci la passata 10 minuti con basilico e sale.",
+"In teglia alterna sugo, melanzane, mozzarella e parmigiano.",
+"Inforna a 190° per 30 minuti e lascia riposare."
+],
+"estero": false
+},
+{
+"id": 40,
+"nome": "Peperonata",
+"cat": "Contorni",
+"cucina": "Italiana",
+"min": 35,
+"costo": 1,
+"porz": 2,
+"ing": [
+"3 peperoni",
+"1 cipolla",
+"2 pomodori o 200 g passata",
+"olio, sale"
+],
+"passi": [
+"Taglia peperoni e cipolla a strisce.",
+"Cuocili in padella con olio 10 minuti.",
+"Aggiungi il pomodoro e cuoci coperto 20 minuti.",
+"Sala e servi tiepida."
+],
+"estero": false
+},
+{
+"id": 41,
+"nome": "Patate al forno",
+"cat": "Contorni",
+"cucina": "Italiana",
+"min": 45,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 patate",
+"rosmarino",
+"2 spicchi d'aglio",
+"olio, sale"
+],
+"passi": [
+"Taglia le patate a spicchi e asciugale.",
+"Condisci con olio, sale, rosmarino e aglio.",
+"Stendile in teglia senza sovrapporle.",
+"Inforna a 210° per 40 minuti girandole a metà."
+],
+"estero": false
+},
+{
+"id": 42,
+"nome": "Verdure grigliate",
+"cat": "Contorni",
+"cucina": "Italiana",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"1 melanzana",
+"2 zucchine",
+"1 peperone",
+"olio, sale",
+"menta o prezzemolo",
+"aglio"
+],
+"passi": [
+"Affetta le verdure di mezzo centimetro.",
+"Grigliale su piastra calda 3 minuti per lato.",
+"Condiscile con olio, sale, aglio ed erbe."
+],
+"estero": false
+},
+{
+"id": 43,
+"nome": "Insalata di fagioli e tonno",
+"cat": "Contorni",
+"cucina": "Italiana",
+"min": 10,
+"costo": 1,
+"porz": 2,
+"ing": [
+"1 barattolo cannellini",
+"1 scatoletta tonno",
+"1/2 cipolla rossa",
+"prezzemolo",
+"olio, aceto, sale"
+],
+"passi": [
+"Sciacqua i fagioli.",
+"Mescola con tonno, cipolla affettata e prezzemolo.",
+"Condisci con olio, aceto e sale."
+],
+"estero": false
+},
+{
+"id": 44,
+"nome": "Cicoria ripassata",
+"cat": "Contorni",
+"cucina": "Lazio",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"500 g cicoria",
+"2 spicchi d'aglio",
+"peperoncino",
+"olio, sale"
+],
+"passi": [
+"Lessa la cicoria in acqua salata 8 minuti e strizzala.",
+"In padella scalda olio, aglio e peperoncino.",
+"Ripassa la cicoria 5 minuti."
+],
+"estero": false
+},
+{
+"id": 45,
+"nome": "Fagiolini con patate",
+"cat": "Contorni",
+"cucina": "Liguria",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"300 g fagiolini",
+"2 patate",
+"olio, sale",
+"1 spicchio d'aglio"
+],
+"passi": [
+"Lessa patate a pezzi e fagiolini nella stessa pentola 15 minuti.",
+"Scola e condisci con olio, sale e aglio tritato."
+],
+"estero": false
+},
+{
+"id": 46,
+"nome": "Caponata",
+"cat": "Contorni",
+"cucina": "Sicilia",
+"min": 50,
+"costo": 2,
+"porz": 2,
+"ing": [
+"2 melanzane",
+"1 cipolla",
+"1 costa di sedano",
+"200 g passata",
+"1 cucchiaio capperi",
+"olive",
+"2 cucchiai aceto",
+"1 cucchiaio zucchero",
+"olio, sale"
+],
+"passi": [
+"Friggi o rosola le melanzane a cubetti.",
+"Rosola cipolla e sedano, aggiungi passata, capperi e olive.",
+"Aggiungi le melanzane e cuoci 10 minuti.",
+"Aggiungi aceto e zucchero, cuoci 2 minuti: è più buona il giorno dopo."
+],
+"estero": false
+},
+{
+"id": 47,
+"nome": "Pizza fatta in casa",
+"cat": "Pizze e pane",
+"cucina": "Campania",
+"min": 180,
+"costo": 1,
+"porz": 2,
+"ing": [
+"300 g farina",
+"180 ml acqua",
+"3 g lievito di birra secco",
+"1 cucchiaino sale",
+"1 cucchiaio olio",
+"200 g passata",
+"1 mozzarella",
+"origano"
+],
+"passi": [
+"Sciogli il lievito nell'acqua, aggiungi farina e impasta, poi sale e olio.",
+"Lascia lievitare coperto 2 ore.",
+"Stendi nella teglia oliata.",
+"Condisci con passata, sale e olio e inforna a 250° per 10 minuti.",
+"Aggiungi la mozzarella e cuoci altri 6 minuti."
+],
+"estero": false
+},
+{
+"id": 48,
+"nome": "Focaccia",
+"cat": "Pizze e pane",
+"cucina": "Liguria",
+"min": 180,
+"costo": 1,
+"porz": 2,
+"ing": [
+"300 g farina",
+"200 ml acqua",
+"3 g lievito secco",
+"1 cucchiaino sale",
+"olio",
+"sale grosso",
+"rosmarino"
+],
+"passi": [
+"Impasta farina, acqua e lievito, poi sale e un cucchiaio d'olio.",
+"Lievita 2 ore.",
+"Stendi in teglia oliata, fai i buchi con le dita.",
+"Emulsiona olio e acqua e versalo sopra, aggiungi sale grosso e rosmarino.",
+"Inforna a 230° per 20 minuti."
+],
+"estero": false
+},
+{
+"id": 49,
+"nome": "Bruschetta al pomodoro",
+"cat": "Pizze e pane",
+"cucina": "Italiana",
+"min": 10,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 fette di pane",
+"2 pomodori maturi",
+"1 spicchio d'aglio",
+"basilico",
+"olio, sale"
+],
+"passi": [
+"Tosta il pane.",
+"Strofina l'aglio sulle fette calde.",
+"Condisci i pomodori a cubetti con olio, sale e basilico e mettili sul pane."
+],
+"estero": false
+},
+{
+"id": 50,
+"nome": "Piadina con verdure",
+"cat": "Pizze e pane",
+"cucina": "Romagna",
+"min": 10,
+"costo": 1,
+"porz": 2,
+"ing": [
+"2 piadine",
+"1 mozzarella o 100 g stracchino",
+"verdure grigliate o insalata",
+"pomodoro"
+],
+"passi": [
+"Scalda la piadina in padella.",
+"Farcisci metà con formaggio e verdure.",
+"Chiudi e scalda 1 minuto per lato."
+],
+"estero": false
+},
+{
+"id": 51,
+"nome": "Panzanella",
+"cat": "Pizze e pane",
+"cucina": "Toscana",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"200 g pane raffermo",
+"2 pomodori",
+"1 cetriolo",
+"1/2 cipolla rossa",
+"basilico",
+"olio, aceto, sale"
+],
+"passi": [
+"Ammolla il pane in acqua e aceto 5 minuti e strizzalo.",
+"Sbriciolalo in una ciotola.",
+"Aggiungi pomodoro, cetriolo e cipolla a pezzi e il basilico.",
+"Condisci con olio e sale e lascia riposare 15 minuti in frigo."
+],
+"estero": false
+},
+{
+"id": 52,
+"nome": "Crostata di marmellata",
+"cat": "Dolci",
+"cucina": "Italiana",
+"min": 60,
+"costo": 1,
+"porz": 2,
+"ing": [
+"250 g farina",
+"100 g zucchero",
+"100 g burro o 80 ml olio di semi",
+"1 uovo",
+"1/2 bustina lievito",
+"300 g marmellata"
+],
+"passi": [
+"Impasta farina, zucchero, burro, uovo e lievito velocemente.",
+"Stendi 2/3 della pasta in una teglia.",
+"Metti la marmellata.",
+"Fai le strisce con la pasta rimasta.",
+"Inforna a 180° per 30 minuti."
+],
+"estero": false
+},
+{
+"id": 53,
+"nome": "Torta di mele",
+"cat": "Dolci",
+"cucina": "Italiana",
+"min": 60,
+"costo": 1,
+"porz": 2,
+"ing": [
+"2 mele",
+"2 uova",
+"120 g zucchero",
+"200 g farina",
+"80 ml olio di semi",
+"100 ml latte",
+"1 bustina lievito",
+"1 limone"
+],
+"passi": [
+"Sbatti uova e zucchero.",
+"Aggiungi olio, latte, scorza di limone, farina e lievito.",
+"Aggiungi metà delle mele a pezzetti.",
+"Versa in teglia, decora con le altre fette di mela.",
+"Inforna a 180° per 40 minuti."
+],
+"estero": false
+},
+{
+"id": 54,
+"nome": "Ciambellone",
+"cat": "Dolci",
+"cucina": "Italiana",
+"min": 55,
+"costo": 1,
+"porz": 2,
+"ing": [
+"3 uova",
+"150 g zucchero",
+"250 g farina",
+"100 ml olio di semi",
+"120 ml latte",
+"1 bustina lievito",
+"scorza di limone"
+],
+"passi": [
+"Monta uova e zucchero finché sono chiari.",
+"Aggiungi olio e latte, poi farina, lievito e scorza.",
+"Versa nello stampo a ciambella imburrato.",
+"Inforna a 175° per 40 minuti: prova lo stecchino."
+],
+"estero": false
+},
+{
+"id": 55,
+"nome": "Budino al cioccolato",
+"cat": "Dolci",
+"cucina": "Italiana",
+"min": 15,
+"costo": 1,
+"porz": 2,
+"ing": [
+"500 ml latte",
+"60 g zucchero",
+"25 g cacao amaro",
+"40 g amido di mais"
+],
+"passi": [
+"Mescola a freddo zucchero, cacao e amido.",
+"Aggiungi il latte poco alla volta senza grumi.",
+"Cuoci mescolando finché addensa.",
+"Versa in stampini e lascia in frigo 3 ore."
+],
+"estero": false
+},
+{
+"id": 56,
+"nome": "Frittelle di mele",
+"cat": "Dolci",
+"cucina": "Trentino",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"2 mele",
+"1 uovo",
+"100 g farina",
+"100 ml latte",
+"1 cucchiaio zucchero",
+"olio per friggere",
+"zucchero a velo"
+],
+"passi": [
+"Prepara una pastella con uovo, farina, latte e zucchero.",
+"Taglia le mele a rondelle e togli il torsolo.",
+"Passale nella pastella e friggile.",
+"Spolvera di zucchero."
+],
+"estero": false
+},
+{
+"id": 57,
+"nome": "Pane, burro e marmellata in padella (french toast)",
+"cat": "Dolci",
+"cucina": "Italiana",
+"min": 10,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 fette di pane raffermo",
+"1 uovo",
+"100 ml latte",
+"1 cucchiaio zucchero",
+"burro"
+],
+"passi": [
+"Sbatti uovo, latte e zucchero.",
+"Bagna il pane da entrambi i lati.",
+"Cuocilo in padella con un po' di burro 2 minuti per lato.",
+"Servi con marmellata o miele."
+],
+"estero": false
+},
+{
+"id": 58,
+"nome": "Insalata di riso",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"200 g riso",
+"1 scatoletta tonno",
+"2 uova sode",
+"100 g mais",
+"1 pomodoro",
+"olive",
+"sottaceti",
+"olio, sale"
+],
+"passi": [
+"Lessa il riso al dente, scolalo e raffreddalo sotto l'acqua.",
+"Taglia tutti gli ingredienti a pezzetti.",
+"Mescola con il riso e condisci con olio.",
+"Tieni in frigo almeno 30 minuti."
+],
+"estero": false
+},
+{
+"id": 59,
+"nome": "Pasta al forno",
+"cat": "Primi",
+"cucina": "Italiana",
+"min": 50,
+"costo": 2,
+"porz": 2,
+"ing": [
+"250 g pasta corta",
+"400 g passata",
+"200 g carne macinata (facoltativa)",
+"1 mozzarella",
+"50 g formaggio grattugiato",
+"olio, sale"
+],
+"passi": [
+"Prepara un sugo con passata (e carne) cuocendo 20 minuti.",
+"Cuoci la pasta molto al dente.",
+"Mescola pasta, sugo, mozzarella a cubetti e metà formaggio.",
+"Metti in teglia, copri di formaggio e inforna a 200° per 20 minuti."
+],
+"estero": false
+},
+{
+"id": 60,
+"nome": "Polenta con salsiccia",
+"cat": "Primi",
+"cucina": "Lombardia",
+"min": 45,
+"costo": 2,
+"porz": 2,
+"ing": [
+"200 g farina di mais",
+"800 ml acqua",
+"sale",
+"3 salsicce",
+"300 g passata"
+],
+"passi": [
+"Porta l'acqua salata a bollore e versa la farina a pioggia mescolando.",
+"Cuoci 40 minuti (5 se istantanea) mescolando spesso.",
+"Intanto rosola le salsicce a pezzi, aggiungi la passata e cuoci 15 minuti.",
+"Servi la polenta col sugo sopra."
+],
+"estero": false
+},
+{
+"id": 61,
+"nome": "Risi e bisi",
+"cat": "Primi",
+"cucina": "Veneto",
+"min": 30,
+"costo": 1,
+"porz": 2,
+"ing": [
+"160 g riso",
+"300 g piselli surgelati",
+"1/2 cipolla",
+"800 ml brodo",
+"30 g parmigiano",
+"burro"
+],
+"passi": [
+"Rosola la cipolla nel burro, aggiungi i piselli.",
+"Aggiungi il riso e il brodo: deve restare morbido, quasi una minestra.",
+"Cuoci 17 minuti.",
+"Manteca con burro e parmigiano."
+],
+"estero": false
+},
+{
+"id": 62,
+"nome": "Paella semplice",
+"cat": "Esteri",
+"cucina": "Spagna",
+"min": 45,
+"costo": 2,
+"porz": 2,
+"ing": [
+"180 g riso",
+"1 peperone",
+"150 g pollo a pezzi",
+"150 g gamberi surgelati",
+"100 g piselli",
+"1 bustina zafferano o curcuma",
+"600 ml brodo",
+"1 cipolla",
+"olio, sale"
+],
+"passi": [
+"Rosola il pollo in una padella larga.",
+"Aggiungi cipolla e peperone a strisce.",
+"Aggiungi il riso, lo zafferano e il brodo caldo, non mescolare più.",
+"Dopo 10 minuti aggiungi gamberi e piselli.",
+"Cuoci altri 8 minuti finché il riso asciuga."
+],
+"estero": true
+},
+{
+"id": 63,
+"nome": "Tortilla de patatas",
+"cat": "Esteri",
+"cucina": "Spagna",
+"min": 35,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 uova",
+"3 patate",
+"1 cipolla",
+"olio, sale"
+],
+"passi": [
+"Cuoci patate e cipolla a fettine in abbondante olio a fuoco basso 15 minuti.",
+"Scolale e mescolale con le uova sbattute e sale.",
+"Versa in padella e cuoci 5 minuti a fuoco basso.",
+"Gira con un piatto e cuoci altri 3 minuti."
+],
+"estero": true
+},
+{
+"id": 64,
+"nome": "Gazpacho",
+"cat": "Esteri",
+"cucina": "Spagna",
+"min": 15,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 pomodori maturi",
+"1 cetriolo",
+"1/2 peperone",
+"1 spicchio d'aglio",
+"1 fetta di pane",
+"olio, aceto, sale"
+],
+"passi": [
+"Frulla tutto con un bicchiere d'acqua fredda.",
+"Aggiusta di sale e aceto.",
+"Tieni in frigo 1 ora e servi freddo."
+],
+"estero": true
+},
+{
+"id": 65,
+"nome": "Chili con carne",
+"cat": "Esteri",
+"cucina": "Messico",
+"min": 60,
+"costo": 2,
+"porz": 2,
+"ing": [
+"300 g carne macinata",
+"1 barattolo fagioli rossi",
+"400 g pelati",
+"1 cipolla",
+"1 peperone",
+"1 cucchiaino cumino",
+"peperoncino o paprika",
+"olio, sale"
+],
+"passi": [
+"Rosola cipolla e peperone, aggiungi la carne.",
+"Aggiungi spezie, pelati e un bicchiere d'acqua.",
+"Cuoci 30 minuti, poi aggiungi i fagioli e cuoci altri 15.",
+"Servi con riso o tortillas."
+],
+"estero": true
+},
+{
+"id": 66,
+"nome": "Tacos di pollo",
+"cat": "Esteri",
+"cucina": "Messico",
+"min": 25,
+"costo": 2,
+"porz": 2,
+"ing": [
+"4 tortillas",
+"250 g petto di pollo",
+"1 peperone",
+"1 cipolla",
+"paprika, cumino",
+"insalata, pomodoro",
+"yogurt bianco"
+],
+"passi": [
+"Taglia pollo, peperone e cipolla a strisce.",
+"Cuocili in padella con le spezie 10 minuti.",
+"Scalda le tortillas.",
+"Riempile con pollo, insalata, pomodoro e un cucchiaio di yogurt."
+],
+"estero": true
+},
+{
+"id": 67,
+"nome": "Riso alla cantonese",
+"cat": "Esteri",
+"cucina": "Cina",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"200 g riso lessato (meglio del giorno prima)",
+"2 uova",
+"100 g prosciutto cotto a dadini",
+"100 g piselli",
+"2 cucchiai salsa di soia",
+"olio"
+],
+"passi": [
+"Strapazza le uova in padella e mettile da parte.",
+"Salta piselli e prosciutto 3 minuti.",
+"Aggiungi il riso e la soia e salta a fuoco alto.",
+"Aggiungi le uova e mescola."
+],
+"estero": true
+},
+{
+"id": 68,
+"nome": "Noodles con verdure",
+"cat": "Esteri",
+"cucina": "Cina",
+"min": 15,
+"costo": 1,
+"porz": 2,
+"ing": [
+"160 g noodles o spaghetti",
+"1 carota",
+"1 zucchina",
+"1/4 di cavolo cappuccio",
+"2 cucchiai salsa di soia",
+"1 spicchio d'aglio",
+"zenzero",
+"olio"
+],
+"passi": [
+"Cuoci i noodles.",
+"Taglia le verdure a fiammifero e saltale a fuoco alto con aglio e zenzero.",
+"Aggiungi noodles e soia e salta 2 minuti."
+],
+"estero": true
+},
+{
+"id": 69,
+"nome": "Pollo al curry",
+"cat": "Esteri",
+"cucina": "India",
+"min": 35,
+"costo": 2,
+"porz": 2,
+"ing": [
+"300 g petto di pollo",
+"1 cipolla",
+"2 cucchiaini curry",
+"200 ml latte di cocco o panna o yogurt",
+"200 g riso basmati",
+"olio, sale"
+],
+"passi": [
+"Rosola la cipolla, aggiungi il pollo a pezzi.",
+"Aggiungi il curry e mescola 1 minuto.",
+"Versa il cocco e cuoci 15 minuti.",
+"Servi con riso basmati lessato."
+],
+"estero": true
+},
+{
+"id": 70,
+"nome": "Dal di lenticchie rosse",
+"cat": "Esteri",
+"cucina": "India",
+"min": 30,
+"costo": 1,
+"porz": 2,
+"ing": [
+"200 g lenticchie rosse decorticate",
+"1 cipolla",
+"1 spicchio d'aglio",
+"1 cucchiaino curcuma",
+"1 cucchiaino cumino",
+"200 g pelati",
+"olio, sale",
+"riso"
+],
+"passi": [
+"Rosola cipolla, aglio e spezie.",
+"Aggiungi lenticchie, pelati e 600 ml d'acqua.",
+"Cuoci 20 minuti finché diventano cremose.",
+"Servi con riso."
+],
+"estero": true
+},
+{
+"id": 71,
+"nome": "Hummus",
+"cat": "Esteri",
+"cucina": "Medio Oriente",
+"min": 10,
+"costo": 1,
+"porz": 2,
+"ing": [
+"1 barattolo ceci",
+"2 cucchiai tahina o olio",
+"1/2 limone",
+"1 spicchio d'aglio",
+"cumino",
+"sale"
+],
+"passi": [
+"Frulla ceci, tahina, limone, aglio e sale con un po' d'acqua dei ceci.",
+"Deve diventare liscio e cremoso.",
+"Servi con olio, paprika e pane."
+],
+"estero": true
+},
+{
+"id": 72,
+"nome": "Falafel",
+"cat": "Esteri",
+"cucina": "Medio Oriente",
+"min": 30,
+"costo": 1,
+"porz": 2,
+"ing": [
+"1 barattolo ceci ben scolati",
+"1/2 cipolla",
+"prezzemolo",
+"1 cucchiaino cumino",
+"3 cucchiai farina",
+"olio, sale"
+],
+"passi": [
+"Frulla grossolanamente tutto tranne la farina.",
+"Aggiungi la farina finché si compatta.",
+"Forma palline schiacciate.",
+"Friggile o cuocile in forno a 200° per 20 minuti."
+],
+"estero": true
+},
+{
+"id": 73,
+"nome": "Cous cous con verdure",
+"cat": "Esteri",
+"cucina": "Marocco",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"150 g cous cous",
+"1 zucchina",
+"1 carota",
+"1/2 peperone",
+"1 barattolo ceci",
+"cumino",
+"olio, sale"
+],
+"passi": [
+"Versa sul cous cous la stessa quantità d'acqua bollente salata, copri 5 minuti e sgrana.",
+"Salta le verdure a cubetti con cumino.",
+"Aggiungi i ceci e mescola tutto col cous cous."
+],
+"estero": true
+},
+{
+"id": 74,
+"nome": "Shakshuka",
+"cat": "Esteri",
+"cucina": "Nord Africa",
+"min": 25,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 uova",
+"1 peperone",
+"1 cipolla",
+"400 g pelati",
+"cumino, paprika",
+"olio, sale"
+],
+"passi": [
+"Rosola cipolla e peperone.",
+"Aggiungi pelati e spezie e cuoci 10 minuti.",
+"Rompi le uova nel sugo, copri e cuoci 6 minuti.",
+"Servi con pane."
+],
+"estero": true
+},
+{
+"id": 75,
+"nome": "Moussaka semplice",
+"cat": "Esteri",
+"cucina": "Grecia",
+"min": 80,
+"costo": 2,
+"porz": 2,
+"ing": [
+"2 melanzane",
+"250 g macinato",
+"300 g passata",
+"1 cipolla",
+"cannella",
+"besciamella (500 ml)",
+"olio, sale"
+],
+"passi": [
+"Griglia le melanzane a fette.",
+"Cuoci il macinato con cipolla, passata e un pizzico di cannella 20 minuti.",
+"In teglia alterna melanzane e ragù.",
+"Copri di besciamella e inforna a 190° per 35 minuti."
+],
+"estero": true
+},
+{
+"id": 76,
+"nome": "Insalata greca",
+"cat": "Esteri",
+"cucina": "Grecia",
+"min": 10,
+"costo": 1,
+"porz": 2,
+"ing": [
+"2 pomodori",
+"1 cetriolo",
+"1/2 cipolla rossa",
+"100 g feta",
+"olive nere",
+"origano",
+"olio, sale"
+],
+"passi": [
+"Taglia pomodori, cetriolo e cipolla a pezzi.",
+"Aggiungi olive e feta a cubetti.",
+"Condisci con olio, origano e poco sale."
+],
+"estero": true
+},
+{
+"id": 77,
+"nome": "Goulash",
+"cat": "Esteri",
+"cucina": "Ungheria",
+"min": 90,
+"costo": 2,
+"porz": 2,
+"ing": [
+"400 g spezzatino di manzo",
+"2 cipolle",
+"2 cucchiai paprika dolce",
+"2 patate",
+"1 peperone",
+"2 cucchiai concentrato",
+"olio, sale"
+],
+"passi": [
+"Rosola le cipolle a lungo.",
+"Aggiungi la carne e la paprika fuori dal fuoco, poi rimetti sul fuoco.",
+"Aggiungi concentrato e acqua a coprire, cuoci 60 minuti.",
+"Aggiungi patate e peperone e cuoci altri 25 minuti."
+],
+"estero": true
+},
+{
+"id": 78,
+"nome": "Patate alla svizzera (rösti)",
+"cat": "Esteri",
+"cucina": "Svizzera",
+"min": 30,
+"costo": 1,
+"porz": 2,
+"ing": [
+"3 patate",
+"burro o olio",
+"sale, pepe"
+],
+"passi": [
+"Grattugia le patate crude e strizzale bene.",
+"Sala e pepa.",
+"Schiacciale in padella con burro caldo.",
+"Cuoci 10 minuti per lato finché sono dorate."
+],
+"estero": true
+},
+{
+"id": 79,
+"nome": "Pancake",
+"cat": "Esteri",
+"cucina": "Stati Uniti",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"1 uovo",
+"150 ml latte",
+"120 g farina",
+"1 cucchiaio zucchero",
+"1 cucchiaino lievito",
+"burro"
+],
+"passi": [
+"Mescola uovo e latte, poi farina, zucchero e lievito.",
+"Scalda una padella unta di burro.",
+"Versa un mestolino di pastella: quando fa le bolle gira.",
+"Servi con miele o marmellata."
+],
+"estero": true
+},
+{
+"id": 80,
+"nome": "Hamburger fatto in casa",
+"cat": "Esteri",
+"cucina": "Stati Uniti",
+"min": 20,
+"costo": 2,
+"porz": 2,
+"ing": [
+"300 g macinato",
+"2 panini",
+"insalata",
+"pomodoro",
+"1 fetta di formaggio per panino",
+"sale, pepe"
+],
+"passi": [
+"Forma 2 hamburger schiacciati.",
+"Cuocili su padella molto calda 3-4 minuti per lato, sala alla fine.",
+"Metti il formaggio sopra l'ultimo minuto.",
+"Componi i panini con insalata e pomodoro."
+],
+"estero": true
+},
+{
+"id": 81,
+"nome": "Crêpes",
+"cat": "Esteri",
+"cucina": "Francia",
+"min": 20,
+"costo": 1,
+"porz": 2,
+"ing": [
+"2 uova",
+"250 ml latte",
+"125 g farina",
+"1 pizzico sale",
+"burro"
+],
+"passi": [
+"Sbatti uova e latte, aggiungi farina e sale senza grumi.",
+"Riposa 15 minuti.",
+"Versa un mestolino in padella unta e ruota.",
+"Cuoci 1 minuto per lato e farcisci dolce o salata."
+],
+"estero": true
+},
+{
+"id": 82,
+"nome": "Quiche lorraine",
+"cat": "Esteri",
+"cucina": "Francia",
+"min": 50,
+"costo": 2,
+"porz": 2,
+"ing": [
+"1 rotolo pasta brisée",
+"150 g pancetta a cubetti",
+"3 uova",
+"200 ml panna o latte",
+"60 g formaggio grattugiato",
+"sale, pepe, noce moscata"
+],
+"passi": [
+"Rosola la pancetta.",
+"Sbatti uova, panna, formaggio e spezie.",
+"Stendi la brisée in teglia, metti la pancetta e versa il composto.",
+"Inforna a 180° per 35 minuti."
+],
+"estero": true
+},
+{
+"id": 83,
+"nome": "Zuppa di cipolle",
+"cat": "Esteri",
+"cucina": "Francia",
+"min": 50,
+"costo": 1,
+"porz": 2,
+"ing": [
+"4 cipolle",
+"30 g burro",
+"1 cucchiaio farina",
+"800 ml brodo",
+"pane",
+"formaggio grattugiato"
+],
+"passi": [
+"Cuoci le cipolle affettate nel burro a fuoco basso 25 minuti finché sono dorate.",
+"Aggiungi la farina e poi il brodo, cuoci 15 minuti.",
+"Versa in ciotole, copri con pane e formaggio e gratina in forno."
+],
+"estero": true
+}
+]
