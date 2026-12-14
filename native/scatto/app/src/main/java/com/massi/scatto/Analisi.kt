@@ -36,7 +36,7 @@ object Img {
             val sc = minOf(1f, max.toFloat() / maxOf(b.width, b.height))
             if (rot == 0 && sc >= 1f) b else Bitmap.createBitmap(b, 0, 0, b.width, b.height, Matrix().apply { postScale(sc, sc); postRotate(rot.toFloat()) }, true)
         }
-    } catch (_: Throwable) { null }
+    } catch (e: Throwable) { android.util.Log.w("Scatto", "carica $u: $e"); null }
 
     fun jpeg(b: Bitmap, f: File, q: Int = 85) { FileOutputStream(f).use { b.compress(Bitmap.CompressFormat.JPEG, q, it) } }
 

@@ -20,6 +20,8 @@ if hit:
     a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
 P
 }
+giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
+tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-avvio 25
 tap "Messaggio" fisso; sleep 1; adb shell input text "Ciao%samore%scome%sstai"; sleep 1
@@ -43,6 +45,7 @@ tap "← Chat" fisso; sleep 2
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 09-riaperta 5
+adb logcat -d | grep -iE "Scatto|erika|AndroidRuntime|ActivityManager: (Killing|Process)|ANR" | tail -40 >> $ESITO
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO

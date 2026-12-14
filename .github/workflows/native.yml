@@ -49,6 +49,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Quali app provare
+        run: |
+          c=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep '^native/' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          if [ -z "$c" ]; then c=$(ls native | tr '\n' ' '); fi
+          echo "PROVA=$c" >> $GITHUB_ENV; echo "Provo: $c"
       - uses: actions/download-artifact@v4
         with:
           name: apk
@@ -67,7 +74,7 @@ jobs:
           disable-animations: true
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: for p in native/*/prova.sh; do bash "$p"; done
+          script: for a in $PROVA; do [ -f native/$a/prova.sh ] && bash native/$a/prova.sh; done
       - name: Carica le schermate
         if: always()
         uses: softprops/action-gh-release@v2

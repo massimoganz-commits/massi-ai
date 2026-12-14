@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND_MULTIPLE -> (if (android.os.Build.VERSION.SDK_INT >= 33) i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) else @Suppress("DEPRECATION") i.getParcelableArrayListExtra(Intent.EXTRA_STREAM)) ?: emptyList()
             else -> emptyList()
         }
+        android.util.Log.w("Scatto", "ricevute ${l.size} foto da ${i.action}")
         if (l.isNotEmpty()) aggiungi(l)
     }
 
@@ -69,6 +70,7 @@ class MainActivity : ComponentActivity() {
                     Lavoro.testo.value = "Analizzo ${n + 1} di ${lista.size}"; Lavoro.pct.value = n.toFloat() / lista.size
                     try { contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) {}
                     if (Store.d.foto.any { it.uri == u.toString() }) return@forEachIndexed
+                    android.util.Log.w("Scatto", "analizzo $u")
                     val b = Img.carica(this@MainActivity, u, 640) ?: return@forEachIndexed
                     val (w, h) = try { Img.dimensioni(this@MainActivity, u) } catch (_: Exception) { b.width to b.height }
                     val m = Tecnica.misure(b); val v = Tecnica.volti(b); val (sc, cat, mot) = Tecnica.giudica(m, v, w, h)

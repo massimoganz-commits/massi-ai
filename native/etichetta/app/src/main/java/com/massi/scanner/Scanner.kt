@@ -11,6 +11,8 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -112,7 +114,7 @@ fun Fotocamera(onCodice: (String) -> Unit, onChiudi: () -> Unit, onManuale: () -
 
 @Composable
 fun TondoBtn(e: String, t: String, grande: Boolean = false, fn: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable { fn() }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         FilledIconButton(onClick = fn, modifier = Modifier.size(if (grande) 72.dp else 58.dp), shape = CircleShape,
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xCC1A2B26))) { Text(e, fontSize = if (grande) 26.sp else 22.sp) }
         Text(t, color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
