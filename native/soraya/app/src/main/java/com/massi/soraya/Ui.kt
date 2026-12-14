@@ -375,7 +375,7 @@ fun Pannello(act: MainActivity) {
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Chat", "Note", "Compiti", "Memoria", "⚙")
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        TabRow(tab, containerColor = C.pan, contentColor = C.testo, indicator = { p -> with(TabRowDefaults) { SecondaryIndicator(Modifier.tabIndicatorOffset(p[tab]), color = C.ac) } }) {
+        ScrollableTabRow(tab, containerColor = C.pan, contentColor = C.testo, edgePadding = 0.dp, indicator = { p -> with(TabRowDefaults) { SecondaryIndicator(Modifier.tabIndicatorOffset(p[tab]), color = C.ac) } }) {
             tabs.forEachIndexed { i, s -> Tab(tab == i, { tab = i }, text = { Text(s, fontSize = 13.sp, maxLines = 1, fontWeight = FontWeight.SemiBold, color = if (tab == i) C.testo else C.mut) }) }
         }
         Box(Modifier.weight(1f).padding(12.dp)) {

@@ -45,7 +45,7 @@ object Parla {
         suona.value = testo; parla.value = true; stato.value = "Sta pensando a come dirlo…"
         if (Store.d.opt.v == "__gemini") {
             main.launch {
-                val f = Cervello.voce(testo)
+                val f = withTimeoutOrNull(20000) { Cervello.voce(testo) }
                 if (my != seq) return@launch
                 if (f != null && suonaWav(f, my, fine)) return@launch
                 if (f == null) { stato.value = "Voce Gemini non disponibile adesso: uso la voce del telefono"; delay(1200) }
@@ -157,7 +157,7 @@ object Parla {
 object Vocale {
     /* voce Gemini se disponibile, altrimenti la voce del telefono registrata in un file */
     suspend fun file(c: android.content.Context, testo: String): File? {
-        if (Store.d.opt.v == "__gemini") Cervello.voce(testo)?.let { return it }
+        if (Store.d.opt.v == "__gemini") withTimeoutOrNull(25000) { Cervello.voce(testo) }?.let { return it }
         return telefono(c, testo)
     }
 
