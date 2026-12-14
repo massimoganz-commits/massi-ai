@@ -140,6 +140,12 @@ object Parla {
         tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "s$my")
     }
 
+    /* suona un file registrato (vocale di Massi) */
+    fun suonaFile(f: File, chiave: String) {
+        ferma(); val my = ++seq
+        try { val p = MediaPlayer().apply { setDataSource(f.path); setOnCompletionListener { if (my == seq) { suona.value = null; mp = null } }; prepare() }; mp = p; suona.value = chiave; p.start() } catch (_: Exception) { suona.value = null }
+    }
+
     fun ferma() {
         seq++; giro?.cancel()
         try { mp?.stop(); mp?.release() } catch (_: Exception) {}; mp = null
@@ -173,20 +179,20 @@ object Vocale {
         }
     }
 
-    fun scarica(c: android.content.Context, f: File, nome: String): Boolean = try {
+    fun scarica(c: android.content.Context, f: File, nome: String, mime: String = "audio/wav"): Boolean = try {
         val v = android.content.ContentValues().apply {
-            put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome); put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "audio/wav")
+            put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome); put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
             if (android.os.Build.VERSION.SDK_INT >= 29) put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/Soraya")
         }
         val col = if (android.os.Build.VERSION.SDK_INT >= 29) android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI else android.provider.MediaStore.Files.getContentUri("external")
         c.contentResolver.insert(col, v)?.let { u -> c.contentResolver.openOutputStream(u)?.use { o -> f.inputStream().use { it.copyTo(o) } }; true } ?: false
     } catch (_: Exception) { false }
 
-    fun condividi(c: android.content.Context, f: File, nome: String) {
+    fun condividi(c: android.content.Context, f: File, nome: String, mime: String = "audio/wav") {
         try {
             val dst = File(File(c.cacheDir, "manda").apply { mkdirs() }, nome); f.copyTo(dst, true)
             val u = androidx.core.content.FileProvider.getUriForFile(c, c.packageName + ".files", dst)
-            c.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("audio/wav")
+            c.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType(mime)
                 .putExtra(android.content.Intent.EXTRA_STREAM, u).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION), "Condividi il vocale")
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) {}

@@ -151,6 +151,7 @@ fun Chat(act: MainActivity) {
     val m = c?.m?.toList() ?: emptyList()
     var t by remember { mutableStateOf("") }
     var vedi by remember { mutableStateOf<String?>(null) }
+    var extra by remember { mutableStateOf(false) }
     val lista = rememberLazyListState()
     LaunchedEffect(m.size, act.pensa.value) { lista.animateScrollToItem(maxOf(0, m.size + 1)) }
     LaunchedEffect(act.sentito.value) { if (act.sentito.value.isNotBlank()) t = act.sentito.value }
@@ -202,11 +203,21 @@ fun Chat(act: MainActivity) {
                     .padding(horizontal = 13.dp, vertical = 8.dp), color = C.mut, fontSize = 13.sp)
             }
         }
+        if (extra) {
+            Row(Modifier.fillMaxWidth().background(C.pan).padding(horizontal = 8.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Allegato("🖼️", "Foto") { extra = false; act.scegliFoto { u -> val q = t; t = ""; act.conFoto(u, q) } }
+                Allegato("🤳", "Selfie") { extra = false; act.fotocamera(true) { n -> val q = t; t = ""; act.conFotoSalvata(n, q, selfie = true) } }
+                Allegato("📷", "Scatta") { extra = false; act.fotocamera(false) { n -> val q = t; t = ""; act.conFotoSalvata(n, q) } }
+                Allegato("📍", "Posizione") { extra = false; act.mandaPosizione() }
+                Allegato("🎤", "Vocale") { extra = false; act.registraVocale() }
+                Allegato("💌", "Suo selfie") { extra = false; act.chiedi("Mandami un tuo selfie", false) }
+            }
+        }
         // barra di scrittura
         Row(Modifier.fillMaxWidth().background(C.fondo).padding(horizontal = 10.dp, vertical = 8.dp).navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
             Tasto("🎙️", "Parla con Soraya", tondo = true, acceso = act.ascolta.value, coloreAcceso = C.ok) { act.microfono() }
             Spacer(Modifier.width(6.dp))
-            Tasto("📷", "Fammi vedere una foto", tondo = true) { act.scegliFoto { u -> val q = t; t = ""; act.conFoto(u, q) } }
+            Tasto(if (extra) "✕" else "＋", "Allegati: foto, selfie, posizione, vocale", tondo = true, acceso = extra) { extra = !extra }
             Spacer(Modifier.width(6.dp))
             OutlinedTextField(t, { t = it }, Modifier.weight(1f), placeholder = { Text("Scrivi a Soraya…") }, maxLines = 5, shape = RoundedCornerShape(24.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = C.pan, unfocusedContainerColor = C.pan, unfocusedBorderColor = C.linea, focusedBorderColor = C.ac))
@@ -221,6 +232,10 @@ fun Chat(act: MainActivity) {
         Dialog({ vedi = null }, DialogProperties(usePlatformDefaultWidth = false)) {
             Box(Modifier.fillMaxSize().background(Color.Black).clickable { vedi = null }, contentAlignment = Alignment.Center) {
                 AsyncImage(Store.f(n), null, Modifier.fillMaxWidth(), contentScale = ContentScale.Fit)
+                Row(Modifier.align(Alignment.BottomCenter).padding(24.dp).navigationBarsPadding(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilledTonalButton({ Ui.toast(if (Vocale.scarica(ctx, Store.f(n), "Soraya_$n", "image/jpeg")) "Foto salvata in Download › Soraya" else "Non riesco a salvarla") }) { Text("⬇ Scarica") }
+                    FilledTonalButton({ Vocale.condividi(ctx, Store.f(n), "Soraya_$n", "image/jpeg") }) { Text("↗ Condividi") }
+                }
             }
         }
     }
@@ -266,7 +281,19 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                     AsyncImage(Store.f(n), null, Modifier.widthIn(max = 280.dp).heightIn(max = 230.dp).clip(RoundedCornerShape(12.dp)).clickable { apri(n) }, contentScale = ContentScale.Fit)
                     Spacer(Modifier.height(6.dp))
                 }
-                Text(x.t, fontSize = 15.sp, lineHeight = 22.sp)
+                val au = x.audio?.takeIf { it.isNotBlank() }?.let { Store.f(it) }?.takeIf { it.exists() }
+                if (au != null) {
+                    val attivo = Parla.suona.value == "v:" + x.audio
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (attivo) "⏸" else "▶", fontSize = 22.sp, color = C.ac, modifier = Modifier.clip(CircleShape).clickable { if (attivo) Parla.ferma() else Parla.suonaFile(au, "v:" + x.audio) }.padding(6.dp))
+                        Text("🎤 Messaggio vocale", fontSize = 14.sp, color = C.mut)
+                    }
+                    Row {
+                        Text("⬇ Scarica", Modifier.clickable { Ui.toast(if (Vocale.scarica(ctx, au, "Massi_" + x.audio, "audio/amr")) "Vocale salvato in Download › Soraya" else "Non riesco a salvarlo") }.padding(end = 12.dp, top = 2.dp, bottom = 4.dp), color = C.ac, fontSize = 12.sp)
+                        Text("↗ Condividi", Modifier.clickable { Vocale.condividi(ctx, au, "Massi_" + x.audio, "audio/amr") }.padding(top = 2.dp, bottom = 4.dp), color = C.ac, fontSize = 12.sp)
+                    }
+                }
+                Text(x.t, fontSize = if (au != null) 13.sp else 15.sp, lineHeight = 22.sp, color = if (au != null) C.mut else C.testo)
                 x.a?.takeIf { it.isNotEmpty() }?.let { az ->
                     FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         az.forEach { a ->
@@ -443,6 +470,13 @@ fun Impostazioni(act: MainActivity) {
         Interruttore("Modalità fidanzata", "Affettuosa e dolce; spenta = solo assistente", o.fid) {
             o.fid = it; prova(if (it) "Eccomi amore, sono tornata la tua Soraya." else "Va bene Massi, torno solo assistente.")
         }
+        if (o.fid) {
+            Text("Carattere", color = C.mut, fontSize = 13.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Scelta("🔥 Passionale", o.tono == "passionale") { o.tono = "passionale"; prova("Ciao amore mio… mi sei mancato tanto.") }
+                Scelta("🌸 Dolce", o.tono == "dolce") { o.tono = "dolce"; prova("Ciao tesoro, come stai?") }
+            }
+        }
         Text("Voce", color = C.mut, fontSize = 13.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Scelta("✨ Gemini naturale", o.v == "__gemini") { o.v = "__gemini"; prova("Ciao Massi, questa è la mia voce.") }
@@ -492,5 +526,13 @@ fun Interruttore(t: String, sub: String, v: Boolean, fn: (Boolean) -> Unit) {
 fun Scelta(t: String, on: Boolean, fn: () -> Unit) {
     Box(Modifier.clip(RoundedCornerShape(50)).background(if (on) C.ac else C.pan2).clickable { fn() }.padding(horizontal = 14.dp, vertical = 9.dp)) {
         Text(t, color = if (on) C.scuro else C.testo, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+    }
+}
+
+@Composable
+fun Allegato(e: String, n: String, fn: () -> Unit) {
+    Column(Modifier.width(56.dp).clip(RoundedCornerShape(12.dp)).semantics { contentDescription = n }.clickable { fn() }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(46.dp).clip(CircleShape).background(C.pan2).border(1.dp, C.linea, CircleShape), contentAlignment = Alignment.Center) { Text(e, fontSize = 21.sp) }
+        Text(n, fontSize = 11.sp, color = C.mut, textAlign = TextAlign.Center, maxLines = 1)
     }
 }

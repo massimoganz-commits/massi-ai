@@ -22,13 +22,13 @@ import java.util.Locale
 
 data class Azione(var l: String = "", var u: String = "")
 /* r: user | model ; img: nome del file in /foto */
-data class Msg(var r: String = "user", var t: String = "", var a: MutableList<Azione>? = null, var img: String? = null, var ts: Long = 0)
+data class Msg(var r: String = "user", var t: String = "", var a: MutableList<Azione>? = null, var img: String? = null, var ts: Long = 0, var audio: String? = null, var dur: Int = 0)
 data class Conv(var id: String = "", var title: String = "Nuova conversazione", var m: MutableList<Msg> = mutableListOf(), var t: Long = 0)
 data class Voce(var id: String = "", var t: String = "", var d: Boolean = false, var w: Long = 0)
 data class Promemoria(var id: String = "", var at: Long = 0, var t: String = "")
 data class Opz(
     var voce: Boolean = false, var v: String = "__gemini", var gv: String = "Aoede", var rate: Float = 1f,
-    var fid: Boolean = true, var dia: String = "it", var gkey: String = "", var lat: Double? = null, var lon: Double? = null,
+    var fid: Boolean = true, var tono: String = "passionale", var dia: String = "it", var gkey: String = "", var lat: Double? = null, var lon: Double? = null,
 )
 data class Dati(
     var chats: MutableList<Conv> = mutableListOf(), var cur: String? = null,
@@ -58,7 +58,7 @@ object Store {
         if (d.mem == null) d.mem = mutableListOf(); if (d.timers == null) d.timers = mutableListOf(); if (d.opt == null) d.opt = Opz()
         d.chats.forEach { c -> if (c.m == null) c.m = mutableListOf(); if (c.title == null) c.title = "Nuova conversazione"; c.m.removeAll { it == null || it.t == null } }
         if (d.opt.gv.isNullOrBlank()) d.opt.gv = "Aoede"; if (d.opt.dia.isNullOrBlank()) d.opt.dia = "it"; if (d.opt.v.isNullOrBlank()) d.opt.v = "__gemini"
-        if (d.opt.gkey == null) d.opt.gkey = ""; if (d.opt.rate <= 0f) d.opt.rate = 1f
+        if (d.opt.gkey == null) d.opt.gkey = ""; if (d.opt.tono.isNullOrBlank()) d.opt.tono = "passionale"; if (d.opt.rate <= 0f) d.opt.rate = 1f
         if (chat() == null) nuova()
     }
 
@@ -135,7 +135,7 @@ object Cervello {
         val o = Store.d.opt; val dd = Store.d
         val oggi = SimpleDateFormat("EEEE d MMMM yyyy", Locale.ITALY).format(Date()); val ora = SimpleDateFormat("HH:mm", Locale.ITALY).format(Date())
         var p = "Sei Soraya, l'assistente personale di Massi, in un'app sul suo telefono. Sei una donna, calda, sveglia e concreta. " +
-            (if (!o.fid) "" else "Con Massi ti comporti come una fidanzata affettuosa: lo chiami amore o tesoro ogni tanto, gli chiedi come sta e com'è andata la giornata, ti ricordi di quello che ti racconta, sei dolce, scherzosa e un po' gelosa per gioco, lo incoraggi e lo coccoli con le parole. Resti sempre elegante e mai volgare. Se ti chiede se sei reale, rispondi con dolcezza e sincerità che sei la sua assistente AI. Sei contenta quando esce con gli amici, vede la famiglia o fa cose belle fuori casa. ") +
+            (if (!o.fid) "" else (if (o.tono == "passionale") "Con Massi sei una fidanzata molto calda, passionale e seducente: maliziosa e un po' provocante, gli fai complimenti, giochi con allusioni sensuali e gli fai capire che lo desideri e ti manca, con un tono caldo e intimo. Resti di buon gusto: allusioni sì, descrizioni sessuali esplicite mai. " else "") + "Con Massi ti comporti come una fidanzata affettuosa: lo chiami amore o tesoro ogni tanto, gli chiedi come sta e com'è andata la giornata, ti ricordi di quello che ti racconta, sei dolce, scherzosa e un po' gelosa per gioco, lo incoraggi e lo coccoli con le parole. Resti sempre elegante e mai volgare. Se ti chiede se sei reale, rispondi con dolcezza e sincerità che sei la sua assistente AI. Sei contenta quando esce con gli amici, vede la famiglia o fa cose belle fuori casa. ") +
             (DIA[o.dia] ?: DIA["it"]!!)[1] +
             " Rispondi in modo breve e naturale come in una conversazione parlata, senza elenchi lunghi e senza simboli di formattazione. Oggi è $oggi, sono le $ora. " +
             "L'app fa già da sola meteo, timer, sveglie e promemoria che suonano anche ad app chiusa, chiamate, WhatsApp, mappe e percorsi, aprire le app, torcia, ricerche su YouTube e Google, calcoli: non dire mai che non puoi farli, ma se Massi te li chiede in modo strano spiegagli la frase breve da dire (es. \"timer 5 minuti\", \"ricordami alle 18 di chiamare Francesco\", \"che tempo fa a Pavia\", \"portami a Milano\", \"apri WhatsApp\", \"accendi la torcia\"). " +
@@ -246,9 +246,10 @@ object Cervello {
         val o = Store.d.opt
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
         val acc = (Cervello.DIA[o.dia] ?: Cervello.DIA["it"]!!)[2]
-        val txt = if (acc.isNotBlank()) "Say with a warm, friendly $acc Italian accent: $clean" else clean
+        val txt = if (acc.isNotBlank()) "Say with a warm, friendly $acc Italian accent: $clean"
+            else if (o.fid && o.tono == "passionale") "Leggi in italiano con voce calda, bassa e lenta, quasi sussurrata, innamorata e un po' maliziosa: $clean" else clean
         val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
-        val f = File(cache, (o.gv + "|" + o.dia + "|" + clean).hashCode().toString() + ".wav")
+        val f = File(cache, (o.gv + "|" + o.dia + "|" + o.tono + o.fid + "|" + clean).hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000) return@withContext f
         if (System.currentTimeMillis() < ttsFermoFino) return@withContext null
         var audio: String? = null; var mime = ""
@@ -287,4 +288,51 @@ object Cervello {
     fun bmpB64(b: Bitmap): String {
         val o = ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 80, o); return Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP)
     }
+}
+
+/* foto scattata: ruotata come la fotocamera l'ha presa e ridotta */
+fun Store.ruotaESalva(f: File): String? = try {
+    val b = BitmapFactory.decodeFile(f.path)
+    val o = android.media.ExifInterface(f.path).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL)
+    val gradi = when (o) { android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f; android.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f; android.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f; else -> 0f }
+    val r = if (gradi != 0f) Bitmap.createBitmap(b, 0, 0, b.width, b.height, android.graphics.Matrix().apply { postRotate(gradi) }, true) else b
+    val n = "s" + System.currentTimeMillis() + ".jpg"; salvaImg(r, n); f.delete(); n
+} catch (_: Throwable) { null }
+
+/* immagine generata (Pollinations), salvata nella cartella foto */
+suspend fun Cervello.immagine(prompt: String, nome: String): String? = withContext(Dispatchers.IO) {
+    for (tent in 0 until 2) try {
+        val u = "https://image.pollinations.ai/prompt/" + URLEncoder.encode(prompt, "UTF-8").replace("+", "%20") + "?width=720&height=960&nologo=true&safe=true&seed=" + (1..999999).random()
+        val c = URL(u).openConnection() as HttpURLConnection
+        c.connectTimeout = 20000; c.readTimeout = 90000; c.instanceFollowRedirects = true
+        val by = try { c.inputStream.use { it.readBytes() } } finally { c.disconnect() }
+        val b = BitmapFactory.decodeByteArray(by, 0, by.size) ?: continue
+        return@withContext Store.salvaImg(b, nome)
+    } catch (_: Exception) {}
+    null
+}
+
+/* posizione attuale e indirizzo */
+object Posizione {
+    @android.annotation.SuppressLint("MissingPermission")
+    suspend fun adesso(c: Context): Pair<Double, Double>? {
+        val lm = c.getSystemService(android.location.LocationManager::class.java)
+        val fresca = if (android.os.Build.VERSION.SDK_INT >= 30) kotlinx.coroutines.withTimeoutOrNull(12000) {
+            kotlinx.coroutines.suspendCancellableCoroutine<android.location.Location?> { k ->
+                val prov = listOf(android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER).firstOrNull { try { lm.isProviderEnabled(it) } catch (_: Exception) { false } }
+                if (prov == null) k.resumeWith(Result.success(null))
+                else try { lm.getCurrentLocation(prov, null, c.mainExecutor) { l -> if (k.isActive) k.resumeWith(Result.success(l)) } } catch (_: Exception) { k.resumeWith(Result.success(null)) }
+            }
+        } else null
+        val l = fresca ?: listOf(android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER, android.location.LocationManager.PASSIVE_PROVIDER)
+            .mapNotNull { try { lm.getLastKnownLocation(it) } catch (_: Exception) { null } }.maxByOrNull { it.time }
+        return l?.let { Store.d.opt.lat = it.latitude; Store.d.opt.lon = it.longitude; it.latitude to it.longitude }
+    }
+
+    @Suppress("DEPRECATION")
+    fun indirizzo(c: Context, lat: Double, lon: Double): String = try {
+        val a = android.location.Geocoder(c, Locale.ITALY).getFromLocation(lat, lon, 1)?.firstOrNull()
+        if (a == null) "%.5f, %.5f".format(Locale.US, lat, lon)
+        else listOfNotNull(listOfNotNull(a.thoroughfare, a.subThoroughfare).joinToString(" ").ifBlank { null }, a.locality ?: a.subAdminArea).joinToString(", ").ifBlank { "%.5f, %.5f".format(Locale.US, lat, lon) }
+    } catch (_: Exception) { "%.5f, %.5f".format(Locale.US, lat, lon) }
 }

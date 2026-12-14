@@ -130,10 +130,13 @@ class MainActivity : ComponentActivity() {
         return a
     }
 
-    fun chiedi(t0: String, aVoce: Boolean) {
+    fun chiedi(t0: String, aVoce: Boolean, audio: String? = null) {
         val t = t0.trim(); if (t.isEmpty() || occupata) return
         Log.w("Soraya", "domanda: $t")
-        Parla.ferma(); Store.aggiungi(Msg("user", t)); occupata = true
+        if (audio == null && Regex("(mandami|fammi vedere|mi mandi|manda(mi)?|voglio vedere|fatti vedere).{0,25}(selfie|foto tua|una tua foto|tua foto|come sei|vederti)|^selfie$|^fatti vedere", RegexOption.IGNORE_CASE).containsMatchIn(t)) {
+            Parla.ferma(); Store.aggiungi(Msg("user", t)); selfieDiLei(t); return
+        }
+        Parla.ferma(); Store.aggiungi(Msg("user", t, audio = audio)); occupata = true
         lifecycleScope.launch {
             var r: String? = Abilita.locale(t); var az: List<Azione> = emptyList()
             if (r == null) try {
@@ -178,14 +181,111 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val nome = withContext(Dispatchers.IO) { Store.daUri(this@MainActivity, u, "f" + System.currentTimeMillis() + ".jpg") }
             if (nome == null) { Ui.toast("Non riesco ad aprire questa foto"); return@launch }
-            val q = domanda.ifBlank { "Cosa vedi in questa foto? Dimmi qualcosa di utile." }
+            conFotoSalvata(nome, domanda)
+        }
+    }
+
+    fun conFotoSalvata(nome: String, domanda: String, selfie: Boolean = false) {
+        if (occupata) return
+        lifecycleScope.launch {
+            val q = domanda.ifBlank { if (selfie) "Ti ho mandato un mio selfie 😊" else "Cosa vedi in questa foto? Dimmi qualcosa di utile." }
             Parla.ferma(); Store.aggiungi(Msg("user", q, img = nome)); occupata = true; pensa.value = "Sto guardando la foto…"
             val img = withContext(Dispatchers.IO) { Store.b64(nome) }
-            val r = Cervello.chiedi(Cervello.persona(), JSONArray().put(JSONObject().put("role", "user").put("text", q).put("img", img)), false)?.testo
+            val r = Cervello.chiedi(Cervello.persona(), JSONArray().put(JSONObject().put("role", "user").put("text", if (selfie) "[Massi ti ha mandato un suo selfie appena scattato] $q — rispondi con naturalezza e affetto, commentando la foto." else q).put("img", img)), false)?.testo
                 ?: "Scusa, non sono riuscita a guardare la foto. Riprova tra un attimo."
             pensa.value = null; occupata = false
             Store.aggiungi(Msg("model", r))
             if (Store.d.opt.voce || live.value) Parla.dici(r)
+        }
+    }
+
+    /* ---------- selfie, posizione, vocali ---------- */
+    private var scattoFile: java.io.File? = null
+    private var dopoScatto: ((String) -> Unit)? = null
+    private val scatta = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val f = scattoFile
+        if (r.resultCode == RESULT_OK && f != null && f.length() > 0) lifecycleScope.launch {
+            val n = withContext(Dispatchers.IO) { Store.ruotaESalva(f) }
+            if (n != null) dopoScatto?.invoke(n) else Ui.toast("Non riesco a leggere la foto")
+        }
+    }
+    private var dopoVocale: ((String, String?) -> Unit)? = null
+    private val vocale = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val testo = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+        val au = r.data?.data
+        if (testo.isBlank()) return@registerForActivityResult
+        lifecycleScope.launch {
+            val nome = if (au != null) withContext(Dispatchers.IO) {
+                try { val n = "v" + System.currentTimeMillis() + ".amr"; contentResolver.openInputStream(au)?.use { i -> Store.f(n).outputStream().use { i.copyTo(it) } }; if (Store.f(n).length() > 0) n else null } catch (_: Exception) { null }
+            } else null
+            dopoVocale?.invoke(testo, nome)
+        }
+    }
+
+    /* foto con la fotocamera (frontale per il selfie) */
+    fun fotocamera(frontale: Boolean, fn: (String) -> Unit) {
+        try {
+            val f = Store.f("c" + System.currentTimeMillis() + ".jpg"); scattoFile = f; dopoScatto = fn
+            val u = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", f)
+            val i = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT, u)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (frontale) i.putExtra("android.intent.extras.CAMERA_FACING", 1).putExtra("android.intent.extras.LENS_FACING_FRONT", 1).putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
+            scatta.launch(i)
+        } catch (_: Exception) { Ui.toast("Fotocamera non disponibile") }
+    }
+
+    /* messaggio vocale: registra la voce (se il telefono la restituisce) e la trascrive */
+    fun registraVocale() {
+        dopoVocale = { testo, audio -> chiedi(testo, true, audio) }
+        try {
+            vocale.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT").putExtra(RecognizerIntent.EXTRA_PROMPT, "Parla, registro il vocale per Soraya")
+                .putExtra("android.speech.extra.GET_AUDIO_FORMAT", "audio/AMR").putExtra("android.speech.extra.GET_AUDIO", true))
+        } catch (_: Exception) { Ui.toast("Registrazione vocale non disponibile") }
+    }
+
+    fun mandaPosizione() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            dopoPerm = { mandaPosizione() }; perm.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)); return
+        }
+        if (occupata) return
+        occupata = true; pensa.value = "Cerco dove sei…"
+        lifecycleScope.launch {
+            val p = Posizione.adesso(this@MainActivity)
+            if (p == null) { pensa.value = null; occupata = false; Ui.toast("Non trovo la posizione: accendi il GPS"); return@launch }
+            val ind = withContext(Dispatchers.IO) { Posizione.indirizzo(this@MainActivity, p.first, p.second) }
+            val map = "https://www.google.com/maps/search/?api=1&query=${p.first},${p.second}"
+            Store.aggiungi(Msg("user", "📍 La mia posizione: $ind", mutableListOf(Azione("🗺️ Apri la mappa", map), Azione("🧭 OsmAnd", "geo:${p.first},${p.second}?q=${p.first},${p.second}"))))
+            pensa.value = "Sto pensando…"
+            val h = storia(); h.put(JSONObject().put("role", "user").put("text", "[Massi ti ha mandato la sua posizione dal telefono: $ind (coordinate ${"%.5f".format(Locale.US, p.first)}, ${"%.5f".format(Locale.US, p.second)})] Rispondi in modo naturale e breve: commenta dove si trova e, se utile, digli cosa c'è di comodo o di bello lì vicino."))
+            val r = Cervello.chiedi(Cervello.persona(), h, true)?.testo ?: "Ricevuta la tua posizione: sei a $ind."
+            pensa.value = null; occupata = false
+            Store.aggiungi(Msg("model", r)); if (Store.d.opt.voce || live.value) Parla.dici(r)
+        }
+    }
+
+    /* Soraya manda un suo selfie (foto generata) */
+    fun selfieDiLei(richiesta: String = "") {
+        if (occupata) return
+        occupata = true; pensa.value = "Si sta facendo un selfie…"
+        lifecycleScope.launch {
+            val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            val scena = when {
+                Regex("mare|spiaggia").containsMatchIn(richiesta) -> "on a sunny Italian beach"
+                Regex("cucina|cucinando").containsMatchIn(richiesta) -> "in a cozy home kitchen while cooking"
+                Regex("palestra").containsMatchIn(richiesta) -> "in a gym with sportswear"
+                h < 10 -> listOf("at home in the morning with a cup of coffee", "near a bright window in the morning light").random()
+                h < 18 -> listOf("in a cafe in an Italian old town", "walking in a park in winter with a coat and scarf", "at a desk with a laptop").random()
+                else -> listOf("on a sofa at home with soft warm lamp light", "in a restaurant at dinner, elegant", "under city lights at night with a coat").random()
+            }
+            val cap = Cervello.chiedi(Cervello.persona(), storia().put(JSONObject().put("role", "user").put("text",
+                "(Gli stai mandando un tuo selfie${if (richiesta.isNotBlank()) " perché te l'ha chiesto: \"$richiesta\"" else ""}. Scrivi SOLO la didascalia, breve e dolce, massimo 15 parole, con un'emoji.)")), false)?.testo?.lines()?.first()?.take(160) ?: "Eccomi 😊"
+            val prompt = "casual smartphone selfie photo of a beautiful Italian woman about 30 years old, long dark brown wavy hair, warm brown eyes, soft natural makeup, gentle smile, $scena, fully clothed, natural light, realistic, candid, tasteful"
+            val nome = Cervello.immagine(prompt, "sel" + System.currentTimeMillis() + ".jpg")
+            pensa.value = null; occupata = false
+            if (nome != null) Store.aggiungi(Msg("model", cap, img = nome)) else Store.aggiungi(Msg("model", "Uffa, la fotocamera non collabora 😅 riprova tra un attimo."))
+            if (Store.d.opt.voce || live.value) Parla.dici(cap)
         }
     }
 
