@@ -85,7 +85,7 @@ object Rete {
     suspend fun cercaLuoghi(q: String, lat: Double, lon: Double): List<Luogo> = withContext(Dispatchers.IO) {
         val out = mutableListOf<Luogo>()
         try {
-            val j = JsonParser.parseString(get("https://photon.komoot.io/api/?q=${enc(q)}&lang=it&limit=12&lat=$lat&lon=$lon")).asJsonObject
+            val j = JsonParser.parseString(get("https://photon.komoot.io/api/?q=${enc(q)}&limit=15&lat=$lat&lon=$lon&location_bias_scale=0.6")).asJsonObject
             j.getAsJsonArray("features")?.forEach { f ->
                 val o = f.asJsonObject; val p = o.getAsJsonObject("properties"); val c = o.getAsJsonObject("geometry").getAsJsonArray("coordinates")
                 fun s(k: String) = p.get(k)?.asString
@@ -95,14 +95,17 @@ object Rete {
                 out.add(Luogo(nome, dett, c[1].asDouble, c[0].asDouble, emojiTipo(s("osm_value"))))
             }
         } catch (e: Exception) { Log.w("Casteggio", "photon: $e") }
-        if (out.isEmpty()) try {
-            val j = JsonParser.parseString(get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&accept-language=it&viewbox=8.95,45.15,9.35,44.85&q=${enc(q)}")).asJsonArray
+        try {
+            val j = JsonParser.parseString(get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&accept-language=it&countrycodes=it&viewbox=8.85,45.25,9.45,44.75&bounded=1&q=${enc(q)}")).asJsonArray
             j.forEach { e -> val o = e.asJsonObject
                 val dn = o.get("display_name").asString
                 out.add(Luogo(dn.substringBefore(","), dn.substringAfter(", ").take(80), o.get("lat").asDouble, o.get("lon").asDouble, emojiTipo(o.get("type")?.asString)))
             }
-        } catch (_: Exception) {}
-        out
+        } catch (e: Exception) { Log.w("Casteggio", "nominatim: $e") }
+        val qui = doubleArrayOf(lat, lon)
+        val ord = out.distinctBy { "%.4f,%.4f".format(it.lat, it.lon) }.sortedBy { dist(qui, doubleArrayOf(it.lat, it.lon)) }
+        val vicini = ord.filter { dist(qui, doubleArrayOf(it.lat, it.lon)) < 80 }
+        if (vicini.isNotEmpty()) vicini else ord.take(8)
     }
 
     private fun emojiTipo(t: String?) = when (t) {
@@ -135,7 +138,7 @@ object Rete {
     }
 
     private suspend fun overpass(q: String): JsonObject? = coroutineScope {
-        val srv = listOf("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
+        val srv = listOf("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
         for (u in srv) {
             val r = withTimeoutOrNull(30000) {
                 async(Dispatchers.IO) {

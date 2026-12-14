@@ -13,10 +13,16 @@ dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/nul
 trova(){ python3 - "$1" <<'P'
 import re,sys,html
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
-ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
-hit=[m for m in ms if html.unescape(m.group(1)).strip()==t] or [m for m in ms if t in html.unescape(m.group(1))]
+nodi=[]
+for m in re.finditer(r'<node [^>]*>',x):
+    n=m.group(0); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+    if not b: continue
+    for a in ('text','content-desc'):
+        v=re.search(a+r'="([^"]*)"',n)
+        if v and v.group(1): nodi.append((html.unescape(v.group(1)).strip(),b))
+hit=[b for v,b in nodi if v==t] or [b for v,b in nodi if t in v]
 if hit:
-    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+    a,b2,c,d=map(int,hit[0].groups());print((a+c)//2,(b2+d)//2)
 P
 }
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
@@ -37,8 +43,8 @@ tap "Cerca" fisso; shot 05-cerca 3
 adb shell input text "farmacia"; shot 06-cerca-farmacia 6
 tap "Cerca su internet" fisso; shot 07-cerca-online 25
 adb shell input keyevent KEYCODE_BACK; sleep 1
-dump; if grep -q "Via, negozio" /tmp/u.xml; then tap "Indietro" fisso; fi; sleep 1
-tap "Farmacie" fisso; shot 08-farmacie 25
+tap "Indietro" fisso; sleep 2
+tap "💊 Farmacie" fisso; shot 08-farmacie 25
 tap "⏺ Registra" fisso; sleep 3
 for i in 1 2 3 4 5 6 7 8; do adb emu geo fix $(python3 -c "print(9.1253+$i*0.0006, 45.0128+$i*0.0004)"); sleep 3; done
 shot 09-registrazione 2
