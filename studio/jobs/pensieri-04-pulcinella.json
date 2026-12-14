@@ -12,37 +12,44 @@
   {
    "say": "Pulcinella, scherzando scherzando, diceva la verità.",
    "pan": 1,
-   "q": "Pulcinella maschera"
+   "q": "Pulcinella maschera",
+   "file": "La maschera di Pulcinella 2.jpg"
   },
   {
    "say": "La maschera napoletana, quattro secoli fa, faceva ridere tutti. Ma tra una risata e l'altra diceva quello che nessuno aveva il coraggio di dire.",
    "pan": -1,
-   "q": "Pulcinella commedia dell'arte"
+   "q": "Pulcinella commedia dell'arte",
+   "file": "La maschera di Pulcinella 2.jpg"
   },
   {
    "say": "Perché una verità detta col sorriso entra dove una verità urlata trova la porta chiusa.",
    "pan": 1,
-   "q": "old wooden door light"
+   "q": "old wooden door light",
+   "file": "Sunrise in Crete dell'Orcia.jpg"
   },
   {
    "say": "Una battuta a volte vuol dire: ti voglio bene. Oppure: mi hai ferito. Oppure: ho paura.",
    "pan": -1,
-   "q": "two cups coffee table"
+   "q": "two cups coffee table",
+   "file": "Person serving coffee into two cups at a wooden table indoors.jpg"
   },
   {
    "say": "Ma attenzione: lo scherzo non deve diventare un modo per non dire mai niente sul serio.",
    "pan": 1,
-   "q": "venetian carnival mask"
+   "q": "venetian carnival mask",
+   "file": "Bench, Hyde Park in Autumn 5146065000.jpg"
   },
   {
    "say": "A volte la cosa più coraggiosa è togliersi la maschera e dire la verità, senza ridere.",
    "pan": -1,
-   "q": "Naples sunset Vesuvius"
+   "q": "Naples sunset Vesuvius",
+   "file": "Vesuvius from Naples at sunset.jpg"
   },
   {
    "say": "E tu? C'è una verità che hai detto solo scherzando? Scrivila qui sotto, se ti va.",
    "pan": 1,
-   "q": "Gulf of Naples panorama"
+   "q": "Gulf of Naples panorama",
+   "file": "Naples from the Castello Sant Elmo with Abbazia San Martino the port and the Vesuv.jpg"
   }
  ]
 }
