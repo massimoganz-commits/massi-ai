@@ -59,43 +59,59 @@ fun Galleria(act: MainActivity) {
     var filtro by remember { mutableStateOf("tutte") }
     val tutte = Store.d.foto.toList()
     val l = if (filtro == "tutte") tutte else tutte.filter { it.cat == filtro }
-    LazyVerticalGrid(GridCells.Adaptive(108.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyVerticalGrid(GridCells.Adaptive(112.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text("Scatto", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("  Studio", fontSize = 16.sp, color = C.acc, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 5.dp))
-                }
-                Text("Valuta, correggi e prepara le foto per i social.", color = C.mut)
-                if (tutte.isNotEmpty()) Riepilogo()
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFFF2A93B), Color(0xFFE5683B)))).clickable { act.scegliFoto() }.padding(vertical = 22.dp),
-                    contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("📷", fontSize = 40.sp)
-                        Text("Scegli le foto", color = Color(0xFF2A1A00), fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                        Text("Anche tante insieme: le controllo io", color = Color(0xFF4A2A00), fontSize = 13.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                // intestazione con sfumatura e statistiche
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                    .background(Brush.linearGradient(listOf(Color(0xFF2B1D0E), Color(0xFF3A2410), Color(0xFF1C1C20))))
+                    .border(1.dp, C.acc.copy(alpha = .35f), RoundedCornerShape(26.dp)).padding(18.dp)) {
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(C.acc, Color(0xFFE5683B)))), contentAlignment = Alignment.Center) {
+                                Text("◉", fontSize = 24.sp, color = Color(0xFF2A1A00), fontWeight = FontWeight.Black)
+                            }
+                            Column(Modifier.padding(start = 12.dp)) {
+                                Text("Scatto", fontSize = 28.sp, fontWeight = FontWeight.Black, letterSpacing = (-0.5).sp)
+                                Text("STUDIO FOTOGRAFICO", fontSize = 11.sp, color = C.acc, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        if (tutte.isEmpty()) Text("Scegli le foto: le valuto una per una, trovo le sfocate, gli occhi chiusi e i doppioni, poi le correggi come in uno studio.", color = C.mut, fontSize = 14.sp, lineHeight = 20.sp)
+                        else Riepilogo()
+                        Spacer(Modifier.height(14.dp))
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Brush.horizontalGradient(listOf(C.acc, Color(0xFFE5683B))))
+                            .clickable { act.scegliFoto() }.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            Text("＋  Aggiungi foto", color = Color(0xFF2A1A00), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                        }
                     }
                 }
                 if (tutte.isNotEmpty()) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Pill("Tutte (${tutte.size})", filtro == "tutte") { filtro = "tutte" }
-                        Store.CAT.forEach { (k, t) -> val n = Store.conta(k); if (n > 0) Pill("$t ($n)", filtro == k) { filtro = k } }
+                    // categorie come tessere colorate
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Tessera("Tutte", "${tutte.size}", "🖼️", C.acc, filtro == "tutte") { filtro = "tutte" }
+                        listOf(Triple("buona", "Da tenere", "✅"), Triple("rivedere", "Da rivedere", "🤔"), Triple("scartare", "Da scartare", "🗑️"), Triple("doppione", "Doppioni", "👯"))
+                            .forEach { (k, t, e) -> Tessera(t, "${Store.conta(k)}", e, coloreCat(k), filtro == k) { filtro = k } }
                     }
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Bottone("🤖 Giudizio AI su queste") { act.giudizioAi(l.take(40)) }
-                        if (filtro == "scartare" || filtro == "doppione") Bottone("🧹 Togli dalla lista") { Ui.chiedi("Togliere ${l.size} foto da Scatto? Restano nella galleria del telefono.") { l.toList().forEach { Store.togli(it) } } }
-                        Bottone("📤 Condividi le buone") {
+                        Azione("🤖", "Giudizio AI") { act.giudizioAi(l.take(40)) }
+                        Azione("📤", "Condividi le buone") {
                             val b = Store.d.foto.filter { it.cat == "buona" }.take(30).map { Uri.parse(it.uri) }
                             if (b.isEmpty()) Ui.toast("Nessuna foto da tenere") else File2.condividi(act, b)
                         }
+                        if (filtro == "scartare" || filtro == "doppione") Azione("🧹", "Togli dalla lista") { Ui.chiedi("Togliere ${l.size} foto da Scatto? Restano nella galleria del telefono.") { l.toList().forEach { Store.togli(it) } } }
                     }
+                    Text(if (l.isEmpty()) "Nessuna foto in questa categoria" else "Tocca per aprire · tieni premuto per ⭐", color = C.mut, fontSize = 12.sp)
                 }
             }
         }
         if (tutte.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-            Text("Nessuna foto ancora. Puoi anche condividere le foto a Scatto direttamente dalla Galleria.", color = C.mut, modifier = Modifier.padding(16.dp), textAlign = TextAlign.Center)
+            Column(Modifier.fillMaxWidth().padding(vertical = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("🎞️", fontSize = 56.sp)
+                Text("Ancora nessuna foto", fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 8.dp))
+                Text("Puoi anche condividerle a Scatto dalla Galleria o da Google Foto.", color = C.mut, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, start = 20.dp, end = 20.dp))
+            }
         }
         items(l, key = { it.id }) { f -> Store.ver.intValue; Miniatura(f, Modifier.combinedClickable(onClick = { act.aperta.value = f.id },
             onLongClick = { f.preferita = !f.preferita; Store.salva(); Ui.toast(if (f.preferita) "⭐ Aggiunta alle preferite" else "Tolta dalle preferite") })) }
@@ -105,7 +121,7 @@ fun Galleria(act: MainActivity) {
 @Composable
 fun Riepilogo() {
     val n = Store.d.foto.size; val b = Store.conta("buona"); val pc = if (n > 0) b.toFloat() / n else 0f
-    Scheda {
+    Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(78.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -125,13 +141,37 @@ fun Riepilogo() {
 
 @Composable
 fun Miniatura(f: Foto, m: Modifier) {
-    Box(m.aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(C.card2).border(2.dp, coloreCat(f.cat).copy(alpha = .7f), RoundedCornerShape(12.dp))) {
+    val c = coloreCat(f.cat)
+    Box(m.aspectRatio(1f).clip(RoundedCornerShape(18.dp)).background(C.card2)) {
         AsyncImage(Store.miniatura(f), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        Box(Modifier.align(Alignment.TopStart).padding(5.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xCC000000)).padding(horizontal = 6.dp, vertical = 2.dp)) {
-            Text(f.ai?.let { "🤖 ${"%.1f".format(it.voto)}" } ?: "${f.score}", color = f.ai?.let { if (it.voto >= 7) C.ok else if (it.voto >= 5) C.mid else C.bad } ?: coloreScore(f.score), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, Color(0xAA000000)))))
+        Box(Modifier.align(Alignment.BottomStart).padding(7.dp).clip(RoundedCornerShape(50)).background(Color(0xCC111113)).border(1.dp, c.copy(alpha = .8f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+            val v = f.ai?.let { "%.1f".format(it.voto) } ?: "${f.score}"
+            Text((if (f.ai != null) "✦ " else "") + v, color = f.ai?.let { if (it.voto >= 7) C.ok else if (it.voto >= 5) C.mid else C.bad } ?: coloreScore(f.score), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
-        if (f.preferita) Text("⭐", Modifier.align(Alignment.TopEnd).padding(4.dp), fontSize = 14.sp)
-        if (f.grade?.neutro() == false) Text("🎨", Modifier.align(Alignment.BottomEnd).padding(4.dp), fontSize = 13.sp)
+        Box(Modifier.align(Alignment.TopStart).padding(8.dp).size(10.dp).clip(CircleShape).background(c))
+        Row(Modifier.align(Alignment.TopEnd).padding(4.dp)) {
+            if (f.grade?.neutro() == false) Text("🎨", fontSize = 13.sp)
+            if (f.preferita) Text("⭐", fontSize = 14.sp)
+        }
+    }
+}
+
+@Composable
+fun Tessera(t: String, n: String, e: String, c: Color, on: Boolean, fn: () -> Unit) {
+    Column(Modifier.width(104.dp).clip(RoundedCornerShape(18.dp)).background(if (on) c.copy(alpha = .22f) else C.card)
+        .border(if (on) 2.dp else 1.dp, if (on) c else C.linea, RoundedCornerShape(18.dp)).clickable { fn() }.padding(12.dp)) {
+        Text(e, fontSize = 20.sp)
+        Text(n, fontSize = 24.sp, fontWeight = FontWeight.Black, color = if (on) c else C.testo)
+        Text(t, fontSize = 12.sp, color = C.mut, maxLines = 1)
+    }
+}
+
+@Composable
+fun Azione(e: String, t: String, fn: () -> Unit) {
+    Row(Modifier.clip(RoundedCornerShape(50)).background(C.card).border(1.dp, C.linea, RoundedCornerShape(50)).clickable { fn() }.padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(e, fontSize = 15.sp); Text("  $t", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     }
 }
 
