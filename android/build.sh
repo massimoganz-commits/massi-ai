@@ -22,7 +22,6 @@ erika|Erika
 filosofo|Il Filosofo
 fleet|Fleet Ambiente
 ganz|Ganz
-giro|Giro
 melodia|Melodia
 miao|Miao
 moviola|Moviola
