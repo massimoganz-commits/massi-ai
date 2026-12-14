@@ -29,7 +29,13 @@ jobs:
             [ -f "$d/settings.gradle.kts" ] || continue
             n=$(basename "$d")
             (cd "$d" && gradle assembleRelease --no-daemon --stacktrace)
-            cp "$d/app/build/outputs/apk/release/app-release.apk" "out/${n^}.apk"
+            if [ -f "$d/app/build/outputs/apk/release/app-release.apk" ]; then
+              cp "$d/app/build/outputs/apk/release/app-release.apk" "out/${n^}.apk"
+            else
+              for f in "$d"/app/build/outputs/apk/*/release/*-release.apk; do
+                fl=$(basename "$(dirname "$(dirname "$f")")"); cp "$f" "out/${n^}${fl^}.apk"
+              done
+            fi
           done
           ls -la out
       - uses: actions/upload-artifact@v4

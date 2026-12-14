@@ -26,7 +26,13 @@ android {
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
+    flavorDimensions += "chi"
+    productFlavors {
+        create("massi") { dimension = "chi"; resValue("string", "app_name", "Agente Massi"); buildConfigField("String", "PROFILO", "\"massi\"") }
+        create("francy") { dimension = "chi"; applicationIdSuffix = ".francy"; resValue("string", "app_name", "The Francy Assistente"); buildConfigField("String", "PROFILO", "\"francy\"") }
+        create("massiai") { dimension = "chi"; applicationIdSuffix = ".massiai"; resValue("string", "app_name", "Massi AI Assistente"); buildConfigField("String", "PROFILO", "\"massiai\"") }
+    }
 }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))

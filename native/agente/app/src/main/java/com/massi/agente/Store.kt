@@ -50,7 +50,7 @@ object Store {
         ctx = c.applicationContext
         val s = ctx.getSharedPreferences("agente", 0).getString("dati", null)
         d = try { s?.let { gson.fromJson(it, Dati::class.java) } ?: Dati() } catch (_: Exception) { Dati() }
-        if (d.profili.isEmpty()) d.profili = base()
+        if (d.profili.isEmpty()) { d.profili = base().filter { it.id == BuildConfig.PROFILO }.toMutableList(); d.attivo = BuildConfig.PROFILO }
         APPS.keys.forEach { if (it !in d.appOn) d.appOn[it] = it != "com.instagram.android" && it != "com.facebook.orca" }
         salva()
     }

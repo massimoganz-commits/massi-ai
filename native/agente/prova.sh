@@ -3,8 +3,8 @@
 set -u
 mkdir -p shots
 ESITO=shots/esito-agente.txt; : > $ESITO
-PKG=com.massi.agente
-adb install -r out/Agente.apk >> $ESITO 2>&1
+PKG=com.massi.agente.francy
+adb install -r out/AgenteFrancy.apk >> $ESITO 2>&1
 for p in RECORD_AUDIO READ_CONTACTS CALL_PHONE SEND_SMS READ_CALENDAR WRITE_CALENDAR POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p; done
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 adb logcat -c
@@ -22,7 +22,7 @@ P
 }
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
 tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
-adb shell cmd notification allow_listener $PKG/$PKG.Ascolto >> $ESITO 2>&1
+adb shell cmd notification allow_listener $PKG/com.massi.agente.Ascolto >> $ESITO 2>&1
 adb shell dumpsys deviceidle whitelist +$PKG >/dev/null 2>&1
 # un contatto in rubrica per le prove
 adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:s: --bind account_name:s: >/dev/null 2>&1
@@ -40,7 +40,6 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 3
 # messaggio finto da un cliente del fotografo
 adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 4
-tap "The Francy" fisso; sleep 1
 tap "Chiedi a me" fisso; sleep 1
 adb shell "cmd notification post -S messaging --conversation 'Lucia Rossi' --message 'Lucia Rossi:Buongiorno, quanto costa un servizio foto per una comunione il 10 maggio?' prova1 x" >> $ESITO 2>&1
 sleep 30

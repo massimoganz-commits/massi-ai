@@ -87,15 +87,17 @@ fun Home(a: MainActivity) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF2A1F6B), Fondo))).padding(18.dp)) {
             Column {
-                Text("Agente", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(Store.profilo().nome, fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
                 val stato = when (d.modo) { "auto" -> "Risponde da solo ai messaggi"; "chiedi" -> "Prepara le risposte e ti chiede"; else -> "Spento: legge soltanto" }
-                Text("${Store.profilo().nome} · $stato", color = Color(0xFFD6D0FF), fontSize = 14.sp)
+                Text("Assistente · $stato", color = Color(0xFFD6D0FF), fontSize = 14.sp)
             }
         }
         Riquadro {
-            Text("Profilo attivo", color = Grigio, fontSize = 13.sp)
-            Spacer(Modifier.height(8.dp))
-            FlowRow { d.profili.forEach { p -> Pillola(p.nome, d.attivo == p.id) { d.attivo = p.id; Store.salva() } } }
+            if (d.profili.size > 1) {
+                Text("Profilo attivo", color = Grigio, fontSize = 13.sp)
+                Spacer(Modifier.height(8.dp))
+                FlowRow { d.profili.forEach { p -> Pillola(p.nome, d.attivo == p.id) { d.attivo = p.id; Store.salva() } } }
+            }
             Text("Come risponde ai messaggi", color = Grigio, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             FlowRow {
