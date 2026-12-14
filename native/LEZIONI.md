@@ -38,3 +38,9 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - Link: `https://github.com/massimoganz-commits/massi-ai/releases/tag/native-N` (file `<App>.apk` sotto "Assets"; i `.png` sono le schermate delle prove).
 - Notifica sul telefono quando un'app è pronta.
 15. **Composable senza parametri** (es. `Riepilogo()`) dentro una lista non si ridisegnano mai da soli: leggere `Store.ver.intValue` anche dentro di loro (Scatto mostrava "1 foto controllate" con 4 foto).
+
+## Aggiunte del 14/12 (Soraya, Ricette)
+- **Android 15 (targetSdk 35) disegna sotto la barra di stato**: i tasti in alto fuori da uno Scaffold (es. ← su un'immagine) vanno con `Modifier.statusBarsPadding()`, altrimenti non si toccano. Nelle prove toccare il tasto ← vero, non KEYCODE_BACK.
+- **Voce Gemini lenta o finita**: mettere sempre `withTimeoutOrNull(20000)` e ripiegare sulla voce del telefono (anche per i vocali da scaricare).
+- **Notifiche nelle prove**: una notifica che scende in alto copre i tasti; prima di toccare la barra in alto `adb shell cmd statusbar collapse`.
+- **Tema scuro**: ogni Text senza `color` prende un colore che può essere scuro su scuro: dare sempre il colore del tema.
