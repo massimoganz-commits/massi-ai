@@ -130,7 +130,7 @@ fun App(act: MainActivity) {
 fun Riquadro(mod: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         mod.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content) }
 }
