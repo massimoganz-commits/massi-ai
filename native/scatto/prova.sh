@@ -33,7 +33,7 @@ for id in $(grep -E "nitida|sfocata|scura|doppione" /tmp/media.txt | grep -o '_i
   adb shell am start -n $PKG/.MainActivity -a android.intent.action.SEND -t image/jpeg --eu android.intent.extra.STREAM content://media/external/images/media/$id --grant-read-uri-permission >> $ESITO 2>&1
   sleep 3
 done
-sleep 10; shot 01-galleria 1
+for i in $(seq 1 30); do dump; grep -q "foto controllate" /tmp/u.xml && break; sleep 4; done; sleep 20; shot 01-galleria 1
 tap "Da scartare" fisso; shot 02-scartare 2
 tap "Tutte" fisso; sleep 1
 dump; b=$(python3 - <<'P'

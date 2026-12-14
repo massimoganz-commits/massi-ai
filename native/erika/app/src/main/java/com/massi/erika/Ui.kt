@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -117,9 +119,9 @@ fun Chat(act: MainActivity) {
                 Text(when { act.scrive.value -> "sta scrivendo…"; act.registra.value -> "sta registrando un vocale…"; else -> "online" },
                     color = if (act.scrive.value || act.registra.value) C.rosa else C.mut, fontSize = 13.sp)
             }
-            IconButton({ act.conPermessi(true) { act.schermo.value = "video" } }) { Text("📹", fontSize = 22.sp) }
-            IconButton({ act.conPermessi(false) { act.schermo.value = "voce" } }) { Text("📞", fontSize = 22.sp) }
-            IconButton({ act.schermo.value = "impostazioni" }) { Text("⋮", fontSize = 24.sp, color = C.mut) }
+            IconButton({ act.conPermessi(true) { act.schermo.value = "video" } }) { Text("📹", Modifier.semantics { contentDescription = "Videochiamata" }, fontSize = 22.sp) }
+            IconButton({ act.conPermessi(false) { act.schermo.value = "voce" } }) { Text("📞", Modifier.semantics { contentDescription = "Chiamata" }, fontSize = 22.sp) }
+            IconButton({ act.schermo.value = "impostazioni" }) { Text("⋮", Modifier.semantics { contentDescription = "Impostazioni" }, fontSize = 24.sp, color = C.mut) }
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth().background(Brush.verticalGradient(listOf(C.fondo, Color(0xFF221432)))), state = lista,
             contentPadding = PaddingValues(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

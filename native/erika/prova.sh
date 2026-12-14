@@ -30,15 +30,16 @@ shot 01-inviato 3
 sleep 30; shot 02-risposta 1
 dump; grep -o 'text="[^"]*"' /tmp/u.xml | head -40 >> $ESITO
 dump; b=$(trova "▶"); [ -n "$b" ] && adb shell input tap $b && echo "ascolto vocale" >> $ESITO && sleep 3 && shot 03-vocale 1
-dump; b=$(trova "📞"); [ -n "$b" ] && adb shell input tap $b && echo "chiamata" >> $ESITO
+adb shell input keyevent KEYCODE_BACK; sleep 1
+dump; b=$(trova "Chiamata"); [ -n "$b" ] && adb shell input tap $b && echo "chiamata" >> $ESITO
 shot 04-chiamata 15
 dump; b=$(trova "📵"); [ -n "$b" ] && adb shell input tap $b && echo "chiusa" >> $ESITO
 shot 05-dopo-chiamata 3
-dump; b=$(trova "📹"); [ -n "$b" ] && adb shell input tap $b && echo "videochiamata" >> $ESITO
+dump; b=$(trova "Videochiamata"); [ -n "$b" ] && adb shell input tap $b && echo "videochiamata" >> $ESITO
 shot 06-videochiamata 12
 dump; b=$(trova "📵"); [ -n "$b" ] && adb shell input tap $b
 sleep 2
-dump; b=$(trova "⋮"); [ -n "$b" ] && adb shell input tap $b
+dump; b=$(trova "Impostazioni"); [ -n "$b" ] && adb shell input tap $b
 shot 07-impostazioni 3
 giu; shot 08-impostazioni-giu 2
 tap "← Chat" fisso; sleep 2
