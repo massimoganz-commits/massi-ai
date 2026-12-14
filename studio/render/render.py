@@ -22,14 +22,23 @@ def commons(s, out):
     for qq in prove:
         if f: break
         q = urllib.parse.quote(qq)
-        j = json.loads(get(f"https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch={q}%20filetype:bitmap&prop=imageinfo&iiprop=url|size|mime"))
+        j = {}
+        for k in range(3):
+            try:
+                j = json.loads(get(f"https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch={q}&prop=imageinfo&iiprop=url|size|mime"))
+                if j.get("query"): break
+                print("commons vuoto:", qq, str(j)[:200])
+            except Exception as e:
+                print("commons errore:", qq, e)
+            import time; time.sleep(3 + k * 4)
         pages = sorted(j.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
         for p in pages:
             ii = (p.get("imageinfo") or [{}])[0]
             if ii.get("mime") in ("image/jpeg", "image/png") and ii.get("width", 0) >= 800 and p["title"].removeprefix("File:") not in USATE:
                 f = p["title"].removeprefix("File:"); break
     if not f:
-        raise SystemExit("nessuna foto per " + s["q"])
+        print("nessuna foto per", s["q"], "- uso uno sfondo")
+        Image.new("RGB", (1400, 2400), (30, 40, 90)).save(out); return "(sfondo)"
     USATE.add(f)
     t = urllib.parse.quote(f.replace(" ", "_"))
     data = get(f"https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/{t}&width=1400")
