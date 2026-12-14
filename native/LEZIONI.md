@@ -44,3 +44,4 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - **Voce Gemini lenta o finita**: mettere sempre `withTimeoutOrNull(20000)` e ripiegare sulla voce del telefono (anche per i vocali da scaricare).
 - **Notifiche nelle prove**: una notifica che scende in alto copre i tasti; prima di toccare la barra in alto `adb shell cmd statusbar collapse`.
 - **Tema scuro**: ogni Text senza `color` prende un colore che può essere scuro su scuro: dare sempre il colore del tema.
+- **Voce del telefono che resta muta** (Soraya, 14/12): mai scegliere una voce con `KEY_FEATURE_NOT_INSTALLED`; dopo `speak` controllare che arrivi `onStart` entro 5 s, altrimenti tornare a `defaultVoice` e riprovare; `synthesizeToFile` sempre dentro `withTimeoutOrNull` (senza, la clessidra di Scarica resta per sempre). Avvisare se il volume multimediale è a zero.

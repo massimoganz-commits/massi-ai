@@ -305,7 +305,7 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (!io) {
                         val attivo = Parla.suona.value == x.t
-                        Text(if (attivo) "■ Ferma" else "▶ Ascolta", Modifier.padding(top = 6.dp).clickable { if (attivo) Parla.ferma() else Parla.dici(x.t) }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (attivo && Parla.stato.value.startsWith("Sta pensando")) "⏳ Preparo…" else if (attivo) "■ Ferma" else "▶ Ascolta", Modifier.padding(top = 6.dp).clickable { if (attivo) Parla.ferma() else Parla.dici(x.t) }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Text(if (prepara) "  ⏳" else "   ⬇ Scarica", Modifier.padding(top = 6.dp).clickable(enabled = !prepara) {
                             prepara = true
                             act.lifecycleScope.launch {

@@ -29,12 +29,13 @@ object Parla {
     private val h = Handler(Looper.getMainLooper())
 
     fun init(c: Context) {
+        appCtx = c.applicationContext
         if (tts != null) return
         tts = TextToSpeech(c.applicationContext) { s ->
             ttsPronto = s == TextToSpeech.SUCCESS
             if (ttsPronto) {
                 tts?.language = Locale.ITALY; tts?.setPitch(1.05f)
-                val fem = tts?.voices?.filter { it.locale.language == "it" && !it.isNetworkConnectionRequired }?.firstOrNull { Regex("itb|itc|female|-f-", RegexOption.IGNORE_CASE).containsMatchIn(it.name) }
+                val fem = tts?.voices?.filter { it.locale.language == "it" && !it.isNetworkConnectionRequired }?.filter { !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) }?.firstOrNull { Regex("itb|itc|female|-f-", RegexOption.IGNORE_CASE).containsMatchIn(it.name) }
                 if (fem != null) tts?.voice = fem
             }
         }
@@ -43,12 +44,13 @@ object Parla {
     fun dici(testo: String, fine: () -> Unit = {}) {
         ferma(); val my = ++seq
         suona.value = testo; parla.value = true; stato.value = "Sta pensando a come dirlo…"
+        volumeZero()
         if (Store.d.opt.v == "__gemini") {
             main.launch {
-                val f = withTimeoutOrNull(20000) { Cervello.voce(testo) }
+                val f = withTimeoutOrNull(12000) { Cervello.voce(testo) }
                 if (my != seq) return@launch
                 if (f != null && suonaWav(f, my, fine)) return@launch
-                if (f == null) { stato.value = "Voce Gemini non disponibile adesso: uso la voce del telefono"; delay(1200) }
+                if (f == null) stato.value = "Voce Gemini non disponibile adesso: uso la voce del telefono"
                 if (my == seq) telefono(testo, my, fine)
             }
         } else telefono(testo, my, fine)
@@ -77,7 +79,7 @@ object Parla {
 
     private fun suonaWav(f: File, my: Int, fine: () -> Unit): Boolean = try {
         val env = inviluppo(f)
-        val p = MediaPlayer().apply { setDataSource(f.path); setOnCompletionListener { finito(my, fine) }; prepare() }
+        val p = MediaPlayer().apply { setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build()); setDataSource(f.path); setOnCompletionListener { finito(my, fine) }; prepare() }
         mp = p; p.start(); stato.value = "Sta parlando…"
         giro = main.launch {
             var sm = 0f
@@ -109,14 +111,22 @@ object Parla {
         out.add(Vis(t.toLong(), 0f, 0f, w.length)); return out
     }
 
-    private fun telefono(testo: String, my: Int, fine: () -> Unit) {
-        if (!ttsPronto) { finito(my, fine); return }
+    private var appCtx: Context? = null
+    fun volumeZero() {
+        val c = appCtx ?: return
+        val am = c.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        if (am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) == 0) Ui.toast("🔇 Il volume dei contenuti multimediali è a zero: alzalo con il tasto del volume")
+    }
+
+    private fun telefono(testo: String, my: Int, fine: () -> Unit, riprova: Boolean = true) {
+        if (!ttsPronto) { stato.value = ""; Ui.toast("La voce del telefono non è pronta: riprova tra un attimo"); appCtx?.let { tts = null; init(it) }; finito(my, fine); return }
+        var partito = false
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "")
         val rate = Store.d.opt.rate
         val vz = visemi(clean, rate); var t0 = 0L; var off = 0L
         tts?.setSpeechRate(rate)
         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(u: String?) { h.post {
+            override fun onStart(u: String?) { partito = true; h.post {
                 if (my != seq) return@post
                 t0 = System.currentTimeMillis(); stato.value = "Sta parlando…"
                 giro?.cancel()
@@ -137,7 +147,14 @@ object Parla {
             override fun onDone(u: String?) { h.post { finito(my, fine) } }
             @Deprecated("") override fun onError(u: String?) { h.post { finito(my, fine) } }
         })
-        tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "s$my")
+        val par = android.os.Bundle().apply { putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_MUSIC) }
+        val r = tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, par, "s$my")
+        // se la voce scelta non parte (non installata), torno alla voce italiana normale e riprovo
+        h.postDelayed({
+            if (my != seq || partito) return@postDelayed
+            if (riprova) { try { tts?.stop(); tts?.voice = tts?.defaultVoice; tts?.language = Locale.ITALY } catch (_: Exception) {}; telefono(testo, my, fine, false) }
+            else { Ui.toast("La voce del telefono non risponde: controlla in Impostazioni › Sintesi vocale"); finito(my, fine) }
+        }, if (r == TextToSpeech.ERROR) 100L else 5000L)
     }
 
     /* suona un file registrato (vocale di Massi) */
@@ -157,11 +174,11 @@ object Parla {
 object Vocale {
     /* voce Gemini se disponibile, altrimenti la voce del telefono registrata in un file */
     suspend fun file(c: android.content.Context, testo: String): File? {
-        if (Store.d.opt.v == "__gemini") withTimeoutOrNull(25000) { Cervello.voce(testo) }?.let { return it }
+        if (Store.d.opt.v == "__gemini") withTimeoutOrNull(15000) { Cervello.voce(testo) }?.let { return it }
         return telefono(c, testo)
     }
 
-    private suspend fun telefono(c: android.content.Context, testo: String): File? = kotlinx.coroutines.suspendCancellableCoroutine<File?> { k ->
+    private suspend fun telefono(c: android.content.Context, testo: String): File? = withTimeoutOrNull(40000) { kotlinx.coroutines.suspendCancellableCoroutine<File?> { k ->
         val out = File(File(c.cacheDir, "voce").apply { mkdirs() }, "tel" + testo.hashCode() + ".wav")
         if (out.exists() && out.length() > 1000) { k.resumeWith(Result.success(out)); return@suspendCancellableCoroutine }
         var t: TextToSpeech? = null
@@ -174,10 +191,11 @@ object Vocale {
                 @Deprecated("") override fun onError(u: String?) { t?.shutdown(); if (k.isActive) k.resumeWith(Result.success(null)) }
             })
             val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "")
-            t?.synthesizeToFile(clean, null, out, "f" + System.nanoTime())
+            if (t?.synthesizeToFile(clean, null, out, "f" + System.nanoTime()) == TextToSpeech.ERROR) { t?.shutdown(); if (k.isActive) k.resumeWith(Result.success(null)) }
             }
         }
-    }
+        k.invokeOnCancellation { try { t?.shutdown() } catch (_: Exception) {} }
+    } }
 
     fun scarica(c: android.content.Context, f: File, nome: String, mime: String = "audio/wav"): Boolean = try {
         val v = android.content.ContentValues().apply {
