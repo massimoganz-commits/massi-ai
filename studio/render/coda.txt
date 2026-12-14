@@ -1,2 +1,5 @@
-studio/jobs/massiai-06-riassunti.json
-studio/jobs/massiai-07-app-gatti.json
+studio/jobs/smontata-02-app-5-minuti.json
+studio/jobs/ottavio-pnc-01-inverno.json
+studio/jobs/pensieri-02-scusa.json
+studio/jobs/pensieri-03-relazioni.json
+studio/jobs/ottavio-speciale-01-gatti-sveglia.json
