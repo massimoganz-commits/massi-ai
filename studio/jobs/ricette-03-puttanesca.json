@@ -1,0 +1,60 @@
+{
+ "file": "ricette-spaghetti-puttanesca-napoletana",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "title": "Spaghetti alla puttanesca napoletana: 10 minuti, meno di 1 € a piatto",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Tu ci metti le alici o no?",
+ "hook": "Frigo vuoto? 10 minuti",
+ "scenes": [
+  {
+   "say": "Frigo vuoto, poca voglia e dieci minuti? Spaghetti alla puttanesca, versione napoletana.",
+   "pan": 1,
+   "file": "Spaghetti alla Puttanesca - detail.JPG"
+  },
+  {
+   "say": "Tutto viene dalla dispensa: spaghetti, pelati, olive nere, capperi, aglio, peperoncino e un po' di prezzemolo.",
+   "pan": -1,
+   "file": "Pasta Puttanesca.jpg",
+   "card": [
+    "Ingredienti (4 persone)",
+    "320 g di spaghetti",
+    "400 g di pelati",
+    "60 g di olive nere",
+    "1 cucchiaio di capperi",
+    "aglio, peperoncino, prezzemolo, olio"
+   ]
+  },
+  {
+   "say": "Nell'olio fai imbiondire l'aglio col peperoncino. Poi olive e capperi sciacquati, e i pelati schiacciati con la forchetta.",
+   "pan": 1,
+   "file": "Spaghetti alla puttanesca (2010) - RaBoe.jpg"
+  },
+  {
+   "say": "Il sugo cuoce il tempo della pasta, circa dieci minuti. Scola al dente e salta tutto in padella, col prezzemolo.",
+   "pan": -1,
+   "file": "Spaghetti puttanesca by miikkahoo.jpg"
+  },
+  {
+   "say": "A Napoli la chiamano anche aulive e chiapparielle, olive e capperi. Le alici? Di solito sono nella versione laziale.",
+   "pan": 1,
+   "file": "Castel Nuovo-Napoli (4).JPG"
+  },
+  {
+   "say": "Costo stimato: tre euro e mezzo in tutto. Meno di un euro a porzione.",
+   "pan": -1,
+   "file": "Spaghetti alla Puttanesca.jpg",
+   "card": [
+    "Costo stimato",
+    "circa 3,50 € in tutto",
+    "meno di 1 € a porzione"
+   ]
+  }
+ ]
+}

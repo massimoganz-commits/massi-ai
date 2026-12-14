@@ -1,0 +1,66 @@
+{
+ "file": "ricette-frittata-di-maccheroni",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "title": "Frittata di maccheroni: la pasta avanzata non si butta",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Spaghetti avanzati: frittata o riscaldati?",
+ "hook": "La pasta avanzata? Non buttarla",
+ "scenes": [
+  {
+   "say": "Hai avanzato gli spaghetti di ieri? Non buttarli. A Napoli diventano frittata di maccheroni.",
+   "pan": 1,
+   "file": "Frittata-di-spaghetti.jpg"
+  },
+  {
+   "say": "Servono duecentocinquanta grammi di spaghetti, quattro uova, formaggio grattugiato, un po' di provola e pepe.",
+   "pan": -1,
+   "file": "2024-06-16 10 19 54 The contents of two chicken eggs after being whisked in a bowl in the Mountainview section of Ewing Township, Mercer County, New Jersey.jpg",
+   "card": [
+    "Ingredienti (4 persone)",
+    "250 g di spaghetti (anche avanzati)",
+    "4 uova",
+    "50 g di formaggio grattugiato",
+    "100 g di provola",
+    "olio, sale, pepe"
+   ]
+  },
+  {
+   "say": "Sbatti le uova con il formaggio e tanto pepe. Poi mescola con la pasta fredda, così si lega bene.",
+   "pan": 1,
+   "file": "Ingredienti per il pesto Genovese (Ingridients for Pesto Genovese).jpg"
+  },
+  {
+   "say": "Metà in padella con un filo d'olio, al centro la provola a fettine, e sopra il resto della pasta.",
+   "pan": -1,
+   "file": "Scamorza sicilian.jpg"
+  },
+  {
+   "say": "Fuoco medio basso, circa otto minuti per lato. Per girarla usa un coperchio o un piatto. Senza paura.",
+   "pan": 1,
+   "file": "Frittatina di pasta 03.jpg"
+  },
+  {
+   "say": "Funziona anche con la pasta al sugo avanzata. Costo: circa quattro euro in tutto, uno a porzione.",
+   "pan": -1,
+   "file": "Linguine al pomodoro.jpg",
+   "card": [
+    "Costo stimato",
+    "circa 4 € in tutto",
+    "circa 1 € a porzione",
+    "con pasta avanzata: ancora meno"
+   ]
+  },
+  {
+   "say": "Ed è buona anche fredda: per questo a Napoli è un classico delle gite fuori porta.",
+   "pan": 1,
+   "file": "Napoli. Il Vesuvio ripreso dalla SS. 162, presso il Centro Direzionale.jpg"
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "file": "ricette-pasta-e-patate-provola",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "title": "Pasta e patate con la provola: 1 € a piatto (ricetta napoletana)",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Tu la fai con la provola o senza?",
+ "hook": "1 € a piatto",
+ "scenes": [
+  {
+   "say": "Un euro a piatto, ed è uno dei piatti più amati di Napoli: pasta e patate con la provola.",
+   "pan": 1,
+   "file": "Pasta Patate e Provola Naples.jpg"
+  },
+  {
+   "say": "Per quattro persone: pasta mista, patate, un soffritto di cipolla, carota e sedano, e un pezzo di provola.",
+   "pan": -1,
+   "file": "Mirepoix on cutting board.jpg",
+   "card": [
+    "Ingredienti (4 persone)",
+    "320 g di pasta mista",
+    "600 g di patate",
+    "cipolla, carota, sedano",
+    "150 g di provola",
+    "olio, sale, pepe"
+   ]
+  },
+  {
+   "say": "Rosola il soffritto nell'olio, poi aggiungi le patate a cubetti e lasciale insaporire un paio di minuti.",
+   "pan": 1,
+   "file": "Peeled Irish potatoes 02.jpg"
+  },
+  {
+   "say": "Copri con acqua calda e cuoci dieci minuti. Poi la pasta va direttamente in pentola, con l'acqua aggiunta poco alla volta, come un risotto.",
+   "pan": -1,
+   "file": "2008-07-05 Water boiling in cooking pot.jpg"
+  },
+  {
+   "say": "Il segreto: a fuoco spento, la provola a cubetti. Mescola, e diventa cremosa e filante.",
+   "pan": 1,
+   "file": "Provola fresca.jpg"
+  },
+  {
+   "say": "Spesa totale: circa quattro euro. Cioè un euro a porzione, in mezz'ora.",
+   "pan": -1,
+   "file": "Pasta Patate e Provola.jpg",
+   "card": [
+    "Costo stimato",
+    "circa 4 € in tutto",
+    "circa 1 € a porzione",
+    "prezzi medi da supermercato"
+   ]
+  },
+  {
+   "say": "A Napoli la vogliono azzeccata: così densa che si attacca al cucchiaio.",
+   "pan": 1,
+   "file": "Napoli vista dall'alto. 0009.jpg"
+  }
+ ]
+}

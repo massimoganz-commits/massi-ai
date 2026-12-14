@@ -1,0 +1,55 @@
+{
+ "file": "ricette-pasta-e-fagioli-napoletana",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "title": "Pasta e fagioli alla napoletana: 4 piatti con meno di 4 €",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Pasta mista o tubetti: tu come la fai?",
+ "hook": "4 piatti, meno di 4 €",
+ "scenes": [
+  {
+   "say": "Quattro piatti caldi con meno di quattro euro. Pasta e fagioli alla napoletana.",
+   "pan": 1,
+   "file": "Pasta e fagioli alla napoletana.jpg"
+  },
+  {
+   "say": "Pasta mista, due barattoli di cannellini, qualche pomodorino, aglio, sedano e olio. Totale: circa tre euro e quaranta.",
+   "pan": -1,
+   "file": "Pasta e fagioli cannellini.jpg",
+   "card": [
+    "Ingredienti e costo",
+    "320 g pasta mista ~0,60 €",
+    "2 barattoli cannellini ~1,40 €",
+    "200 g pomodorini ~0,80 €",
+    "aglio, sedano, olio ~0,60 €",
+    "Totale: circa 3,40 €"
+   ]
+  },
+  {
+   "say": "In pentola: olio, uno spicchio d'aglio e il sedano a pezzetti. Poi i pomodorini tagliati a metà, per cinque minuti.",
+   "pan": 1,
+   "file": "Vegetable Trinity.jpg"
+  },
+  {
+   "say": "Aggiungi i fagioli sgocciolati e un mestolo d'acqua. Schiacciane un po' con la forchetta: è questo che fa la cremina.",
+   "pan": -1,
+   "file": "Pasta e fagioli rapida.jpg"
+  },
+  {
+   "say": "Poi la pasta mista, cotta direttamente lì, con acqua calda quando serve. Deve venire densa, non brodosa.",
+   "pan": 1,
+   "file": "Pasta e fagioli - minestra.jpg"
+  },
+  {
+   "say": "Un filo d'olio crudo, due minuti di riposo, e si mangia. Il giorno dopo, riscaldata, è ancora più buona.",
+   "pan": -1,
+   "file": "Colli di Fontanelle - Panorama Nord.jpg"
+  }
+ ]
+}

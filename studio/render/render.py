@@ -125,7 +125,7 @@ def targhetta(chi, out, titolo=None, card=None, acc="#f7e463"):
     if card:  # riquadro con elenco (ingredienti, costo): prima riga = titolo colorato
         f3 = ImageFont.truetype(FB, 54); f4 = ImageFont.truetype(FB, 62); righe = []
         for k, r in enumerate(card):
-            for w in textwrap.wrap(r, 30 if k else 26): righe.append((k, w))
+            for w in textwrap.wrap(r, 26 if k else 22): righe.append((k, w))
         h = 60 + len(righe) * 74; y0 = 300
         d.rounded_rectangle((60, y0, W - 60, y0 + h), 36, fill=(10, 14, 30, 215))
         y = y0 + 32
@@ -144,9 +144,9 @@ def targhetta(chi, out, titolo=None, card=None, acc="#f7e463"):
     im.save(out)
 
 
-async def voce(testo, chi, out):
+async def voce(testo, chi, out, tts=None):
     import edge_tts
-    v, rate, pitch = VOCI.get(chi or "default", VOCI["default"])
+    v, rate, pitch = tts if (tts and not chi) else VOCI.get(chi or "default", VOCI["default"])
     for voice in (v, "it-IT-DiegoNeural"):
         try:
             try: c = edge_tts.Communicate(testo, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
@@ -174,7 +174,7 @@ def main(job):
     for i, s in enumerate(j["scenes"]):
         chi = s.get("speaker")
         crediti.append(foto(s, f"{tmp}/f{i}.jpg")); sfondo(f"{tmp}/f{i}.jpg", f"{tmp}/b{i}.jpg")
-        parole = asyncio.run(voce(s["say"], chi, f"{tmp}/v{i}.mp3"))
+        parole = asyncio.run(voce(s["say"], chi, f"{tmp}/v{i}.mp3", j.get("tts")))
         audio = f"{tmp}/v{i}.mp3"; ritardo = 0.0
         if s.get("sfx") == "sveglia":
             sveglia(f"{tmp}/sv.wav"); ritardo = 1.6

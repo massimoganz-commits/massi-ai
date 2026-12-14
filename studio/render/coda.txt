@@ -1,3 +1,5 @@
-# pandoro occhi lenti + ricerca foto ricette
-studio/jobs/pandoro-02-occhi-lenti.json
-studio/render/ricette.cerca
+# ricette a 5 euro: 4 napoletane
+studio/jobs/ricette-01-pasta-patate.json
+studio/jobs/ricette-02-frittata-maccheroni.json
+studio/jobs/ricette-03-puttanesca.json
+studio/jobs/ricette-04-pasta-fagioli.json
