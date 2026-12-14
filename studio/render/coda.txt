@@ -1,4 +1,2 @@
-# ottavio 02-03 + pensieri 05
-studio/jobs/ottavio-pnc-02-fulmine.json
-studio/jobs/ottavio-pnc-03-pesce-rosso.json
-studio/jobs/pensieri-05-gratitudine.json
+# pensieri 06 gesti d amore
+studio/jobs/pensieri-06-gesti-amore.json

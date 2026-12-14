@@ -1,0 +1,18 @@
+{
+ "file": "pensieri-06-gesti-amore",
+ "channel": "Pensieri di Massi",
+ "accent": "#ff9db0",
+ "title": "Gesti d'amore che non fanno rumore",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Qual è il piccolo gesto che non dimentichi?",
+ "scenes": [
+  {"say": "L'amore vero, quasi sempre, non fa rumore.", "pan": 1, "file": "Raindrops on a window with vibrant bokeh lights creating an artistic, abstract effect.jpg"},
+  {"say": "È il caffè che trovi già pronto la mattina, senza averlo chiesto.", "pan": -1, "file": "Person serving coffee into two cups at a wooden table indoors.jpg"},
+  {"say": "È un messaggio a metà giornata: sei arrivato? Tutto bene?", "pan": 1, "file": "Black smartphone in hand (Unsplash).jpg"},
+  {"say": "È qualcuno che ti aspetta sulla panchina, anche quando sei in ritardo.", "pan": -1, "file": "Bench, Hyde Park in Autumn 5146065000.jpg"},
+  {"say": "Le grandi parole si dimenticano. I piccoli gesti, ripetuti ogni giorno, restano.", "pan": 1, "file": "Sunrise in Crete dell'Orcia.jpg"},
+  {"say": "Stasera fanne uno anche tu. Senza dirlo a nessuno.", "pan": -1, "file": "Walking into the sunset with you - Flickr - jh tan84.jpg"}
+ ]
+}
