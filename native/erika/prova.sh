@@ -39,11 +39,11 @@ dump; b=$(trova "▶"); [ -n "$b" ] && adb shell input tap $b && echo "ascolto v
 adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent KEYCODE_BACK; sleep 1
 dump; b=$(trova "Chiamata"); [ -n "$b" ] && adb shell input tap $b && echo "chiamata" >> $ESITO
 shot 04-chiamata 15
-dump; b=$(trova "📵"); [ -n "$b" ] && adb shell input tap $b && echo "chiusa" >> $ESITO
+dump; b=$(trova "Riaggancia"); [ -n "$b" ] && adb shell input tap $b && echo "chiusa" >> $ESITO
 shot 05-dopo-chiamata 3
 dump; b=$(trova "Videochiamata"); [ -n "$b" ] && adb shell input tap $b && echo "videochiamata" >> $ESITO
 shot 06-videochiamata 12
-dump; b=$(trova "📵"); [ -n "$b" ] && adb shell input tap $b
+dump; b=$(trova "Riaggancia"); [ -n "$b" ] && adb shell input tap $b
 sleep 2
 dump; b=$(trova "Impostazioni"); [ -n "$b" ] && adb shell input tap $b
 shot 07-impostazioni 3

@@ -18,6 +18,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -150,11 +152,11 @@ fun Chiamata(act: MainActivity, video: Boolean) {
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0x66000000)).padding(12.dp))
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
-                Tondo(if (muto) "🔇" else "🎙️", if (muto) Color(0xFF555555) else Color(0x33FFFFFF)) {
+                Tondo(if (muto) "🔇" else "🎙️", if (muto) Color(0xFF555555) else Color(0x33FFFFFF), desc = "Microfono") {
                     muto = !muto; if (muto) { rec?.cancel(); ascolta = false; stato = "Microfono spento" } else if (!parla) ascoltaOra()
                 }
-                Tondo("📵", C.rosso, 76) { act.schermo.value = "chat" }
-                Tondo("⏭", Color(0x33FFFFFF)) { Audio.ferma(); parla = false; ascoltaOra() }
+                Tondo("📵", C.rosso, 76, "Riaggancia") { act.schermo.value = "chat" }
+                Tondo("⏭", Color(0x33FFFFFF), desc = "Salta") { Audio.ferma(); parla = false; ascoltaOra() }
             }
             Spacer(Modifier.height(30.dp))
         }
@@ -162,8 +164,8 @@ fun Chiamata(act: MainActivity, video: Boolean) {
 }
 
 @Composable
-fun Tondo(e: String, c: Color, d: Int = 60, fn: () -> Unit) {
-    Box(Modifier.size(d.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) {
+fun Tondo(e: String, c: Color, d: Int = 60, desc: String = "", fn: () -> Unit) {
+    Box(Modifier.size(d.dp).semantics { contentDescription = desc }.clip(CircleShape).background(c), contentAlignment = Alignment.Center) {
         TextButton(fn, Modifier.fillMaxSize()) { Text(e, fontSize = (d / 2.6).sp) }
     }
 }
