@@ -91,13 +91,15 @@ fun Elenco(a: MainActivity, estero: Boolean) {
     var cerca by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf("Tutte") }
     var filtro by remember { mutableStateOf("") }
+    var regione by remember { mutableStateOf("") }
     val tutte = Store.tutte().filter { it.estero == estero }
     val vis = tutte.filter { r ->
-        (cat == "Tutte" || (if (estero) r.cucina == cat else r.cat == cat)) &&
+        (cat == "Tutte" || (if (estero) r.cucina == cat else r.cat == cat)) && (regione.isBlank() || r.cucina == regione) &&
             (cerca.isBlank() || (r.nome + " " + r.ing.joinToString(" ") + " " + r.cucina).lowercase().contains(cerca.lowercase().trim())) &&
             when (filtro) { "veloci" -> r.min <= 20; "economiche" -> r.costo == 1; "preferiti" -> Store.preferito(r.id); "mie" -> r.mia; else -> true }
     }
-    val cats = if (estero) listOf("Tutte") + tutte.map { it.cucina }.distinct().sorted() else listOf("Tutte") + Store.CATEGORIE
+    val cats = if (estero) listOf("Tutte") + Store.PAESI.filter { p -> tutte.any { it.cucina == p } } else listOf("Tutte") + Store.CATEGORIE
+    val regioni = Store.REGIONI.filter { g -> tutte.any { it.cucina == g } }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFFFFE3CC), Crema))).padding(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 8.dp)) {
@@ -123,6 +125,11 @@ fun Elenco(a: MainActivity, estero: Boolean) {
             }
         }
         item { LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.padding(vertical = 4.dp)) { items(cats) { c -> Chip(if (c == "Tutte") c else (if (estero) Store.bandiera(c) else Store.EMOJI[c] ?: "") + " " + c, cat == c) { cat = c } } } }
+        if (!estero) item {
+            LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.padding(bottom = 4.dp)) {
+                items(regioni) { g -> Chip(if (g == "Italiana") "Classici italiani" else "Cucina $g".replace("Cucina Napoletana", "🍕 Napoletana").replace("Cucina Romana", "🏛️ Romana").replace("Cucina Siciliana", "🍋 Siciliana"), regione == g) { regione = if (regione == g) "" else g } }
+            }
+        }
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.padding(bottom = 6.dp)) {
                 items(listOf("veloci" to "⚡ Veloci", "economiche" to "💶 Economiche", "preferiti" to "❤️ Preferiti", "mie" to "✨ Le mie")) { (k, t) -> Chip(t, filtro == k) { filtro = if (filtro == k) "" else k } }
@@ -175,9 +182,11 @@ fun Dettaglio(a: MainActivity, r: Ricetta) {
                 }
             }
             Row(Modifier.padding(top = 8.dp)) {
-                OutlinedButton(onClick = { Store.aggiungiSpesa(ingr.filterIndexed { i, _ -> i !in spunta }) ; a.scheda.intValue = 4; a.aperta.value = null }, shape = RoundedCornerShape(12.dp)) { Text("🛒 Metti in spesa") }
+                OutlinedButton(onClick = { Store.aggiungiSpesa(ingr.filterIndexed { i, _ -> i !in spunta }) ; a.scheda.intValue = 4; a.aperta.value = null }, shape = RoundedCornerShape(12.dp)) { Text("🛒 Spesa") }
                 Spacer(Modifier.width(8.dp))
-                OutlinedButton(onClick = { a.condividi("🍽️ ${r.nome} (per $porz)\n\nIngredienti:\n" + ingr.joinToString("\n") { "• $it" } + "\n\nPreparazione:\n" + r.passi.mapIndexed { i, p -> "${i + 1}. $p" }.joinToString("\n")) }, shape = RoundedCornerShape(12.dp)) { Text("↗ Condividi") }
+                OutlinedButton(onClick = { a.video(r.nome) }, shape = RoundedCornerShape(12.dp)) { Text("▶ Video") }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { a.condividi("🍽️ ${r.nome} (per $porz)\n\nIngredienti:\n" + ingr.joinToString("\n") { "• $it" } + "\n\nPreparazione:\n" + r.passi.mapIndexed { i, p -> "${i + 1}. $p" }.joinToString("\n")) }, shape = RoundedCornerShape(12.dp)) { Text("↗") }
             }
             Text("Spunta quello che hai già: in spesa va solo il resto.", color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(18.dp))
@@ -362,7 +371,7 @@ fun SpesaUi(a: MainActivity) {
                 }
             }
         }
-        if (l.isEmpty()) item { Text("La lista è vuota. Dalle ricette tocca \"🛒 Metti in spesa\".", color = Grigio, modifier = Modifier.padding(20.dp), textAlign = TextAlign.Start) }
+        if (l.isEmpty()) item { Text("La lista è vuota. Dalle ricette tocca \"🛒 🛒 Spesa\" in una ricetta.", color = Grigio, modifier = Modifier.padding(20.dp), textAlign = TextAlign.Start) }
         items(l.sortedBy { it.fatto }) { v ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(Bianco).clickable { v.fatto = !v.fatto; Store.salva() }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {

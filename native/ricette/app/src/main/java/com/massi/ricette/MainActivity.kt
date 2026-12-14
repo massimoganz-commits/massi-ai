@@ -47,6 +47,11 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {}
     }
 
+    fun video(nome: String) {
+        val u = android.net.Uri.parse("https://www.youtube.com/results?search_query=" + android.net.Uri.encode("$nome ricetta"))
+        try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
+    }
+
     fun condividi(testo: String) {
         try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo), "Condividi")) } catch (_: Exception) {}
     }

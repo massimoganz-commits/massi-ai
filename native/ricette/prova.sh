@@ -24,16 +24,17 @@ tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shel
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-home 6
 giu; shot 01-home-giu 2
-tap "Pasta e ceci"; shot 02-ricetta 2
+tap "Pasta e patate"; shot 02-ricetta 2
 tap "+" fisso; tap "+" fisso; shot 03-porzioni 2
 giu; shot 04-ricetta-giu 2
 adb shell input keyevent KEYCODE_BACK; sleep 2
-tap "Pasta e ceci"; sleep 2
+tap "Pasta e patate"; sleep 2
 tap "Cuciniamo" fisso; shot 05-cucina 3
 tap "Avanti →" fisso; shot 06-cucina-2 2
 tap "✕" fisso; sleep 1
-tap "Metti in spesa"; shot 07-spesa 3
+tap "🛒 Spesa"; shot 07-spesa 3
 tap "Estere" fisso; shot 08-estere 3
+tap "Thailandia" fisso; shot 08b-thai 2
 tap "Cosa ho" fisso; sleep 1
 tap "es. uova, patate, cipolla" fisso; sleep 1; adb shell input text "uova,%spatate,%scipolla"; sleep 1
 adb shell input keyevent KEYCODE_BACK; sleep 1

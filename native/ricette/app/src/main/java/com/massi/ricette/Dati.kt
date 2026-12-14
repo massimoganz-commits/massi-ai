@@ -49,11 +49,17 @@ object Store {
 
     fun salva() { ctx.getSharedPreferences("ricette", 0).edit().putString("stato", gson.toJson(s)).apply(); ver.intValue++ }
 
-    fun tutte(): List<Ricetta> = base + s.mie
+    val REGIONI = listOf("Napoletana", "Romana", "Siciliana", "Pugliese", "Calabrese", "Sarda", "Abruzzese", "Toscana", "Emiliana", "Romagnola",
+        "Ligure", "Piemontese", "Lombarda", "Veneta", "Trentina", "Friulana", "Italiana")
+    val PAESI = listOf("Francia", "India", "Vietnam", "Thailandia", "Cina", "Giappone", "Corea", "Spagna", "Grecia", "Medio Oriente", "Marocco",
+        "Nord Africa", "Messico", "Stati Uniti", "Ungheria", "Svizzera")
+    fun ordine(r: Ricetta) = if (r.estero) PAESI.indexOf(r.cucina).let { if (it < 0) 99 else it } else REGIONI.indexOf(r.cucina).let { if (it < 0) 98 else it }
+    fun tutte(): List<Ricetta> = (base + s.mie).sortedWith(compareBy<Ricetta> { ordine(it) }.thenBy { Store.CATEGORIE.indexOf(it.cat) })
     fun ricetta(id: Int) = tutte().firstOrNull { it.id == id }
     fun emoji(r: Ricetta) = if (r.estero) bandiera(r.cucina) else EMOJI[r.cat] ?: "🍽️"
     fun bandiera(c: String) = mapOf("Spagna" to "🇪🇸", "Messico" to "🇲🇽", "Cina" to "🇨🇳", "India" to "🇮🇳", "Medio Oriente" to "🧆", "Marocco" to "🇲🇦",
-        "Nord Africa" to "🌶️", "Grecia" to "🇬🇷", "Ungheria" to "🇭🇺", "Svizzera" to "🇨🇭", "Stati Uniti" to "🇺🇸", "Francia" to "🇫🇷", "Giappone" to "🇯🇵")[c] ?: "🌍"
+        "Nord Africa" to "🌶️", "Grecia" to "🇬🇷", "Ungheria" to "🇭🇺", "Svizzera" to "🇨🇭", "Stati Uniti" to "🇺🇸", "Francia" to "🇫🇷", "Giappone" to "🇯🇵",
+        "Vietnam" to "🇻🇳", "Thailandia" to "🇹🇭", "Corea" to "🇰🇷")[c] ?: "🌍"
 
     fun preferito(id: Int) = id in s.preferiti
     fun cambiaPreferito(id: Int) { if (!s.preferiti.add(id)) s.preferiti.remove(id); salva() }
