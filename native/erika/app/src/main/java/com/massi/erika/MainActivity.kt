@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
                                 try { (JSONTokener(r).nextValue() as? String)?.takeIf { it.isNotBlank() }?.let { Store.caricaVecchia(it) } ?: false } catch (_: Exception) { false }
                             }
                             if (ok) Ui.toast("📥 Recuperata la chat della vecchia Erika")
-                            Store.d.migrato = true; Store.salva(); v.destroy(); forseScrive()
+                            Store.d.migrato = true; Store.fotoDiBase(); Store.salva(); v.destroy(); forseScrive()
                         }
                     }
                 }

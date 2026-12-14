@@ -50,6 +50,13 @@ object Store {
         if (::app.isInitialized) return
         app = c.applicationContext
         try { if (file.exists()) d = gson.fromJson(file.readText(), Dati::class.java) ?: Dati() } catch (_: Exception) { d = Dati() }
+        fotoDiBase()
+    }
+
+    /* se manca la foto profilo, usa la foto di Erika (la stessa di Amiche) */
+    fun fotoDiBase() {
+        if (d.foto.isNotBlank() && f(d.foto).exists()) return
+        try { app.assets.open("erika.jpg").use { i -> f("erika.jpg").outputStream().use { i.copyTo(it) } }; d.foto = "erika.jpg"; salva() } catch (_: Exception) {}
     }
 
     fun salva() {
