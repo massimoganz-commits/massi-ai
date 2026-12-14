@@ -39,13 +39,14 @@ tap "Vai" fisso; shot 03-timer 25
 adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 3
 # messaggio finto da un cliente del fotografo
+adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 4
 tap "The Francy" fisso; sleep 1
 tap "Chiedi a me" fisso; sleep 1
-adb shell cmd notification post -S messaging --conversation "Lucia Rossi" --message "Lucia Rossi:Buongiorno, quanto costa un servizio foto per una comunione il 10 maggio?" prova1 "x" >> $ESITO 2>&1
+adb shell "cmd notification post -S messaging --conversation 'Lucia Rossi' --message 'Lucia Rossi:Buongiorno, quanto costa un servizio foto per una comunione il 10 maggio?' prova1 x" >> $ESITO 2>&1
 sleep 30
 tap "Registro" fisso; shot 04-registro 3
 dump; grep -o 'text="[^"]*"' /tmp/u.xml | grep -v 'text=""' | head -30 >> $ESITO
-adb shell cmd notification post -S messaging --conversation "Marco" --message "Marco:Massi è urgente, mia mamma è in ospedale, chiamami appena puoi" prova2 "y" >> $ESITO 2>&1
+adb shell "cmd notification post -S messaging --conversation 'Marco' --message 'Marco:Massi è urgente, mia mamma è in ospedale, chiamami appena puoi' prova2 y" >> $ESITO 2>&1
 sleep 30; tap "Registro" fisso; shot 05-registro-passa 3
 adb shell cmd statusbar expand-notifications; shot 06-notifiche 3
 adb shell cmd statusbar collapse; sleep 1
