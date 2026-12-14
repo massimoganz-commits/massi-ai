@@ -1,6 +1,2 @@
-studio/jobs/massiai-02-prompt.json
-studio/jobs/massiai-03-sito-app.json
-studio/jobs/massiai-04-claude-telefono.json
-studio/jobs/massiai-05-gemini-gratis.json
 studio/jobs/massiai-06-riassunti.json
 studio/jobs/massiai-07-app-gatti.json
