@@ -1,0 +1,37 @@
+{
+ "file": "fuori-servizio-finto-figlio-whatsapp",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "title": "\"Mamma, ho cambiato numero\": la truffa su WhatsApp",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Prima di pagare, chiama tuo figlio sul numero vecchio. A te è mai arrivato un messaggio così?",
+ "scenes": [
+  {
+   "say": "Ciao mamma, ho rotto il telefono, questo è il mio numero nuovo. Salvalo. Se ti arriva un messaggio così, fermati un attimo.",
+   "pan": 1,
+   "file": "Broken Samsung Galaxy A7 (2018).JPG"
+  },
+  {
+   "say": "Dopo qualche messaggio affettuoso arriva la richiesta: devo pagare una bolletta urgente, ma dal telefono nuovo l'app della banca non va. Me lo fai tu?",
+   "pan": -1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "È la truffa del finto figlio. Il truffatore non sa niente di te: scrive a tanti numeri e aspetta che qualcuno risponda.",
+   "pan": 1,
+   "file": "HTC Desire - front with dark screen.jpg"
+  },
+  {
+   "say": "La difesa è semplice: chiama tuo figlio sul numero vecchio, oppure chiedigli una cosa che sapete solo voi due.",
+   "pan": -1,
+   "file": "Moto Q9h (1717694043).jpg"
+  },
+  {
+   "say": "E se hai già fatto il bonifico, chiama subito la banca e fai denuncia alla Polizia Postale.",
+   "pan": 1,
+   "file": "Close-up of a woman looking at a credit card while working on her laptop.jpg"
+  }
+ ]
+}

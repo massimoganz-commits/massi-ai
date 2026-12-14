@@ -1,0 +1,37 @@
+{
+ "file": "fuori-servizio-multa-falsa-sms",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "title": "Multa da pagare con un link? 3 segnali della truffa",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Le multe vere arrivano con raccomandata o PEC, non con un link in un SMS. Ti è mai arrivata?",
+ "scenes": [
+  {
+   "say": "Ti arriva un SMS: hai una multa non pagata, paga entro oggi o l'importo raddoppia. E sotto c'è un link.",
+   "pan": 1,
+   "file": "HTC Desire - front with dark screen.jpg"
+  },
+  {
+   "say": "Primo segnale: la fretta. Oggi stesso, altrimenti paghi il doppio. Serve solo a farti cliccare senza pensare.",
+   "pan": -1,
+   "file": "Hourglass with sand.jpg"
+  },
+  {
+   "say": "Secondo: le multe vere non arrivano con un link in un SMS. Arrivano per raccomandata o, se ce l'hai, per PEC.",
+   "pan": 1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "Terzo: la pagina sembra quella del Comune, ma ti chiede tutti i dati della carta. Il Comune non te li chiede così.",
+   "pan": -1,
+   "file": "Close-up of a woman looking at a credit card while working on her laptop.jpg"
+  },
+  {
+   "say": "Hai un dubbio? Non cliccare. Chiama il Comune o la Polizia Locale dal numero che trovi sul loro sito ufficiale.",
+   "pan": 1,
+   "file": "Keyboard close-up.jpg"
+  }
+ ]
+}

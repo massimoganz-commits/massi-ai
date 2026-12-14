@@ -1,0 +1,37 @@
+{
+ "file": "fuori-servizio-finto-operatore-luce-gas",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "title": "Ti chiama \"il fornitore della luce\"? Attento al sì",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Non dare mai codici della bolletta al telefono. Ti hanno mai chiamato così?",
+ "scenes": [
+  {
+   "say": "Buongiorno, la chiamo per la sua bolletta della luce: da gennaio le tariffe cambiano, deve aggiornare il contratto.",
+   "pan": 1,
+   "file": "Kos-Kos city-Electricity meter-02ASD.jpg"
+  },
+  {
+   "say": "Sembra una telefonata normale. Ma spesso chi chiama non è il tuo fornitore: è qualcuno che vuole cambiarti contratto senza che tu lo sappia.",
+   "pan": -1,
+   "file": "Moto Q9h (1717694043).jpg"
+  },
+  {
+   "say": "Ti chiedono di leggere i codici della bolletta, come il POD o il PDR. Con quei codici possono attivare un contratto a tuo nome.",
+   "pan": 1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "A volte ti fanno domande per farti dire sì, e registrano la risposta. Nel dubbio, non rispondere sì a domande che non hai capito.",
+   "pan": -1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "Se ti chiamano, riattacca e chiama tu il numero che trovi sulla tua bolletta. E se ti hanno cambiato contratto senza volerlo, hai il diritto di ripensarci.",
+   "pan": 1,
+   "file": "Retro light bulb (Unsplash).jpg"
+  }
+ ]
+}

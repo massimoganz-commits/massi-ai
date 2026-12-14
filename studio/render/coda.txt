@@ -1,2 +1,4 @@
-# pulcinella v2
-studio/jobs/pensieri-04-pulcinella.json
+# fuori servizio 03-05
+studio/jobs/fuoriservizio-03-finto-figlio.json
+studio/jobs/fuoriservizio-04-finto-operatore.json
+studio/jobs/fuoriservizio-05-multa-falsa.json
