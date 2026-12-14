@@ -127,6 +127,27 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .sl.ch span{color:var(--acc)}
 .scope{width:100%;height:96px;display:block;background:#0b0b0c;border-radius:5px;border:1px solid #000}
 .sub{font:600 10px var(--mono);letter-spacing:1.2px;color:#6c6c74;text-transform:uppercase;margin:12px 0 4px}
+
+/* ---- grafica nuova (come l'app nativa) ---- */
+.hero{margin-top:14px;padding:20px 18px 18px;border-radius:26px;background:linear-gradient(135deg,#2b1d0e,#3a2410 45%,#1c1c20);border:1px solid #ff7a2f59}
+.hero .brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.hero .brand .bl{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--acc),#e5683b);display:grid;place-items:center;color:#2a1a00;font-size:24px;font-weight:900}
+.hero .brand b{display:block;font-size:28px;font-weight:900;letter-spacing:-.5px;line-height:1}
+.hero .brand small{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--acc)}
+.main-btn{border-radius:16px;background:linear-gradient(90deg,var(--acc),#e5683b)}
+.sec-btn,.demo,.steps,.privacy{border-radius:16px}
+.tabs{gap:8px;padding:4px 0 12px}
+.tab{width:104px;flex-direction:column;align-items:flex-start;gap:0;padding:12px;border-radius:18px;background:var(--card)}
+.tab .te{font-size:20px;line-height:1.2}.tab .tn{font-size:24px;font-weight:900;color:var(--tx);line-height:1.15}.tab .tl{font-size:12px;color:var(--mut);font-weight:500;white-space:nowrap}
+.tab.on{border-width:2px;background:color-mix(in srgb,var(--tc) 22%,transparent);border-color:var(--tc)}.tab.on .tn{color:var(--tc)}
+.grid{gap:10px}
+.sum{border-radius:22px}
+.th{border-radius:18px;border:0;background:var(--card2)}
+.th::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#000a);pointer-events:none}
+.th .nm{display:none}
+.th .sc{left:7px;top:auto;bottom:7px;z-index:1;border-radius:50px;padding:3px 9px;background:#111113cc!important;border:1px solid var(--tc);color:var(--tc)!important;font-size:12px}
+.th .dt{position:absolute;left:8px;top:8px;width:10px;height:10px;border-radius:50%;z-index:1}
+.th .ic{z-index:1;border-radius:50px}.th .gr{z-index:1}
 </style>
 </head>
 <body>
@@ -135,6 +156,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 <button class="ib" id="bSet" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></header>
 <main>
  <section class="hero" id="drop">
+  <div class="brand"><span class="bl">◉</span><span><b>Scatto</b><small>STUDIO FOTOGRAFICO</small></span></div>
   <div class="kick">Media · Valuta · Colore · Consegna</div>
   <h2>Valuta, correggi e <em>colora</em> le tue foto.</h2>
   <p>Come in uno studio di color grading: Scatto scarta le foto sbagliate, ti dà il voto da fotografo e ti fa correggere il colore con le ruote, come DaVinci.</p>
@@ -261,9 +283,10 @@ function render(){const n=c=>items.filter(i=>i.cat===c).length;const N=items.len
  const good=n('buona'),pc=N?Math.round(good/N*100):0;
  $('#sum').innerHTML=N?`<div class="sum"><div class="ring" style="--p:${pc}"><div><span><b>${good}</b><small>buone</small></span></div></div><div class="t"><b>${N} foto controllate</b><p>${good} da tenere · ${n('rivedere')} da rivedere · ${n('scartare')} da scartare · ${n('doppione')} doppioni</p></div></div>`:'';
  const dc={buona:'var(--ok)',rivedere:'var(--mid)',scartare:'var(--bad)',doppione:'var(--dup)'};
- $('#tabs').innerHTML=N?[['tutte','Tutte',N],...Object.entries(CAT).map(([k,v])=>[k,v,n(k)])].map(([k,v,c])=>`<button class="tab ${filter===k?'on':''}" data-f="${k}">${dc[k]?`<span class="dot" style="background:${dc[k]}"></span>`:''}${v} ${c}</button>`).join(''):'';
+ const EM={tutte:'🖼️',buona:'✅',rivedere:'🤔',scartare:'🗑️',doppione:'👯'};
+ $('#tabs').innerHTML=N?[['tutte','Tutte',N],...Object.entries(CAT).map(([k,v])=>[k,v,n(k)])].map(([k,v,c])=>`<button class="tab ${filter===k?'on':''}" data-f="${k}" style="--tc:${dc[k]||'var(--acc)'}"><span class="te">${EM[k]||'📷'}</span><span class="tn">${c}</span><span class="tl">${v}</span></button>`).join(''):'';
  const vis=items.filter(i=>filter==='tutte'||i.cat===filter);
- $('#grid').innerHTML=vis.length?vis.map(i=>`<button class="th" data-id="${i.id}"><img src="${i.gthumb||i.thumb}" loading="lazy" alt=""><span class="sc c-${i.cat}">${i.ai?i.ai.voto*10|0:i.score}</span>${i.ai?'<span class="ic">AI</span>':''}${i.grade&&!isG0(i.grade)?'<span class="gr" title="Colore corretto"></span>':''}<span class="nm">${esc(i.name)}</span></button>`).join(''):N?'<div class="empty" style="grid-column:1/-1">Nessuna foto qui.</div>':'';
+ $('#grid').innerHTML=vis.length?vis.map(i=>`<button class="th" data-id="${i.id}" style="--tc:${dc[i.cat]||'#fff'}"><img src="${i.gthumb||i.thumb}" loading="lazy" alt=""><span class="dt" style="background:${dc[i.cat]||'#fff'}"></span><span class="sc c-${i.cat}">${i.ai?i.ai.voto*10|0:i.score}</span>${i.ai?'<span class="ic">AI</span>':''}${i.grade&&!isG0(i.grade)?'<span class="gr" title="Colore corretto"></span>':''}<span class="nm">${esc(i.name)}</span></button>`).join(''):N?'<div class="empty" style="grid-column:1/-1">Nessuna foto qui.</div>':'';
  $('#drop').style.display=N?'none':'';$('#bar').classList.toggle('on',!!N);
  $('#nZip').lastChild.textContent=filter==='tutte'||filter==='buona'?'Scarica buone':'Scarica queste';
  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
