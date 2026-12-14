@@ -9,7 +9,9 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 adb logcat -c
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/s-$1.png"; echo "foto $1" >> $ESITO; }
-dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+dump0(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+# il telefono virtuale a volte mostra "non risponde" (di Android, non dell'app): premo Wait e vado avanti
+dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
 trova(){ python3 - "$1" <<'P'
 import re,sys
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()

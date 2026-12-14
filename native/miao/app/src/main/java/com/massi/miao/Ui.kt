@@ -176,7 +176,7 @@ fun Muso(col: Color, ascolta: Boolean, livello: Float, mod: Modifier) {
             val rx = 5f + 8f * pup; val ry = 17f - 1f * pup
             drawOval(C.fondo, o(cx - rx, 122 - ry), Size(2 * rx * s, 2 * ry * s))
             drawCircle(Color.White, 4 * s, o(cx + 6, 112f))
-            if (batt > 0f) drawRect(col, o(cx - 22, 96f), Size(44 * s, 48 * s * batt))
+            if (batt > 0.01f && batt < 0.99f) drawRect(col, o(cx - 22, 96f), Size(44 * s, 48 * s * batt))
         }
         drawPath(Path().apply { moveTo(106 * s, 152 * s); lineTo(124 * s, 152 * s); lineTo(115 * s, 162 * s); close() }, C.rosa)
         val bocca = Path().apply {

@@ -105,7 +105,7 @@ fun AscoltaTab(act: MainActivity) {
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Bottone("📷 Leggi il corpo da una foto", Modifier.weight(1.5f)) { fotoGatto(act, true) }
+            Bottone("📷 Foto del gatto", Modifier.weight(1.3f)) { fotoGatto(act, true) }
             Bottone("🖼️ Galleria", Modifier.weight(1f)) { fotoGatto(act, false) }
         }
         Ris.foto?.let { Image(it, null, Modifier.fillMaxWidth().heightIn(max = 320.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop) }
