@@ -1,0 +1,19 @@
+{
+ "file": "pandoro-ultimo-occhi-lenti",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Come dire \"ti voglio bene\" a un gatto (lo dice la scienza)",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Provalo stasera col tuo gatto: ti ha risposto?",
+ "hook": "Il gesto che i gatti capiscono",
+ "scenes": [
+  {"say": "Vuoi dire a un gatto che ti fidi di lui? Non serve parlare. Basta chiudere piano gli occhi.", "pan": 1, "local": "gatti/g09.jpg"},
+  {"say": "Si chiama lento battito di ciglia. Gli occhi si socchiudono, si chiudono adagio, e poi si riaprono.", "pan": -1, "local": "gatti/g03.jpg"},
+  {"say": "Nel duemilaventi due università inglesi, Sussex e Portsmouth, lo hanno messo alla prova con decine di gatti, a casa loro.", "pan": 1, "local": "gatti/g10.jpg"},
+  {"say": "Quando il padrone socchiudeva lentamente gli occhi, i gatti rispondevano più spesso con lo stesso gesto.", "pan": -1, "local": "gatti/g07.jpg"},
+  {"say": "E con uno sconosciuto che faceva lo stesso, si avvicinavano più volentieri.", "pan": 1, "local": "gatti/g13.jpg"},
+  {"say": "Noi lo sapevamo da sempre. Uno sguardo così vuol dire: sei a posto, non sei un pericolo.", "speaker": "Pandoro", "pan": -1, "local": "gatti/g15.jpg"},
+  {"say": "Io però tengo un occhio aperto. Non si sa mai che arrivi la scatoletta.", "speaker": "Ultimo", "pan": 1, "local": "gatti/g02.jpg"}
+ ]
+}

@@ -8,8 +8,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 W, H, FPS = 1080, 1920, 30
 UA = {"User-Agent": "MassiAI-Studio/1.0 (https://massimoganz-commits.github.io/massi-ai/)"}
 VOCI = {"Ottavio": ("it-IT-DiegoNeural", "+4%", "-6Hz"), "Peppino": ("it-IT-GiuseppeMultilingualNeural", "+10%", "+8Hz"), "Pandoro": ("it-IT-GiuseppeMultilingualNeural", "+8%", "+10Hz"),
+        "Ultimo": ("it-IT-DiegoNeural", "+12%", "+14Hz"),
         "default": ("it-IT-IsabellaNeural", "+6%", "+0Hz")}
-COLORI = {"Ottavio": "#8fd18a", "Peppino": "#f7a8c8", "Pandoro": "#ffb36b"}
+COLORI = {"Ottavio": "#8fd18a", "Peppino": "#f7a8c8", "Pandoro": "#ffb36b", "Ultimo": "#e8893a"}
 USATE = set()
 FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -119,8 +120,17 @@ def sottotitoli(parole, chi, dur, tmp, i):
     sh("-f", "concat", "-safe", "0", "-i", lst, "-vf", f"fps={FPS},format=rgba", "-c:v", "qtrle", "-t", f"{dur:.3f}", f"{tmp}/s{i}.mov")
 
 
-def targhetta(chi, out, titolo=None):
+def targhetta(chi, out, titolo=None, card=None, acc="#f7e463"):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if card:  # riquadro con elenco (ingredienti, costo): prima riga = titolo colorato
+        f3 = ImageFont.truetype(FB, 54); f4 = ImageFont.truetype(FB, 62); righe = []
+        for k, r in enumerate(card):
+            for w in textwrap.wrap(r, 30 if k else 26): righe.append((k, w))
+        h = 60 + len(righe) * 74; y0 = 300
+        d.rounded_rectangle((60, y0, W - 60, y0 + h), 36, fill=(10, 14, 30, 215))
+        y = y0 + 32
+        for k, r in righe:
+            d.text((105, y), r, font=f4 if k == 0 else f3, fill=acc if k == 0 else "white"); y += 74
     if chi:
         f = ImageFont.truetype(FB, 46); tw = d.textlength(chi, font=f)
         d.rounded_rectangle((60, 170, 60 + tw + 110, 250), 40, fill=COLORI.get(chi, "#f7e463"))
@@ -172,7 +182,7 @@ def main(job):
             for w in parole: w["a"] += ritardo
         dur = durata(audio) + 0.35; fr = int(dur * FPS)
         sottotitoli(parole, chi, dur, tmp, i)
-        targhetta(chi, f"{tmp}/n{i}.png", j.get("hook") if i == 0 else None)
+        targhetta(chi, f"{tmp}/n{i}.png", j.get("hook") if i == 0 else None, s.get("card"), acc)
         pan = s.get("pan", 1)
         z = "1.0+0.10*on/%d" % fr if i % 2 == 0 else "1.10-0.10*on/%d" % fr
         x = f"(iw-iw/zoom)/2+{pan}*(iw-iw/zoom)/2*(on/{fr})*0.7"
@@ -211,6 +221,29 @@ def main(job):
     print("FATTO", nome, round(durata(f"out/{nome}.mp4"), 1), "s")
 
 
+def cerca(lista):
+    """per ogni riga del file: cerca foto su Commons e fa un provino numerato (out/NOME-N.jpg + out/NOME.txt)"""
+    os.makedirs("out", exist_ok=True); nome = os.path.basename(lista).split(".")[0]; testo = []
+    for n, q in enumerate(l.strip() for l in open(lista) if l.strip() and not l.startswith("#")):
+        try:
+            j = json.loads(get("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="
+                               + urllib.parse.quote(q) + "&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=300"))
+        except Exception as e:
+            testo.append(f"## {n} {q}: errore {e}"); continue
+        pp = [p for p in sorted(j.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+              if (p.get("imageinfo") or [{}])[0].get("mime") in ("image/jpeg", "image/png") and p["imageinfo"][0].get("width", 0) >= 800][:8]
+        testo.append(f"## {n} {q}"); sheet = Image.new("RGB", (4 * 300, 2 * 340), "white"); d = ImageDraw.Draw(sheet)
+        for k, p in enumerate(pp):
+            t = p["title"].removeprefix("File:"); testo.append(f"{k}: {t}")
+            try:
+                a = Image.open(__import__("io").BytesIO(get(p["imageinfo"][0]["thumburl"]))).convert("RGB"); a.thumbnail((300, 300))
+                sheet.paste(a, ((k % 4) * 300, (k // 4) * 340)); d.text(((k % 4) * 300 + 5, (k // 4) * 340 + 305), f"{k} {t[:40]}", fill="red")
+            except Exception as e: print("thumb", t, e)
+            time.sleep(0.5)
+        sheet.save(f"out/{nome}-{n}.jpg", quality=80); time.sleep(1)
+    open(f"out/{nome}.txt", "w").write("\n".join(testo) + "\n"); print("CERCA FATTO", nome)
+
+
 if __name__ == "__main__":
     for a in sys.argv[1:]:
-        main(a)
+        cerca(a) if a.endswith(".cerca") else main(a)

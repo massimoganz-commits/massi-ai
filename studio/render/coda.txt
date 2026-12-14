@@ -1,2 +1,3 @@
-# pensieri 06 gesti d amore
-studio/jobs/pensieri-06-gesti-amore.json
+# pandoro occhi lenti + ricerca foto ricette
+studio/jobs/pandoro-02-occhi-lenti.json
+studio/render/ricette.cerca
