@@ -132,10 +132,10 @@ object Turni {
         val min = ((now - tm.start) / 60000.0).roundToInt()
         val k = tm.k
         val g = g(k)?.copia() ?: Giorno()
-        val prima = if (g.t == "L") oreG(g) + (g.s ?: 0) else 0
+        val prima = if (g.t == "L" && g.entrata != null && g.uscita != null) oreG(g) + (g.s ?: 0) else 0
         val tot = prima + min
         g.t = "L"
-        if (prima == 0) g.entrata = hhmm(tm.start)
+        if (prima == 0 || g.entrata == null) g.entrata = hhmm(tm.start)
         g.uscita = hhmm(now)
         val base = minOf(tot, ore)
         g.o = if (base != ore) base else null

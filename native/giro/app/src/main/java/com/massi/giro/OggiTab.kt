@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +37,7 @@ import java.util.Calendar
 import java.util.Locale
 
 /* Scheda "Oggi": timer del turno, voce, settimana, promemoria. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OggiTab(act: MainActivity, vaiAlGiro: () -> Unit) {
     Turni.ver.intValue
@@ -136,7 +139,7 @@ fun OggiTab(act: MainActivity, vaiAlGiro: () -> Unit) {
                 Text("✏️", fontSize = 18.sp)
             }
             if (g != null && Turni.descr(g).isNotBlank()) Piccolo(Turni.descr(g))
-            if (g?.t.isNullOrEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (g?.t.isNullOrEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("L" to "✅ Lavoro ${hmm(Turni.ore)}", "F" to "🏖️ Ferie", "R" to "😴 Riposo", "P" to "📄 Permesso").forEach { (t, l) ->
                     AssistChip({ Turni.segnaTipo(oggi, t); Ui.toast("Oggi: ${NOMI[t]}") }, label = { Text(l, fontSize = 13.sp) })
                 }
