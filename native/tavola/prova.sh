@@ -8,7 +8,7 @@ adb install -r out/Tavola.apk >> $ESITO 2>&1
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 adb logcat -c
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/t-$1.png"; echo "foto $1" >> $ESITO; }
-dump0(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+dump0(){ rm -f /tmp/u.xml; adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
 trova(){ python3 - "$1" <<'P'
 import re,sys,html
 t=sys.argv[1]
@@ -29,7 +29,7 @@ P
 # il telefono virtuale a volte mostra "non risponde": premo Wait e vado avanti
 dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*35/100)) 350; sleep 1; }
-tap(){ for i in 1 2 3 4 5 6; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; sleep 1; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
+tap(){ for i in 1 2 3 4 5 6; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; sleep 1; return 0; fi; if [ "${2:-}" = fisso ]; then [ $i -ge 4 ] && break; sleep 2; else giu; fi; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 tastiera(){ adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent 4; sleep 1; }
 scrivi(){ tap "$1" fisso && sleep 1 && adb shell input text "$2"; sleep 1; tastiera; }
 su(){ for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 250; done; sleep 1; }
