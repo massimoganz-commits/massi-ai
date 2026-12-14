@@ -1,0 +1,29 @@
+name: Video Short
+
+on:
+  push:
+    branches: [main]
+    paths: ['studio/render/**', '.github/workflows/video.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  monta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-color-emoji >/dev/null
+          pip install -q edge-tts pillow
+      - name: Monta i video in coda
+        run: python3 studio/render/render.py $(grep -v '^#' studio/render/coda.txt)
+      - name: Pubblica
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: video-${{ github.run_number }}
+          name: Video n. ${{ github.run_number }}
+          make_latest: false
+          files: out/*
