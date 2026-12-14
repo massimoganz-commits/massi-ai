@@ -131,6 +131,7 @@ fun Pagina(act: MainActivity) {
 
     LazyColumn(state = lista, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
         item {
+            Store.ver.intValue
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Melodia", style = TextStyle(brush = C.grad, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.weight(1f))
                 Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(C.pan).border(1.dp, C.line, RoundedCornerShape(12.dp))
@@ -139,6 +140,7 @@ fun Pagina(act: MainActivity) {
             Text("Descrivi una canzone: scrivo il testo e la faccio cantare.", color = C.mut)
         }
         item {
+            Store.ver.intValue
             Column(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.pan).border(1.dp, C.line, RoundedCornerShape(20.dp)).padding(16.dp)) {
                 Text("Di cosa parla la canzone?", fontWeight = FontWeight.SemiBold, color = C.tx, modifier = Modifier.padding(bottom = 8.dp))
                 Campo(desc, { Ui.desc = it }, "Es. una canzone allegra sul mio gatto Pandoro che ruba il cibo dal tavolo", righe = 3)
@@ -189,6 +191,7 @@ fun Pagina(act: MainActivity) {
             }
         }
         item {
+            Store.ver.intValue
             Text("Le mie canzoni", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = C.tx, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
             Campo(q, { q = it }, "🔎 Cerca tra le canzoni")
         }
@@ -197,6 +200,7 @@ fun Pagina(act: MainActivity) {
         if (L.isEmpty()) item { Text(if (qq.isNotBlank()) "Nessuna canzone trovata." else "Qui troverai le tue canzoni.", color = C.mut, modifier = Modifier.fillMaxWidth().padding(28.dp)) }
         items(L, key = { it.id }) { s -> Store.ver.intValue; Riga(s, act) }
         item {
+            Store.ver.intValue
             Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 OutlinedButton(onClick = { act.importa.launch(arrayOf("audio/*")) }, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, C.mut),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = C.tx)) { Text("＋ Aggiungi una canzone dal telefono") }
