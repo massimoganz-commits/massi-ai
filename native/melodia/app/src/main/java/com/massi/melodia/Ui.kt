@@ -110,7 +110,7 @@ fun Chip(t: String, on: Boolean, tratteggio: Boolean = false, onClick: () -> Uni
 
 @Composable
 fun Campo(v: String, onV: (String) -> Unit, ph: String, modifier: Modifier = Modifier, righe: Int = 1, password: Boolean = false) {
-    OutlinedTextField(v, onV, modifier.fillMaxWidth(), placeholder = { Text(ph, color = C.mut) }, minLines = righe, maxLines = if (righe > 1) 14 else 1,
+    OutlinedTextField(v, onV, modifier.fillMaxWidth().semantics { contentDescription = ph.lines().first() }, placeholder = { Text(ph, color = C.mut) }, minLines = righe, maxLines = if (righe > 1) 14 else 1,
         singleLine = righe == 1, shape = RoundedCornerShape(14.dp), textStyle = TextStyle(color = C.tx, fontSize = 15.sp),
         visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = C.bg, unfocusedContainerColor = C.bg, focusedBorderColor = C.ac, unfocusedBorderColor = C.line, cursorColor = C.ac))

@@ -43,9 +43,9 @@ shot 00-inizio 3
 tap "Tutti i generi" fisso; shot 01-generi 2
 tap "Cerca: thailandese" fisso; sleep 1; adb shell input text "napol"; sleep 1; tastiera; shot 02-cerca-genere 1
 tap "Napoletana" fisso; shot 03-genere-scelto 2
-tap "Lingua del testo" fisso; sleep 1; tap "Napoletano" ; shot 04-lingua 2
-tap "Uomo" fisso; tap "30 s" fisso
-tap "Es. una canzone allegra" fisso; sleep 1; adb shell input text "una%scanzone%sallegra%ssul%smio%sgatto%sPandoro%sche%sruba%sla%spizza"; sleep 1; tastiera
+su; tap "Italiano" fisso; sleep 1; tap "Napoletano" fisso; shot 04-lingua 2
+tap "Uomo"; tap "30 s"
+su; tap "Es. una canzone allegra" fisso; sleep 1; adb shell input text "una%scanzone%sallegra%ssul%smio%sgatto%sPandoro%sche%sruba%sla%spizza"; sleep 1; tastiera
 shot 05-modulo 1
 tap "Scrivi solo il testo" fisso
 if aspetta "verse\|Strofa\|chorus" 90; then echo "TESTO GEMINI: OK" >> $ESITO; else echo "TESTO GEMINI: NON ARRIVATO" >> $ESITO; fi
@@ -72,7 +72,7 @@ if [ $ok = 1 ]; then
 fi
 adb shell cmd statusbar collapse
 su; tap "Impostazioni" fisso; shot 16-impostazioni 2; tap "Chiudi" fisso
-tap "Pro · qualità alta" fisso; shot 17-pro 2; tap "Chiudi" fisso; tap "Gratis" fisso
+tap "Pro · qualità alta"; shot 17-pro 2; tap "Chiudi" fisso; tap "Gratis"
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 5; giu; giu; shot 18-riaperta 2
 log
