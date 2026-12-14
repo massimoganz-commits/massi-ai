@@ -57,8 +57,8 @@ tap "Conto unico" fisso
 tap "💶 Contanti"; shot 14-chiuso 3
 tap "Cassa" fisso; shot 15-cassa 3
 tap "Menu" fisso; shot 16-menu 3
-tap "Nuovo piatto" fisso; scrivi "Nome" "Pasta%se%sfagioli"; scrivi "Prezzo" "9"; tap "Salva"; shot 17-piatto-salvato 3
-tap "Prenota" fisso; tap "Nuova prenotazione" fisso; scrivi "Nome" "Rossi"; scrivi "Telefono" "3331234567"; tap "Salva"; shot 18-prenotazioni 3
+tap "Nuovo piatto" fisso || { adb shell input tap $((W*78/100)) $((H*837/1000)); echo "tocco tasto in basso a destra" >> $ESITO; }; sleep 2; scrivi "Nome" "Pasta%se%sfagioli"; scrivi "Prezzo" "9"; tap "Salva"; shot 17-piatto-salvato 3
+tap "Prenota" fisso; tap "Nuova prenotazione" fisso || { adb shell input tap $((W*78/100)) $((H*837/1000)); echo "tocco tasto in basso a destra" >> $ESITO; }; sleep 2; scrivi "Nome" "Rossi"; scrivi "Telefono" "3331234567"; tap "Salva"; shot 18-prenotazioni 3
 tap "Sala" fisso; tap "Asporto" fisso; scrivi "Nome" "Bianchi"; tap "Apri ordine"; shot 19-asporto 3
 tap "Pizze" fisso; tap "Capricciosa" fisso; tap "Manda in cucina"; tap "Indietro" fisso; tap "Indietro" fisso
 tap "Impostazioni" fisso; shot 20-impostazioni 3
