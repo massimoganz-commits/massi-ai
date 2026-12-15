@@ -1,3 +1,2 @@
-# pandoro impastare + provino foto Nerano
-studio/jobs/pandoro-03-impastare.json
-studio/render/nerano.cerca
+# provino foto Nerano 2
+studio/render/nerano2.cerca
