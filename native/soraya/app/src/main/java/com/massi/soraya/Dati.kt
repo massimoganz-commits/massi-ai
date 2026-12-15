@@ -171,15 +171,17 @@ object Cervello {
     /* messages: [{role:user|model, text, img?}] */
     suspend fun chiedi(system: String, messages: JSONArray, search: Boolean): Risposta? = withContext(Dispatchers.IO) {
         for (tent in 0 until 2) {
+            val t0 = System.currentTimeMillis()
             try {
-                val j = post(API, JSONObject().put("system", system).put("messages", messages).put("search", search).toString(), 30000)
+                val j = post(API, JSONObject().put("system", system).put("messages", messages).put("search", search).toString(), 25000)
                 val t = j.optString("text").replace("**", "").trim()
                 if (t.isNotBlank()) {
                     val f = mutableListOf<Azione>()
                     j.optJSONArray("sources")?.let { a -> for (i in 0 until minOf(3, a.length())) a.optJSONObject(i)?.let { x -> f.add(Azione("🔗 " + x.optString("t", "Fonte").take(30), x.optString("u"))) } }
                     return@withContext Risposta(t, f)
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { android.util.Log.w("Soraya", "server: $e") }
+            if (System.currentTimeMillis() - t0 > 8000) break   // già aspettato troppo: niente secondo giro
         }
         val k = Store.d.opt.gkey
         if (k.isNotBlank()) try {
@@ -191,7 +193,7 @@ object Cervello {
             }
             val body = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system)))).put("contents", cont)
             if (search) body.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
-            val j = post(GEM + "gemini-2.5-flash:generateContent", body.toString(), 40000, k)
+            val j = post(GEM + "gemini-2.5-flash:generateContent", body.toString(), 25000, k)
             val parts = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
             val t = buildString { if (parts != null) for (i in 0 until parts.length()) append(parts.optJSONObject(i)?.optString("text") ?: "") }.replace("**", "").trim()
             if (t.isNotBlank()) return@withContext Risposta(t, emptyList())
@@ -255,7 +257,7 @@ object Cervello {
         if (System.currentTimeMillis() < ttsFermoFino) return@withContext null
         var audio: String? = null; var mime = ""
         if (o.gkey.isBlank()) try {
-            val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), 45000)
+            val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), 15000)
             audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
             if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 20 * 60000
         } catch (_: Exception) {}
@@ -264,7 +266,7 @@ object Cervello {
                 val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", txt)))))
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
                         .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", o.gv)))))
-                val j = post(GEM + "$mod:generateContent", body.toString(), 45000, o.gkey)
+                val j = post(GEM + "$mod:generateContent", body.toString(), 15000, o.gkey)
                 val p = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")?.optJSONObject(0)?.optJSONObject("inlineData")
                 if (p != null) { audio = p.optString("data"); mime = p.optString("mimeType"); break }
             } catch (_: Exception) {}

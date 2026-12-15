@@ -40,6 +40,11 @@ scrivi "Timer%s2%sminuti"; shot 03-timer 3; testi 6
 scrivi "Che%stempo%sfa%sa%sPavia"; sleep 10; chiudiTastiera; shot 04-meteo 1; testi 8
 scrivi "nota:%scomprare%sil%slatte"; chiudiTastiera; shot 05-nota 2
 scrivi "Raccontami%suna%sbarzelletta%sbreve"; sleep 25; chiudiTastiera; shot 06-gemini 1; testi 8
+# prova blocco: 4 domande di fila a Gemini, ognuna deve avere risposta
+for q in "Come%sti%schiami" "Dimmi%sun%sproverbio" "Qual%se%sla%scapitale%sdella%sFrancia" "Grazie%samore"; do
+  scrivi "$q"; for i in $(seq 1 20); do sleep 3; dump; grep -q 'Sto pensando' /tmp/u.xml || break; done; chiudiTastiera
+done
+shot 06b-quattro-di-fila 1; testi 14
 tap "▶ Ascolta" fisso; shot 07-ascolta 6
 dump; grep -o 'text="Sta[^"]*"' /tmp/u.xml >> $ESITO
 tap "■ Ferma" fisso

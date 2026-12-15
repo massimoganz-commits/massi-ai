@@ -51,3 +51,9 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - **Gemini e JSON sbagliato**: a volte risponde con `"]}` o altro in fondo. Mai solo `JSONObject(...)`: se fallisce, prendere i campi con una regex (`leggiTesto` in melodia/Dati.kt).
 - **Campi di testo vuoti** non si trovano nelle prove (il segnaposto non è un testo): dare a ogni campo `semantics { contentDescription = segnaposto }`.
 - **Prova "tap … fisso"** non scorre: per tasti che possono essere sotto la tastiera o fuori schermo usare `tap` senza `fisso`.
+
+## Aggiunte del 15/12 (Soraya si bloccava dopo 2-3 messaggi)
+- **Flag "occupata"**: ogni `lifecycleScope.launch` che lo mette a true deve liberarlo in `finally`, altrimenti un solo errore blocca l'app per sempre.
+- **withTimeoutOrNull non ferma una HttpURLConnection**: il tempo vero lo decidono `readTimeout`/`connectTimeout`. Tenerli corti (≤25 s) e niente secondo tentativo se il primo ha già aspettato molto.
+- **SpeechRecognizer**: crearne uno nuovo a ogni ascolto (`destroy()` del vecchio), riusarlo dà "occupato" dopo 2-3 frasi.
+- Nella prova: sempre almeno 4 domande di fila all'AI.
