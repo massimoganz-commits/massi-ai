@@ -1,2 +1,2 @@
-# provino foto Nerano 2
-studio/render/nerano2.cerca
+# ricette: spaghetti alla Nerano
+studio/jobs/ricette-05-nerano.json

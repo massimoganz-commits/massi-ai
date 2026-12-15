@@ -1,0 +1,20 @@
+{
+ "file": "ricette-spaghetti-alla-nerano",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "title": "Spaghetti alla Nerano: zucchine e provolone, circa 1 € a piatto",
+ "tts": ["it-IT-ElsaNeural", "+5%", "+0Hz"],
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Provolone del Monaco o provolone dolce: tu quale usi?",
+ "hook": "Zucchine e formaggio, 1 € a piatto",
+ "scenes": [
+  {"say": "Zucchine, formaggio e spaghetti, circa un euro a piatto. È la ricetta nata a Nerano, sulla costiera sorrentina.", "pan": 1, "file": "Marina del cantone nerano.JPG"},
+  {"say": "Servono spaghetti, quattro zucchine, un pezzo di provolone, basilico e olio. Totale: circa quattro euro e venti.", "pan": -1, "file": "Provolone Dolce.jpg",
+   "card": ["Spesa per 4", "spaghetti 320 g ~0,60€", "4 zucchine (800 g) ~1,60€", "provolone 100 g ~1,40€", "basilico, olio ~0,60€", "Totale: circa 4,20 €"]},
+  {"say": "Taglia le zucchine a rondelle sottili e friggile poche alla volta, finché sono dorate. Poi scolale su carta.", "pan": 1, "file": "TaglioZucchineCubetti.jpg"},
+  {"say": "Cuoci gli spaghetti e scolali molto al dente. Tieni da parte due mestoli di acqua di cottura.", "pan": -1, "file": "2008-07-05 Water boiling in cooking pot.jpg"},
+  {"say": "In padella zucchine, un po' d'acqua di cottura e la pasta. A fuoco spento il provolone grattugiato: mescola finché diventa crema.", "pan": 1, "file": "Provolone del monaco.jpg"},
+  {"say": "Lì si usa il provolone del Monaco. Per spendere poco, va bene un provolone dolce. Basilico spezzato a mano, pepe, e si mangia subito.", "pan": -1, "file": "Nerano (Massa Lubrense).jpg"}
+ ]
+}
