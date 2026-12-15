@@ -134,8 +134,8 @@ class MainActivity : ComponentActivity() {
         val t = t0.trim(); if (t.isEmpty() || occupata) return
         Log.w("Ganz", "domanda: $t")
         Parla.ferma(); Store.aggiungi(Msg("user", t, audio = audio)); occupata = true
-        lifecycleScope.launch {
-            var r: String? = Abilita.locale(t); var az: List<Azione> = emptyList()
+        lifecycleScope.launch { try {
+            var r: String? = try { Abilita.locale(t) } catch (e: Exception) { null }; var az: List<Azione> = emptyList()
             if (r == null) try {
                 Abilita.smart(this@MainActivity, t)?.let { s ->
                     if (s.quiet) { Store.aggiungi(Msg("model", s.t)); occupata = false; if (live.value) ascoltaDopo(); return@launch }
@@ -170,7 +170,10 @@ class MainActivity : ComponentActivity() {
             Store.aggiungi(Msg("model", testo, az.toMutableList().takeIf { it.isNotEmpty() }))
             occupata = false
             if (aVoce || Store.d.opt.voce || live.value) Parla.dici(testo) { if (live.value) ascoltaDopo() }
-        }
+        } catch (e: Exception) {
+            Log.w("Ganz", "chiedi: $e")
+            if (e !is kotlinx.coroutines.CancellationException) Store.aggiungi(Msg("model", "Scusa, mi sono perso un attimo. Riprova."))
+        } finally { occupata = false; pensa.value = null } }
     }
 
     fun conFoto(u: Uri, domanda: String) {
@@ -184,7 +187,7 @@ class MainActivity : ComponentActivity() {
 
     fun conFotoSalvata(nome: String, domanda: String, selfie: Boolean = false) {
         if (occupata) return
-        lifecycleScope.launch {
+        lifecycleScope.launch { try {
             val q = domanda.ifBlank { if (selfie) "Ti ho mandato un mio selfie 😊" else "Cosa vedi in questa foto? Dimmi qualcosa di utile." }
             Parla.ferma(); Store.aggiungi(Msg("user", q, img = nome)); occupata = true; pensa.value = "Sto guardando la foto…"
             val img = withContext(Dispatchers.IO) { Store.b64(nome) }
@@ -193,7 +196,7 @@ class MainActivity : ComponentActivity() {
             pensa.value = null; occupata = false
             Store.aggiungi(Msg("model", r))
             if (Store.d.opt.voce || live.value) Parla.dici(r)
-        }
+        } catch (e: Exception) { Log.w("Ganz", "foto: $e") } finally { occupata = false; pensa.value = null } }
     }
 
     /* ---------- selfie, posizione, vocali ---------- */
@@ -300,7 +303,8 @@ class MainActivity : ComponentActivity() {
     fun ascolta() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { Ui.toast("Il riconoscimento vocale non è disponibile su questo telefono"); return }
         Parla.ferma()
-        if (rec == null) rec = SpeechRecognizer.createSpeechRecognizer(this)
+        try { rec?.destroy() } catch (_: Exception) {}
+        rec = SpeechRecognizer.createSpeechRecognizer(this)
         var fin = ""
         rec?.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(p: Bundle?) { ascolta.value = true }
