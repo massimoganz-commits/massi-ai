@@ -101,14 +101,15 @@ class MainActivity : ComponentActivity() {
     fun rispondi(testo: String, img: String? = null) {
         lifecycleScope.launch {
             occupata = true
-            delay(700 + (0..1300).random().toLong())
-            Store.d.m.filter { it.da == "io" }.forEach { it.letto = true }; Store.salva()
-            scrive.value = true
-            val r = Cervello.chiedi(if (testo.isBlank()) "[ti ha mandato una foto senza scrivere niente]" else testo, img)
-            scrive.value = false
-            if (r == null) { Store.d.m.add(Msg(Store.id("e"), "lei", "testo", "Amore non mi arrivano i messaggi, la connessione fa i capricci 😕 riscrivimi tra poco", System.currentTimeMillis())); Store.salva() }
-            else manda(r)
-            occupata = false
+            try {
+                delay(700 + (0..1300).random().toLong())
+                Store.d.m.filter { it.da == "io" }.forEach { it.letto = true }; Store.salva()
+                scrive.value = true
+                val r = Cervello.chiedi(if (testo.isBlank()) "[ti ha mandato una foto senza scrivere niente]" else testo, img)
+                scrive.value = false
+                if (r == null) { Store.d.m.add(Msg(Store.id("e"), "lei", "testo", "Amore non mi arrivano i messaggi, la connessione fa i capricci 😕 riscrivimi tra poco", System.currentTimeMillis())); Store.salva() }
+                else manda(r, if (Regex("(?i)\\bvocal[ei]\\b").containsMatchIn(testo)) true else null)
+            } finally { scrive.value = false; registra.value = false; occupata = false }
         }
     }
 

@@ -193,20 +193,26 @@ fun Fumetto(act: MainActivity, x: Msg, apri: (String) -> Unit) {
                     if (x.t.isNotBlank()) Text(x.t, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
                 }
                 "voce" -> {
-                    val f = x.file.takeIf { it.isNotBlank() }?.let { Store.f(it) }
                     val attivo = Audio.suona.value == x.id
+                    var prepara by remember(x.id) { mutableStateOf(false) }
+                    /* se il file del vocale manca (fatto con la voce del telefono) lo crea, poi ascolta / scarica / condivide */
+                    fun conFile(fn: (java.io.File) -> Unit) {
+                        prepara = true
+                        act.lancia { try { val f = Vocale.file(ctx, x); if (f != null) fn(f) else Ui.toast("Non riesco a preparare il vocale adesso") } finally { prepara = false } }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (!io) Avatar(34.dp)
-                        IconButton({ if (attivo) Audio.ferma() else Audio.play(x.id, f, x.t) }) { Text(if (attivo) "⏸" else "▶", fontSize = 22.sp, color = C.rosa) }
+                        IconButton({ if (attivo) Audio.ferma() else conFile { f -> Audio.play(x.id, f, x.t) } }, enabled = !prepara,
+                            modifier = Modifier.semantics { contentDescription = if (attivo) "Ferma vocale" else "Ascolta vocale" }) {
+                            Text(if (prepara) "⏳" else if (attivo) "⏸" else "▶", fontSize = 22.sp, color = C.rosa)
+                        }
                         Onda(attivo, Modifier.width(110.dp).height(24.dp))
                         Text(" " + durata(x.dur), fontSize = 12.sp, color = C.mut)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        TextButton({ x.mostra = !x.mostra; Store.salva() }, contentPadding = PaddingValues(horizontal = 4.dp)) { Text(if (x.mostra) "Nascondi testo" else "Mostra testo", fontSize = 12.sp, color = C.mut) }
-                        if (f != null && f.exists()) {
-                            TextButton({ Ui.toast(if (Condividi.scarica(ctx, f, "Erika_${x.id}.wav")) "Salvato in Download › Erika" else "Non riesco a salvarlo") }, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("⬇ Scarica", fontSize = 12.sp, color = C.mut) }
-                            TextButton({ Condividi.file(ctx, f, "audio/wav") }, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("↗ Condividi", fontSize = 12.sp, color = C.mut) }
-                        }
+                        TextButton({ x.mostra = !x.mostra; Store.salva() }, contentPadding = PaddingValues(horizontal = 4.dp)) { Text(if (x.mostra) "Nascondi" else "Testo", fontSize = 12.sp, color = C.mut) }
+                        TextButton({ conFile { f -> Ui.toast(if (Condividi.scarica(ctx, f, "Erika_${x.id}.wav")) "Vocale salvato in Download › Erika" else "Non riesco a salvarlo") } }, enabled = !prepara, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("⬇ Scarica", fontSize = 12.sp, color = C.rosa) }
+                        TextButton({ conFile { f -> Condividi.file(ctx, f, "audio/wav") } }, enabled = !prepara, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("↗ Condividi", fontSize = 12.sp, color = C.rosa) }
                     }
                     if (x.mostra) Text(x.t, fontSize = 14.sp, color = C.mut)
                 }

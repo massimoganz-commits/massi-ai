@@ -39,7 +39,20 @@ dump; b=$(trova "▶ Ascolta"); [ -n "$b" ] && adb shell input tap $b && echo "a
 for i in 1 2 3 4 5 6 7 8 9 10; do dump; grep -q "Preparo" /tmp/u.xml || break; sleep 3; done
 dump; b=$(trova "⬇ Scarica"); [ -n "$b" ] && adb shell input tap $b && echo "scarica messaggio scritto" >> $ESITO && shot 02c-scaricato 6
 adb shell ls /sdcard/Download/Erika >> $ESITO 2>&1
-dump; b=$(trova "▶"); [ -n "$b" ] && adb shell input tap $b && echo "ascolto vocale" >> $ESITO && sleep 3 && shot 03-vocale 1
+tap "Messaggio" fisso; sleep 1; adb shell input text "mandami%sun%svocale"; sleep 1
+dump; b=$(trova "➤"); [ -n "$b" ] && adb shell input tap $b && echo "chiesto vocale" >> $ESITO
+for i in $(seq 1 20); do sleep 3; dump; grep -q "Ascolta vocale" /tmp/u.xml && break; done
+shot 03a-vocale-arrivato 1
+adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent KEYCODE_BACK; sleep 1
+dump; b=$(trova "Ascolta vocale"); [ -n "$b" ] && adb shell input tap $b && echo "ascolto vocale ($b)" >> $ESITO && sleep 3 && shot 03-vocale 1
+for i in 1 2 3 4 5 6 7 8 9 10; do dump; grep -q "⏳" /tmp/u.xml || break; sleep 3; done
+dump; b=$(grep -o 'text="⬇ Scarica"[^>]*bounds="[^"]*"' /tmp/u.xml | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | paste -sd' ' | awk '{print int(($1+$3)/2)" "int(($2+$4)/2)}')
+[ -n "$b" ] && adb shell input tap $b && echo "scarica vocale ($b)" >> $ESITO && sleep 5 && shot 03b-vocale-scaricato 1
+adb shell ls /sdcard/Download/Erika >> $ESITO 2>&1
+dump; b=$(grep -o 'text="↗ Condividi"[^>]*bounds="[^"]*"' /tmp/u.xml | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | paste -sd' ' | awk '{print int(($1+$3)/2)" "int(($2+$4)/2)}')
+[ -n "$b" ] && adb shell input tap $b && echo "condividi vocale ($b)" >> $ESITO && sleep 4 && shot 03c-condividi 1
+adb shell dumpsys window | grep -m1 -i "mCurrentFocus" >> $ESITO
+adb shell input keyevent KEYCODE_BACK; sleep 2; dump; grep -q "Messaggio" /tmp/u.xml || { adb shell am start -n com.massi.erika/.MainActivity >/dev/null; sleep 3; }
 adb shell dumpsys input_method | grep -q "mInputShown=true" && adb shell input keyevent KEYCODE_BACK; sleep 1
 dump; b=$(trova "Chiamata"); [ -n "$b" ] && adb shell input tap $b && echo "chiamata" >> $ESITO
 shot 04-chiamata 15
