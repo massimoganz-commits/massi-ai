@@ -1,2 +1,3 @@
-# ricette: pasta e fagioli (riquadro corretto)
-studio/jobs/ricette-04-pasta-fagioli.json
+# pandoro impastare + provino foto Nerano
+studio/jobs/pandoro-03-impastare.json
+studio/render/nerano.cerca

@@ -1,0 +1,19 @@
+{
+ "file": "pandoro-ultimo-impastare",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Perché i gatti \"impastano\" con le zampe",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Il tuo gatto impasta? E su cosa?",
+ "hook": "Perché ti impasta la pancia?",
+ "scenes": [
+  {"say": "Il gatto ti preme la pancia con le zampe, avanti e indietro, come chi impasta il pane? Non lo fa a caso.", "pan": 1, "local": "gatti/g12.jpg"},
+  {"say": "Si comincia da cuccioli. Mentre prendono il latte, premono con le zampette sulla pancia della mamma, e il latte scende meglio.", "pan": -1, "local": "gatti/g05.jpg"},
+  {"say": "Da grandi, tanti gatti continuano a farlo quando sono rilassati: al caldo, su una coperta morbida, o sulle tue gambe.", "pan": 1, "local": "gatti/g11.jpg"},
+  {"say": "E tra i cuscinetti delle zampe ci sono ghiandole che lasciano un odore. Impastando, il gatto segna quel posto come suo.", "pan": -1, "local": "gatti/g14.jpg"},
+  {"say": "Se lo fa su di te, di solito vuol dire che si sente al sicuro. Se le unghie pungono, metti una coperta piegata in mezzo.", "pan": 1, "local": "gatti/g13.jpg"},
+  {"say": "Funziona così: se impasto un cuscino, quel cuscino è mio. Lo dice l'odore.", "speaker": "Pandoro", "pan": -1, "local": "gatti/g09.jpg"},
+  {"say": "Io non impasto niente. Aspetto che qualcuno impasti una pizza. E che ne cada un pezzo.", "speaker": "Ultimo", "pan": 1, "local": "gatti/g04.jpg"}
+ ]
+}
