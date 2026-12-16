@@ -93,7 +93,6 @@ object Bandiere {
         "Kenya" to "🇰🇪",
         "Kirghizistan" to "🇰🇬",
         "Kiribati" to "🇰🇮",
-        "Kosovo" to "🇽🇰",
         "Kuwait" to "🇰🇼",
         "Laos" to "🇱🇦",
         "Lesotho" to "🇱🇸",
