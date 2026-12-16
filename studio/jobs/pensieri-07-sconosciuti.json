@@ -1,0 +1,18 @@
+{
+ "file": "pensieri-07-sconosciuti",
+ "channel": "Pensieri di Massi",
+ "accent": "#9fd3ff",
+ "title": "Quel buongiorno che non diciamo mai",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Quando uno sconosciuto ti ha migliorato la giornata?",
+ "scenes": [
+  {"say": "Sul treno, alla fermata, in fila: quasi tutti guardiamo il telefono. Per non disturbare.", "pan": 1, "file": "Seats on a Luxembourg train.jpg"},
+  {"say": "Nel 2014 due ricercatori dell'Università di Chicago hanno fatto una prova con i pendolari.", "pan": -1, "file": "Empty Seats by Large Windows (53398497394).jpg"},
+  {"say": "A qualcuno hanno chiesto di parlare con chi aveva accanto. Ad altri, di restare in silenzio.", "pan": 1, "file": "Bayerische Oberlandbahn Integral interior 1st class.jpg"},
+  {"say": "Prima di partire, quasi tutti pensavano che chiacchierare sarebbe stato imbarazzante.", "pan": -1, "file": "Bus stop on Klarabergsgatan on an October evening.jpg"},
+  {"say": "Invece chi ha parlato ha detto di aver fatto un viaggio più piacevole di chi è rimasto zitto.", "pan": 1, "file": "City lights in Gediminas Avenue in Vilnius, Lithuania.jpg"},
+  {"say": "Forse un buongiorno vero vale più di quanto crediamo. Domani prova a dirlo a qualcuno.", "pan": -1, "file": "Winter Lights on 50th Street W.jpg"}
+ ]
+}

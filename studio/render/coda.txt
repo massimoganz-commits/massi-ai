@@ -1,2 +1,3 @@
-# cerca foto 16/12 sera (4)
+# 16/12 sera: Pensieri 18/12 + provino foto Ricette
+studio/jobs/pensieri-07-sconosciuti.json
 studio/render/sera16.cerca
