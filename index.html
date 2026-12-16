@@ -50,7 +50,7 @@ nav .links a{flex:none}
 </style>
 <nav><div class="wrap">
 <a class="logo" href="#top"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#3b4fd8"/><circle cx="20" cy="20" r="19" fill="none" stroke="#4fc1c6" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Red Hat Display" font-weight="800" font-size="13" fill="#fff">AI</text></svg>Massi AI</a>
-<div class="links"><a href="#guide">Guide</a><a href="#prompt">Prompt gratis</a><a href="servizi/">Per le attività</a><a href="kit/">Kit gratis</a><a href="#video">Video</a><a href="#faq">Domande</a><a href="#contatti">Contatti</a><a href="#canali">Canali</a></div>
+<div class="links"><a href="#guide">Guide</a><a href="#prompt">Prompt gratis</a><a href="servizi/">Per le attività</a><a href="kit/">Kit gratis</a><a href="#pc">Che PC serve</a><a href="#video">Video</a><a href="#faq">Domande</a><a href="#contatti">Contatti</a><a href="#canali">Canali</a></div>
 </div></nav>
 
 <style>
@@ -146,6 +146,40 @@ details[open] .chev{transform:rotate(180deg)}
 <div class="guides" id="gList"></div>
 <p class="tip">Comandi verificati sulla documentazione ufficiale di Claude Code (code.claude.com/docs), dicembre 2026.</p>
 <div class="cta" style="margin-top:22px"><a class="btn p" href="kit/">⬇ Scarica il kit gratis: le 10 skill per partire</a></div>
+</div></section>
+
+
+<style>
+#pc{background:var(--bg2);border-block:1px solid var(--line)}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.tier{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.tier h3{font-size:19px;margin:0 0 4px}
+.tier small{color:var(--teal);font-weight:700}
+.tier ul{margin:10px 0 0;padding-left:20px;color:var(--mute);font-size:15px}
+.tier li{margin:4px 0}
+</style>
+<section class="band" id="pc"><div class="wrap">
+<h2>Che computer mi serve?</h2>
+<p class="lead">Consigli onesti, senza marche. Dipende da cosa vuoi fare: l'AI "in cloud" lavora su internet, l'AI "locale" lavora tutta sul tuo computer e chiede molto di più.</p>
+<div class="tiers">
+<div class="tier"><h3>Per iniziare</h3><small>Claude, Claude Code, siti e app</small><ul>
+<li>RAM: 8 GB vanno, 16 GB molto meglio</li>
+<li>Disco SSD (non quello vecchio a dischi): almeno 256 GB</li>
+<li>Processore degli ultimi 5-6 anni</li>
+<li>Scheda video: non serve</li>
+<li>Una buona connessione internet conta più del PC</li></ul></div>
+<div class="tier"><h3>Per video e montaggio</h3><small>DaVinci, Short, foto</small><ul>
+<li>RAM: 16 GB, meglio 32 GB</li>
+<li>SSD da 512 GB o più, i video riempiono in fretta</li>
+<li>Scheda video dedicata con almeno 6-8 GB di memoria</li>
+<li>Schermo Full HD o meglio</li></ul></div>
+<div class="tier"><h3>Per l'AI sul tuo PC</h3><small>Ollama, modelli locali, upscaling</small><ul>
+<li>RAM: almeno 16 GB, ideale 32 GB</li>
+<li>Scheda video con 8 GB o più di memoria: senza, tutto è lentissimo</li>
+<li>In alternativa un Mac con chip Apple e 16 GB o più</li>
+<li>SSD da 1 TB: ogni modello pesa diversi GB</li></ul></div>
+</div>
+<p class="tip">Esperienza vera: su un portatile vecchio con meno di 8 GB e senza scheda video, Claude Code funziona, ma l'AI locale ci mette più di un minuto a rispondere e i programmi di upscaling non partono. Se il PC è lento, un Linux leggero (per esempio Mint XFCE) lo fa rinascere.</p>
 </div></section>
 
 <style>
