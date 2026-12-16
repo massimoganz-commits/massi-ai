@@ -1,7 +1,2 @@
-# 6 Short nuovi per i buchi 17-20/12
-studio/jobs/ottavio-pnc-04-sole-giallo.json
+# Ottavio vetro: tolta foto con persona riconoscibile
 studio/jobs/ottavio-pnc-05-vetro-liquido.json
-studio/jobs/pandoro-04-dormire.json
-studio/jobs/pandoro-05-fusa.json
-studio/jobs/fuoriservizio-06-spid-scade.json
-studio/jobs/fuoriservizio-07-finto-amazon.json
