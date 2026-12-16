@@ -226,11 +226,15 @@ def cerca(lista):
     os.makedirs("out", exist_ok=True); nome = os.path.basename(lista).split(".")[0]; testo = []
     for n, q in enumerate(l.strip() for l in open(lista) if l.strip() and not l.startswith("#")):
         try:
-            j = json.loads(get("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="
+            if q.startswith("Category:"):  # elenco categoria: non usa la ricerca (a volte "too busy")
+                j = json.loads(get("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=categorymembers&gcmtype=file&gcmlimit=30&gcmtitle="
+                                   + urllib.parse.quote(q) + "&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=300"))
+            else:
+                j = json.loads(get("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="
                                + urllib.parse.quote(q) + "&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=300"))
         except Exception as e:
             testo.append(f"## {n} {q}: errore {e}"); continue
-        if not j.get("query"):
+        if not j.get("query") and not q.startswith("Category:"):
             print("commons vuoto:", q, str(j)[:300]); time.sleep(8)
             try: j = json.loads(get("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="
                                + urllib.parse.quote(q) + "&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=300"))
