@@ -142,7 +142,7 @@ details[open] .chev{transform:rotate(180deg)}
 </style>
 <section class="band" id="guide"><div class="wrap">
 <h2>Da dove parto?</h2>
-<p class="lead">Quattro guide brevi, un passaggio alla volta. Tocca una guida per aprirla e copia i comandi con il pulsante accanto.</p>
+<p class="lead">Guide brevi, un passaggio alla volta. Tocca una guida per aprirla e copia i comandi con il pulsante accanto.</p>
 <div class="guides" id="gList"></div>
 <p class="tip">Comandi verificati sulla documentazione ufficiale di Claude Code (code.claude.com/docs), dicembre 2026.</p>
 <div class="cta" style="margin-top:22px"><a class="btn p" href="kit/">⬇ Scarica il kit gratis: le 10 skill per partire</a></div>
@@ -321,6 +321,13 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 <script>
 {
 const G=[
+{c:'#2fbf71',i:'WIFI',t:'Il PC Linux non si collega da solo al wifi',s:'Linux con NetworkManager (KDE, Mint, Ubuntu…) · 5 minuti',st:[
+['Il motivo più comune: la password del wifi è chiusa nel portachiavi dell\'utente, e il PC non la legge finché non entri. Si risolve salvandola nel sistema.',''],
+['Apri il terminale e guarda l\'elenco delle reti salvate. Copia l\'UUID (il codice lungo) della tua rete. Se la stessa rete compare due volte, il doppione confonde il PC.','nmcli connection show'],
+['Cancella il doppione, quello non connesso. Al posto di UUID metti il suo codice.','nmcli connection delete UUID'],
+['Di\' alla rete giusta di collegarsi da sola, per tutti gli utenti. Ti chiede la password del computer: mentre la scrivi non si vede niente, è normale.','sudo nmcli connection modify UUID connection.autoconnect yes connection.permissions ""'],
+['Salva la password del wifi nel sistema. Al posto di PASSWORD metti quella del wifi (non quella del computer), lasciando le virgolette. Deve avere almeno 8 caratteri, se no esce un errore.','sudo nmcli connection modify UUID 802-11-wireless-security.psk-flags 0 802-11-wireless-security.psk "PASSWORD"'],
+['Se non risponde niente, è andato tutto bene. Riavvia il PC con il wifi acceso: si deve collegare da solo, ancora prima di entrare.','']]},
 {c:'#4fc1c6',i:'PC',t:'Installa Claude Code sul computer',s:'Linux, Mac o Windows · 5 minuti',st:[
 ['Apri il terminale. Su Windows usa PowerShell: la riga inizia con PS C:\\.',''],
 ['Su Linux o Mac incolla questo comando e premi Invio. Non mostra avanzamento: aspetta che finisca.','curl -fsSL https://claude.ai/install.sh | bash'],
