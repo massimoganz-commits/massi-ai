@@ -230,6 +230,11 @@ def cerca(lista):
                                + urllib.parse.quote(q) + "&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=300"))
         except Exception as e:
             testo.append(f"## {n} {q}: errore {e}"); continue
+        if not j.get("query"):
+            print("commons vuoto:", q, str(j)[:300]); time.sleep(8)
+            try: j = json.loads(get("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch="
+                               + urllib.parse.quote(q) + "&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=300"))
+            except Exception as e: print("errore", e)
         pp = [p for p in sorted(j.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
               if (p.get("imageinfo") or [{}])[0].get("mime") in ("image/jpeg", "image/png") and p["imageinfo"][0].get("width", 0) >= 800][:8]
         testo.append(f"## {n} {q}"); sheet = Image.new("RGB", (4 * 300, 2 * 340), "white"); d = ImageDraw.Draw(sheet)
