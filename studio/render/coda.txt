@@ -1,2 +1,13 @@
-# provino foto 21-22/12 (3)
+# 21-22/12: 11 Short + provino Ricette
+studio/jobs/fuoriservizio-08-gift-card.json
+studio/jobs/fuoriservizio-09-qr-parcometro.json
+studio/jobs/massiai-08-spesa-cenone.json
+studio/jobs/massiai-09-auguri.json
+studio/jobs/ottavio-pnc-06-tramonto.json
+studio/jobs/ottavio-pnc-07-cervello-10.json
+studio/jobs/pandoro-06-scatole.json
+studio/jobs/pandoro-07-natale-pericoli.json
+studio/jobs/pensieri-08-solstizio.json
+studio/jobs/smontata-03-rilevatore.json
+studio/jobs/smontata-04-mille-euro.json
 studio/render/natale.cerca

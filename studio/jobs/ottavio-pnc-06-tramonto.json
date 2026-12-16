@@ -1,0 +1,51 @@
+{
+ "file": "ottavio-peppino-tramonto-presto",
+ "title": "Peppino non ci crede: il 21 dicembre il Sole tramonta prima che mai",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. E tu, a che ora vedi il tramonto?",
+ "scenes": [
+  {
+   "say": "Oggi è il solstizio, il giorno più corto. Quindi stasera il Sole tramonta prima che in tutto l'anno. Facile.",
+   "pan": 1,
+   "file": "Solstice sunset - geograph.org.uk - 7519430.jpg",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "Peppino, la prima parte è giusta: oggi è il giorno con meno ore di luce. Ma il tramonto più presto è già passato.",
+   "pan": -1,
+   "file": "Sunset - midwinter solstice at Clava Cairns - geograph.org.uk - 4285341.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Passato? E quando?",
+   "pan": 1,
+   "file": "Low Winter Sun over Sleach Water - geograph.org.uk - 4314265.jpg",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "In Italia, intorno alla prima metà di dicembre. Da allora il Sole tramonta ogni sera un pochino più tardi.",
+   "pan": -1,
+   "file": "Asse di inclinazione della Terra.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Succede perché l'asse della Terra è inclinato e l'orbita non è un cerchio perfetto. Così anche l'alba continua a ritardare, fino ai primi di gennaio.",
+   "pan": 1,
+   "file": "Sunrise in Winter over snowy Fields.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Quindi la sera si allunga e la mattina no. Per me va benissimo: la mattina dormo.",
+   "pan": -1,
+   "file": "The cat Kira warms herself with radiators (53475315464).jpg",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "file": "fuori-servizio-paga-con-gift-card",
+ "title": "\"Paga con una gift card\": è sempre una truffa",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Se qualcuno ti chiede una gift card, riattacca. Ti è mai successo?",
+ "scenes": [
+  {
+   "say": "Una telefonata o un messaggio: c'è una multa, una bolletta, un pacco bloccato. Per sbloccare tutto devi pagare. Ma con una gift card.",
+   "pan": 1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "Ti dicono di andare al supermercato o in tabaccheria, comprare delle carte regalo e mandare una foto del codice sul retro.",
+   "pan": -1,
+   "file": "20 and 50 Euro banknote straps delivered by G4S.jpg"
+  },
+  {
+   "say": "Appena mandi quel codice, i soldi sono spesi. Non si possono bloccare né riavere indietro, come contanti consegnati a uno sconosciuto.",
+   "pan": 1,
+   "file": "Euro banknotes, First series.png"
+  },
+  {
+   "say": "Nessuna banca, nessun ente pubblico, nessun corriere e nessuna azienda della luce chiede di pagare con carte regalo.",
+   "pan": -1,
+   "file": "Magnifying glass.jpg"
+  },
+  {
+   "say": "A Natale queste truffe aumentano. Se qualcuno ti chiede una gift card per pagare, è una truffa. Sempre.",
+   "pan": 1,
+   "file": "Hourglass with sand.jpg"
+  }
+ ]
+}

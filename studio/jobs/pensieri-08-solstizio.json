@@ -1,0 +1,42 @@
+{
+ "file": "pensieri-08-solstizio",
+ "channel": "Pensieri di Massi",
+ "accent": "#ffc27a",
+ "title": "Dalla notte più lunga, la luce torna",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Cosa aspetti che torni, insieme alla luce?",
+ "scenes": [
+  {
+   "say": "Oggi è la notte più lunga dell'anno. Il solstizio d'inverno.",
+   "pan": 1,
+   "file": "Winter sunrise at the London Wetland Centre - geograph.org.uk - 2760237.jpg"
+  },
+  {
+   "say": "Sembra solo buio. Ma da domani le giornate ricominciano ad allungarsi. Prima di pochi secondi, poi di minuti.",
+   "pan": -1,
+   "file": "Winter sunrise Lower Sapey - geograph.org.uk - 6382318.jpg"
+  },
+  {
+   "say": "Nessuno se ne accorge subito. Eppure succede ogni anno, senza eccezioni.",
+   "pan": 1,
+   "file": "House on a hill in low winter sun in Sämstad 1.jpg"
+  },
+  {
+   "say": "Per questo, da migliaia di anni, in tanti posti del mondo questi giorni sono una festa: non per il buio, ma per la luce che torna.",
+   "pan": -1,
+   "file": "Hörnleberg at sunrise - winter 2025.jpg"
+  },
+  {
+   "say": "Forse anche nei periodi difficili è così. Il cambiamento comincia prima di quando riusciamo a vederlo.",
+   "pan": 1,
+   "file": "Dülmen, Hausdülmen, Sonnenaufgang -- 2015 -- 4952.jpg"
+  },
+  {
+   "say": "Stasera, se sei nel buio, ricordalo: da domani, un po' di luce in più.",
+   "pan": -1,
+   "file": "Winter sunrise over the Thames - geograph.org.uk - 5246310.jpg"
+  }
+ ]
+}

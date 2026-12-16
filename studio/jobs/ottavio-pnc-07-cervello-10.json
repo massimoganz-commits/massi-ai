@@ -1,0 +1,50 @@
+{
+ "file": "ottavio-peppino-cervello-10",
+ "title": "Peppino non ci crede: usiamo solo il 10% del cervello",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. E tu, quale mito vuoi smontare?",
+ "scenes": [
+  {
+   "say": "Lo sanno tutti: usiamo solo il dieci per cento del cervello. Il resto è spento. Il mio, poi, è in ferie.",
+   "pan": 1,
+   "file": "The Human Brain Model 02.jpg",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "Peppino, è uno dei miti più famosi. Ma non ha nessuna base scientifica.",
+   "pan": -1,
+   "file": "Anatomical model of human brain, Wellcome L0010009.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Con le risonanze si vede che, nel corso di una giornata, praticamente tutte le zone del cervello lavorano. Non insieme, ma a turno.",
+   "pan": 1,
+   "file": "Human brain anatomical planes letter annotations.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "E se una piccola zona si danneggia, per esempio con un ictus, si perdono capacità importanti. Non esiste una parte che non serve a niente.",
+   "pan": -1,
+   "file": "Anatomical model of human brain, Wellcome L0010008.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "In più il cervello pesa circa il due per cento del corpo, ma usa circa il venti per cento della sua energia. Un organo spento non costerebbe così tanto.",
+   "pan": 1,
+   "file": "Model of a human brain, France, 1801-1850 Wellcome L0057743.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Quindi lavoro al cento per cento anche quando dormo. Lo sapevo che ero stanco.",
+   "pan": -1,
+   "file": "Magnifying glass.jpg",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "file": "massi-ai-lista-spesa-cenone",
+ "title": "La lista della spesa del cenone, fatta con l'AI",
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Tu quante persone hai a cena?",
+ "scenes": [
+  {
+   "say": "Cenone per otto persone e cinquanta euro in tasca? Fatti aiutare dall'AI con la lista della spesa.",
+   "pan": 1,
+   "file": "Rainy cosy night with coffee and acoustics.jpg"
+  },
+  {
+   "say": "Apri Claude, o un altro assistente, e scrivi tutto in una frase: quante persone, quanti soldi, e cosa non mangia qualcuno.",
+   "pan": -1,
+   "file": "Reading mail at night (Unsplash).jpg"
+  },
+  {
+   "say": "Per esempio: menu di pesce per otto persone, massimo cinquanta euro, un ospite non mangia crostacei. Fammi la lista divisa per reparto.",
+   "pan": 1,
+   "file": "Refrigerated shelves in L Intermarche supermarket in Quebec City.jpg"
+  },
+  {
+   "say": "Ti risponde con il menu, le quantità e la lista già divisa: banco del pesce, frutta e verdura, dispensa.",
+   "pan": -1,
+   "file": "2020-03-15 Empty supermarket shelves in Australian supermarket 01.jpg"
+  },
+  {
+   "say": "Attenzione però: i prezzi che scrive sono stime. Controlla sempre al supermercato e chiedigli di togliere quello che hai già in casa.",
+   "pan": 1,
+   "file": "One stands out 002 2025 01 01.jpg"
+  }
+ ]
+}

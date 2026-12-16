@@ -1,0 +1,37 @@
+{
+ "file": "massi-ai-auguri-natale",
+ "title": "Auguri di Natale con l'AI, senza sembrare un robot",
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Tu gli auguri li scrivi o li copi?",
+ "scenes": [
+  {
+   "say": "Gli auguri scritti con l'AI si riconoscono subito: tutti uguali, pieni di parole grandi. Ecco come evitarlo.",
+   "pan": 1,
+   "file": "Yellow primrose Christmas card.jpg"
+  },
+  {
+   "say": "Primo: dagli tre dettagli veri sulla persona. Per esempio: mia zia, ama il giardino, quest'anno è diventata nonna.",
+   "pan": -1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "Secondo: chiedi poche righe e il tono giusto. Scrivi: massimo tre frasi, tono affettuoso, niente frasi fatte.",
+   "pan": 1,
+   "file": "Merry Christmas card, 1897.jpg"
+  },
+  {
+   "say": "Terzo: chiedi tre versioni diverse e scegli quella che sembra più tua.",
+   "pan": -1,
+   "file": "Christmas card Hôtel de Besenval 1938.jpg"
+  },
+  {
+   "say": "E alla fine cambia almeno una frase con parole tue. È quella che la persona ricorderà.",
+   "pan": 1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "file": "ai-smontata-mille-euro-al-giorno",
+ "title": "Promessa vs realtà: guadagna 1000 € al giorno con l'AI",
+ "channel": "AI Smontata",
+ "accent": "#f5a524",
+ "voice": "Puck",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Promessa vs realtà.",
+ "scenes": [
+  {
+   "say": "Promessa: mille euro al giorno con l'AI, lavorando un'ora, partendo da zero.",
+   "pan": 1,
+   "file": "All Euro banknotes.png"
+  },
+  {
+   "say": "Realtà: se un metodo rendesse davvero mille euro al giorno a chiunque, nessuno lo venderebbe in un corso da novantanove euro.",
+   "pan": -1,
+   "file": "Euro banknote shreds.jpg"
+  },
+  {
+   "say": "Spesso chi guadagna è chi vende il corso, o chi incassa le visualizzazioni del video che lo promette.",
+   "pan": 1,
+   "file": "Homo sapien using laptop at night.jpg"
+  },
+  {
+   "say": "L'AI fa risparmiare tempo su testi, immagini e codice. Ma i soldi arrivano da clienti veri e da un lavoro che qualcuno vuole pagare.",
+   "pan": -1,
+   "file": "Reading mail at night (Unsplash).jpg"
+  },
+  {
+   "say": "Se una promessa è senza fatica, senza esperienza e senza rischi, non è un'opportunità. È una pubblicità.",
+   "pan": 1,
+   "file": "Hourglass with sand.jpg"
+  }
+ ]
+}

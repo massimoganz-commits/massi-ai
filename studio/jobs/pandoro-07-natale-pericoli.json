@@ -1,0 +1,49 @@
+{
+ "file": "pandoro-ultimo-natale-sicuro",
+ "title": "Natale con i gatti: 4 cose da tenere lontane",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "words": 5,
+ "outro": 2.5,
+ "hook": "L'albero è sicuro per il gatto?",
+ "outroText": "Il tuo gatto ha già attaccato l'albero?",
+ "scenes": [
+  {
+   "say": "Arriva l'albero di Natale e per il gatto è un parco giochi. Ma ci sono quattro cose da tenere d'occhio.",
+   "pan": 1,
+   "local": "gatti/g07.jpg"
+  },
+  {
+   "say": "Uno: i fili luccicanti e i nastri. Se il gatto li ingoia possono bloccare l'intestino. È un'emergenza dal veterinario.",
+   "pan": -1,
+   "local": "gatti/g02.jpg"
+  },
+  {
+   "say": "Due: i gigli, molto usati nei mazzi delle feste. Per i gatti sono velenosissimi, anche solo il polline o l'acqua del vaso.",
+   "pan": 1,
+   "local": "gatti/g14.jpg"
+  },
+  {
+   "say": "Tre: la stella di Natale. Fa meno paura di quanto si dice, ma se mangiata può irritare bocca e stomaco. Meglio metterla in alto.",
+   "pan": -1,
+   "local": "gatti/g09.jpg"
+  },
+  {
+   "say": "Quattro: i fili delle luci. Coprili o fissali, perché c'è chi li mordicchia. E le palline di vetro, sostituiscile con quelle infrangibili.",
+   "pan": 1,
+   "local": "gatti/g10.jpg"
+  },
+  {
+   "say": "Io l'albero lo controllo da sotto. Ogni giorno. Per sicurezza.",
+   "pan": -1,
+   "speaker": "Pandoro",
+   "local": "gatti/g03.jpg"
+  },
+  {
+   "say": "Io lo controllo dalla cima. Da lassù si vede meglio.",
+   "pan": 1,
+   "speaker": "Ultimo",
+   "local": "gatti/g04.jpg"
+  }
+ ]
+}

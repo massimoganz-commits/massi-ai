@@ -1,0 +1,49 @@
+{
+ "file": "pandoro-ultimo-scatole",
+ "title": "Perché i gatti amano le scatole",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Perché ogni scatola diventa sua?",
+ "outroText": "Il tuo gatto preferisce la scatola o il regalo?",
+ "scenes": [
+  {
+   "say": "Compri un regalo al gatto. Lui ignora il regalo ed entra nella scatola. Perché?",
+   "pan": 1,
+   "local": "gatti/g13.jpg"
+  },
+  {
+   "say": "Per un gatto, un posto chiuso e stretto è un nascondiglio: può guardare senza essere visto. È un istinto antico.",
+   "pan": -1,
+   "local": "gatti/g01.jpg"
+  },
+  {
+   "say": "In uno studio olandese del 2014, in un rifugio, i gatti nuovi che avevano una scatola si sono calmati più in fretta di quelli senza.",
+   "pan": 1,
+   "local": "gatti/g05.jpg"
+  },
+  {
+   "say": "E in un altro studio del 2021 molti gatti si sedevano perfino dentro un quadrato disegnato per terra con il nastro adesivo. Basta l'idea di un bordo.",
+   "pan": -1,
+   "local": "gatti/g12.jpg"
+  },
+  {
+   "say": "In più il cartone tiene caldo, e i gatti amano il calore.",
+   "pan": 1,
+   "local": "gatti/g11.jpg"
+  },
+  {
+   "say": "La scatola delle scarpe è mia. Le scarpe le potete tenere.",
+   "pan": -1,
+   "speaker": "Pandoro",
+   "local": "gatti/g06.jpg"
+  },
+  {
+   "say": "Io entro in tutte. Anche in quelle troppo piccole. Soprattutto in quelle.",
+   "pan": 1,
+   "speaker": "Ultimo",
+   "local": "gatti/g08.jpg"
+  }
+ ]
+}

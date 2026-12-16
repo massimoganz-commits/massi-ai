@@ -1,0 +1,37 @@
+{
+ "file": "fuori-servizio-qr-falso-parcometro",
+ "title": "Il QR code sul parcometro può essere falso",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Paga dall'app o dal sito ufficiale del Comune. Tu come paghi la sosta?",
+ "scenes": [
+  {
+   "say": "Sei di fretta, il parcometro ha un QR code: inquadri, paghi la sosta con la carta. Fatto. Forse no.",
+   "pan": 1,
+   "file": "Parking meter 2.jpg"
+  },
+  {
+   "say": "In diverse città europee sono stati trovati adesivi con QR code falsi, attaccati sopra quelli veri o sui parcometri che non ne avevano.",
+   "pan": -1,
+   "file": "Munzee Scavenger Hunt Game QR Code Sticker - Spring Lake Park Reserve, Minnesota (28519465928).jpg"
+  },
+  {
+   "say": "Il codice apre un sito che sembra quello del parcheggio. Tu inserisci i dati della carta, e li regali ai truffatori.",
+   "pan": 1,
+   "file": "Siemens Prisma 6 parking meter.jpg"
+  },
+  {
+   "say": "Come difendersi: guarda se il QR è un adesivo appiccicato sopra, controlla bene l'indirizzo del sito prima di pagare.",
+   "pan": -1,
+   "file": "Quick Response Code on a banana sticker, Hillegersberg, Rotterdam (2021) 03.jpg"
+  },
+  {
+   "say": "Meglio ancora: paga con monete, con la carta direttamente sul parcometro, o con l'app ufficiale indicata dal Comune.",
+   "pan": 1,
+   "file": "NortPark parking meter.jpg"
+  }
+ ]
+}

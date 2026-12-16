@@ -1,0 +1,37 @@
+{
+ "file": "ai-smontata-rilevatore-testi-ai",
+ "title": "Promessa vs realtà: il programma che scopre i testi scritti con l'AI",
+ "channel": "AI Smontata",
+ "accent": "#f5a524",
+ "voice": "Puck",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Promessa vs realtà.",
+ "scenes": [
+  {
+   "say": "Promessa: incolli un testo e il rilevatore ti dice con certezza se l'ha scritto un'intelligenza artificiale.",
+   "pan": 1,
+   "file": "Magnifying glass on antique table.jpg"
+  },
+  {
+   "say": "Realtà: nel 2023 OpenAI, l'azienda di ChatGPT, ha ritirato il suo rilevatore. Motivo dichiarato: accuratezza troppo bassa.",
+   "pan": -1,
+   "file": "2005-12-25 Magnifying drop.jpg"
+  },
+  {
+   "say": "Nei loro test riconosceva solo un testo AI su quattro. E a volte segnava come artificiali testi scritti da persone.",
+   "pan": 1,
+   "file": "Magnifying glass2.jpg"
+  },
+  {
+   "say": "Basta riscrivere qualche frase per ingannare questi strumenti. E chi scrive in modo semplice rischia di essere accusato ingiustamente.",
+   "pan": -1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "Un rilevatore può dare un indizio. Ma una percentuale su uno schermo non è una prova.",
+   "pan": 1,
+   "file": "Hourglass with sand.jpg"
+  }
+ ]
+}
