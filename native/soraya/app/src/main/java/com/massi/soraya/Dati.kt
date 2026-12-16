@@ -168,6 +168,13 @@ object Cervello {
 
     data class Risposta(val testo: String, val fonti: List<Azione>)
 
+    /* tiene sveglio il server (Apps Script si "addormenta" e la prima risposta tarda): al massimo ogni 4 minuti */
+    private var scaldato = 0L
+    fun scalda() {
+        val now = System.currentTimeMillis(); if (now - scaldato < 240000) return; scaldato = now
+        Thread { try { get(API, 8000) } catch (_: Exception) {} }.start()
+    }
+
     /* messages: [{role:user|model, text, img?}] */
     suspend fun chiedi(system: String, messages: JSONArray, search: Boolean): Risposta? = withContext(Dispatchers.IO) {
         for (tent in 0 until 2) {

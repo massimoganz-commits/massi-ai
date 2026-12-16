@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { while (true) { delay(1000); controllaTimer() } }
     }
 
-    override fun onResume() { super.onResume(); Store.ver.intValue++ }
+    override fun onResume() { super.onResume(); Store.ver.intValue++; Cervello.scalda() }
     override fun onPause() { super.onPause(); if (!live.value) Parla.ferma() }
     override fun onDestroy() { super.onDestroy(); suonata = null; try { rec?.destroy() } catch (_: Exception) {} }
 
@@ -156,7 +156,9 @@ class MainActivity : ComponentActivity() {
                     val a = JSONArray(); for (i in 0 until h.length() - 1) a.put(h.get(i))
                     a.put(JSONObject().put("role", "user").put("text", t + "\n\nRISULTATI DI RICERCA DAL WEB (oggi " + SimpleDateFormat("d/M/yyyy", Locale.ITALY).format(Date()) + "):\n" + w.txt)); return a
                 }
-                var ris = Cervello.chiedi(sys, if (web != null) conWeb(web) else h, web == null)
+                // ricerca Google solo per domande vere: per le chiacchiere ("ti amo") risponde subito
+                val gg = web == null && Regex("\\?|\\b(chi|cosa|quando|dove|quanto|quanti|quale|perch[eé]|come si|oggi|ieri|domani|prezz|meteo|risultat|notizi|partita|orari)", RegexOption.IGNORE_CASE).containsMatchIn(t)
+                var ris = Cervello.chiedi(sys, if (web != null) conWeb(web) else h, gg)
                 if (ris != null && web == null && Abilita.NEGA.containsMatchIn(ris.testo)) {
                     pensa.value = "Cerco su internet…"; web = Cervello.cerca(t)
                     if (web != null) Cervello.chiedi(sys, conWeb(web), false)?.let { ris = it }
@@ -304,6 +306,7 @@ class MainActivity : ComponentActivity() {
     private fun ascoltaDopo() { lifecycleScope.launch { delay(350); if (live.value && !Parla.parla.value && !occupata) ascolta() } }
 
     fun ascolta() {
+        Cervello.scalda()
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { Ui.toast("Il riconoscimento vocale non è disponibile su questo telefono"); return }
         Parla.ferma()
         try { rec?.destroy() } catch (_: Exception) {}
