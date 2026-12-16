@@ -1,2 +1,2 @@
-# 16/12 sera: Ricette 20/12
-studio/jobs/ricette-06-aglio-olio.json
+# provino foto 21-22/12
+studio/render/natale.cerca
