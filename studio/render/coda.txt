@@ -1,2 +1,2 @@
-# cerca foto 16/12 sera (3, categorie)
+# cerca foto 16/12 sera (4)
 studio/render/sera16.cerca
