@@ -60,6 +60,8 @@ object Ui {
     var rinomina by mutableStateOf<Song?>(null)
     var elimina by mutableStateOf<Song?>(null)
     var suInCima by mutableIntStateOf(0)
+    var altre by mutableStateOf(false)
+    var menu by mutableStateOf<Song?>(null)
     var desc by mutableStateOf("")
     var extra by mutableStateOf("")
     var own by mutableStateOf(false)
@@ -90,6 +92,7 @@ fun App(act: MainActivity) {
     if (Ui.impostazioni) Impostazioni()
     Ui.scarica?.let { Scarica(it) }
     Ui.rinomina?.let { Rinomina(it) }
+    Ui.menu?.let { Menu(it) }
     Ui.elimina?.let { s ->
         AlertDialog(onDismissRequest = { Ui.elimina = null }, containerColor = C.pan,
             title = { Text("Eliminare \"${s.title}\"?", color = C.tx) },
@@ -137,19 +140,82 @@ fun Pagina(act: MainActivity) {
                 Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(C.pan).border(1.dp, C.line, RoundedCornerShape(12.dp))
                     .clickable { Ui.impostazioni = true }.semantics { contentDescription = "Impostazioni" }, contentAlignment = Alignment.Center) { Text("⚙️", fontSize = 18.sp) }
             }
-            Text("Descrivi una canzone: scrivo il testo e la faccio cantare.", color = C.mut)
+            Text("1. Scrivi di cosa parla  2. Scegli il genere  3. Premi Crea", color = C.mut)
         }
         item {
             Store.ver.intValue
+            val altre = Ui.altre || own
             Column(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.pan).border(1.dp, C.line, RoundedCornerShape(20.dp)).padding(16.dp)) {
                 Text("Di cosa parla la canzone?", fontWeight = FontWeight.SemiBold, color = C.tx, modifier = Modifier.padding(bottom = 8.dp))
                 Campo(desc, { Ui.desc = it }, "Es. una canzone allegra sul mio gatto Pandoro che ruba il cibo dal tavolo", righe = 3)
+                Text("Nessuna idea? Toccane una:", fontSize = 13.sp, color = C.mut, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
+                FlowRow {
+                    IDEE.forEach { (t, d) -> Chip(t, false) { Ui.desc = d; Store.ver.intValue++ } }
+                    Chip("🎲 Sorprendimi", false, true) { val x = IDEE.random(); Ui.desc = x.second; Store.scegliGenere(FAV.random()); Ui.toast("Idea: ${x.first}") }
+                }
                 Etichetta("Genere")
                 val gn = Store.gn
                 FlowRow {
-                    (listOf(gn) + Store.grec + FAV).distinct().take(9).forEach { n -> Chip(n, n == gn) { Store.scegliGenere(n) } }
-                    Chip("🌍 Tutti i generi (${GEN.size})", false, true) { Ui.generi = true }
+                    (listOf(gn) + Store.grec + FAV).distinct().take(7).forEach { n -> Chip(n, n == gn) { Store.scegliGenere(n) } }
+                    Chip("🌍 Altri generi (${GEN.size})", false, true) { Ui.generi = true }
                 }
+                if (own) {
+                    Etichetta("Il tuo testo (puoi correggerlo)")
+                    Campo(ownT, { Ui.ownT = it }, "[verse]\nPrima strofa…\n\n[chorus]\nRitornello…", righe = 9)
+                }
+                Box(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.grad)
+                    .clickable(enabled = !Crea.lavoro) { Crea.nuova(desc, own, ownT, extra) { } }.padding(18.dp), contentAlignment = Alignment.Center) {
+                    Text(if (Crea.lavoro) "⏳ Sto creando…" else "✨ Crea la canzone", color = C.scuro, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
+                }
+                if (Crea.passo > 0) Progresso()
+                if (Crea.errore.isNotBlank()) Text(Crea.errore, color = Color(0xFFFFD5E2), fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp).fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp)).background(Color(0xFF3A1626)).border(1.dp, Color(0xFF7A2A46), RoundedCornerShape(14.dp)).padding(12.dp))
+                Row(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { Ui.altre = !Ui.altre }
+                    .padding(vertical = 8.dp).semantics { contentDescription = "Altre opzioni" }, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("⚙️ Altre opzioni", color = C.tx, fontWeight = FontWeight.SemiBold)
+                        Text("${VOC[Store.vi].first} · ${DUR[Store.di].first} · ${Store.lingua().n} · ${if (Store.eng == "pro") "Pro" else "Gratis"}", fontSize = 13.sp, color = C.mut)
+                    }
+                    Text(if (altre) "▴" else "▾", color = C.mut, fontSize = 20.sp)
+                }
+                if (altre) Opzioni(extra, own)
+            }
+        }
+        item {
+            Store.ver.intValue
+            Text("Le mie canzoni", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = C.tx, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
+            if (Store.songs.size > 3) Campo(q, { q = it }, "🔎 Cerca tra le canzoni")
+        }
+        val qq = q.trim().lowercase()
+        val L = Store.songs.toList().filter { qq.isBlank() || (it.title + " " + it.genre + " " + it.lyrics).lowercase().contains(qq) }
+        if (L.isEmpty()) item { Text(if (qq.isNotBlank()) "Nessuna canzone trovata." else "Qui troverai le tue canzoni. Tocca una canzone per ascoltarla.", color = C.mut, modifier = Modifier.fillMaxWidth().padding(28.dp)) }
+        items(L, key = { it.id }) { s -> Store.ver.intValue; Riga(s, act) }
+        item {
+            Store.ver.intValue
+            Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                OutlinedButton(onClick = { act.importa.launch(arrayOf("audio/*")) }, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, C.mut),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = C.tx)) { Text("＋ Aggiungi una canzone dal telefono") }
+                val n = Store.songs.size
+                Text("Salvate su questo telefono: $n " + if (n == 1) "canzone" else "canzoni", fontSize = 12.sp, color = C.mut, modifier = Modifier.padding(top = 12.dp))
+            }
+        }
+    }
+}
+
+val IDEE = listOf(
+    "🎂 Compleanno" to "una canzone di buon compleanno allegra e simpatica per una persona speciale",
+    "❤️ Dedica d'amore" to "una dedica d'amore dolce e romantica per la persona che amo",
+    "🐱 I miei gatti" to "una canzone allegra sui miei gatti Pandoro e Ultimo che mi svegliano alle tre di notte per mangiare",
+    "😴 Ninna nanna" to "una ninna nanna dolce e lenta per far addormentare un bambino",
+    "💪 Grinta" to "una canzone di motivazione per alzarsi presto e non mollare mai",
+    "🎉 Festa" to "una canzone da festa con gli amici, da ballare tutti insieme",
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun Opzioni(extra: String, own: Boolean) {
+    Store.ver.intValue
+    Column {
                 Etichetta("Lingua del testo")
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.bg).border(1.dp, C.line, RoundedCornerShape(14.dp))
                     .clickable { Ui.lingue = true }.padding(horizontal = 14.dp, vertical = 13.dp).semantics { contentDescription = "Lingua del testo: ${Store.lingua().n}" }) {
@@ -169,7 +235,10 @@ fun Pagina(act: MainActivity) {
                     Switch(own, { Ui.own = it }, modifier = Modifier.semantics { contentDescription = "Ho già il testo" },
                         colors = SwitchDefaults.colors(checkedTrackColor = C.ac, checkedThumbColor = Color.White, uncheckedTrackColor = C.line, uncheckedThumbColor = Color.White, uncheckedBorderColor = C.line))
                 }
-                if (own) Campo(ownT, { Ui.ownT = it }, "[verse]\nPrima strofa…\n\n[chorus]\nRitornello…", Modifier.padding(top = 8.dp), righe = 9)
+                OutlinedButton(onClick = { Crea.scriviSolo(Ui.desc) { _, l -> Ui.own = true; Ui.ownT = l } }, Modifier.padding(top = 8.dp).fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, C.line), colors = ButtonDefaults.outlinedButtonColors(containerColor = C.pan2, contentColor = C.tx)) {
+                    Text(if (Crea.soloTesto) "⏳ Scrivo il testo…" else "📝 Scrivi solo il testo, lo correggo io", fontWeight = FontWeight.SemiBold)
+                }
                 Etichetta("Qualità")
                 val eng = Store.eng
                 FlowRow {
@@ -180,37 +249,6 @@ fun Pagina(act: MainActivity) {
                     else if (Store.pcode.isNotBlank()) "Codice Pro ${Store.pcode} · canzoni rimaste: ${if (Store.pcred < 0) "…" else Store.pcred} · ricarica"
                     else "Per usare Pro compra un pacchetto (da 1,99 €)."
                 Text(info, fontSize = 13.sp, color = C.mut, modifier = Modifier.clickable { Ui.pro = true }.padding(vertical = 4.dp))
-                Box(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.grad)
-                    .clickable(enabled = !Crea.lavoro) { Crea.nuova(desc, own, ownT, extra) { } }.padding(16.dp), contentAlignment = Alignment.Center) {
-                    Text(if (Crea.lavoro) "⏳ Sto creando…" else "✨ Crea la canzone", color = C.scuro, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                }
-                OutlinedButton(onClick = { Crea.scriviSolo(desc) { _, l -> Ui.own = true; Ui.ownT = l } }, Modifier.padding(top = 8.dp).fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, C.line), colors = ButtonDefaults.outlinedButtonColors(containerColor = C.pan2, contentColor = C.tx)) {
-                    Text(if (Crea.soloTesto) "⏳ Scrivo il testo…" else "📝 Scrivi solo il testo, lo correggo io", fontWeight = FontWeight.SemiBold)
-                }
-                if (Crea.passo > 0) Progresso()
-                if (Crea.errore.isNotBlank()) Text(Crea.errore, color = Color(0xFFFFD5E2), fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp).fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp)).background(Color(0xFF3A1626)).border(1.dp, Color(0xFF7A2A46), RoundedCornerShape(14.dp)).padding(12.dp))
-            }
-        }
-        item {
-            Store.ver.intValue
-            Text("Le mie canzoni", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = C.tx, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
-            Campo(q, { q = it }, "🔎 Cerca tra le canzoni")
-        }
-        val qq = q.trim().lowercase()
-        val L = Store.songs.toList().filter { qq.isBlank() || (it.title + " " + it.genre + " " + it.lyrics).lowercase().contains(qq) }
-        if (L.isEmpty()) item { Text(if (qq.isNotBlank()) "Nessuna canzone trovata." else "Qui troverai le tue canzoni.", color = C.mut, modifier = Modifier.fillMaxWidth().padding(28.dp)) }
-        items(L, key = { it.id }) { s -> Store.ver.intValue; Riga(s, act) }
-        item {
-            Store.ver.intValue
-            Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                OutlinedButton(onClick = { act.importa.launch(arrayOf("audio/*")) }, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, C.mut),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = C.tx)) { Text("＋ Aggiungi una canzone dal telefono") }
-                val n = Store.songs.size
-                Text("Salvate su questo telefono: $n " + if (n == 1) "canzone" else "canzoni", fontSize = 12.sp, color = C.mut, modifier = Modifier.padding(top = 12.dp))
-            }
-        }
     }
 }
 
@@ -236,34 +274,26 @@ fun Riga(s: Song, act: MainActivity) {
     val sua = Lettore.cur == s.id
     val aperta = Crea.aperto == s.id
     Column(Modifier.padding(top = 10.dp)) {
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.pan).border(1.dp, if (sua) C.ac else C.line, RoundedCornerShape(16.dp)).padding(10.dp),
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.pan).border(1.dp, if (sua) C.ac else C.line, RoundedCornerShape(16.dp))
+            .clickable { if (sua) { if (Lettore.suona) Lettore.pausa() else Lettore.riprendi() } else Lettore.play(s) }.padding(10.dp),
             verticalAlignment = Alignment.CenterVertically) {
             val h = hue(s.title)
             Box(Modifier.size(58.dp).clip(RoundedCornerShape(12.dp))
                 .background(Brush.linearGradient(listOf(Color.hsl(h, .8f, .6f), Color.hsl((h + 70) % 360, .7f, .4f))))
-                .clickable { Lettore.play(s) }.semantics { contentDescription = "Ascolta ${s.title}" }, contentAlignment = Alignment.Center) {
+                .clickable { if (sua) { if (Lettore.suona) Lettore.pausa() else Lettore.riprendi() } else Lettore.play(s) }.semantics { contentDescription = "Ascolta ${s.title}" }, contentAlignment = Alignment.Center) {
                 Text(if (sua && Lettore.suona) "❚❚" else "▶", color = Color.White, fontSize = 20.sp)
             }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(s.title, fontWeight = FontWeight.SemiBold, color = C.tx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("${s.genre} · ${s.voice} · " + SimpleDateFormat("d/M/yyyy", Locale.ITALY).format(Date(s.t)), fontSize = 13.sp, color = C.mut, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Tasto("📝", "Testo") { Crea.aperto = if (aperta) null else s.id }
-            Tasto("📤", "Condividi") { FileAudio.condividi(ctx, s) }
             Tasto("⬇️", "Scarica") { Ui.scarica = s }
-            Tasto("🗑️", "Elimina") { Ui.elimina = s }
+            Tasto("⋮", "Altro") { Ui.menu = s }
         }
         if (aperta) Column(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.bg).padding(12.dp)) {
             Text(s.title, color = C.tx, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
             Text(if (s.lyrics.isNotBlank()) pretty(s.lyrics) else "(testo non disponibile)", color = C.mut, fontSize = 14.sp)
-            FlowRow(Modifier.padding(top = 10.dp)) {
-                Piccolo("Copia il testo") { FileAudio.copia(ctx, s) }
-                Piccolo("✏️ Rinomina") { Ui.rinomina = s }
-                if (s.lyrics.isNotBlank() && s.genre != "Importata") {
-                    Piccolo("🔁 Nuova versione") { Crea.nuovaVersione(s) }
-                    Piccolo("📝 Cambia il testo") { Ui.cambiaTesto(s) }
-                }
-            }
+            Box(Modifier.padding(top = 10.dp)) { Piccolo("Chiudi il testo") { Crea.aperto = null } }
         }
     }
 }
@@ -426,4 +456,27 @@ fun Rinomina(s: Song) {
         title = { Text("Nuovo titolo", color = C.tx) }, text = { Campo(t, { t = it }, "Titolo") },
         confirmButton = { TextButton(onClick = { if (t.isNotBlank()) { s.title = t.trim().take(60); Store.salva(); Ui.toast("Rinominata") }; Ui.rinomina = null }) { Text("Salva", color = C.ac) } },
         dismissButton = { TextButton(onClick = { Ui.rinomina = null }) { Text("Annulla", color = C.mut) } })
+}
+
+@Composable
+fun Menu(s: Song) {
+    val ctx = LocalContext.current
+    fun voce(t: String, f: () -> Unit) = Pair(t, f)
+    val L = buildList {
+        add(voce("📝 Leggi il testo") { Crea.aperto = s.id })
+        add(voce("📤 Condividi") { FileAudio.condividi(ctx, s) })
+        add(voce("✏️ Rinomina") { Ui.rinomina = s })
+        if (s.lyrics.isNotBlank()) add(voce("📋 Copia il testo") { FileAudio.copia(ctx, s) })
+        if (s.lyrics.isNotBlank() && s.genre != "Importata") {
+            add(voce("🔁 Nuova versione (stesso testo, musica nuova)") { Crea.nuovaVersione(s) })
+            add(voce("📝 Cambia il testo e rifalla") { Ui.cambiaTesto(s) })
+        }
+        add(voce("🗑️ Elimina") { Ui.elimina = s })
+    }
+    Foglio(s.title, { Ui.menu = null }) {
+        L.forEach { (t, f) ->
+            Text(t, color = if (t.startsWith("🗑")) Color(0xFFFF6B7A) else C.tx, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                .background(Color.White.copy(alpha = .07f)).clickable { Ui.menu = null; f(); Store.ver.intValue++ }.padding(14.dp))
+        }
+    }
 }

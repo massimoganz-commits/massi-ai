@@ -40,12 +40,14 @@ log(){ adb logcat -d -s Melodia:W | tail -40 >> $ESITO; adb logcat -b crash -d |
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 4; dump; p=$(trova "Allow"); [ -n "$p" ] && adb shell input tap $p && echo "permesso notifiche" >> $ESITO
 shot 00-inizio 3
-tap "Tutti i generi" fisso; shot 01-generi 2
+tap "Compleanno" fisso; shot 00b-idea 1
+tap "Sorprendimi" fisso; shot 00c-sorprendimi 1
+tap "Altri generi" fisso; shot 01-generi 2
 tap "Cerca: thailandese" fisso; sleep 1; adb shell input text "napol"; sleep 1; tastiera; shot 02-cerca-genere 1
 tap "Napoletana" fisso; shot 03-genere-scelto 2
-su; tap "Italiano" fisso; sleep 1; tap "Napoletano" fisso; shot 04-lingua 2
+tap "Altre opzioni"; shot 03b-opzioni 1; tap "Italiano"; sleep 1; tap "Napoletano" fisso; shot 04-lingua 2
 tap "Uomo"; tap "30 s"
-su; tap "Es. una canzone allegra" fisso; sleep 1; adb shell input text "una%scanzone%sallegra%ssul%smio%sgatto%sPandoro%sche%sruba%sla%spizza"; sleep 1; tastiera
+su; tap "Es. una canzone allegra" fisso; sleep 1; adb shell input keyevent KEYCODE_MOVE_END $(printf "KEYCODE_DEL %.0s" $(seq 1 160)); sleep 1; adb shell input text "una%scanzone%sallegra%ssul%smio%sgatto%sPandoro%sche%sruba%sla%spizza"; sleep 1; tastiera
 shot 05-modulo 1
 tap "Scrivi solo il testo"
 if aspetta "verse\|Strofa\|chorus" 90; then echo "TESTO GEMINI: OK" >> $ESITO; else echo "TESTO GEMINI: NON ARRIVATO" >> $ESITO; fi
@@ -64,7 +66,8 @@ if [ $ok = 1 ]; then
   sleep 6; shot 10-suona 0
   adb shell input keyevent 4 2>/dev/null; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 2
   giu; giu; shot 11-lista 2
-  tap "Rinomina" && { shot 12-rinomina 2; tap "Salva" fisso; }
+  tap "Altro" fisso; shot 11b-menu 2
+  tap "Rinomina" fisso && { shot 12-rinomina 2; tap "Salva" fisso; }
   tap "Scarica" fisso; shot 13-scarica 2
   tap "Solo audio" fisso; shot 14-scaricato 2
   adb shell ls -la /sdcard/Download/Melodia >> $ESITO 2>&1
