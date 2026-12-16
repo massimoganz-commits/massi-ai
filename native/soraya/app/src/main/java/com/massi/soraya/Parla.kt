@@ -26,6 +26,7 @@ object Parla {
     private var mp: MediaPlayer? = null
     private var giro: Job? = null
     private var seq = 0
+    private var pezziJob: Job? = null
     private val h = Handler(Looper.getMainLooper())
 
     fun init(c: Context) {
@@ -46,12 +47,26 @@ object Parla {
         suona.value = testo; parla.value = true; stato.value = "Sta pensando a come dirlo…"
         volumeZero()
         if (Store.d.opt.v == "__gemini") {
-            main.launch {
-                val f = withTimeoutOrNull(12000) { Cervello.voce(testo) }
-                if (my != seq) return@launch
-                if (f != null && suonaWav(f, my, fine)) return@launch
-                if (f == null) stato.value = "Voce Gemini non disponibile adesso: uso la voce del telefono"
-                if (my == seq) telefono(testo, my, fine)
+            pezziJob = main.launch {
+                /* a pezzi: la prima frase parte subito, le altre si preparano mentre parla */
+                val pz = pezzi(testo)
+                val fut = ArrayList<Deferred<File?>>()
+                fun prendi(i: Int) = async(Dispatchers.IO) { withTimeoutOrNull(if (i == 0) 12000L else 25000L) { Cervello.voce(pz[i]) } }
+                for (i in 0 until minOf(2, pz.size)) fut.add(prendi(i))
+                for (i in pz.indices) {
+                    if (i + 2 < pz.size) fut.add(prendi(i + 2))
+                    val f = fut[i].await()
+                    if (my != seq) return@launch
+                    val ok = f != null && suspendCancellableCoroutine<Boolean> { k ->
+                        if (!suonaWav(f, my) { if (k.isActive) k.resumeWith(Result.success(true)) }) k.resumeWith(Result.success(false))
+                    }
+                    if (my != seq) return@launch
+                    if (!ok) {
+                        if (i == 0) stato.value = "Voce Gemini non disponibile adesso: uso la voce del telefono"
+                        telefono(pz.drop(i).joinToString(" "), my, fine); return@launch
+                    }
+                }
+                finito(my, fine)
             }
         } else telefono(testo, my, fine)
     }
@@ -77,9 +92,23 @@ object Parla {
         return out
     }
 
-    private fun suonaWav(f: File, my: Int, fine: () -> Unit): Boolean = try {
+    /* divide il testo in frasi: primo pezzo corto (parte prima), poi pezzi da ~350 caratteri */
+    fun pezzi(t: String): List<String> {
+        val fr = t.trim().split(Regex("(?<=[.!?…])\\s+|\\n+")).map { it.trim() }.filter { it.isNotBlank() }
+        if (fr.size <= 1) return listOf(t.trim())
+        val out = mutableListOf<String>(); var cur = ""
+        for (x in fr) {
+            val lim = if (out.isEmpty()) 60 else 350
+            if (cur.isEmpty()) cur = x else if (cur.length < lim && cur.length + x.length < lim + 120) cur += " " + x else { out.add(cur); cur = x }
+        }
+        if (cur.isNotBlank()) out.add(cur)
+        return out
+    }
+
+    private fun suonaWav(f: File, my: Int, dopo: () -> Unit): Boolean = try {
         val env = inviluppo(f)
-        val p = MediaPlayer().apply { setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build()); setDataSource(f.path); setOnCompletionListener { finito(my, fine) }; prepare() }
+        try { mp?.release() } catch (_: Exception) {}
+        val p = MediaPlayer().apply { setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build()); setDataSource(f.path); setOnCompletionListener { if (my == seq) dopo() }; prepare() }
         mp = p; p.start(); stato.value = "Sta parlando…"
         giro = main.launch {
             var sm = 0f
@@ -164,7 +193,7 @@ object Parla {
     }
 
     fun ferma() {
-        seq++; giro?.cancel()
+        seq++; giro?.cancel(); pezziJob?.cancel()
         try { mp?.stop(); mp?.release() } catch (_: Exception) {}; mp = null
         tts?.stop(); A.floatValue = 0f; R.floatValue = 0f; parla.value = false; suona.value = null; stato.value = ""
     }
