@@ -1,3 +1,2 @@
-# 16/12 sera: Pensieri 18/12 + provino foto Ricette
-studio/jobs/pensieri-07-sconosciuti.json
-studio/render/sera16.cerca
+# 16/12 sera: Ricette 20/12
+studio/jobs/ricette-06-aglio-olio.json

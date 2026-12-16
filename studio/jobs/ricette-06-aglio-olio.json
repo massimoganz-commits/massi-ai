@@ -1,0 +1,20 @@
+{
+ "file": "ricette-spaghetti-aglio-olio-peperoncino",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "title": "Spaghetti aglio, olio e peperoncino: circa 50 centesimi a piatto",
+ "tts": ["it-IT-ElsaNeural", "+5%", "+0Hz"],
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Tu ci metti il prezzemolo o no?",
+ "hook": "Cena pronta in 12 minuti, 50 centesimi",
+ "scenes": [
+  {"say": "Cinque ingredienti, dodici minuti, circa cinquanta centesimi a piatto. A Napoli li chiamano aglio e uoglio.", "pan": 1, "file": "Spaghetti aglio e olio KB.jpg"},
+  {"say": "Per quattro: spaghetti, due spicchi d'aglio, un peperoncino, prezzemolo e olio extravergine. Circa un euro e novanta in tutto.", "pan": -1, "file": "Bottle of olive oil.jpg",
+   "card": ["Spesa per 4", "spaghetti 320 g ~0,60€", "aglio 2 spicchi ~0,15€", "peperoncino ~0,15€", "prezzemolo ~0,40€", "olio evo 60 ml ~0,60€", "Totale: circa 1,90 €"]},
+  {"say": "Metti gli spaghetti in acqua bollente salata. Intanto, in padella, olio, aglio a fettine e peperoncino a fuoco basso.", "pan": 1, "file": "2008-07-05 Water boiling in cooking pot.jpg"},
+  {"say": "L'aglio deve diventare appena dorato, mai bruciato. Se scurisce diventa amaro: meglio ricominciare.", "pan": -1, "file": "Olive oil from Oneglia.jpg"},
+  {"say": "Scola la pasta al dente e saltala in padella con un mestolo d'acqua di cottura, finché il sugo si lega.", "pan": 1, "file": "Spaghetti aglio olio e peperoncino by matsuyuki retouched.jpg"},
+  {"say": "Fuori dal fuoco, prezzemolo tritato e un filo d'olio a crudo. Niente formaggio: qui non serve.", "pan": -1, "file": "Spaghetti agll' aglio, olio e peperoncino by vanz.jpg"}
+ ]
+}
