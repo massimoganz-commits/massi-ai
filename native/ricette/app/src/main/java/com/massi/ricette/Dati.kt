@@ -16,7 +16,9 @@ import java.util.Locale
 data class Ricetta(
     var id: Int = 0, var nome: String = "", var cat: String = "", var cucina: String = "", var min: Int = 30,
     var costo: Int = 1, var porz: Int = 2, var ing: List<String> = emptyList(), var passi: List<String> = emptyList(),
-    var estero: Boolean = false, var mia: Boolean = false
+    var estero: Boolean = false, var mia: Boolean = false,
+    var cont: String = "",
+    @com.google.gson.annotations.SerializedName("var") var varianti: List<String>? = null
 )
 
 data class Spesa(var t: String = "", var fatto: Boolean = false)
@@ -58,15 +60,14 @@ object Store {
 
     val REGIONI = listOf("Napoletana", "Romana", "Siciliana", "Pugliese", "Calabrese", "Sarda", "Abruzzese", "Toscana", "Emiliana", "Romagnola",
         "Ligure", "Piemontese", "Lombarda", "Veneta", "Trentina", "Friulana", "Italiana")
-    val PAESI = listOf("Francia", "India", "Vietnam", "Thailandia", "Cina", "Giappone", "Corea", "Spagna", "Grecia", "Medio Oriente", "Marocco",
-        "Nord Africa", "Messico", "Stati Uniti", "Ungheria", "Svizzera")
-    fun ordine(r: Ricetta) = if (r.estero) PAESI.indexOf(r.cucina).let { if (it < 0) 99 else it } else REGIONI.indexOf(r.cucina).let { if (it < 0) 98 else it }
+    val CONTINENTI = listOf("Europa", "Africa", "Asia", "Medio Oriente", "Americhe", "Oceania")
+    val PAESI: List<String> by lazy { base.filter { it.estero }.sortedWith(compareBy<Ricetta> { CONTINENTI.indexOf(it.cont) }.thenBy { it.cucina }).map { it.cucina }.distinct() }
+    fun paesiDi(cont: String) = PAESI.filter { p -> base.any { it.cucina == p && it.cont == cont } }
+    fun ordine(r: Ricetta) = if (r.estero) PAESI.indexOf(r.cucina).let { if (it < 0) 999 else it } else REGIONI.indexOf(r.cucina).let { if (it < 0) 98 else it }
     fun tutte(): List<Ricetta> = (base + s.mie).sortedWith(compareBy<Ricetta> { ordine(it) }.thenBy { Store.CATEGORIE.indexOf(it.cat) })
     fun ricetta(id: Int) = tutte().firstOrNull { it.id == id }
     fun emoji(r: Ricetta) = if (r.estero) bandiera(r.cucina) else EMOJI[r.cat] ?: "🍽️"
-    fun bandiera(c: String) = mapOf("Spagna" to "🇪🇸", "Messico" to "🇲🇽", "Cina" to "🇨🇳", "India" to "🇮🇳", "Medio Oriente" to "🧆", "Marocco" to "🇲🇦",
-        "Nord Africa" to "🌶️", "Grecia" to "🇬🇷", "Ungheria" to "🇭🇺", "Svizzera" to "🇨🇭", "Stati Uniti" to "🇺🇸", "Francia" to "🇫🇷", "Giappone" to "🇯🇵",
-        "Vietnam" to "🇻🇳", "Thailandia" to "🇹🇭", "Corea" to "🇰🇷")[c] ?: "🌍"
+    fun bandiera(c: String) = Bandiere.MAPPA[c] ?: "🌍"
 
     fun vaBene(r: Ricetta) = when (s.dieta) {
         "vegetariano" -> Info.vegetariano(r); "vegano" -> Info.vegano(r); "senzaglutine" -> Info.senzaGlutine(r); "senzalattosio" -> Info.senzaLattosio(r); else -> true
@@ -162,7 +163,7 @@ object Cervello {
 object Approfondisci {
     suspend fun di(r: Ricetta): org.json.JSONObject? = withContext(Dispatchers.IO) {
         Store.s.extra[r.id.toString()]?.let { return@withContext try { JSONObject(it) } catch (_: Exception) { null } }
-        val sys = "Sei uno chef e storico della cucina italiana, pratico e simpatico. Rispondi in italiano SOLO con JSON: " +
+        val sys = "Sei uno chef e storico della cucina (italiana e di tutto il mondo), pratico e simpatico. Rispondi in italiano SOLO con JSON: " +
             "{\"descrizione\":\"3-4 frasi che fanno venire voglia di cucinarlo\",\"storia\":\"origine e storia vera in 2-3 frasi\",\"segreti\":[\"3-4 trucchi dello chef\"]," +
             "\"errori\":[\"2-3 errori da evitare\"],\"varianti\":[\"2-3 varianti\"],\"abbinamento\":\"vino o bevanda consigliati\",\"stagione\":\"periodo migliore\"," +
             "\"risparmio\":\"come spendere meno su questo piatto\",\"curiosita\":\"una curiosità vera\"}. Non inventare fatti storici: se non sei sicuro, dillo."

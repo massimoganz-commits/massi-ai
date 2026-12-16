@@ -48,8 +48,9 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {}
     }
 
-    fun video(nome: String) {
-        val u = android.net.Uri.parse("https://www.youtube.com/results?search_query=" + android.net.Uri.encode("$nome ricetta"))
+    fun video(nome: String) = videoRicerca("$nome ricetta")
+    fun videoRicerca(q: String) {
+        val u = android.net.Uri.parse("https://www.youtube.com/results?search_query=" + android.net.Uri.encode(q))
         try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
     }
 

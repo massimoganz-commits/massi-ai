@@ -39,7 +39,17 @@ tap "Avanti →" fisso; shot 06-cucina-2 2
 tap "✕" fisso; sleep 1
 tap "🛒 Spesa"; shot 07-spesa 3
 tap "Estere" fisso; shot 08-estere 3
-tap "Thailandia" fisso; shot 08b-thai 2
+tap "Africa" fisso; shot 08b-africa 2
+tap "Algeria" fisso; shot 08c-algeria 2
+tap "Un'altra ricetta" fisso; sleep 45; shot 08d-altra-ricetta 1
+tap "Indietro" fisso; sleep 2
+adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Cerca piatto o ingrediente" fisso; sleep 1; adb shell input text "Senegal"; sleep 1
+if adb shell dumpsys input_method | grep -q "mInputShown=true"; then adb shell input keyevent KEYCODE_BACK; sleep 1; fi
+shot 08e-senegal 2
+tap "Thiéboudienne"; sleep 2; giu; giu; giu; giu; shot 08f-varianti 2
+dump; grep -q "Varianti" /tmp/u.xml && echo "varianti presenti" >> $ESITO || echo "ERRORE: varianti non viste" >> $ESITO
+tap "Indietro" fisso; sleep 2
 tap "Cosa ho" fisso; sleep 1
 tap "es. uova, patate, cipolla" fisso; sleep 1; adb shell input text "uova,%spatate,%scipolla"; sleep 1
 adb shell input keyevent KEYCODE_BACK; sleep 1
