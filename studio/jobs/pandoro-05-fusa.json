@@ -1,0 +1,19 @@
+{
+ "file": "pandoro-ultimo-fusa",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Le fusa del gatto: non solo felicità",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Il tuo gatto fa le fusa forti o leggere?",
+ "hook": "Le fusa vogliono dire sempre felice?",
+ "scenes": [
+  {"say": "Le fusa. Quel motorino che parte quando accarezzi il gatto. Ma non vogliono dire sempre e solo: sono felice.", "pan": 1, "local": "gatti/g10.jpg"},
+  {"say": "Nascono dai muscoli della gola, che vibrano mentre il gatto respira. Sia quando l'aria entra, sia quando esce.", "pan": -1, "local": "gatti/g15.jpg"},
+  {"say": "I cuccioli fanno le fusa già da pochi giorni, mentre prendono il latte: così la mamma sa che va tutto bene.", "pan": 1, "local": "gatti/g05.jpg"},
+  {"say": "Ma i gatti fanno le fusa anche quando hanno paura o stanno male. Per molti studiosi è un modo per calmarsi da soli.", "pan": -1, "local": "gatti/g11.jpg"},
+  {"say": "E alcuni gatti mettono nelle fusa un suono acuto, simile al pianto di un neonato, quando vogliono da mangiare. Difficile dire di no.", "pan": 1, "local": "gatti/g12.jpg"},
+  {"say": "Io faccio le fusa solo per le cose importanti. Tipo il termosifone acceso.", "speaker": "Pandoro", "pan": -1, "local": "gatti/g09.jpg"},
+  {"say": "Io le faccio alle due e cinquantatré. Funzionano sempre: la ciotola si riempie.", "speaker": "Ultimo", "pan": 1, "local": "gatti/g04.jpg"}
+ ]
+}

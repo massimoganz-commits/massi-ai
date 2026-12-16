@@ -1,0 +1,19 @@
+{
+ "file": "pandoro-ultimo-dormire",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Perché i gatti dormono così tanto?",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Quante ore dorme il tuo gatto?",
+ "hook": "Dormono 15 ore al giorno?",
+ "scenes": [
+  {"say": "Un gatto adulto dorme in media tra le dodici e le sedici ore al giorno. I cuccioli e i gatti anziani anche di più.", "pan": 1, "local": "gatti/g00.jpg"},
+  {"say": "Il motivo è antico. I gatti sono cacciatori: la caccia dura pochi minuti, ma chiede tutta l'energia in un colpo solo.", "pan": -1, "local": "gatti/g01.jpg"},
+  {"say": "Così il corpo si ricarica dormendo. E gran parte di quel sonno è leggero: orecchie attive, pronti a svegliarsi al primo rumore.", "pan": 1, "local": "gatti/g02.jpg"},
+  {"say": "Sono più attivi all'alba e al tramonto. Ecco perché ti svegliano presto la mattina.", "pan": -1, "local": "gatti/g03.jpg"},
+  {"say": "Se però il tuo gatto cambia all'improvviso abitudini, dorme molto più del solito o non mangia, meglio sentire il veterinario.", "pan": 1, "local": "gatti/g06.jpg"},
+  {"say": "Io non dormo. Medito. Con gli occhi chiusi. Per sedici ore.", "speaker": "Pandoro", "pan": -1, "local": "gatti/g07.jpg"},
+  {"say": "Io dormo, ma con un orecchio sulla cucina. Non si sa mai.", "speaker": "Ultimo", "pan": 1, "local": "gatti/g08.jpg"}
+ ]
+}

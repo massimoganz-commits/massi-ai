@@ -1,0 +1,18 @@
+{
+ "file": "ottavio-peppino-vetro-liquido",
+ "title": "Peppino non ci crede: il vetro è un liquido che cola",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. E tu, quale mito vuoi smontare?",
+ "scenes": [
+  {"say": "Il vetro è un liquido lentissimo! Nelle chiese antiche le finestre sono più spesse in basso, perché è colato giù.", "speaker": "Peppino", "pan": 1, "q": "medieval stained glass window church", "voice": "Fenrir"},
+  {"say": "Peppino, è un mito famoso. Il vetro è un solido amorfo: rigido, anche se i suoi atomi non sono in ordine come in un cristallo.", "speaker": "Ottavio", "pan": -1, "file": "Frost on the window 05.jpg"},
+  {"say": "E le finestre spesse sotto?", "speaker": "Peppino", "pan": 1, "file": "Foggy glass unsplash 4.jpg", "voice": "Fenrir"},
+  {"say": "Una volta le lastre si facevano a mano e venivano irregolari. Spesso il vetraio metteva in basso il lato più spesso. A volte anche in alto.", "speaker": "Ottavio", "pan": -1, "q": "glassblower glass blowing"},
+  {"say": "I calcoli dicono che a temperatura ambiente, per vedere il vetro colare, servirebbe un tempo più lungo dell'età dell'universo.", "speaker": "Ottavio", "pan": 1, "file": "Raindrops on a window with vibrant bokeh lights creating an artistic, abstract effect.jpg"},
+  {"say": "Allora la finestra resta lì. E io resto qui a guardare fuori. Per sempre.", "speaker": "Peppino", "pan": -1, "file": "The cat Kira warms herself with radiators (53475315464).jpg", "voice": "Fenrir"}
+ ]
+}

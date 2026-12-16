@@ -1,0 +1,18 @@
+{
+ "file": "ottavio-peppino-sole-giallo",
+ "title": "Peppino non ci crede: il Sole è giallo",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. E tu, quale mito vuoi smontare?",
+ "scenes": [
+  {"say": "Il Sole è giallo. Lo sanno anche i bambini, lo disegnano tutti giallo!", "speaker": "Peppino", "pan": 1, "file": "Bondi Beach 5.jpg", "voice": "Fenrir"},
+  {"say": "Peppino, la luce del Sole è bianca. Contiene tutti i colori insieme, come dice anche la NASA.", "speaker": "Ottavio", "pan": -1, "file": "The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg"},
+  {"say": "E allora perché io lo vedo giallo?", "speaker": "Peppino", "pan": 1, "file": "The cat Kira warms herself with radiators (53475315464).jpg", "voice": "Fenrir"},
+  {"say": "Perché l'aria sparpaglia di più la luce blu. Il cielo diventa azzurro, e al Sole resta un po' più di giallo.", "speaker": "Ottavio", "pan": -1, "file": "The Earth seen from Apollo 17.jpg"},
+  {"say": "Al tramonto la luce attraversa ancora più aria, e il Sole diventa arancione o rosso. Dallo spazio, invece, gli astronauti lo vedono bianco.", "speaker": "Ottavio", "pan": 1, "file": "Vesuvius from Naples at sunset.jpg"},
+  {"say": "Quindi per vederlo bianco devo andare nello spazio? Resto qui, al sole del termosifone.", "speaker": "Peppino", "pan": -1, "file": "The cat Kira warms herself with radiators (53475315464).jpg", "voice": "Fenrir"}
+ ]
+}

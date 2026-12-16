@@ -1,0 +1,17 @@
+{
+ "file": "fuori-servizio-finta-chiamata-amazon",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "title": "\"Acquisto sospetto sul tuo conto\": la finta chiamata",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Riattacca e controlla tu dall'app ufficiale. Ti è mai successo?",
+ "scenes": [
+  {"say": "Squilla il telefono. Una voce registrata dice: abbiamo bloccato un acquisto sospetto di quattrocento euro. Premi uno per parlare con un operatore.", "pan": 1, "file": "Moto Q9h (1717694043).jpg"},
+  {"say": "Tu ti spaventi e premi uno. Risponde una persona gentile, che vuole aiutarti ad annullare l'acquisto.", "pan": -1, "file": "Black smartphone in hand (Unsplash).jpg"},
+  {"say": "Poi arriva la richiesta: dammi il codice che ti è appena arrivato per SMS. Oppure: installa questa app per l'assistenza.", "pan": 1, "file": "HTC Desire - front with dark screen.jpg"},
+  {"say": "Quel codice serve proprio a fare un pagamento, o a entrare nel tuo conto. E l'app permette di controllare il tuo telefono.", "pan": -1, "file": "Close-up of a woman looking at a credit card while working on her laptop.jpg"},
+  {"say": "La regola è una sola: riattacca. Poi apri tu l'app ufficiale o chiama il numero scritto sul retro della tua carta.", "pan": 1, "file": "Hourglass with sand.jpg"}
+ ]
+}

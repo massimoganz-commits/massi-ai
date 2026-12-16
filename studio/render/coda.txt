@@ -1,2 +1,7 @@
-# ricette: spaghetti alla Nerano
-studio/jobs/ricette-05-nerano.json
+# 6 Short nuovi per i buchi 17-20/12
+studio/jobs/ottavio-pnc-04-sole-giallo.json
+studio/jobs/ottavio-pnc-05-vetro-liquido.json
+studio/jobs/pandoro-04-dormire.json
+studio/jobs/pandoro-05-fusa.json
+studio/jobs/fuoriservizio-06-spid-scade.json
+studio/jobs/fuoriservizio-07-finto-amazon.json

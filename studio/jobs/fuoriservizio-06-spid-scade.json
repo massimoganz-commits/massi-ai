@@ -1,0 +1,17 @@
+{
+ "file": "fuori-servizio-spid-in-scadenza",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "title": "\"Il tuo SPID sta per scadere\": è una truffa",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Lo SPID non si rinnova cliccando un link in una mail. Ti è mai arrivata?",
+ "scenes": [
+  {"say": "Ti arriva una mail o un SMS: il tuo SPID sta per scadere, clicca qui per rinnovarlo. Sembra tutto ufficiale.", "pan": 1, "file": "Black smartphone in hand (Unsplash).jpg"},
+  {"say": "Il link porta a una pagina identica a quella vera. Ti chiede nome utente, password e il codice che ti arriva sul telefono.", "pan": -1, "file": "Keyboard close-up.jpg"},
+  {"say": "Con quei dati i truffatori entrano nel tuo SPID. E da lì possono vedere i tuoi documenti, o chiederne uno nuovo a nome tuo.", "pan": 1, "file": "Working Late (Unsplash).jpg"},
+  {"say": "Ricorda: i messaggi veri non ti chiedono mai la password con un link. Se hai un dubbio, apri tu l'app o il sito del tuo gestore SPID.", "pan": -1, "file": "Notebook with pen, August, 2019.jpg"},
+  {"say": "Hai già cliccato e inserito i dati? Cambia subito la password e chiama l'assistenza del tuo gestore.", "pan": 1, "file": "HTC Desire - front with dark screen.jpg"}
+ ]
+}
