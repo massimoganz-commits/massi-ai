@@ -156,9 +156,8 @@ class MainActivity : ComponentActivity() {
                     val a = JSONArray(); for (i in 0 until h.length() - 1) a.put(h.get(i))
                     a.put(JSONObject().put("role", "user").put("text", t + "\n\nRISULTATI DI RICERCA DAL WEB (oggi " + SimpleDateFormat("d/M/yyyy", Locale.ITALY).format(Date()) + "):\n" + w.txt)); return a
                 }
-                // ricerca Google solo per domande vere: per le chiacchiere ("ti amo") risponde subito
-                val gg = web == null && Regex("\\?|\\b(chi|cosa|quando|dove|quanto|quanti|quale|perch[eé]|come si|oggi|ieri|domani|prezz|meteo|risultat|notizi|partita|orari)", RegexOption.IGNORE_CASE).containsMatchIn(t)
-                var ris = Cervello.chiedi(sys, if (web != null) conWeb(web) else h, gg)
+                // niente ricerca Google dentro Gemini: lenta (anche 25 s). Per i fatti di oggi c'è già Cerca su internet
+                var ris = Cervello.chiedi(sys, if (web != null) conWeb(web) else h, false)
                 if (ris != null && web == null && Abilita.NEGA.containsMatchIn(ris.testo)) {
                     pensa.value = "Cerco su internet…"; web = Cervello.cerca(t)
                     if (web != null) Cervello.chiedi(sys, conWeb(web), false)?.let { ris = it }
