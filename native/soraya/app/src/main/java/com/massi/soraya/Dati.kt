@@ -180,7 +180,7 @@ object Cervello {
         for (tent in 0 until 2) {
             val t0 = System.currentTimeMillis()
             try {
-                val j = post(API, JSONObject().put("system", system).put("messages", messages).put("search", search).toString(), 25000)
+                val j = post(API, JSONObject().put("system", system).put("messages", messages).put("search", search).toString(), if (tent == 0) 12000 else 15000)
                 val t = j.optString("text").replace("**", "").trim()
                 if (t.isNotBlank()) {
                     val f = mutableListOf<Azione>()
@@ -188,7 +188,7 @@ object Cervello {
                     return@withContext Risposta(t, f)
                 }
             } catch (e: Exception) { android.util.Log.w("Soraya", "server: $e") }
-            if (System.currentTimeMillis() - t0 > 8000) break   // già aspettato troppo: niente secondo giro
+            // se il server si incanta, un secondo tentativo di solito risponde subito
         }
         val k = Store.d.opt.gkey
         if (k.isNotBlank()) try {
