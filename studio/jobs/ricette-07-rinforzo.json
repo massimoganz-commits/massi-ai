@@ -1,0 +1,57 @@
+{
+ "file": "ricette-insalata-di-rinforzo",
+ "title": "Insalata di rinforzo: il piatto della Vigilia a Napoli, circa 1,25 € a porzione",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Il contorno della Vigilia, 1,25 € a porzione",
+ "outroText": "A casa tua l'insalata di rinforzo si fa?",
+ "scenes": [
+  {
+   "say": "Si chiama insalata di rinforzo perché a Napoli, nei giorni di festa, si rinforzava aggiungendo sottaceti. Circa un euro e venticinque a porzione.",
+   "pan": 1,
+   "file": "Naples from the Castello Sant Elmo with Abbazia San Martino the port and the Vesuv.jpg"
+  },
+  {
+   "say": "Per sei persone: un cavolfiore, un vasetto di papaccelle o peperoni sottaceto, olive nere, acciughe sott'olio, capperi, olio e aceto. Circa sette euro e sessanta.",
+   "pan": -1,
+   "file": "Brassica oleracea var. botrytis (Coliflor).jpg",
+   "card": [
+    "Spesa per 6",
+    "1 cavolfiore ~1,50€",
+    "papaccelle sottaceto ~2,50€",
+    "olive nere 100 g ~1,20€",
+    "acciughe sott'olio ~1,50€",
+    "capperi ~0,50€",
+    "olio, aceto ~0,40€",
+    "Totale: circa 7,60 €"
+   ]
+  },
+  {
+   "say": "Dividi il cavolfiore in cimette e lessale in acqua salata per pochi minuti. Devono restare croccanti.",
+   "pan": 1,
+   "file": "120261025 150628 cauliflower.jpg"
+  },
+  {
+   "say": "Scolale e lasciale raffreddare. Taglia a striscioline le papaccelle o i peperoni sottaceto.",
+   "pan": -1,
+   "file": "Pickled peppers.jpg"
+  },
+  {
+   "say": "Unisci olive, capperi sciacquati e acciughe a pezzetti. Condisci con olio, un filo di aceto e poco sale: le acciughe sono già salate.",
+   "pan": 1,
+   "file": "Acciughe sotto sale.acciughe sott'olio.jpg"
+  },
+  {
+   "say": "Lasciala riposare qualche ora. Il giorno dopo è ancora più buona, e a Napoli si rinforza fino a Capodanno.",
+   "pan": -1,
+   "file": "19 - cauliflower.jpg"
+  }
+ ]
+}

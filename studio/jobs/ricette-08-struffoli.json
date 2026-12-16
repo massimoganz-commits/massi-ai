@@ -1,0 +1,58 @@
+{
+ "file": "ricette-struffoli",
+ "title": "Struffoli napoletani: il dolce di Natale, circa 70 centesimi a porzione",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Struffoli fatti in casa, 70 centesimi",
+ "outroText": "Struffoli con i diavolilli o senza?",
+ "scenes": [
+  {
+   "say": "Gli struffoli, il dolce di Natale napoletano: palline fritte e miele. Fatti in casa costano circa settanta centesimi a porzione.",
+   "pan": 1,
+   "file": "Struffoli Napoletani.jpg"
+  },
+  {
+   "say": "Per otto persone: farina, tre uova, burro, un cucchiaio di zucchero, scorza di limone, olio per friggere, miele e confettini colorati. Circa cinque euro e sessanta.",
+   "pan": -1,
+   "file": "HK food 麵粉 Wheat flour powder 加入雞蛋 with egg October 2025 N13P 01.jpg",
+   "card": [
+    "Spesa per 8",
+    "farina 300 g ~0,30€",
+    "3 uova ~0,75€",
+    "burro 40 g ~0,40€",
+    "zucchero, limone ~0,35€",
+    "olio per friggere ~1,20€",
+    "miele 200 g ~1,60€",
+    "confettini ~1,00€",
+    "Totale: circa 5,60 €"
+   ]
+  },
+  {
+   "say": "Impasta farina, uova, burro morbido, zucchero e scorza di limone, finché l'impasto è liscio. Fallo riposare mezz'ora.",
+   "pan": 1,
+   "file": "Making a better homemade pasta.jpg"
+  },
+  {
+   "say": "Fai dei cordoncini sottili e tagliali a pezzetti piccoli, come ceci. In frittura si gonfiano.",
+   "pan": -1,
+   "file": "Struffoli (6562227523).jpg"
+  },
+  {
+   "say": "Friggili in olio caldo, pochi alla volta, finché sono dorati. Poi scolali su carta.",
+   "pan": 1,
+   "file": "Struffoli2.JPG"
+  },
+  {
+   "say": "Sciogli il miele in padella a fuoco basso, versa gli struffoli e mescola. Sul piatto, a ciambella, con i confettini colorati sopra.",
+   "pan": -1,
+   "file": "Struffoli.JPG"
+  }
+ ]
+}
