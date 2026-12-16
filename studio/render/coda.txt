@@ -1,2 +1,2 @@
-# Ottavio vetro: tolta foto con persona riconoscibile
-studio/jobs/ottavio-pnc-05-vetro-liquido.json
+# cerca foto 16/12 sera
+studio/render/sera16.cerca
