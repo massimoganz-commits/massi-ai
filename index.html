@@ -16,8 +16,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%233b4fd8' stroke='%234fc1c6' stroke-width='2'/%3E%3Ctext x='20' y='26' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='15' fill='%23fff'%3EAI%3C/text%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/red-hat-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/red-hat-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Red Hat Display';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/red-hat-display-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Display';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/red-hat-display-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Text';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/red-hat-text-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Text';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/red-hat-text-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Text';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/red-hat-text-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/red-hat-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Mono';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/red-hat-mono-latin-500-normal.woff2) format('woff2')}
+</style>
 <style>
 :root{color-scheme:dark;--bg:#0b1433;--bg2:#101c45;--card:#16245a;--line:#26357a;--ink:#eef1ff;--mute:#aab4e0;--blu:#3b4fd8;--teal:#4fc1c6;--sun:#f7e463;--red:#e8452c}
 *{box-sizing:border-box;min-width:0}
@@ -51,7 +60,7 @@ nav .links a{flex:none}
 </style>
 <nav><div class="wrap">
 <a class="logo" href="#top" data-bot title="Chiedi a Massi AI" aria-label="Apri la chat con Massi AI"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#3b4fd8"/><circle cx="20" cy="20" r="19" fill="none" stroke="#4fc1c6" stroke-width="2"/><text x="20" y="25" text-anchor="middle" font-family="Red Hat Display" font-weight="800" font-size="13" fill="#fff">AI</text></svg>Massi AI</a>
-<div class="links"><a href="#guide">Guide</a><a href="#prompt">Prompt gratis</a><a href="servizi/">Per le attività</a><a href="kit/">Kit gratis</a><a href="#pc">Che PC serve</a><a href="#video">Video</a><a href="#faq">Domande</a><a href="#contatti">Contatti</a><a href="#canali">Canali</a></div>
+<div class="links"><a href="#guide">Guide</a><a href="#prompt">Prompt gratis</a><a href="servizi/">Per le attività</a><a href="kit/">Kit gratis</a><a href="#pc">Che PC serve</a><a href="#video">Video</a><a href="#app">App gratis</a><a href="#faq">Domande</a><a href="#contatti">Contatti</a><a href="#canali">Canali</a></div>
 </div></nav>
 
 <style>
@@ -235,6 +244,29 @@ details[open] .chev{transform:rotate(180deg)}
 .faq details[open] summary::after{content:"−"}
 .faq p{margin:0;padding:0 20px 18px;color:var(--mute)}
 </style>
+<style>
+#canali{background:#081030}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.c{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);padding:20px;border-radius:16px;min-height:150px}
+.c b{font:800 22px/1.1 "Red Hat Display"}
+.c span{font-size:15px;opacity:.85}
+.c i{margin-top:auto;font-style:normal;font-weight:700;font-size:14px}
+</style>
+<section class="band" id="app"><div class="wrap">
+<h2>App gratis, da usare subito</h2>
+<p class="lead">Funzionano dal browser e si installano sul telefono come app vere: niente Play Store, niente costi. Apri e scegli <b>Installa app</b> dal menu.</p>
+<div class="ch">
+<a class="c" style="background:#3b4fd8" href="soraya/"><b>Soraya</b><span>Assistente AI che risponde, scrive e ti aiuta in italiano.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#2f8f5b" href="scanner/"><b>Etichetta Chiara</b><span>Inquadra il codice a barre: ti dice se ci sono insetti, conservanti o additivi.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#b4533a" href="scatto/"><b>Scatto</b><span>L'AI valuta le tue foto e ti dice come migliorarle.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#5a2a82" href="melodia/"><b>Melodia</b><span>Crea canzoni e basi musicali con l'intelligenza artificiale.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#c4121b" href="moviola/"><b>Moviola</b><span>Editor video semplice, direttamente dal browser.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#e07a1f" href="scadenze/"><b>Scadenze</b><span>Bollette, rate e appuntamenti: ti ricorda tutto in tempo.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#0f6f78" href="ristorante/"><b>Tavola</b><span>Gestione ristorante: tavoli, comande, conto diviso.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#ffc400;color:#111" href="kit/"><b>Kit Claude Code</b><span>Le skill più utili per chi parte da zero.</span><i>Apri e installa →</i></a>
+</div>
+</div></section>
+
 <section class="band" id="faq"><div class="wrap">
 <h2>Domande frequenti</h2>
 <p class="lead">Le domande che arrivano più spesso nei commenti.</p>
