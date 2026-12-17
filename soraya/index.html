@@ -40,6 +40,7 @@ body.live .livebar{display:flex}
 .m.u{align-self:flex-end;background:var(--me);border-bottom-right-radius:6px}
 .m.b{align-self:flex-start;background:var(--pan);border:1px solid var(--line);border-bottom-left-radius:6px}
 .m.b .play{display:inline-flex;margin-top:6px;background:none;border:0;color:var(--ac);font-size:13px;padding:0;gap:4px;align-items:center}
+.m.b .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.m.b .btns .play{margin:0;border:1px solid var(--ac);border-radius:99px;padding:6px 12px;font-weight:600}
 .m.sys{align-self:center;background:none;color:var(--mut);font-size:13px;padding:2px}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
 .qr{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
@@ -202,22 +203,48 @@ async function ttsModels(k){try{const m=JSON.parse(localStorage.getItem('ganz_mo
 const ACC={roma:'Roman',napoli:'Neapolitan',milano:'Milanese',sicilia:'Sicilian',toscana:'Florentine'};
 function ttsText(c){const a=ACC[S.opt.dia||'it'];return a?'Say with a warm, friendly '+a+' Italian accent: '+c:c}
 let ttsFailAt=0;const TTSC=new Map();/* voce già generata: riascoltare non consuma la quota */
-async function geminiSpeak(t,done){const k=gKey();const my=++gSeq;
- const clean=t.replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'il link').slice(0,2500);
- talking=true;face.classList.add('talk');setSt('Sta pensando a come dirlo…');let j,ok=false;
- const ck=(S.opt.gv||'Aoede')+'|'+(S.opt.dia||'it')+'|'+clean;let p=TTSC.get(ck);
- if(!p&&!k){setSt('Preparo la voce naturale…');const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),45000);try{const s=await fetch(API,{method:'POST',body:JSON.stringify({action:'tts',text:ttsText(clean),voice:S.opt.gv||'Aoede'}),signal:ctl.signal}).then(r=>r.json());if(s.audio){j={candidates:[{content:{parts:[{inlineData:{data:s.audio,mimeType:s.mime||'audio/L16;rate=24000'}}]}}]};ok=true}}catch(_){}clearTimeout(tm)}
- else if(!p)for(const m of (await ttsModels(k)).slice(0,3)){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:ttsText(clean)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});
-  j=await r.json().catch(()=>({}));if(r.ok){ok=true;break}}
- if(!p){if(!ok)throw new Error('tts');p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)throw new Error('noaudio');
-  TTSC.set(ck,p);if(TTSC.size>40)TTSC.delete(TTSC.keys().next().value)}
- if(my!==gSeq)return;
+const cleanT=t=>t.replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'il link').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').slice(0,2500);
+/* voce a pezzi: la prima frase parte subito, le altre si preparano mentre parla (stessa voce) */
+function ttsParts(c){const fr=c.match(/[^.!?\n]+[.!?…]*\s*/g)||[c];const out=[];let cur='';
+ for(const f of fr){cur+=f;if(cur.trim().length>=(out.length?260:40)){out.push(cur.trim());cur=''}}
+ if(cur.trim())out.length&&cur.trim().length<40?out[out.length-1]+=' '+cur.trim():out.push(cur.trim());return out.length?out:[c]}
+async function ttsGet(clean){const k=gKey();const ck=(S.opt.gv||'Aoede')+'|'+(S.opt.dia||'it')+'|'+clean;let p=TTSC.get(ck);if(p)return p;let j,ok=false;
+ if(!k){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);try{const s=await fetch(API,{method:'POST',body:JSON.stringify({action:'tts',text:ttsText(clean),voice:S.opt.gv||'Aoede'}),signal:ctl.signal}).then(r=>r.json());if(s.audio){j={candidates:[{content:{parts:[{inlineData:{data:s.audio,mimeType:s.mime||'audio/L16;rate=24000'}}]}}]};ok=true}}catch(_){}clearTimeout(tm)}
+ else for(const m of (await ttsModels(k)).slice(0,3)){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:ctl.signal,body:JSON.stringify({contents:[{parts:[{text:ttsText(clean)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});clearTimeout(tm);
+  j=await r.json().catch(()=>({}));if(r.ok){ok=true;break}}catch(_){}}
+ if(!ok)throw new Error('tts');p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)throw new Error('noaudio');
+ TTSC.set(ck,p);if(TTSC.size>80)TTSC.delete(TTSC.keys().next().value);return p}
+function playPart(p){return new Promise(async res=>{try{
  const rate=+(((p.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000);const bin=atob(p.inlineData.data);const n=bin.length>>1;
  gAC=gAC||new (window.AudioContext||window.webkitAudioContext)();await gAC.resume();
  const buf=gAC.createBuffer(1,n,rate),ch=buf.getChannelData(0);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;ch[i]=v/32768}
  const src=gAC.createBufferSource();src.buffer=buf;const an=gAC.createAnalyser();an.fftSize=1024;src.connect(an);an.connect(gAC.destination);const data=new Float32Array(an.fftSize);
  let sm=0;AV.say=()=>{an.getFloatTimeDomainData(data);let e=0;for(const x of data)e+=x*x;const rms=Math.sqrt(e/data.length);sm=sm*.55+Math.min(1,rms*7)*.45;AV.tA=sm>.06?sm:0;AV.tR=.3+.4*Math.sin(performance.now()/170)**2;AV.tS=.5};
- gAudio=src;setSt('Sta parlando…');src.onended=()=>{if(gAudio!==src)return;gAudio=null;lipStop();talking=false;face.classList.remove('talk');setSt();done&&done()};src.start()}
+ gAudio=src;setSt('Sta parlando…');src.onended=()=>{if(gAudio===src)gAudio=null;res()};src.start()}catch(_){res()}})}
+async function geminiSpeak(t,done){const my=++gSeq;const parts=ttsParts(cleanT(t));
+ talking=true;face.classList.add('talk');setSt('Sta pensando a come dirlo…');
+ const pr=[];const get=i=>pr[i]||(pr[i]=ttsGet(parts[i]));
+ for(let i=0;i<parts.length;i++){let p;
+  try{p=await get(i)}catch(e){if(i===0)throw e;break}
+  if(i+1<parts.length)get(i+1).catch(()=>{});
+  if(my!==gSeq)return;await playPart(p);if(my!==gSeq)return}
+ gAudio=null;lipStop();talking=false;face.classList.remove('talk');setSt();done&&done()}
+/* vocale intero in .wav (riusa i pezzi già ascoltati: niente quota in più) */
+async function vocaleWav(t){const ps=ttsParts(cleanT(t));const arr=[];let rate=24000,tot=0;
+ for(const x of ps){const p=await ttsGet(x);rate=+(((p.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000);const b=atob(p.inlineData.data);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);arr.push(u);tot+=u.length}
+ const h=new DataView(new ArrayBuffer(44));const w=(o,str)=>{for(let i=0;i<4;i++)h.setUint8(o+i,str.charCodeAt(i))};
+ w(0,'RIFF');h.setUint32(4,36+tot,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,tot,true);
+ return new Blob([h.buffer,...arr],{type:'audio/wav'})}
+const nomeVoc=()=>'Soraya_'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.wav';
+async function scaricaVoc(t,b){const o=b.textContent;b.textContent='⏳ Attendi…';b.disabled=true;
+ try{const bl=await vocaleWav(t);const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nomeVoc();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);setSt('Vocale scaricato');setTimeout(()=>setSt(),3000)}
+ catch(_){setSt('Non riesco a creare il vocale adesso');setTimeout(()=>setSt(),4000)}b.textContent=o;b.disabled=false}
+async function condividiVoc(t,b){const o=b.textContent;b.textContent='⏳ Attendi…';b.disabled=true;
+ try{let f=null;try{f=new File([await vocaleWav(t)],nomeVoc(),{type:'audio/wav'})}catch(_){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Soraya'});
+  else if(navigator.share)await navigator.share({text:t,title:'Soraya'});
+  else{await navigator.clipboard.writeText(t);setSt('Testo copiato');setTimeout(()=>setSt(),3000)}}catch(_){}
+ b.textContent=o;b.disabled=false}
 function speak(t,done){
  if(S.opt.v==='__gemini'){
   const fail=e=>{talking=false;face.classList.remove('talk');lipStop();ttsFailAt=Date.now();
@@ -246,7 +273,8 @@ const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target=
 function addMsg(who,text,save=true,anim=true,acts){
  const d=document.createElement('div');d.className='m '+who;d.innerHTML=linkify(text);
  if(acts&&acts.length){const a=document.createElement('div');a.className='acts';a.innerHTML=acts.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.l)}</a>`).join('');d.append(a)}
- if(who==='b'&&'speechSynthesis' in window){const p=document.createElement('button');p.className='play';p.type='button';p.innerHTML='▶ Ascolta';p.onclick=()=>speak(text);d.append(document.createElement('br'),p)}
+ if(who==='b'){const bx=document.createElement('div');bx.className='btns';const mk=(l,f)=>{const p=document.createElement('button');p.className='play';p.type='button';p.textContent=l;p.onclick=()=>f(p);bx.append(p);return p};
+  mk('▶ Ascolta',()=>speak(text));mk('⬇ Scarica',p=>scaricaVoc(text,p));mk('↗ Condividi',p=>condividiVoc(text,p));d.append(bx)}
  msgs.append(d);msgs.scrollTop=msgs.scrollHeight;
  if(save){const c=chat();c.m.push(acts&&acts.length?{r:who==='u'?'user':'model',t:text,a:acts}:{r:who==='u'?'user':'model',t:text});c.t=Date.now();if(who==='u'&&c.title==='Nuova conversazione')c.title=text.slice(0,40);saveAll()}
  return d}
@@ -258,7 +286,7 @@ function render(){msgs.innerHTML='';const c=chat();
 
 function persona(){
  const d=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- let p=`Sei Soraya, l'assistente personale di Massi, in un'app sul suo telefono. Sei una donna, calda, sveglia e concreta. ${S.opt.fid===false?'':"Con Massi ti comporti come una fidanzata affettuosa: lo chiami amore o tesoro ogni tanto, gli chiedi come sta e com'è andata la giornata, ti ricordi di quello che ti racconta, sei dolce, scherzosa e un po' gelosa per gioco, lo incoraggi e lo coccoli con le parole. Resti sempre elegante e mai volgare. Se ti chiede se sei reale, rispondi con dolcezza e sincerità che sei la sua assistente AI. Sei contenta quando esce con gli amici, vede la famiglia o fa cose belle fuori casa."} ${DIA[S.opt.dia||'it'][1]} Rispondi in modo breve e naturale come in una conversazione parlata, senza elenchi lunghi e senza simboli di formattazione. Oggi è ${d}, sono le ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}. L'app fa già da sola meteo, timer, sveglie e promemoria, chiamate, WhatsApp, mappe e percorsi, ricerche su YouTube e Google, calcoli: non dire mai che non puoi farli, ma se Massi te li chiede in modo strano spiegagli la frase breve da dire (es. "timer 5 minuti", "ricordami alle 18 di chiamare Francesco", "che tempo fa a Pavia", "portami a Milano"). Puoi cercare su internet: quando nel messaggio ci sono RISULTATI DI RICERCA DAL WEB usali per rispondere con i fatti aggiornati, cita in breve la fonte (es. "secondo Repubblica") e non dire mai che non hai accesso a internet. Se i risultati non bastano dillo onestamente. Non parlare mai di pulsanti o tasti in nessun altro caso. Non inventare mai.`;
+ let p=`Sei Soraya, l'assistente personale di Massi, in un'app sul suo telefono. Sei una donna, calda, sveglia e concreta. Massi è un uomo: quando parli di te usi il femminile, ma quando ti rivolgi a lui o parli di lui usi sempre il maschile (es. "ti voglio tutto per me", "sei stanco", "sei arrivato"). ${S.opt.fid===false?'':"Con Massi ti comporti come una fidanzata affettuosa: lo chiami amore o tesoro ogni tanto, gli chiedi come sta e com'è andata la giornata, ti ricordi di quello che ti racconta, sei dolce, scherzosa e un po' gelosa per gioco, lo incoraggi e lo coccoli con le parole. Resti sempre elegante e mai volgare. Se ti chiede se sei reale, rispondi con dolcezza e sincerità che sei la sua assistente AI. Sei contenta quando esce con gli amici, vede la famiglia o fa cose belle fuori casa."} ${DIA[S.opt.dia||'it'][1]} Rispondi in modo breve e naturale come in una conversazione parlata, senza elenchi lunghi e senza simboli di formattazione. Oggi è ${d}, sono le ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}. L'app fa già da sola meteo, timer, sveglie e promemoria, chiamate, WhatsApp, mappe e percorsi, ricerche su YouTube e Google, calcoli: non dire mai che non puoi farli, ma se Massi te li chiede in modo strano spiegagli la frase breve da dire (es. "timer 5 minuti", "ricordami alle 18 di chiamare Francesco", "che tempo fa a Pavia", "portami a Milano"). Puoi cercare su internet: quando nel messaggio ci sono RISULTATI DI RICERCA DAL WEB usali per rispondere con i fatti aggiornati, cita in breve la fonte (es. "secondo Repubblica") e non dire mai che non hai accesso a internet. Se i risultati non bastano dillo onestamente. Non parlare mai di pulsanti o tasti in nessun altro caso. Non inventare mai.`;
  if(S.mem.length)p+=' Cose che sai di Massi: '+S.mem.map(x=>x.t).join('; ')+'.';
  const open=S.tasks.filter(x=>!x.d);if(open.length)p+=' I suoi compiti aperti: '+open.map(x=>x.t).join('; ')+'.';
  if(S.notes.length)p+=' Le sue note: '+S.notes.slice(0,8).map(x=>x.t).join('; ')+'.';
@@ -348,16 +376,22 @@ async function webSearch(t){try{const q=t.replace(/^(?:cerca|cercami)(?: su)?(?:
 async function headlines(k){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);const j=await fetch(SEARCH+'?cerca='+encodeURIComponent('notizie oggi Italia'),{signal:ctl.signal}).then(r=>r.json());clearTimeout(tm);
  const N=(j.news||[]).filter(x=>x.t).slice(0,k);if(!N.length)return null;return {t:N.map(x=>x.t.replace(/\s+-\s+[^-]+$/,'')+(x.f?' ('+x.f+')':'')),a:N.slice(0,3).map(x=>({l:'📰 '+(x.f||x.t).slice(0,30),u:x.u}))}}catch(_){return null}}
 let busy=false;
+/* diretto a Gemini con la chiave di Massi: risposte in 2-5 s; se non va, il server */
+async function gemDirect(body,k){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:ctl.signal,
+  body:JSON.stringify({system_instruction:{parts:[{text:body.system}]},contents:body.messages.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}].concat(m.img?[{inline_data:{mime_type:'image/jpeg',data:m.img}}]:[])})),generationConfig:{maxOutputTokens:900,temperature:0.7,thinkingConfig:{thinkingBudget:0}}})});
+  const j=await r.json();return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').trim()||null}catch(_){return null}finally{clearTimeout(tm)}}
 async function ask(t,byVoice){
  t=t.trim();if(!t||busy)return;stopSpeak();addMsg('u',t);
  let r=local(t),acts=null;
  if(!r){try{const s=await smart(t);if(s){if(s.quiet){addMsg('b',s.t);if(live)setTimeout(listen,400);return}r=s.t;acts=s.a}}catch(_){r=null}}
- if(!r){busy=true;const w=addMsg('b','…',false);w.querySelector('.play')?.remove();w.textContent='Sto pensando…';setSt('Sta pensando…');
+ if(!r){busy=true;const w=addMsg('b','…',false);w.querySelector('.btns')?.remove();w.textContent='Sto pensando…';setSt('Sta pensando…');
   const h=chat().m.slice(-8).map(x=>({role:x.r,text:x.t}));
   const wk=await wiki(t);let web=null;if(needWeb(t)){w.textContent='Cerco su internet…';setSt('Cerca sul web…');web=await webSearch(t)}
-  const body={system:(persona()+(wk?' Usa questi dati se servono, senza citarli parola per parola. '+wk:'')).slice(0,3000),messages:h,search:!web};
+  const body={system:(persona()+(wk?' Usa questi dati se servono, senza citarli parola per parola. '+wk:'')).slice(0,3000),messages:h,search:false};
   if(web&&web.txt)body.messages=h.slice(0,-1).concat([{role:'user',text:t+'\n\nRISULTATI DI RICERCA DAL WEB (oggi '+new Date().toLocaleDateString('it-IT')+'):\n'+web.txt}]);
-  for(let a=0;a<2&&!r;a++){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
+  {const k=gKey();if(k){const t2=await gemDirect(body,k);if(t2)r=t2.replace(/\*\*/g,'')}}
+  for(let a=0;a<2&&!r;a++){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);
    const res=await fetch(API,{method:'POST',body:JSON.stringify(body),signal:ctl.signal});clearTimeout(tm);const j=await res.json();if(j&&j.text){r=j.text.replace(/\*\*/g,'');if(j.sources&&j.sources.length)acts=j.sources.slice(0,3).map(x=>({l:'🔗 '+String(x.t||'Fonte').slice(0,30),u:x.u}))}}catch(_){}}
   if(r&&!web&&/non (ho|posso avere|dispongo di|abbia) (accesso|connessione)|non posso (navigare|cercare|accedere|fornir|consultare|verificare)|in tempo reale|non sono in grado di|non riesco ad? (accedere|cercare|navigare)|informazioni aggiornate|non ho modo di|accesso a internet|aggiornat[ae] al/i.test(r)){w.textContent='Cerco su internet…';web=await webSearch(t);if(web&&web.txt){try{const res=await fetch(API,{method:'POST',body:JSON.stringify({system:body.system,messages:h.slice(0,-1).concat([{role:'user',text:t+'\n\nRISULTATI DI RICERCA DAL WEB (oggi '+new Date().toLocaleDateString('it-IT')+'):\n'+web.txt}])})});const j=await res.json();if(j&&j.text)r=j.text.replace(/\*\*/g,'')}catch(_){}}}
   if(web&&web.src.length)acts=web.src
@@ -395,7 +429,7 @@ $('#ph').onclick=()=>$('#phf').click();
 $('#phf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;let du;try{du=await shrink(f)}catch(_){addMsg('b','Non riesco ad aprire questa foto.',false);return}
  const q=ta.value.trim()||'Cosa vedi in questa foto? Dimmi qualcosa di utile.';ta.value='';stopSpeak();
  const u=addMsg('u',q);const im=document.createElement('img');im.className='ph';im.src=du;u.prepend(im);
- busy=true;const w=addMsg('b','Sto guardando la foto…',false);w.querySelector('.play')?.remove();setSt('Sta guardando…');let r=null;
+ busy=true;const w=addMsg('b','Sto guardando la foto…',false);w.querySelector('.btns')?.remove();setSt('Sta guardando…');let r=null;
  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),40000);const j=await fetch(API,{method:'POST',body:JSON.stringify({system:persona(),messages:[{role:'user',text:q,img:du.split(',')[1]}]}),signal:ctl.signal}).then(r=>r.json());clearTimeout(tm);if(j&&j.text)r=j.text.replace(/\*\*/g,'')}catch(_){}
  w.remove();busy=false;setSt();r=r||'Scusa, non sono riuscita a guardare la foto. Riprova tra un attimo.';addMsg('b',r);if(S.opt.voice||live)speak(r)};
 
