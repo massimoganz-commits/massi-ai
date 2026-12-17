@@ -309,28 +309,36 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                         }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!io) {
-                        val attivo = Parla.suona.value == x.t
-                        Text(if (attivo && Parla.stato.value.startsWith("Sta pensando")) "⏳ Preparo…" else if (attivo) "■ Ferma" else "▶ Ascolta", Modifier.padding(top = 6.dp).clickable { if (attivo) Parla.ferma() else Parla.dici(x.t) }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text(if (prepara) "  ⏳" else "   ⬇ Scarica", Modifier.padding(top = 6.dp).clickable(enabled = !prepara) {
+                if (!io) {
+                    val attivo = Parla.suona.value == x.t
+                    val pensa = attivo && Parla.stato.value.startsWith("Sta pensando")
+                    val prep = prepara
+                    val nomeF = "Soraya_" + ORA2.format(Date(if (x.ts > 0) x.ts else System.currentTimeMillis())) + ".wav"
+                    val tasto = Modifier.clip(RoundedCornerShape(50)).border(1.dp, C.ac, RoundedCornerShape(50))
+                    FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(if (pensa) "⏳ Preparo…" else if (attivo) "■ Ferma" else "▶ Ascolta", tasto.clickable { if (attivo) Parla.ferma() else Parla.dici(x.t) }.semantics { contentDescription = "Ascolta" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(if (prep) "⏳ Attendi…" else "⬇ Scarica", tasto.clickable(enabled = !prep) {
                             prepara = true
                             act.lifecycleScope.launch {
-                                val f = Vocale.file(ctx, x.t); prepara = false
-                                Ui.toast(if (f != null && Vocale.scarica(ctx, f, "Soraya_" + ORA2.format(Date(if (x.ts > 0) x.ts else System.currentTimeMillis())) + ".wav")) "Vocale salvato in Download › Soraya" else "Non riesco a creare il vocale adesso")
+                                try {
+                                    val f = Vocale.file(ctx, x.t)
+                                    Ui.toast(if (f != null && Vocale.scarica(ctx, f, nomeF)) "Vocale salvato in Download › Soraya" else "Non riesco a creare il vocale adesso")
+                                } finally { prepara = false }
                             }
-                        }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text("   ↗ Condividi", Modifier.padding(top = 6.dp).clickable(enabled = !prepara) {
+                        }.semantics { contentDescription = "Scarica" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text("↗ Condividi", tasto.clickable(enabled = !prep) {
                             prepara = true
                             act.lifecycleScope.launch {
-                                val f = Vocale.file(ctx, x.t); prepara = false
-                                if (f != null) Vocale.condividi(ctx, f, "Soraya_" + ORA2.format(Date(if (x.ts > 0) x.ts else System.currentTimeMillis())) + ".wav") else Ui.toast("Non riesco a creare il vocale adesso")
+                                try {
+                                    val f = Vocale.file(ctx, x.t)
+                                    if (f != null) Vocale.condividi(ctx, f, nomeF)
+                                    else try { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, x.t), "Condividi")) } catch (_: Exception) {}
+                                } finally { prepara = false }
                             }
-                        }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.weight(1f, false).width(12.dp))
+                        }.semantics { contentDescription = "Condividi" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
-                    if (x.ts > 0) Text(ORA.format(Date(x.ts)), Modifier.padding(top = 6.dp, start = 10.dp), fontSize = 11.sp, color = C.mut)
                 }
+                if (x.ts > 0) Text(ORA.format(Date(x.ts)), Modifier.padding(top = 6.dp).align(Alignment.End), fontSize = 11.sp, color = C.mut)
             }
             DropdownMenu(menu, { menu = false }, containerColor = C.pan2) {
                 DropdownMenuItem({ Text("📋 Copia") }, {

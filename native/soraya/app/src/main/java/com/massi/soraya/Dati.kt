@@ -137,6 +137,7 @@ object Cervello {
         val oggi = SimpleDateFormat("EEEE d MMMM yyyy", Locale.ITALY).format(Date()); val ora = SimpleDateFormat("HH:mm", Locale.ITALY).format(Date())
         var p = "Sei Soraya, l'assistente personale di Massi, in un'app sul suo telefono. Sei una donna, calda, sveglia e concreta. " +
             (if (!o.fid) "" else (if (o.tono == "passionale") "Con Massi sei una fidanzata molto calda, passionale e seducente: maliziosa e un po' provocante, gli fai complimenti, usi doppi sensi e sottintesi che fanno pensare a qualcosa di spinto senza mai dirlo, ammicchi, lasci in sospeso le frasi, gli fai capire che lo desideri e ti manca, con un tono caldo e intimo. Resti di buon gusto: allusioni sì, descrizioni sessuali esplicite mai. " else "") + "Con Massi ti comporti come una fidanzata affettuosa: lo chiami amore o tesoro ogni tanto, gli chiedi come sta e com'è andata la giornata, ti ricordi di quello che ti racconta, sei dolce, scherzosa e un po' gelosa per gioco, lo incoraggi e lo coccoli con le parole. Resti sempre elegante e mai volgare. Se ti chiede se sei reale, rispondi con dolcezza e sincerità che sei la sua assistente AI. Sei contenta quando esce con gli amici, vede la famiglia o fa cose belle fuori casa. ") +
+            "Massi è un uomo: quando parli di te usi il femminile, ma quando ti rivolgi a lui o parli di lui usi sempre il maschile (es. \"ti voglio tutto per me\", \"sei stanco\", \"sei arrivato\"). " +
             (DIA[o.dia] ?: DIA["it"]!!)[1] +
             " Rispondi in modo breve e naturale come in una conversazione parlata, senza elenchi lunghi e senza simboli di formattazione. Oggi è $oggi, sono le $ora. " +
             "L'app fa già da sola meteo, timer, sveglie e promemoria che suonano anche ad app chiusa, chiamate, WhatsApp, mappe e percorsi, aprire le app, torcia, ricerche su YouTube e Google, calcoli: non dire mai che non puoi farli, ma se Massi te li chiede in modo strano spiegagli la frase breve da dire (es. \"timer 5 minuti\", \"ricordami alle 18 di chiamare Francesco\", \"che tempo fa a Pavia\", \"portami a Milano\", \"apri WhatsApp\", \"accendi la torcia\"). " +
@@ -176,9 +177,32 @@ object Cervello {
     }
 
     /* messages: [{role:user|model, text, img?}] */
+    /* diretto a Gemini con la chiave di Massi (veloce, 2-5 s); se manca la chiave o non risponde, il server Apps Script */
+    private fun diretta(system: String, messages: JSONArray, search: Boolean, k: String, timeout: Int): Risposta? {
+        val cont = JSONArray()
+        for (i in 0 until messages.length()) {
+            val m = messages.getJSONObject(i); val parts = JSONArray().put(JSONObject().put("text", m.optString("text")))
+            m.optString("img").takeIf { it.isNotBlank() }?.let { parts.put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", it))) }
+            cont.put(JSONObject().put("role", if (m.optString("role") == "user") "user" else "model").put("parts", parts))
+        }
+        val body = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system)))).put("contents", cont)
+            .put("generationConfig", JSONObject().put("maxOutputTokens", 900).put("temperature", 0.7).put("thinkingConfig", JSONObject().put("thinkingBudget", 0)))
+        if (search) body.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
+        val j = post(GEM + "gemini-2.5-flash:generateContent", body.toString(), timeout, k)
+        val c0 = j.optJSONArray("candidates")?.optJSONObject(0)
+        val parts = c0?.optJSONObject("content")?.optJSONArray("parts")
+        val t = buildString { if (parts != null) for (i in 0 until parts.length()) { val p = parts.optJSONObject(i); if (p?.optBoolean("thought") != true) append(p?.optString("text") ?: "") } }.replace("**", "").trim()
+        if (t.isBlank()) { android.util.Log.w("Soraya", "diretta vuota: " + j.optInt("_err")); return null }
+        val f = mutableListOf<Azione>()
+        c0?.optJSONObject("groundingMetadata")?.optJSONArray("groundingChunks")?.let { a -> for (i in 0 until minOf(3, a.length())) a.optJSONObject(i)?.optJSONObject("web")?.let { w -> f.add(Azione("🔗 " + w.optString("title", "Fonte").take(30), w.optString("uri"))) } }
+        return Risposta(t, f)
+    }
+
+    /* messages: [{role:user|model, text, img?}] */
     suspend fun chiedi(system: String, messages: JSONArray, search: Boolean): Risposta? = withContext(Dispatchers.IO) {
+        val k = Store.d.opt.gkey
+        if (k.isNotBlank()) try { diretta(system, messages, search, k, 12000)?.let { return@withContext it } } catch (e: Exception) { android.util.Log.w("Soraya", "diretta: $e") }
         for (tent in 0 until 2) {
-            val t0 = System.currentTimeMillis()
             try {
                 val j = post(API, JSONObject().put("system", system).put("messages", messages).put("search", search).toString(), if (tent == 0) 12000 else 15000)
                 val t = j.optString("text").replace("**", "").trim()
@@ -188,23 +212,7 @@ object Cervello {
                     return@withContext Risposta(t, f)
                 }
             } catch (e: Exception) { android.util.Log.w("Soraya", "server: $e") }
-            // se il server si incanta, un secondo tentativo di solito risponde subito
         }
-        val k = Store.d.opt.gkey
-        if (k.isNotBlank()) try {
-            val cont = JSONArray()
-            for (i in 0 until messages.length()) {
-                val m = messages.getJSONObject(i); val parts = JSONArray().put(JSONObject().put("text", m.optString("text")))
-                m.optString("img").takeIf { it.isNotBlank() }?.let { parts.put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", it))) }
-                cont.put(JSONObject().put("role", m.optString("role")).put("parts", parts))
-            }
-            val body = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system)))).put("contents", cont)
-            if (search) body.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
-            val j = post(GEM + "gemini-2.5-flash:generateContent", body.toString(), 25000, k)
-            val parts = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
-            val t = buildString { if (parts != null) for (i in 0 until parts.length()) append(parts.optJSONObject(i)?.optString("text") ?: "") }.replace("**", "").trim()
-            if (t.isNotBlank()) return@withContext Risposta(t, emptyList())
-        } catch (_: Exception) {}
         null
     }
 
