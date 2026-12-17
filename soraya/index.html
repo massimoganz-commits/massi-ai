@@ -412,12 +412,14 @@ function listen(){
   if(live){$('#liveSay').textContent=fin||it}else $('#t').value=fin||it};
  rec.onerror=e=>{if(e.error==='not-allowed'){addMsg('b','Per parlare con me devi permettere l\'uso del microfono.',false);if(live)endLive()}};
  rec.onend=()=>{rec=null;$('#mic').classList.remove('rec');face.classList.remove('listen');setSt();
-  if(fin.trim()){listen.tries=0;$('#t').value='';if(live&&/^(chiudi( il)? live|fine|ciao soraya|arrivederci)$/i.test(fin.trim())){speak('A dopo, Massi.');endLive();return}ask(fin,true)}else if(live&&tries<2){listen.tries=tries+1;setTimeout(()=>live&&listen(),300)}else if(live){listen.tries=0;setSt('Live: tocca il mio volto o "Parla"')}};
+  if(fin.trim()){listen.tries=0;$('#t').value='';if(live&&/^(chiudi( il)? live|fine|ciao soraya|arrivederci)$/i.test(fin.trim())){speak('A dopo, Massi.');endLive();return}ask(fin,true)}else if(live&&document.hidden){listen.tries=0}else if(live&&tries<2){listen.tries=tries+1;setTimeout(()=>live&&listen(),300)}else if(live){listen.tries=0;setSt('Live: tocca il mio volto o "Parla"')}};
  try{rec.start()}catch(_){rec=null}}
 $('#mic').onclick=()=>{if(rec){rec.stop();return}listen()};
-function startLive(){live=true;document.body.classList.add('live');$('#liveSay').hidden=false;$('#liveSay').textContent='Ciao Massi, dimmi pure.';$('#liveBtn').classList.add('on');
+let wLock=null;async function keepAwake(){try{if(live&&'wakeLock' in navigator&&!wLock){wLock=await navigator.wakeLock.request('screen');wLock.addEventListener('release',()=>wLock=null)}}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!live)return;keepAwake();if(!rec&&!talking){listen.tries=0;setTimeout(()=>live&&!rec&&!talking&&listen(),400)}});
+function startLive(){live=true;keepAwake();document.body.classList.add('live');$('#liveSay').hidden=false;$('#liveSay').textContent='Ciao Massi, dimmi pure.';$('#liveBtn').classList.add('on');
  speak('Ciao Massi, dimmi pure.',()=>live&&listen())}
-function endLive(){live=false;if(rec)rec.abort();stopSpeak();document.body.classList.remove('live');$('#liveSay').hidden=true;$('#liveBtn').classList.remove('on');setSt();msgs.scrollTop=msgs.scrollHeight}
+function endLive(){live=false;try{wLock&&wLock.release()}catch(_){}wLock=null;if(rec)rec.abort();stopSpeak();document.body.classList.remove('live');$('#liveSay').hidden=true;$('#liveBtn').classList.remove('on');setSt();msgs.scrollTop=msgs.scrollHeight}
 $('#liveBtn').onclick=()=>live?endLive():startLive();
 let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').style.display='grid'});$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice.catch(()=>{});dp=null;$('#inst').style.display='none'};addEventListener('appinstalled',()=>$('#inst').style.display='none');
 face.style.cursor='pointer';face.title='Tocca per parlare con Soraya';face.onclick=()=>{if(!live)startLive();else{if(rec)rec.stop();else listen()}};$('#liveStop').onclick=endLive;$('#liveTap').onclick=()=>{if(rec)rec.stop();else listen()};

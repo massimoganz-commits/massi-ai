@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() { super.onResume(); Store.ver.intValue++; Cervello.scalda() }
     override fun onPause() { super.onPause(); if (!live.value) Parla.ferma() }
-    override fun onDestroy() { super.onDestroy(); suonata = null; try { rec?.destroy() } catch (_: Exception) {} }
+    override fun onDestroy() { super.onDestroy(); suonata = null; if (live.value) LiveServizio.ferma(this); LiveServizio.chiudi = null; try { rec?.destroy() } catch (_: Exception) {} }
 
     /* i promemoria scaduti mentre l'app era chiusa li ha già suonati la notifica */
     private fun controllaTimer() {
@@ -349,6 +349,7 @@ class MainActivity : ComponentActivity() {
             dopoPerm = { iniziaLive() }; perm.launch(arrayOf(Manifest.permission.RECORD_AUDIO)); return
         }
         live.value = true; pannello.value = false
+        LiveServizio.chiudi = { runOnUiThread { fineLive() } }; LiveServizio.avvia(this)
         val s = if (Store.d.opt.fid) "Ciao amore, dimmi pure." else "Ciao Massi, dimmi pure."
         liveTesto.value = s
         Parla.dici(s) { if (live.value) ascolta() }
@@ -356,6 +357,7 @@ class MainActivity : ComponentActivity() {
 
     fun fineLive(zitta: Boolean = true) {
         live.value = false; try { rec?.cancel() } catch (_: Exception) {}; ascolta.value = false
+        LiveServizio.ferma(this)
         if (zitta) Parla.ferma()
     }
 }

@@ -59,7 +59,14 @@ giu; shot 13-impostazioni-giu 2
 adb shell input keyevent KEYCODE_BACK; sleep 2
 tap "Allegati: foto, selfie, posizione, vocale" fisso; shot 13b-allegati 2; tap "Allegati: foto, selfie, posizione, vocale" fisso
 tap "Live: parla con Soraya" fisso; shot 14-live 8
+echo "--- Live in background" >> $ESITO
+adb shell input keyevent KEYCODE_HOME; sleep 15
+adb shell dumpsys activity services $PKG | grep -E "LiveServizio|isForeground|foregroundServiceType" | head -5 >> $ESITO
+adb shell pidof $PKG >/dev/null && echo "LIVE VIVA IN BACKGROUND" >> $ESITO || echo "LIVE MORTA IN BACKGROUND" >> $ESITO
+adb shell cmd statusbar expand-notifications; shot 14b-notifica-live 3; adb shell cmd statusbar collapse
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 14c-live-ritorno 4
 tap "Chiudi Live" fisso; shot 15-dopo-live 2
+adb shell dumpsys activity services $PKG | grep -q LiveServizio && echo "SERVIZIO LIVE ANCORA ACCESO (errore)" >> $ESITO || echo "servizio Live chiuso bene" >> $ESITO
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 16-riaperta 6
