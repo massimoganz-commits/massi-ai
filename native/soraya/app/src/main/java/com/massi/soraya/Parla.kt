@@ -204,10 +204,12 @@ object Vocale {
     /* voce Gemini se disponibile, altrimenti la voce del telefono registrata in un file */
     /* La voce bella (Gemini) si fa a pezzi, come quando Soraya parla: i pezzi già ascoltati sono in cache e non consumano quota.
        Prima si chiedeva tutto il testo in un colpo solo con 15 s di tempo: non bastavano e usciva la voce del telefono. */
+    /* 18/12 sera: Massi vuole SOLO la voce bella nei vocali. Mai più la voce di Android nel file:
+       si prova sempre Gemini (anche se per parlare ha scelto la voce del telefono), con la chiave e poi col server. */
     suspend fun file(c: android.content.Context, testo: String): File? {
-        if (Store.d.opt.v == "__gemini") gemini(testo)?.let { return it }
-        Ui.toast("La voce Gemini non risponde adesso: salvo il vocale con la voce del telefono")
-        return telefono(c, testo)
+        gemini(testo)?.let { return it }
+        Ui.toast("La voce Gemini è occupata adesso: riprova tra un minuto")
+        return null
     }
 
     private suspend fun gemini(testo: String): File? = withContext(Dispatchers.IO) {
@@ -221,7 +223,7 @@ object Vocale {
                 val mancano = pz.indices.filter { files[it] == null }
                 if (mancano.isEmpty()) break
                 // al massimo 2 pezzi insieme (come quando parla), per non finire la quota al minuto
-                mancano.chunked(2).forEach { g -> g.map { i -> async { i to Cervello.voce(pz[i], 40000) } }.awaitAll().forEach { (i, f) -> files[i] = f } }
+                mancano.chunked(2).forEach { g -> g.map { i -> async { i to Cervello.voce(pz[i], 40000, forza = true) } }.awaitAll().forEach { (i, f) -> files[i] = f } }
             }
         }
         if (files.any { it == null }) return@withContext null

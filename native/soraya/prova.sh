@@ -48,7 +48,10 @@ shot 06b-quattro-di-fila 1; testi 14
 tap "▶ Ascolta" fisso; shot 07-ascolta 6
 dump; grep -o 'text="Sta[^"]*"' /tmp/u.xml >> $ESITO
 tap "■ Ferma" fisso
-tap "⬇ Scarica" fisso; shot 07b-scarica 40; adb shell ls /sdcard/Download/Soraya >> $ESITO 2>&1 || echo "NESSUN VOCALE SCARICATO" >> $ESITO
+tap "⬇ Scarica" fisso
+# 18/12 sera: il vocale ora è SOLO voce Gemini (a pezzi): può servire più di 40 s
+for i in $(seq 1 40); do sleep 4; adb shell ls /sdcard/Download/Soraya 2>/dev/null | grep -q wav && break; done
+shot 07b-scarica 1; adb shell ls -l /sdcard/Download/Soraya >> $ESITO 2>&1 || echo "NESSUN VOCALE SCARICATO" >> $ESITO
 tap "Buongiorno" fisso; sleep 20; shot 08-buongiorno 1; testi 6
 sleep 8; adb shell cmd statusbar collapse; sleep 2
 tap "Menu: chat, note, compiti, memoria, impostazioni" fisso; shot 09-pannello 2

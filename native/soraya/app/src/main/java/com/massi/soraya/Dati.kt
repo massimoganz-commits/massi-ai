@@ -303,7 +303,7 @@ object Cervello {
 
     /* ---- voce naturale Gemini: file .wav in cache (riascoltare non consuma la quota) ---- */
     var ttsFermoFino = 0L
-    suspend fun voce(testo: String, attesa: Int = 15000): File? = withContext(Dispatchers.IO) {
+    suspend fun voce(testo: String, attesa: Int = 15000, forza: Boolean = false): File? = withContext(Dispatchers.IO) {
         val o = Store.d.opt
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
         val acc = (Cervello.DIA[o.dia] ?: Cervello.DIA["it"]!!)[2]
@@ -312,14 +312,9 @@ object Cervello {
         val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
         val f = File(cache, (o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000) return@withContext f
-        if (System.currentTimeMillis() < ttsFermoFino) return@withContext null
+        if (!forza && System.currentTimeMillis() < ttsFermoFino) return@withContext null
         var audio: String? = null; var mime = ""
-        if (o.gkey.isBlank()) try {
-            val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), attesa)
-            audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
-            if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 20 * 60000
-        } catch (_: Exception) {}
-        else for (mod in listOf("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts")) {
+        if (o.gkey.isNotBlank()) for (mod in listOf("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts")) {
             try {
                 val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", txt)))))
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
@@ -327,8 +322,15 @@ object Cervello {
                 val j = post(GEM + "$mod:generateContent", body.toString(), attesa, o.gkey)
                 val p = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")?.optJSONObject(0)?.optJSONObject("inlineData")
                 if (p != null) { audio = p.optString("data"); mime = p.optString("mimeType"); break }
-            } catch (_: Exception) {}
+                android.util.Log.w("Soraya", "tts $mod: " + j.optInt("_err"))
+            } catch (e: Exception) { android.util.Log.w("Soraya", "tts $mod: $e") }
         }
+        // senza chiave, o se la chiave non risponde/ha finito la quota: il server di Massi (stessa voce Gemini), così la voce non cambia a metà
+        if (audio.isNullOrBlank()) try {
+            val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), attesa)
+            audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
+            if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 20 * 60000
+        } catch (_: Exception) {}
         if (audio.isNullOrBlank()) return@withContext null
         try {
             val by = Base64.decode(audio, Base64.DEFAULT)
