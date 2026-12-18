@@ -115,6 +115,9 @@ object Store {
 object Cervello {
     private const val API = "https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec"
     var errore = ""
+    var limite = false
+    /* messaggio chiaro per chi usa l'app: limite gratuito o rete */
+    fun messaggio(): String = if (limite) "Limite gratuito raggiunto per oggi: riprova domani." else "Non riesco a collegarmi, riprova tra poco."
 
     private fun http(url: String, body: String, chiave: String?): Pair<Int, String> {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -128,17 +131,20 @@ object Cervello {
     fun json(system: String, domanda: String): JSONObject? = chiedi(system, domanda)
 
     private fun chiedi(system: String, domanda: String): JSONObject? = try {
+        errore = ""; limite = false
         val k = Store.s.chiave.trim()
         val t = if (k.isBlank()) {
             val b = JSONObject().put("system", system).put("messages", JSONArray().put(JSONObject().put("role", "user").put("text", domanda))).put("json", true)
             val (code, r) = http(API, b.toString(), null)
-            JSONObject(r).optString("text").also { if (it.isBlank()) errore = "server $code" }
+            val jr = JSONObject(r)
+            jr.optString("text").also { if (it.isBlank()) { errore = jr.optString("error").ifBlank { "server $code" }
+                if (code == 429 || errore.contains("troppe") || errore.contains("non risponde")) limite = true } }
         } else {
             val b = JSONObject().put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
                 .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", domanda)))))
                 .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
             val (code, r) = http("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", b.toString(), k)
-            if (code >= 400) { errore = "Gemini $code"; "" } else {
+            if (code >= 400) { errore = "Gemini $code"; if (code == 429) limite = true; "" } else {
                 val p = JSONObject(r).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
                 (0 until p.length()).map { p.getJSONObject(it) }.filter { !it.optBoolean("thought") }.joinToString("") { it.optString("text") }
             }

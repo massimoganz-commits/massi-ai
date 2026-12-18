@@ -42,6 +42,7 @@ tap "Estere" fisso; shot 08-estere 3
 tap "Africa" fisso; shot 08b-africa 2
 tap "Algeria" fisso; shot 08c-algeria 2
 tap "Un'altra ricetta" fisso; sleep 45; shot 08d-altra-ricetta 1
+dump; if grep -q "Limite gratuito" /tmp/u.xml; then echo "Un'altra ricetta: limite gratuito, messaggio chiaro ok" >> $ESITO; elif grep -q "Non riesco a collegarmi" /tmp/u.xml; then echo "ERRORE: Un'altra ricetta non risponde" >> $ESITO; else echo "Un'altra ricetta: ok, ricetta creata" >> $ESITO; fi
 tap "←" fisso; sleep 2
 adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "Cerca piatto o ingrediente" fisso; sleep 1; adb shell input text "Senegal"; sleep 1

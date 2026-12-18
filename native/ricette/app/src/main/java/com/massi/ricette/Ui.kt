@@ -192,7 +192,7 @@ fun Elenco(a: MainActivity, estero: Boolean) {
                                 try {
                                     val gia = Store.tutte().filter { it.cucina == p }.joinToString { it.nome }
                                     val r = Cervello.ricetta("Un altro piatto tipico e tradizionale della cucina di $p (paese: $p), diverso da: $gia. Metti \"cucina\":\"$p\" e \"estero\":true. Se un ingrediente è difficile da trovare in Italia, indica il sostituto.")
-                                    if (r == null) pensa = "Non riesco a collegarmi, riprova." else {
+                                    if (r == null) pensa = Cervello.messaggio() else {
                                         r.cucina = p; r.estero = true; r.cont = Store.base.firstOrNull { it.cucina == p }?.cont ?: ""
                                         Store.s.mie.add(r); Store.salva(); pensa = ""; a.aperta.value = r.id
                                     }
@@ -347,7 +347,7 @@ fun Frigo(a: MainActivity) {
         scope.launch {
             val r = Cervello.ricetta(rich)
             occupato = false
-            if (r == null) stato = "Non riesco a collegarmi (${Cervello.errore}). Riprova tra poco."
+            if (r == null) stato = Cervello.messaggio()
             else { Store.s.mie.add(r); Store.salva(); stato = ""; a.aperta.value = r.id }
         }
     }
@@ -531,7 +531,7 @@ fun ScopriDiPiu(r: Ricetta) {
             Button(onClick = { carica = true; scope.launch { j = Approfondisci.di(r); carica = false } }, enabled = !carica, shape = RoundedCornerShape(12.dp)) {
                 Text(if (carica) "Sto scrivendo…" else "✨ Raccontamelo")
             }
-            if (!carica && Cervello.errore.isNotBlank()) Text("Non riesco a collegarmi adesso: riprova tra poco.", fontSize = 12.sp, color = Grigio)
+            if (!carica && Cervello.errore.isNotBlank()) Text(Cervello.messaggio(), fontSize = 12.sp, color = Grigio)
         } else {
             fun lista(k: String) = x.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()
             @Composable fun blocco(t: String, v: String) { if (v.isNotBlank()) { Text(t, fontWeight = FontWeight.Bold, color = Pomodoro, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp)); Text(v, fontSize = 15.sp, color = Inchiostro, lineHeight = 21.sp) } }
