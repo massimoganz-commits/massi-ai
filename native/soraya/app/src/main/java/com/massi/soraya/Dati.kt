@@ -239,7 +239,7 @@ object Cervello {
 
     /* messages: [{role:user|model, text, img?}] */
     /* pesante = c'è un PDF/file o un video YouTube: solo diretto con la chiave, con più tempo */
-    suspend fun chiedi(system: String, messages: JSONArray, search: Boolean, pesante: Boolean = false): Risposta? = withContext(Dispatchers.IO) {
+    suspend fun chiedi(system: String, messages: JSONArray, search: Boolean, pesante: Boolean = false, attesa: Int = 12000): Risposta? = withContext(Dispatchers.IO) {
         val k = Store.d.opt.gkey
         if (pesante) {
             if (k.isBlank()) return@withContext Risposta("Per leggere PDF, file e video di YouTube mi serve la tua chiave Gemini: mettila in Impostazioni, la trovi gratis su aistudio.google.com.", emptyList())
@@ -249,7 +249,7 @@ object Cervello {
         if (k.isNotBlank()) try { diretta(system, messages, search, k, 12000)?.let { return@withContext it } } catch (e: Exception) { android.util.Log.w("Soraya", "diretta: $e") }
         for (tent in 0 until 2) {
             try {
-                val j = post(API, JSONObject().put("system", system).put("messages", messages).put("search", search).toString(), if (tent == 0) 12000 else 15000)
+                val j = post(API, JSONObject().put("system", system).put("messages", messages).put("search", search).toString(), if (tent == 0) attesa else attesa + 3000)
                 val t = j.optString("text").replace("**", "").trim()
                 if (t.isNotBlank()) {
                     val f = mutableListOf<Azione>()

@@ -157,6 +157,24 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) { Log.w("Soraya", "doc: $e") } finally { occupata = false; pensa.value = null } }
     }
 
+    /* prime pagine di un PDF come foto jpeg (base64), per leggerlo senza chiave */
+    private fun paginePdf(f: java.io.File, max: Int = 6): List<String> = try {
+        android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+            android.graphics.pdf.PdfRenderer(pfd).use { r ->
+                (0 until minOf(max, r.pageCount)).mapNotNull { i ->
+                    r.openPage(i).use { p ->
+                        val w = 1100; val h = (w.toFloat() * p.height / maxOf(1, p.width)).toInt().coerceIn(200, 2200)
+                        val bm = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                        bm.eraseColor(android.graphics.Color.WHITE)
+                        p.render(bm, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        val o = java.io.ByteArrayOutputStream(); bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 75, o); bm.recycle()
+                        android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP)
+                    }
+                }
+            }
+        }
+    } catch (e: Exception) { Log.w("Soraya", "pdf in foto: $e"); emptyList() }
+
     /* risposta a un messaggio con file o video YouTube (anche le domande dopo, finché il file è nella conversazione) */
     private suspend fun rispondi(q: String): String {
         val m = Store.chat()?.m?.filter { it.t.isNotBlank() && !it.t.startsWith("⏰") }?.takeLast(8) ?: emptyList()
@@ -174,6 +192,16 @@ class MainActivity : ComponentActivity() {
         }
         val solotesto = ultimoYt == null && (ultimoFile == null || (ultimoFile.mime ?: "").startsWith("text/"))
         val sys = Cervello.persona() + " Massi ti può mandare PDF, documenti e video di YouTube: li leggi o li guardi davvero e rispondi su quello che contengono, in modo chiaro e breve; se ti chiede un riassunto fallo per punti semplici a voce."
+        // senza chiave Gemini: il PDF diventa foto delle pagine (il server le sa leggere), così funziona lo stesso
+        if (Store.d.opt.gkey.isBlank() && ultimoYt == null && ultimoFile != null && (ultimoFile.mime ?: "").contains("pdf")) {
+            val pag = withContext(Dispatchers.IO) { paginePdf(Store.f(ultimoFile.file!!)) }
+            if (pag.isNotEmpty()) {
+                val b = JSONArray()
+                pag.forEachIndexed { i, img -> b.put(JSONObject().put("role", "user").put("text", "[${ultimoFile.fnome ?: "PDF"}, pagina ${i + 1} di ${pag.size}]").put("img", img)) }
+                b.put(JSONObject().put("role", "user").put("text", "Queste sono le pagine del PDF. " + q))
+                return Cervello.chiedi(sys, b, false, attesa = 45000)?.testo ?: "Scusa amore, non sono riuscita a leggerlo adesso. Riprova tra un attimo."
+            }
+        }
         return Cervello.chiedi(sys, a, false, pesante = !solotesto)?.testo ?: "Scusa amore, non sono riuscita a leggerlo adesso. Riprova tra un attimo."
     }
 
