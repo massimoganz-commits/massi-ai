@@ -151,7 +151,8 @@ class MainActivity : ComponentActivity() {
             val q = domanda.ifBlank { "Leggi questo file e dimmi in breve cosa c'è scritto e cosa è importante." }
             Parla.ferma(); Store.aggiungi(Msg("user", q, file = d.nome, fnome = d.fnome, mime = d.mime))
             pensa.value = "Sto leggendo ${d.fnome.take(30)}…"
-            val ris = rispondi(q)
+            val t1 = System.currentTimeMillis(); val ris = rispondi(q)
+            Log.w("Soraya", "risposta file (${(System.currentTimeMillis() - t1) / 1000} s): ${ris.take(160)}")
             Store.aggiungi(Msg("model", ris)); pensa.value = null; occupata = false
             if (Store.d.opt.voce || live.value) Parla.dici(ris)
         } catch (e: Exception) { Log.w("Soraya", "doc: $e") } finally { occupata = false; pensa.value = null } }
@@ -202,6 +203,7 @@ class MainActivity : ComponentActivity() {
                 val b = JSONArray()
                 pag.forEachIndexed { i, img -> b.put(JSONObject().put("role", "user").put("text", "[${ultimoFile.fnome ?: "PDF"}, pagina ${i + 1} di ${pag.size}]").put("img", img)) }
                 b.put(JSONObject().put("role", "user").put("text", "Queste sono le pagine del PDF. " + q))
+                Log.w("Soraya", "pdf senza chiave: ${pag.size} pagine, ${pag.sumOf { it.length } / 1024} KB")
                 return Cervello.chiedi(sys, b, false, attesa = 45000)?.testo ?: "Scusa amore, non sono riuscita a leggerlo adesso. Riprova tra un attimo."
             }
         }

@@ -75,17 +75,16 @@ echo "file in Download/Soraya:" >> $ESITO; adb shell ls -la /sdcard/Download/Sor
 adb shell ls /sdcard/Download/Soraya 2>/dev/null | grep -q jpg && echo "FOTO SELFIE SCARICATA OK" >> $ESITO || echo "FOTO SELFIE NON SCARICATA" >> $ESITO
 echo "--- 18/12: PDF condiviso a Soraya" >> $ESITO
 python3 - <<'P'
-pdf=b"""%PDF-1.4
-1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
-2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
-3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
-4 0 obj<</Length 60>>stream
-BT /F1 18 Tf 20 100 Td (Bolletta luce: 48 euro) Tj ET
-endstream endobj
-5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
-trailer<</Root 1 0 R>>
-%%EOF"""
-open('/tmp/prova.pdf','wb').write(pdf)
+# PDF valido (con tabella xref giusta): quello di prima era rovinato e il telefono non lo apriva
+txt=b"BT /F1 18 Tf 20 150 Td (Bolletta luce: 48 euro) Tj 0 -30 Td (Scadenza 15 gennaio) Tj ET"
+objs=[b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[3 0 R]/Count 1>>",
+      b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 250]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
+      b"<</Length %d>>stream\n" % len(txt) + txt + b"\nendstream", b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"]
+out=b"%PDF-1.4\n"; off=[]
+for n,o in enumerate(objs,1): off.append(len(out)); out+=b"%d 0 obj\n" % n + o + b"\nendobj\n"
+x=len(out); out+=b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs)+1) + b"".join(b"%010d 00000 n \n" % v for v in off)
+out+=b"trailer<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n" % (len(objs)+1, x)
+open('/tmp/prova.pdf','wb').write(out)
 P
 adb push /tmp/prova.pdf /sdcard/Download/prova.pdf >/dev/null 2>&1
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/prova.pdf >/dev/null 2>&1; sleep 4
