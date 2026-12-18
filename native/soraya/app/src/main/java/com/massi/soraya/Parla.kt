@@ -224,6 +224,7 @@ object Vocale {
         val files = arrayOfNulls<File>(blocchi.size)
         withTimeoutOrNull(200000) {
             for (giro in 0 until 2) {
+                if (giro > 0) kotlinx.coroutines.delay(20000)  // "troppe richieste al minuto": si aspetta e si riprova
                 for (k in blocchi.indices) {
                     if (files[k] != null) continue
                     val pezziCache = blocchi[k].map { Cervello.voceInCache(it) }

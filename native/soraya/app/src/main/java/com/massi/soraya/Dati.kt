@@ -339,7 +339,7 @@ object Cervello {
             val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), attesa)
             audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
             if (audio == null) android.util.Log.w("Soraya", "tts server: " + j.optString("error"))
-            if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 20 * 60000
+            if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 60000  // il limite del server è al minuto: dopo 1 minuto si riprova la voce bella
         } catch (_: Exception) {}
         if (audio.isNullOrBlank()) return@withContext null
         try {

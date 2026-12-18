@@ -57,3 +57,11 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - **withTimeoutOrNull non ferma una HttpURLConnection**: il tempo vero lo decidono `readTimeout`/`connectTimeout`. Tenerli corti (≤25 s) e niente secondo tentativo se il primo ha già aspettato molto.
 - **SpeechRecognizer**: crearne uno nuovo a ogni ascolto (`destroy()` del vecchio), riusarlo dà "occupato" dopo 2-3 frasi.
 - Nella prova: sempre almeno 4 domande di fila all'AI.
+
+## Aggiunte del 18/12 sera (Soraya: Scarica, PDF, quota voce)
+- **Il vocale scaricato deve essere solo voce Gemini**: mai ripiegare sulla voce del telefono in `Vocale.file`; se Gemini non risponde, messaggio chiaro e nessun file.
+- **La quota della voce Gemini del server è al minuto (429)**: poche richieste per vocale (riusare i pezzi già detti in cache, blocchi grandi ~1800 caratteri), aspettare 20 s e riprovare; `ttsFermoFino` di 1 minuto, non 20 (con 20 la voce del telefono restava per 20 minuti).
+- **Senza chiave Gemini il server legge solo foto**: i PDF si mandano come foto delle pagine (`PdfRenderer`, max 6 pagine) con attesa lunga (45 s).
+- **Conta solo l'allegato più recente**: un vecchio link YouTube nella conversazione faceva rispondere "serve la chiave" anche al PDF nuovo.
+- **PDF di prova scritto a mano**: deve avere la tabella xref giusta (controllare con `qpdf --check`), altrimenti il telefono non lo apre e la prova inganna.
+- **Prova sul telefono vero**: controllare `dumpsys telephony.registry | grep mCallState` (2 = in chiamata) e non toccare lo schermo mentre Massi telefona.
