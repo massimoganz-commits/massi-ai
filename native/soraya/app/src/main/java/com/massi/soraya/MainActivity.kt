@@ -145,6 +145,7 @@ class MainActivity : ComponentActivity() {
         occupata = true; pensa.value = "Apro il file…"
         lifecycleScope.launch { try {
             val d = withContext(Dispatchers.IO) { Store.daDoc(this@MainActivity, u) }
+            Log.w("Soraya", "file: ${d?.fnome} ${d?.mime}")
             if (d == null) { Ui.toast("Non riesco ad aprire questo file (massimo 18 MB)"); return@launch }
             if (d.mime.startsWith("image/")) { occupata = false; pensa.value = null; conFoto(u, domanda); return@launch }
             val q = domanda.ifBlank { "Leggi questo file e dimmi in breve cosa c'è scritto e cosa è importante." }

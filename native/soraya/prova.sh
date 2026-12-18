@@ -88,7 +88,9 @@ adb push /tmp/prova.pdf /sdcard/Download/prova.pdf >/dev/null 2>&1
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/prova.pdf >/dev/null 2>&1; sleep 4
 ID=$(adb shell content query --uri content://media/external/file --projection _id --where "_display_name=\'prova.pdf\'" | grep -o '_id=[0-9]*' | head -1 | cut -d= -f2)
 echo "id pdf: $ID" >> $ESITO
-adb shell am start -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM content://media/external/file/$ID --grant-read-uri-permission -n $PKG/.MainActivity >> $ESITO 2>&1
+# come farebbe Massi: + → PDF/File → sceglie il file
+tap "Allegati: foto, selfie, posizione, vocale" fisso; tap "PDF/File" fisso; sleep 4; shot 13e0-scelta-file 1
+if ! tap "prova.pdf" fisso; then dump; r=$(trova "Show roots"); [ -n "$r" ] && adb shell input tap $r; sleep 2; tap "Downloads" fisso; sleep 2; tap "prova.pdf" fisso; fi
 for i in $(seq 1 20); do sleep 4; dump; grep -q 'Sto leggendo\|Apro il file' /tmp/u.xml || break; done
 shot 13e-pdf 1; testi 8
 echo "--- 18/12: link YouTube condiviso" >> $ESITO
