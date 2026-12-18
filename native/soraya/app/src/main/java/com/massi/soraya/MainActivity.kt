@@ -207,7 +207,8 @@ class MainActivity : ComponentActivity() {
     }
 
     fun chiedi(t0: String, aVoce: Boolean, audio: String? = null) {
-        val t = t0.trim(); if (t.isEmpty() || occupata) return
+        val t = t0.trim(); if (t.isEmpty()) return
+        if (occupata) { Ui.toast(if (pensa.value?.contains("video") == true) "Aspetta, sto ancora guardando il video…" else "Aspetta un attimo, sto ancora rispondendo…"); return }
         Log.w("Soraya", "domanda: $t")
         if (audio == null && Regex("(mandami|fammi vedere|mi mandi|manda(mi)?|voglio vedere|fatti vedere).{0,25}(selfie|foto tua|una tua foto|tua foto|come sei|vederti)|^selfie$|^fatti vedere", RegexOption.IGNORE_CASE).containsMatchIn(t)) {
             Parla.ferma(); Store.aggiungi(Msg("user", t)); selfieDiLei(t); return
@@ -222,7 +223,8 @@ class MainActivity : ComponentActivity() {
             val preSmart = if (yt == null && recente && pre == null) try { Abilita.smart(this@MainActivity, t) } catch (_: Exception) { null } else null
             if (yt != null || (recente && pre == null && preSmart == null)) {
                 pensa.value = if (yt != null) "Sto guardando il video…" else "Ci penso…"
-                val r = rispondi(t)
+                val t1 = System.currentTimeMillis(); val r = rispondi(t)
+                Log.w("Soraya", "risposta file/video (${(System.currentTimeMillis() - t1) / 1000} s): ${r.take(160)}")
                 pensa.value = null; Store.aggiungi(Msg("model", r)); occupata = false
                 if (aVoce || Store.d.opt.voce || live.value) Parla.dici(r) { if (live.value) ascoltaDopo() }
                 return@launch

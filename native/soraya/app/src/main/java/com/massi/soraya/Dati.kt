@@ -223,7 +223,9 @@ object Cervello {
             cont.put(JSONObject().put("role", if (m.optString("role") == "user") "user" else "model").put("parts", parts))
         }
         val body = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system)))).put("contents", cont)
-            .put("generationConfig", JSONObject().put("maxOutputTokens", if (timeout > 20000) 2000 else 900).put("temperature", 0.7).put("thinkingConfig", JSONObject().put("thinkingBudget", 0)))
+            .put("generationConfig", JSONObject().put("maxOutputTokens", if (timeout > 20000) 2000 else 900).put("temperature", 0.7).put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
+                // video e PDF: risoluzione bassa = molti meno dati da guardare, risposta molto più veloce
+                .apply { if (timeout > 20000) put("mediaResolution", "MEDIA_RESOLUTION_LOW") })
         if (search) body.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
         val j = post(GEM + "gemini-2.5-flash:generateContent", body.toString(), timeout, k)
         val c0 = j.optJSONArray("candidates")?.optJSONObject(0)
