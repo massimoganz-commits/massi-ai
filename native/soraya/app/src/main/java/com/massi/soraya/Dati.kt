@@ -305,6 +305,13 @@ object Cervello {
 
     /* ---- voce naturale Gemini: file .wav in cache (riascoltare non consuma la quota) ---- */
     var ttsFermoFino = 0L
+    /* file della voce già pronto in cache (stessa chiave di voce()), senza chiedere niente in rete */
+    fun voceInCache(testo: String): File? {
+        val o = Store.d.opt
+        val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
+        val f = File(File(Store.app.cacheDir, "voce"), (o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
+        return if (f.exists() && f.length() > 1000) f else null
+    }
     suspend fun voce(testo: String, attesa: Int = 15000, forza: Boolean = false): File? = withContext(Dispatchers.IO) {
         val o = Store.d.opt
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
@@ -331,6 +338,7 @@ object Cervello {
         if (audio.isNullOrBlank()) try {
             val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), attesa)
             audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
+            if (audio == null) android.util.Log.w("Soraya", "tts server: " + j.optString("error"))
             if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 20 * 60000
         } catch (_: Exception) {}
         if (audio.isNullOrBlank()) return@withContext null

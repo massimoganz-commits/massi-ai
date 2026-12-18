@@ -208,7 +208,8 @@ object Vocale {
        si prova sempre Gemini (anche se per parlare ha scelto la voce del telefono), con la chiave e poi col server. */
     suspend fun file(c: android.content.Context, testo: String): File? {
         gemini(testo)?.let { return it }
-        Ui.toast("La voce Gemini è occupata adesso: riprova tra un minuto")
+        android.util.Log.w("Soraya", "vocale Gemini non riuscito")
+        Ui.toast(if (System.currentTimeMillis() < Cervello.ttsFermoFino) "La voce Gemini gratuita è finita per ora: riprova più tardi (con la tua chiave Gemini in Impostazioni ne hai di più)" else "La voce Gemini non risponde adesso: riprova tra un minuto")
         return null
     }
 
@@ -216,14 +217,21 @@ object Vocale {
         val o = Store.d.opt
         val out = File(File(Store.app.cacheDir, "voce").apply { mkdirs() }, "intero" + (o.gv + "|" + o.dia + "|" + o.stile + "|" + testo).hashCode() + ".wav")
         if (out.exists() && out.length() > 1000) return@withContext out
+        // meno richieste = meno quota: i pezzi già detti a voce sono in cache, il resto si chiede in blocchi grandi (fino a ~1800 caratteri)
         val pz = Parla.pezzi(testo)
-        val files = arrayOfNulls<File>(pz.size)
-        withTimeoutOrNull(120000) {
+        val blocchi = mutableListOf<MutableList<String>>()
+        for (x in pz) { val b = blocchi.lastOrNull(); if (b == null || b.sumOf { it.length } + x.length > 1800) blocchi.add(mutableListOf(x)) else b.add(x) }
+        val files = arrayOfNulls<File>(blocchi.size)
+        withTimeoutOrNull(200000) {
             for (giro in 0 until 2) {
-                val mancano = pz.indices.filter { files[it] == null }
-                if (mancano.isEmpty()) break
-                // al massimo 2 pezzi insieme (come quando parla), per non finire la quota al minuto
-                mancano.chunked(2).forEach { g -> g.map { i -> async { i to Cervello.voce(pz[i], 40000, forza = true) } }.awaitAll().forEach { (i, f) -> files[i] = f } }
+                for (k in blocchi.indices) {
+                    if (files[k] != null) continue
+                    val pezziCache = blocchi[k].map { Cervello.voceInCache(it) }
+                    files[k] = if (pezziCache.all { it != null }) {
+                        if (pezziCache.size == 1) pezziCache[0] else File(out.parentFile, "b" + out.name.hashCode() + "_" + k + ".wav").also { unisci(pezziCache.filterNotNull(), it) }
+                    } else Cervello.voce(blocchi[k].joinToString(" "), 90000, forza = true)
+                }
+                if (files.all { it != null }) break
             }
         }
         if (files.any { it == null }) return@withContext null
