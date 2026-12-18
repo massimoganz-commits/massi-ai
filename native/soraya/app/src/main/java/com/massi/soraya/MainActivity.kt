@@ -178,7 +178,10 @@ class MainActivity : ComponentActivity() {
     /* risposta a un messaggio con file o video YouTube (anche le domande dopo, finché il file è nella conversazione) */
     private suspend fun rispondi(q: String): String {
         val m = Store.chat()?.m?.filter { it.t.isNotBlank() && !it.t.startsWith("⏰") }?.takeLast(8) ?: emptyList()
-        val ultimoFile = m.lastOrNull { !it.file.isNullOrBlank() }; val ultimoYt = m.lastOrNull { !it.yt.isNullOrBlank() }
+        val f0 = m.lastOrNull { !it.file.isNullOrBlank() }; val y0 = m.lastOrNull { !it.yt.isNullOrBlank() }
+        // conta solo l'allegato più recente: un vecchio video non deve bloccare il PDF appena mandato (e viceversa)
+        val fileDopo = f0 != null && (y0 == null || m.indexOf(f0) > m.indexOf(y0))
+        val ultimoFile = if (fileDopo) f0 else null; val ultimoYt = if (fileDopo) null else y0
         val a = JSONArray()
         for (x in m) {
             val o = JSONObject().put("role", x.r).put("text", x.t)
