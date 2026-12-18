@@ -104,7 +104,7 @@ select{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-
 <div class="qr" id="qr"></div>
 <form id="f">
 <button type="button" class="ib" id="mic" aria-label="Parla con Soraya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-<button type="button" class="ib" id="ph" aria-label="Fammi vedere una foto" style="width:44px;height:44px;border-radius:50%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input type="file" id="phf" accept="image/*" hidden>
+<button type="button" class="ib" id="ph" aria-label="Mandami una foto, un PDF o un file" style="width:44px;height:44px;border-radius:50%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input type="file" id="phf" accept="image/*,application/pdf,text/plain,.txt,.csv,.md" hidden>
 <textarea id="t" rows="1" placeholder="Scrivi a Soraya…" aria-label="Messaggio"></textarea>
 <button class="send" aria-label="Invia"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg></button>
 </form>
@@ -121,6 +121,7 @@ select{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-
 <div class="tb" id="tb-s">
 <div class="row"><span>Risposte sempre a voce</span><input type="checkbox" class="sw" id="sv"></div>
 <div class="row"><span>Voce</span><select id="vs"></select></div>
+<div class="row"><span>Stile della voce</span><select id="sty"></select></div>
 <div class="row"><span>Parla in</span><select id="dia"></select></div>
 <div class="row"><span>Fidanzata 💕</span><input type="checkbox" id="fid"></div>
 <div class="row" id="gkrow"><span>Chiave Gemini per la voce</span><input type="password" id="gk" placeholder="La prendo da Ganz" autocomplete="off" style="max-width:55%"></div>
@@ -140,7 +141,7 @@ const save=()=>{for(const k of ['chats','cur','notes','tasks','mem','opt'])L.set
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chat=()=>S.chats.find(c=>c.id===S.cur);
-function newChat(){const c={id:uid(),title:'Nuova conversazione',m:[],t:Date.now()};S.chats.unshift(c);S.cur=c.id;save();render();}
+function newChat(){DOC=null;const c={id:uid(),title:'Nuova conversazione',m:[],t:Date.now()};S.chats.unshift(c);S.cur=c.id;save();render();}
 
 /* ---------- avatar: bocca vera presa dal video, sincronizzata con le sillabe ---------- */
 const cv=$('#cv'),face=$('#face');
@@ -201,14 +202,20 @@ async function ttsModels(k){try{const m=JSON.parse(localStorage.getItem('ganz_mo
  return['gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts']}
 /* Solo il testo da dire: per l'italiano nessuna istruzione (prima il modello a volte la leggeva ad alta voce) */
 const ACC={roma:'Roman',napoli:'Neapolitan',milano:'Milanese',sicilia:'Sicilian',toscana:'Florentine'};
-function ttsText(c){const a=ACC[S.opt.dia||'it'];return a?'Say with a warm, friendly '+a+' Italian accent: '+c:c}
+/* stile della voce (stessa voce Aoede, cambia solo come parla): scelto da Massi nelle impostazioni */
+const STY={dolce:['🌸 Dolce e fluida','Say in a sweet, affectionate and smiling voice, warm and flowing, at a natural lively pace'],
+ passionale:['🔥 Calda e passionale',"Leggi in italiano con voce calda, bassa e lenta, quasi sussurrata, innamorata e un po' maliziosa"],
+ soft:['🤫 Soft e sussurrata','Say very softly and gently, in a tender intimate whisper'],
+ appagata:['😌 Morbida e appagata','Say in a soft, relaxed and blissfully content voice, slow, tender and serene']};
+const sty=()=>STY[S.opt.stile]?S.opt.stile:'dolce';
+function ttsText(c){const a=ACC[S.opt.dia||'it'],st=STY[sty()][1];return a?st+', with a warm, friendly '+a+' Italian accent: '+c:st+': '+c}
 let ttsFailAt=0;const TTSC=new Map();/* voce già generata: riascoltare non consuma la quota */
 const cleanT=t=>t.replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'il link').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').slice(0,2500);
 /* voce a pezzi: la prima frase parte subito, le altre si preparano mentre parla (stessa voce) */
 function ttsParts(c){const fr=c.match(/[^.!?\n]+[.!?…]*\s*/g)||[c];const out=[];let cur='';
  for(const f of fr){cur+=f;if(cur.trim().length>=(out.length?260:40)){out.push(cur.trim());cur=''}}
  if(cur.trim())out.length&&cur.trim().length<40?out[out.length-1]+=' '+cur.trim():out.push(cur.trim());return out.length?out:[c]}
-async function ttsGet(clean){const k=gKey();const ck=(S.opt.gv||'Aoede')+'|'+(S.opt.dia||'it')+'|'+clean;let p=TTSC.get(ck);if(p)return p;let j,ok=false;
+async function ttsGet(clean){const k=gKey();const ck=(S.opt.gv||'Aoede')+'|'+(S.opt.dia||'it')+'|'+sty()+'|'+clean;let p=TTSC.get(ck);if(p)return p;let j,ok=false;
  if(!k){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);try{const s=await fetch(API,{method:'POST',body:JSON.stringify({action:'tts',text:ttsText(clean),voice:S.opt.gv||'Aoede'}),signal:ctl.signal}).then(r=>r.json());if(s.audio){j={candidates:[{content:{parts:[{inlineData:{data:s.audio,mimeType:s.mime||'audio/L16;rate=24000'}}]}}]};ok=true}}catch(_){}clearTimeout(tm)}
  else for(const m of (await ttsModels(k)).slice(0,3)){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:ctl.signal,body:JSON.stringify({contents:[{parts:[{text:ttsText(clean)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});clearTimeout(tm);
   j=await r.json().catch(()=>({}));if(r.ok){ok=true;break}}catch(_){}}
@@ -383,7 +390,10 @@ async function gemDirect(body,k){const ctl=new AbortController();const tm=setTim
   const j=await r.json();return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').trim()||null}catch(_){return null}finally{clearTimeout(tm)}}
 async function ask(t,byVoice){
  t=t.trim();if(!t||busy)return;stopSpeak();addMsg('u',t);
+ const yt=(t.match(YT)||[])[0];
+ if(yt){const part={file_data:{file_uri:yt,mime_type:'video/*'}};DOC={part,at:chat().m.length};await heavyAsk(t,part,'Sto guardando il video…');return}
  let r=local(t),acts=null;
+ if(!r&&DOC&&chat().m.length-DOC.at<=7){let s=null;try{s=await smart(t)}catch(_){}if(!s){await heavyAsk(t,DOC.part,'Ci penso…');return}if(s.quiet){addMsg('b',s.t);return}r=s.t;acts=s.a}
  if(!r){try{const s=await smart(t);if(s){if(s.quiet){addMsg('b',s.t);if(live)setTimeout(listen,400);return}r=s.t;acts=s.a}}catch(_){r=null}}
  if(!r){busy=true;const w=addMsg('b','…',false);w.querySelector('.btns')?.remove();w.textContent='Sto pensando…';setSt('Sta pensando…');
   const h=chat().m.slice(-8).map(x=>({role:x.r,text:x.t}));
@@ -428,7 +438,28 @@ const _add=addMsg;
 /* ---------- foto: Soraya guarda e risponde ---------- */
 function shrink(file,max=1024){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};i.onerror=()=>rej(new Error('foto'));i.src=u})}
 $('#ph').onclick=()=>$('#phf').click();
-$('#phf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;let du;try{du=await shrink(f)}catch(_){addMsg('b','Non riesco ad aprire questa foto.',false);return}
+/* PDF, file di testo e video YouTube: Soraya li legge/guarda davvero (serve la chiave Gemini) */
+const YT=/https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)[\w-]{6,}\S*/i;
+const fileB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+let DOC=null;/* ultimo file mandato in questa chat (per le domande dopo) */
+async function gemHeavy(q,part){const k=gKey();if(!k)return 'Per leggere PDF, file e video di YouTube mi serve la tua chiave Gemini: mettila nelle impostazioni (⚙), la trovi gratis su aistudio.google.com.';
+ const h=chat().m.slice(-8,-1).map(x=>({role:x.r==='user'?'user':'model',parts:[{text:x.t}]}));
+ const body={system_instruction:{parts:[{text:persona()+' Massi ti può mandare PDF, documenti e video di YouTube: li leggi o li guardi davvero e rispondi su quello che contengono, in modo chiaro e breve.'}]},contents:h.concat([{role:'user',parts:[part,{text:q}]}]),generationConfig:{maxOutputTokens:2000,temperature:0.7,thinkingConfig:{thinkingBudget:0}}};
+ for(let a=0;a<2;a++){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),90000);
+  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:ctl.signal,body:JSON.stringify(body)});
+   const j=await r.json();const t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('').trim();if(t)return t.replace(/\*\*/g,'')}catch(_){}finally{clearTimeout(tm)}}
+ return null}
+async function heavyAsk(q,part,label){busy=true;const w=addMsg('b',label,false);w.querySelector('.btns')?.remove();setSt(label);
+ const r=await gemHeavy(q,part)||'Scusa amore, non sono riuscita a leggerlo adesso. Riprova tra un attimo.';
+ w.remove();busy=false;setSt();addMsg('b',r);if(S.opt.voice||live)speak(r)}
+$('#phf').onchange=async e=>{const f=e.target.files[0];if(f&&!/^image\//.test(f.type)){e.target.value='';if(busy)return;
+  if(f.size>18e6){addMsg('b','Il file è troppo grande (massimo 18 MB).',false);return}
+  const q=ta.value.trim()||"Leggi questo file e dimmi in breve cosa c'è scritto e cosa è importante.";ta.value='';stopSpeak();
+  const mime=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':'text/plain');let part;
+  try{part=/^text\//.test(mime)||/\.(txt|csv|md)$/i.test(f.name)?{text:'[File '+f.name+']:\n'+(await f.text()).slice(0,60000)}:{inline_data:{mime_type:mime,data:await fileB64(f)}}}catch(_){addMsg('b','Non riesco ad aprire questo file.',false);return}
+  DOC={part,at:chat().m.length};addMsg('u','📄 '+f.name+'\n'+q);await heavyAsk(q,part,'Sto leggendo '+f.name.slice(0,30)+'…');return}
+ if(!f){e.target.value='';return}
+ e.target.value='';if(busy)return;let du;try{du=await shrink(f)}catch(_){addMsg('b','Non riesco ad aprire questa foto.',false);return}
  const q=ta.value.trim()||'Cosa vedi in questa foto? Dimmi qualcosa di utile.';ta.value='';stopSpeak();
  const u=addMsg('u',q);const im=document.createElement('img');im.className='ph';im.src=du;u.prepend(im);
  busy=true;const w=addMsg('b','Sto guardando la foto…',false);w.querySelector('.btns')?.remove();setSt('Sta guardando…');let r=null;
@@ -469,6 +500,8 @@ $('#vs').onchange=e=>{S.opt.v=e.target.value;save();speak('Ciao Massi, questa è
 $('#fid').checked=S.opt.fid!==false;$('#fid').onchange=e=>{S.opt.fid=e.target.checked;save();speak(e.target.checked?'Eccomi amore, sono tornata la tua Soraya.':'Va bene Massi, torno solo assistente.')};
 $('#dia').innerHTML=Object.entries(DIA).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('#dia').value=S.opt.dia||'it';$('#dia').onchange=e=>{S.opt.dia=e.target.value;save();speak({it:'Ciao Massi, parlo in italiano.',roma:'Aò Massi, mo parlo romano, daje!',napoli:'Uè Massi, mo parlo napoletano!',milano:'Ué Massi, adesso parlo milanese, taaac.',sicilia:'Talìa Massi, ora parlo siciliano.',toscana:'Icché tu dici, Massi? Ora parlo toscano.'}[S.opt.dia])};
 $('#gk').value=S.opt.gkey||'';$('#gk').onchange=e=>{S.opt.gkey=e.target.value.replace(/\s+/g,'');save();S.opt.v='__gemini';$('#vs').value='__gemini';save();speak('Ciao Massi, adesso ho la voce nuova.')};
+$('#sty').innerHTML=Object.entries(STY).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('#sty').value=sty();
+$('#sty').onchange=e=>{S.opt.stile=e.target.value;save();speak({dolce:'Ciao amore, eccomi qua, che bello sentirti!',passionale:'Ciao amore mio… mi sei mancato tanto.',soft:'Ciao tesoro… ti parlo piano piano, solo per te.',appagata:'Mmm… che bello stare qui con te, amore.'}[S.opt.stile])};
 $('#vr').value=String(S.opt.rate||1);$('#vr').onchange=e=>{S.opt.rate=+e.target.value;save()};
 $('#wipe').onclick=()=>{S.chats=[];newChat();dr.classList.remove('on')};
 

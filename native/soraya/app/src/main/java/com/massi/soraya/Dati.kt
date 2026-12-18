@@ -22,13 +22,16 @@ import java.util.Locale
 
 data class Azione(var l: String = "", var u: String = "")
 /* r: user | model ; img: nome del file in /foto */
-data class Msg(var r: String = "user", var t: String = "", var a: MutableList<Azione>? = null, var img: String? = null, var ts: Long = 0, var audio: String? = null, var dur: Int = 0)
+/* file: nome del documento in /foto (PDF, testo…), fnome: nome originale, mime: tipo; yt: link YouTube mandato */
+data class Msg(var r: String = "user", var t: String = "", var a: MutableList<Azione>? = null, var img: String? = null, var ts: Long = 0, var audio: String? = null, var dur: Int = 0,
+    var file: String? = null, var fnome: String? = null, var mime: String? = null, var yt: String? = null)
 data class Conv(var id: String = "", var title: String = "Nuova conversazione", var m: MutableList<Msg> = mutableListOf(), var t: Long = 0)
 data class Voce(var id: String = "", var t: String = "", var d: Boolean = false, var w: Long = 0)
 data class Promemoria(var id: String = "", var at: Long = 0, var t: String = "")
 data class Opz(
     var voce: Boolean = true, var v: String = "__gemini", var gv: String = "Aoede", var rate: Float = 1f,
     var fid: Boolean = true, var tono: String = "passionale", var dia: String = "it", var gkey: String = "", var lat: Double? = null, var lon: Double? = null, var voceAccesa1: Boolean = false,
+    var stile: String = "dolce",
 )
 data class Dati(
     var chats: MutableList<Conv> = mutableListOf(), var cur: String? = null,
@@ -59,6 +62,7 @@ object Store {
         d.chats.forEach { c -> if (c.m == null) c.m = mutableListOf(); if (c.title == null) c.title = "Nuova conversazione"; c.m.removeAll { it == null || it.t == null } }
         if (d.opt.gv.isNullOrBlank()) d.opt.gv = "Aoede"; if (d.opt.dia.isNullOrBlank()) d.opt.dia = "it"; if (d.opt.v.isNullOrBlank()) d.opt.v = "__gemini"
         if (d.opt.gkey == null) d.opt.gkey = ""; if (d.opt.tono.isNullOrBlank()) d.opt.tono = "passionale"; if (d.opt.rate <= 0f) d.opt.rate = 1f
+        if (d.opt.stile.isNullOrBlank() || d.opt.stile !in Cervello.STILI) d.opt.stile = "dolce"
         if (!d.opt.voceAccesa1) { d.opt.voce = true; d.opt.voceAccesa1 = true }   // Massi: risposte lette a voce già accese
         if (chat() == null) nuova()
     }
@@ -89,6 +93,28 @@ object Store {
 
     fun daUri(c: Context, u: Uri, nome: String): String? = try {
         c.contentResolver.openInputStream(u)?.use { BitmapFactory.decodeStream(it) }?.let { salvaImg(it, nome) }
+    } catch (_: Throwable) { null }
+
+    /* documento (PDF, testo…) copiato nella cartella dell'app: nome salvato, nome originale, tipo */
+    data class Doc(val nome: String, val fnome: String, val mime: String)
+    fun daDoc(c: Context, u: Uri): Doc? = try {
+        var fn = "documento"; var size = -1L
+        c.contentResolver.query(u, null, null, null, null)?.use { cu ->
+            if (cu.moveToFirst()) {
+                cu.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { fn = cu.getString(it) ?: fn }
+                cu.getColumnIndex(android.provider.OpenableColumns.SIZE).takeIf { it >= 0 }?.let { size = cu.getLong(it) }
+            }
+        }
+        var mime = c.contentResolver.getType(u) ?: ""
+        if (mime.isBlank() || mime == "application/octet-stream") mime = when (fn.substringAfterLast('.', "").lowercase()) {
+            "pdf" -> "application/pdf"; "txt" -> "text/plain"; "csv" -> "text/csv"; "md" -> "text/markdown"; "html", "htm" -> "text/html"; else -> mime.ifBlank { "application/octet-stream" }
+        }
+        if (size > 18_000_000L) null else {
+            val ext = fn.substringAfterLast('.', "bin").take(5).ifBlank { "bin" }
+            val n = "d" + System.currentTimeMillis() + "." + ext
+            c.contentResolver.openInputStream(u)?.use { i -> f(n).outputStream().use { i.copyTo(it) } }
+            if (f(n).length() in 1..18_000_000L) Doc(n, fn, mime) else { f(n).delete(); null }
+        }
     } catch (_: Throwable) { null }
 
     fun b64(nome: String): String? = try { Base64.encodeToString(f(nome).readBytes(), Base64.NO_WRAP) } catch (_: Exception) { null }
@@ -129,6 +155,13 @@ object Cervello {
         "milano" to listOf("Milanese", "Sei milanese: pratica, veloce, vai dritta al punto con qualche espressione milanese (ué, taaac, andiamo al sodo) e un tocco di ironia.", "Milanese"),
         "sicilia" to listOf("Siciliana", "Sei siciliana: parli con espressioni siciliane (picciotto, talìa, amunì), affettuosa e solare, ma precisa nei fatti.", "Sicilian"),
         "toscana" to listOf("Toscana", "Sei fiorentina: parli con la gorgia toscana scritta in modo leggero (la hasa, icché tu vuoi, bimbo), spiritosa, ma precisa nei fatti.", "Florentine"),
+    )
+    /* stile della voce (stessa voce Aoede, cambia solo come le si dice di parlare): nome, istruzione per Gemini TTS */
+    val STILI = linkedMapOf(
+        "dolce" to listOf("🌸 Dolce e fluida", "Say in a sweet, affectionate and smiling voice, warm and flowing, at a natural lively pace"),
+        "passionale" to listOf("🔥 Calda e passionale", "Leggi in italiano con voce calda, bassa e lenta, quasi sussurrata, innamorata e un po' maliziosa"),
+        "soft" to listOf("🤫 Soft e sussurrata", "Say very softly and gently, in a tender intimate whisper"),
+        "appagata" to listOf("😌 Morbida e appagata", "Say in a soft, relaxed and blissfully content voice, slow, tender and serene"),
     )
     val VOCI = linkedMapOf("Aoede" to "Leggera", "Kore" to "Sicura", "Leda" to "Giovane", "Despina" to "Vellutata", "Sulafat" to "Calda", "Achernar" to "Morbida", "Vindemiatrix" to "Gentile")
 
@@ -178,15 +211,19 @@ object Cervello {
 
     /* messages: [{role:user|model, text, img?}] */
     /* diretto a Gemini con la chiave di Massi (veloce, 2-5 s); se manca la chiave o non risponde, il server Apps Script */
+    /* messages: [{role, text, img?, file? (base64), mime?, yt? (link YouTube)}] */
     private fun diretta(system: String, messages: JSONArray, search: Boolean, k: String, timeout: Int): Risposta? {
         val cont = JSONArray()
         for (i in 0 until messages.length()) {
-            val m = messages.getJSONObject(i); val parts = JSONArray().put(JSONObject().put("text", m.optString("text")))
+            val m = messages.getJSONObject(i); val parts = JSONArray()
+            m.optString("yt").takeIf { it.isNotBlank() }?.let { parts.put(JSONObject().put("file_data", JSONObject().put("file_uri", it).put("mime_type", "video/*"))) }
+            m.optString("file").takeIf { it.isNotBlank() }?.let { parts.put(JSONObject().put("inline_data", JSONObject().put("mime_type", m.optString("mime", "application/pdf")).put("data", it))) }
+            parts.put(JSONObject().put("text", m.optString("text")))
             m.optString("img").takeIf { it.isNotBlank() }?.let { parts.put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", it))) }
             cont.put(JSONObject().put("role", if (m.optString("role") == "user") "user" else "model").put("parts", parts))
         }
         val body = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system)))).put("contents", cont)
-            .put("generationConfig", JSONObject().put("maxOutputTokens", 900).put("temperature", 0.7).put("thinkingConfig", JSONObject().put("thinkingBudget", 0)))
+            .put("generationConfig", JSONObject().put("maxOutputTokens", if (timeout > 20000) 2000 else 900).put("temperature", 0.7).put("thinkingConfig", JSONObject().put("thinkingBudget", 0)))
         if (search) body.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
         val j = post(GEM + "gemini-2.5-flash:generateContent", body.toString(), timeout, k)
         val c0 = j.optJSONArray("candidates")?.optJSONObject(0)
@@ -199,8 +236,14 @@ object Cervello {
     }
 
     /* messages: [{role:user|model, text, img?}] */
-    suspend fun chiedi(system: String, messages: JSONArray, search: Boolean): Risposta? = withContext(Dispatchers.IO) {
+    /* pesante = c'è un PDF/file o un video YouTube: solo diretto con la chiave, con più tempo */
+    suspend fun chiedi(system: String, messages: JSONArray, search: Boolean, pesante: Boolean = false): Risposta? = withContext(Dispatchers.IO) {
         val k = Store.d.opt.gkey
+        if (pesante) {
+            if (k.isBlank()) return@withContext Risposta("Per leggere PDF, file e video di YouTube mi serve la tua chiave Gemini: mettila in Impostazioni, la trovi gratis su aistudio.google.com.", emptyList())
+            for (tent in 0 until 2) try { diretta(system, messages, false, k, 90000)?.let { return@withContext it } } catch (e: Exception) { android.util.Log.w("Soraya", "diretta pesante: $e") }
+            return@withContext null
+        }
         if (k.isNotBlank()) try { diretta(system, messages, search, k, 12000)?.let { return@withContext it } } catch (e: Exception) { android.util.Log.w("Soraya", "diretta: $e") }
         for (tent in 0 until 2) {
             try {
@@ -260,19 +303,19 @@ object Cervello {
 
     /* ---- voce naturale Gemini: file .wav in cache (riascoltare non consuma la quota) ---- */
     var ttsFermoFino = 0L
-    suspend fun voce(testo: String): File? = withContext(Dispatchers.IO) {
+    suspend fun voce(testo: String, attesa: Int = 15000): File? = withContext(Dispatchers.IO) {
         val o = Store.d.opt
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
         val acc = (Cervello.DIA[o.dia] ?: Cervello.DIA["it"]!!)[2]
-        val txt = if (acc.isNotBlank()) "Say with a warm, friendly $acc Italian accent: $clean"
-            else if (o.fid && o.tono == "passionale") "Leggi in italiano con voce calda, bassa e lenta, quasi sussurrata, innamorata e un po' maliziosa: $clean" else clean
+        val st = (STILI[o.stile] ?: STILI["dolce"]!!)[1]
+        val txt = if (acc.isNotBlank()) "$st, with a warm, friendly $acc Italian accent: $clean" else "$st: $clean"
         val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
-        val f = File(cache, (o.gv + "|" + o.dia + "|" + o.tono + o.fid + "|" + clean).hashCode().toString() + ".wav")
+        val f = File(cache, (o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000) return@withContext f
         if (System.currentTimeMillis() < ttsFermoFino) return@withContext null
         var audio: String? = null; var mime = ""
         if (o.gkey.isBlank()) try {
-            val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), 15000)
+            val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), attesa)
             audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
             if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 20 * 60000
         } catch (_: Exception) {}
@@ -281,7 +324,7 @@ object Cervello {
                 val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", txt)))))
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
                         .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", o.gv)))))
-                val j = post(GEM + "$mod:generateContent", body.toString(), 15000, o.gkey)
+                val j = post(GEM + "$mod:generateContent", body.toString(), attesa, o.gkey)
                 val p = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")?.optJSONObject(0)?.optJSONObject("inlineData")
                 if (p != null) { audio = p.optString("data"); mime = p.optString("mimeType"); break }
             } catch (_: Exception) {}

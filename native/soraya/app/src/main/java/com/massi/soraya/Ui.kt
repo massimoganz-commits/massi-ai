@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -206,8 +207,9 @@ fun Chat(act: MainActivity) {
             }
         }
         if (extra) {
-            Row(Modifier.fillMaxWidth().background(C.pan).padding(horizontal = 8.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(Modifier.fillMaxWidth().background(C.pan).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Allegato("🖼️", "Foto") { extra = false; act.scegliFoto { u -> val q = t; t = ""; act.conFoto(u, q) } }
+                Allegato("📄", "PDF/File") { extra = false; act.scegliDoc { u -> val q = t; t = ""; act.conDoc(u, q) } }
                 Allegato("🤳", "Selfie") { extra = false; act.fotocamera(true) { n -> val q = t; t = ""; act.conFotoSalvata(n, q, selfie = true) } }
                 Allegato("📷", "Scatta") { extra = false; act.fotocamera(false) { n -> val q = t; t = ""; act.conFotoSalvata(n, q) } }
                 Allegato("📍", "Posizione") { extra = false; act.mandaPosizione() }
@@ -288,6 +290,19 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                     AsyncImage(Store.f(n), null, Modifier.widthIn(max = 280.dp).heightIn(max = 230.dp).clip(RoundedCornerShape(12.dp)).clickable { apri(n) }, contentScale = ContentScale.Fit)
                     Spacer(Modifier.height(6.dp))
                 }
+                x.file?.takeIf { it.isNotBlank() }?.let { n ->
+                    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(C.pan2).clickable { act.apriDoc(n, x.mime ?: "application/pdf") }
+                        .semantics { contentDescription = "Apri il file" }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if ((x.mime ?: "").contains("pdf")) "📕" else "📄", fontSize = 22.sp)
+                        Text(x.fnome ?: "Documento", Modifier.padding(start = 8.dp), color = C.testo, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
+                x.yt?.takeIf { it.isNotBlank() }?.let { u ->
+                    Text("▶ Video YouTube", Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFFB3261E)).clickable { act.apri(u) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                        color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(6.dp))
+                }
                 val au = x.audio?.takeIf { it.isNotBlank() }?.let { Store.f(it) }?.takeIf { it.exists() }
                 if (au != null) {
                     val attivo = Parla.suona.value == "v:" + x.audio
@@ -315,9 +330,18 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                     val prep = prepara
                     val nomeF = "Soraya_" + ORA2.format(Date(if (x.ts > 0) x.ts else System.currentTimeMillis())) + ".wav"
                     val tasto = Modifier.clip(RoundedCornerShape(50)).border(1.dp, C.ac, RoundedCornerShape(50))
+                    val foto = x.img?.takeIf { it.isNotBlank() }?.let { Store.f(it) }?.takeIf { it.exists() }
+                    val sv = if (foto != null) " vocale" else ""
+                    if (foto != null) FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // il selfie ha i suoi tasti, separati da quelli del vocale
+                        Text("⬇ Scarica foto", tasto.clickable { Ui.toast(if (Vocale.scarica(ctx, foto, "Soraya_" + x.img, "image/jpeg")) "Foto salvata in Download › Soraya" else "Non riesco a salvarla") }
+                            .semantics { contentDescription = "Scarica foto" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text("↗ Condividi foto", tasto.clickable { Vocale.condividi(ctx, foto, "Soraya_" + x.img, "image/jpeg") }
+                            .semantics { contentDescription = "Condividi foto" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    }
                     FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(if (pensa) "⏳ Preparo…" else if (attivo) "■ Ferma" else "▶ Ascolta", tasto.clickable { if (attivo) Parla.ferma() else Parla.dici(x.t) }.semantics { contentDescription = "Ascolta" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        Text(if (prep) "⏳ Attendi…" else "⬇ Scarica", tasto.clickable(enabled = !prep) {
+                        Text(if (prep) "⏳ Attendi…" else "⬇ Scarica$sv", tasto.clickable(enabled = !prep) {
                             prepara = true
                             act.lifecycleScope.launch {
                                 try {
@@ -325,8 +349,8 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                                     Ui.toast(if (f != null && Vocale.scarica(ctx, f, nomeF)) "Vocale salvato in Download › Soraya" else "Non riesco a creare il vocale adesso")
                                 } finally { prepara = false }
                             }
-                        }.semantics { contentDescription = "Scarica" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        Text("↗ Condividi", tasto.clickable(enabled = !prep) {
+                        }.semantics { contentDescription = "Scarica$sv" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text("↗ Condividi$sv", tasto.clickable(enabled = !prep) {
                             prepara = true
                             act.lifecycleScope.launch {
                                 try {
@@ -335,7 +359,7 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                                     else try { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, x.t), "Condividi")) } catch (_: Exception) {}
                                 } finally { prepara = false }
                             }
-                        }.semantics { contentDescription = "Condividi" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        }.semantics { contentDescription = "Condividi$sv" }.padding(horizontal = 12.dp, vertical = 6.dp), color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                 }
                 if (x.ts > 0) Text(ORA.format(Date(x.ts)), Modifier.padding(top = 6.dp).align(Alignment.End), fontSize = 11.sp, color = C.mut)
@@ -498,6 +522,14 @@ fun Impostazioni(act: MainActivity) {
             Scelta("📱 Del telefono", o.v != "__gemini") { o.v = "telefono"; prova("Ciao Massi, questa è la mia voce.") }
         }
         if (o.v == "__gemini") {
+            Text("Stile della voce", color = C.mut, fontSize = 13.sp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val frasi = mapOf("dolce" to "Ciao amore, eccomi qua, che bello sentirti!", "passionale" to "Ciao amore mio… mi sei mancato tanto.",
+                    "soft" to "Ciao tesoro… ti parlo piano piano, solo per te.", "appagata" to "Mmm… che bello stare qui con te, amore.")
+                val stile = o.stile
+                Cervello.STILI.forEach { (k, v) -> Scelta(v[0], stile == k) { o.stile = k; prova(frasi[k]!!) } }
+            }
+            Text("La voce resta sempre la stessa: cambia solo il modo in cui parla. Tocca per sentirla.", color = C.mut, fontSize = 12.sp)
             Text("Timbro della voce naturale", color = C.mut, fontSize = 13.sp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Cervello.VOCI.forEach { (k, n) -> Scelta(n, o.gv == k) { o.gv = k; prova("Ciao Massi, questa è la mia voce.") } }

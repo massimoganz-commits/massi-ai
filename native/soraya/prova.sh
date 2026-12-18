@@ -55,9 +55,46 @@ tap "Menu: chat, note, compiti, memoria, impostazioni" fisso; shot 09-pannello 2
 tap "Note" fisso; shot 10-note 2
 tap "Compiti" fisso; shot 11-compiti 2
 tap "⚙" fisso; shot 12-impostazioni 2
+tap "Soft e sussurrata"; shot 12b-stile-voce 4
+tap "Dolce e fluida"; sleep 2
 giu; shot 13-impostazioni-giu 2
 adb shell input keyevent KEYCODE_BACK; sleep 2
 tap "Allegati: foto, selfie, posizione, vocale" fisso; shot 13b-allegati 2; tap "Allegati: foto, selfie, posizione, vocale" fisso
+echo "--- 18/12: selfie di Soraya con tasti foto separati" >> $ESITO
+adb shell rm -rf /sdcard/Download/Soraya
+scrivi "Mandami%sun%stuo%sselfie"; chiudiTastiera
+for i in $(seq 1 30); do sleep 4; dump; grep -q 'Scarica foto' /tmp/u.xml && break; done
+shot 13c-selfie 1; testi 10
+tap "Scarica foto" fisso; sleep 3
+tap "Scarica vocale" fisso; for i in $(seq 1 25); do sleep 4; dump; grep -q 'Attendi' /tmp/u.xml || break; done
+shot 13d-selfie-scaricato 1
+echo "file in Download/Soraya:" >> $ESITO; adb shell ls -la /sdcard/Download/Soraya >> $ESITO 2>&1
+adb shell ls /sdcard/Download/Soraya 2>/dev/null | grep -q jpg && echo "FOTO SELFIE SCARICATA OK" >> $ESITO || echo "FOTO SELFIE NON SCARICATA" >> $ESITO
+echo "--- 18/12: PDF condiviso a Soraya" >> $ESITO
+python3 - <<'P'
+pdf=b"""%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+4 0 obj<</Length 60>>stream
+BT /F1 18 Tf 20 100 Td (Bolletta luce: 48 euro) Tj ET
+endstream endobj
+5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+trailer<</Root 1 0 R>>
+%%EOF"""
+open('/tmp/prova.pdf','wb').write(pdf)
+P
+adb push /tmp/prova.pdf /sdcard/Download/prova.pdf >/dev/null 2>&1
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/prova.pdf >/dev/null 2>&1; sleep 4
+ID=$(adb shell content query --uri content://media/external/file --projection _id --where "_display_name=\'prova.pdf\'" | grep -o '_id=[0-9]*' | head -1 | cut -d= -f2)
+echo "id pdf: $ID" >> $ESITO
+adb shell am start -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM content://media/external/file/$ID --grant-read-uri-permission -n $PKG/.MainActivity >> $ESITO 2>&1
+for i in $(seq 1 20); do sleep 4; dump; grep -q 'Sto leggendo\|Apro il file' /tmp/u.xml || break; done
+shot 13e-pdf 1; testi 8
+echo "--- 18/12: link YouTube condiviso" >> $ESITO
+adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://youtu.be/dQw4w9WgXcQ" -n $PKG/.MainActivity >> $ESITO 2>&1
+for i in $(seq 1 20); do sleep 4; dump; grep -q 'Sto guardando' /tmp/u.xml || break; done
+shot 13f-youtube 1; testi 8
 tap "Live: parla con Soraya" fisso; shot 14-live 8
 echo "--- Live in background" >> $ESITO
 adb shell input keyevent KEYCODE_HOME; sleep 15

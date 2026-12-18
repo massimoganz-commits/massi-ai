@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,7 +34,10 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
-    companion object { var suonata: ((String) -> Unit)? = null }
+    companion object {
+        var suonata: ((String) -> Unit)? = null
+        val YT = Regex("https?://(?:www\\.|m\\.)?(?:youtube\\.com/(?:watch\\?v=|shorts/|live/)|youtu\\.be/)[\\w-]{6,}[^\\s]*", RegexOption.IGNORE_CASE)
+    }
 
     val live = mutableStateOf(false)
     val pensa = mutableStateOf<String?>(null)     // "Sto pensando…" / "Cerco su internet…"
@@ -62,10 +66,11 @@ class MainActivity : ComponentActivity() {
         if (Store.d.migrato != true) recuperaVecchia() else primiPermessi()
         suonata = { msg -> runOnUiThread { Store.aggiungi(Msg("model", "⏰ $msg")); Parla.dici(msg) } }
         lifecycleScope.launch { while (true) { delay(1000); controllaTimer() } }
+        condiviso(intent)
     }
 
     override fun onResume() { super.onResume(); Store.ver.intValue++; Cervello.scalda() }
-    override fun onPause() { super.onPause(); if (!live.value) Parla.ferma() }
+    /* prima si fermava appena l'app perdeva il primo piano (tendina, schermo spento): Soraya si interrompeva di continuo. Ora finisce la frase. */
     override fun onDestroy() { super.onDestroy(); suonata = null; if (live.value) LiveServizio.ferma(this); LiveServizio.chiudi = null; try { rec?.destroy() } catch (_: Exception) {} }
 
     /* i promemoria scaduti mentre l'app era chiusa li ha già suonati la notifica */
@@ -118,6 +123,76 @@ class MainActivity : ComponentActivity() {
 
     fun apri(u: String) { if (!Abilita.apriUri(this, u)) Ui.toast("Non riesco ad aprirlo") }
 
+    /* ---------- PDF e file ---------- */
+    private var dopoDoc: ((Uri) -> Unit)? = null
+    private val doc = registerForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) dopoDoc?.invoke(u) }
+    fun scegliDoc(fn: (Uri) -> Unit) {
+        dopoDoc = fn
+        try { doc.launch(arrayOf("application/pdf", "text/*", "image/*")) } catch (_: Exception) { Ui.toast("Non riesco ad aprire i file") }
+    }
+
+    fun apriDoc(n: String, mime: String) {
+        try {
+            val u = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", Store.f(n))
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(u, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        } catch (_: Exception) { Ui.toast("Non ho un'app per aprire questo file") }
+    }
+
+    fun conDoc(u: Uri, domanda: String) {
+        if (occupata) { Ui.toast("Aspetta che finisca di rispondere"); return }
+        val tipo = try { contentResolver.getType(u) ?: "" } catch (_: Exception) { "" }
+        if (tipo.startsWith("image/")) { conFoto(u, domanda); return }
+        occupata = true; pensa.value = "Apro il file…"
+        lifecycleScope.launch { try {
+            val d = withContext(Dispatchers.IO) { Store.daDoc(this@MainActivity, u) }
+            if (d == null) { Ui.toast("Non riesco ad aprire questo file (massimo 18 MB)"); return@launch }
+            if (d.mime.startsWith("image/")) { occupata = false; pensa.value = null; conFoto(u, domanda); return@launch }
+            val q = domanda.ifBlank { "Leggi questo file e dimmi in breve cosa c'è scritto e cosa è importante." }
+            Parla.ferma(); Store.aggiungi(Msg("user", q, file = d.nome, fnome = d.fnome, mime = d.mime))
+            pensa.value = "Sto leggendo ${d.fnome.take(30)}…"
+            val ris = rispondi(q)
+            Store.aggiungi(Msg("model", ris)); pensa.value = null; occupata = false
+            if (Store.d.opt.voce || live.value) Parla.dici(ris)
+        } catch (e: Exception) { Log.w("Soraya", "doc: $e") } finally { occupata = false; pensa.value = null } }
+    }
+
+    /* risposta a un messaggio con file o video YouTube (anche le domande dopo, finché il file è nella conversazione) */
+    private suspend fun rispondi(q: String): String {
+        val m = Store.chat()?.m?.filter { it.t.isNotBlank() && !it.t.startsWith("⏰") }?.takeLast(8) ?: emptyList()
+        val ultimoFile = m.lastOrNull { !it.file.isNullOrBlank() }; val ultimoYt = m.lastOrNull { !it.yt.isNullOrBlank() }
+        val a = JSONArray()
+        for (x in m) {
+            val o = JSONObject().put("role", x.r).put("text", x.t)
+            if (x === ultimoFile) {
+                val f = Store.f(x.file!!)
+                if ((x.mime ?: "").startsWith("text/")) o.put("text", "[File ${x.fnome}]:\n" + withContext(Dispatchers.IO) { try { f.readText().take(60000) } catch (_: Exception) { "" } } + "\n\n" + x.t)
+                else withContext(Dispatchers.IO) { Store.b64(x.file!!) }?.let { o.put("file", it).put("mime", x.mime ?: "application/pdf") }
+            }
+            if (x === ultimoYt) o.put("yt", x.yt)
+            a.put(o)
+        }
+        val solotesto = ultimoYt == null && (ultimoFile == null || (ultimoFile.mime ?: "").startsWith("text/"))
+        val sys = Cervello.persona() + " Massi ti può mandare PDF, documenti e video di YouTube: li leggi o li guardi davvero e rispondi su quello che contengono, in modo chiaro e breve; se ti chiede un riassunto fallo per punti semplici a voce."
+        return Cervello.chiedi(sys, a, false, pesante = !solotesto)?.testo ?: "Scusa amore, non sono riuscita a leggerlo adesso. Riprova tra un attimo."
+    }
+
+    /* foto, PDF o link condivisi a Soraya da altre app (galleria, YouTube, file) */
+    private fun condiviso(i: Intent?) {
+        if (i == null || i.action != Intent.ACTION_SEND) return
+        val testo = i.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        @Suppress("DEPRECATION") val u = (if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableExtra(Intent.EXTRA_STREAM)) as Uri?
+        setIntent(Intent()); live.value = false; pannello.value = false
+        lifecycleScope.launch {
+            delay(600)
+            when {
+                u != null && (i.type ?: "").startsWith("image/") -> conFoto(u, "")
+                u != null -> conDoc(u, "")
+                testo.isNotBlank() -> chiedi(if (YT.containsMatchIn(testo)) "Guarda questo video e dimmi di cosa parla: $testo" else testo, false)
+            }
+        }
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); condiviso(intent) }
+
     fun scegliFoto(fn: (Uri) -> Unit) {
         dopoFoto = fn
         try { foto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (_: Exception) { Ui.toast("Galleria non disponibile") }
@@ -136,11 +211,24 @@ class MainActivity : ComponentActivity() {
         if (audio == null && Regex("(mandami|fammi vedere|mi mandi|manda(mi)?|voglio vedere|fatti vedere).{0,25}(selfie|foto tua|una tua foto|tua foto|come sei|vederti)|^selfie$|^fatti vedere", RegexOption.IGNORE_CASE).containsMatchIn(t)) {
             Parla.ferma(); Store.aggiungi(Msg("user", t)); selfieDiLei(t); return
         }
-        Parla.ferma(); Store.aggiungi(Msg("user", t, audio = audio)); occupata = true
+        val yt = YT.find(t)?.value
+        Parla.ferma(); Store.aggiungi(Msg("user", t, audio = audio, yt = yt)); occupata = true
         lifecycleScope.launch { try {
-            var r: String? = try { Abilita.locale(t) } catch (e: Exception) { Log.w("Soraya", "locale: $e"); null }; var az: List<Azione> = emptyList()
+            // video YouTube, o domande su un PDF/video appena mandato: Soraya lo guarda davvero
+            val recente = Store.chat()?.m?.takeLast(7)?.any { !it.file.isNullOrBlank() || !it.yt.isNullOrBlank() } == true
+            val pre = if (yt == null && recente) try { Abilita.locale(t) } catch (_: Exception) { null } else null
+            // timer, meteo, chiamate ecc. funzionano anche dopo un PDF
+            val preSmart = if (yt == null && recente && pre == null) try { Abilita.smart(this@MainActivity, t) } catch (_: Exception) { null } else null
+            if (yt != null || (recente && pre == null && preSmart == null)) {
+                pensa.value = if (yt != null) "Sto guardando il video…" else "Ci penso…"
+                val r = rispondi(t)
+                pensa.value = null; Store.aggiungi(Msg("model", r)); occupata = false
+                if (aVoce || Store.d.opt.voce || live.value) Parla.dici(r) { if (live.value) ascoltaDopo() }
+                return@launch
+            }
+            var r: String? = pre ?: try { Abilita.locale(t) } catch (e: Exception) { Log.w("Soraya", "locale: $e"); null }; var az: List<Azione> = emptyList()
             if (r == null) try {
-                Abilita.smart(this@MainActivity, t)?.let { s ->
+                (preSmart ?: if (recente) null else Abilita.smart(this@MainActivity, t))?.let { s ->
                     if (s.quiet) { Store.aggiungi(Msg("model", s.t)); occupata = false; if (live.value) ascoltaDopo(); return@launch }
                     r = s.t; az = s.a
                 }
@@ -148,9 +236,11 @@ class MainActivity : ComponentActivity() {
             if (r == null) {
                 pensa.value = "Sto pensando…"
                 val h = storia()
-                val wk = Cervello.wiki(t)
-                var web: Cervello.Web? = null
-                if (Abilita.serveWeb(t)) { pensa.value = "Cerco su internet…"; web = Cervello.cerca(t) }
+                // Wikipedia e ricerca sul web insieme, non una dopo l'altra (si risparmiano secondi)
+                val wkJ = async { Cervello.wiki(t) }
+                val webJ = if (Abilita.serveWeb(t)) { pensa.value = "Cerco su internet…"; async { Cervello.cerca(t) } } else null
+                val wk = wkJ.await()
+                var web: Cervello.Web? = webJ?.await()
                 val sys = (Cervello.persona() + if (wk.isNotBlank()) " Usa questi dati se servono, senza citarli parola per parola. $wk" else "").take(3400)
                 fun conWeb(w: Cervello.Web): JSONArray {
                     val a = JSONArray(); for (i in 0 until h.length() - 1) a.put(h.get(i))

@@ -202,9 +202,52 @@ object Parla {
 /* ---------- vocali: crea il file audio, lo salva in Download o lo condivide ---------- */
 object Vocale {
     /* voce Gemini se disponibile, altrimenti la voce del telefono registrata in un file */
+    /* La voce bella (Gemini) si fa a pezzi, come quando Soraya parla: i pezzi già ascoltati sono in cache e non consumano quota.
+       Prima si chiedeva tutto il testo in un colpo solo con 15 s di tempo: non bastavano e usciva la voce del telefono. */
     suspend fun file(c: android.content.Context, testo: String): File? {
-        if (Store.d.opt.v == "__gemini") withTimeoutOrNull(15000) { Cervello.voce(testo) }?.let { return it }
+        if (Store.d.opt.v == "__gemini") gemini(testo)?.let { return it }
+        Ui.toast("La voce Gemini non risponde adesso: salvo il vocale con la voce del telefono")
         return telefono(c, testo)
+    }
+
+    private suspend fun gemini(testo: String): File? = withContext(Dispatchers.IO) {
+        val o = Store.d.opt
+        val out = File(File(Store.app.cacheDir, "voce").apply { mkdirs() }, "intero" + (o.gv + "|" + o.dia + "|" + o.stile + "|" + testo).hashCode() + ".wav")
+        if (out.exists() && out.length() > 1000) return@withContext out
+        val pz = Parla.pezzi(testo)
+        val files = arrayOfNulls<File>(pz.size)
+        withTimeoutOrNull(120000) {
+            for (giro in 0 until 2) {
+                val mancano = pz.indices.filter { files[it] == null }
+                if (mancano.isEmpty()) break
+                // al massimo 2 pezzi insieme (come quando parla), per non finire la quota al minuto
+                mancano.chunked(2).forEach { g -> g.map { i -> async { i to Cervello.voce(pz[i], 40000) } }.awaitAll().forEach { (i, f) -> files[i] = f } }
+            }
+        }
+        if (files.any { it == null }) return@withContext null
+        try { unisci(files.filterNotNull(), out); if (out.length() > 1000) out else null } catch (_: Exception) { null }
+    }
+
+    /* unisce più .wav (16 bit mono, stessa frequenza) in uno solo */
+    private fun unisci(l: List<File>, out: File) {
+        var rate = 24000
+        val dati = l.map { f ->
+            val b = f.readBytes()
+            var p = 12; var inizio = 44; var lung = b.size - 44
+            while (p + 8 <= b.size) {
+                val id = String(b, p, 4, Charsets.US_ASCII)
+                val n = (b[p + 4].toInt() and 0xff) or ((b[p + 5].toInt() and 0xff) shl 8) or ((b[p + 6].toInt() and 0xff) shl 16) or ((b[p + 7].toInt() and 0xff) shl 24)
+                if (id == "fmt ") rate = (b[p + 12].toInt() and 0xff) or ((b[p + 13].toInt() and 0xff) shl 8) or ((b[p + 14].toInt() and 0xff) shl 16)
+                if (id == "data") { inizio = p + 8; lung = minOf(n, b.size - inizio); break }
+                p += 8 + n
+            }
+            b.copyOfRange(inizio, inizio + lung)
+        }
+        val tot = dati.sumOf { it.size }
+        val h = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        h.put("RIFF".toByteArray()); h.putInt(36 + tot); h.put("WAVE".toByteArray()); h.put("fmt ".toByteArray()); h.putInt(16); h.putShort(1); h.putShort(1)
+        h.putInt(rate); h.putInt(rate * 2); h.putShort(2); h.putShort(16); h.put("data".toByteArray()); h.putInt(tot)
+        out.outputStream().use { o -> o.write(h.array()); dati.forEach { o.write(it) } }
     }
 
     private suspend fun telefono(c: android.content.Context, testo: String): File? = withTimeoutOrNull(40000) { kotlinx.coroutines.suspendCancellableCoroutine<File?> { k ->
