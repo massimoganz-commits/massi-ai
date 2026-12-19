@@ -365,16 +365,16 @@ def copertina():
     im = montagne(im, h * .74, 420, hexc("#3a1a33"), rnd, 9, hexc("#8a4a5a"))
     im = castello(im, w * .82, h * .62, 70, hexc("#140a18"), hexc("#ffcc66"))
     im = montagne(im, h * .88, 260, hexc("#140a14"), rnd, 12)
-    im = drago(im, w * .25, h * .42, 170, hexc("#120810"), False, 1.0, (255, 140, 50))
+    im = drago(im, w * .2, h * .3, 150, hexc("#120810"), False, 1.0, (255, 140, 50))
     im = drago(im, w * .66, h * .3, 80, hexc("#1a0c16"), True, 1.0)
     d = ImageDraw.Draw(im)
-    f = ImageFont.truetype(FB, 150); t = "IL SIGNORE DEI DRAGHI"
-    tw = d.textlength(t, font=f); x = (w - tw) / 2; y = h * .40
+    f = ImageFont.truetype(FB, 104); t = "IL SIGNORE DEI DRAGHI"
+    tw = d.textlength(t, font=f); x = (w - tw) / 2; y = h * .37
     for o in range(8, 0, -2):
         d.text((x, y), t, font=f, fill=(0, 0, 0), stroke_width=o, stroke_fill=(20, 8, 4))
     d.text((x, y), t, font=f, fill=hexc("#ffd27a"))
-    f2 = ImageFont.truetype(FB, 60); t2 = "Leggende e storie di draghi"
-    tw = d.textlength(t2, font=f2); d.text(((w - tw) / 2, y + 190), t2, font=f2, fill=hexc("#f4e6c8"), stroke_width=3, stroke_fill=(0, 0, 0))
+    f2 = ImageFont.truetype(FB, 54); t2 = "Leggende e storie di draghi"
+    tw = d.textlength(t2, font=f2); d.text(((w - tw) / 2, y + 140), t2, font=f2, fill=hexc("#f4e6c8"), stroke_width=3, stroke_fill=(0, 0, 0))
     im.save(os.path.join(OUT, "copertina.png"))
 
 
