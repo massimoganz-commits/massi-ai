@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -30,7 +33,8 @@ import java.util.Date
 import java.util.Locale
 
 val Fondo = Color(0xFF0E1020); val Carta = Color(0xFF1A1D33); val Carta2 = Color(0xFF242845)
-val Viola = Color(0xFF7C5CFF); val Azzurro = Color(0xFF2EC5E6); val Verde = Color(0xFF34D399)
+/* ogni app ha il suo colore: Agente Massi viola, Massi AI azzurro-verde, The Francy oro */
+val Viola = when (BuildConfig.PROFILO) { "massiai" -> Color(0xFF14B8A6); "francy" -> Color(0xFFE0A33A); else -> Color(0xFF7C5CFF) }; val Azzurro = Color(0xFF2EC5E6); val Verde = Color(0xFF34D399)
 val Giallo = Color(0xFFFBBF24); val Rosso = Color(0xFFF87171); val Grigio = Color(0xFF9CA3C7)
 val Grad = Brush.linearGradient(listOf(Viola, Azzurro))
 
@@ -44,7 +48,7 @@ fun Tema(content: @Composable () -> Unit) {
 fun App(a: MainActivity) {
     Scaffold(containerColor = Fondo, bottomBar = {
         NavigationBar(containerColor = Carta) {
-            listOf("🤖" to "Agente", "💬" to "Registro", "👤" to "Profili", "⚙️" to "Impostazioni").forEachIndexed { i, (ic, t) ->
+            listOf("🤖" to "Agente", "💬" to "Registro", "👥" to "Persone", "👤" to "Profili", "⚙️" to "Impostazioni").forEachIndexed { i, (ic, t) ->
                 NavigationBarItem(selected = a.scheda.intValue == i, onClick = { a.scheda.intValue = i },
                     icon = { Text(ic, fontSize = 20.sp) }, label = { Text(t, fontSize = 11.sp) })
             }
@@ -52,7 +56,7 @@ fun App(a: MainActivity) {
     }) { pad ->
         Box(Modifier.padding(pad).fillMaxSize().background(Fondo)) {
             when (a.scheda.intValue) {
-                0 -> Home(a); 1 -> Registro(a); 2 -> Profili(); else -> Impostazioni(a)
+                0 -> Home(a); 1 -> Registro(a); 2 -> Persone(); 3 -> Profili(); else -> Impostazioni(a)
             }
         }
     }
@@ -85,10 +89,10 @@ fun Home(a: MainActivity) {
     val d = Store.d
     var cmd by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF2A1F6B), Fondo))).padding(18.dp)) {
+        Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Viola.copy(alpha = .45f), Fondo))).padding(18.dp)) {
             Column {
                 Text(Store.profilo().nome, fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
-                val stato = when (d.modo) { "auto" -> "Risponde da solo ai messaggi"; "chiedi" -> "Prepara le risposte e ti chiede"; else -> "Spento: legge soltanto" }
+                val stato = when (d.modo) { "auto" -> "Risponde da solo quando è sicuro, se no ti chiede con un suono"; "chiedi" -> "Prepara le risposte e ti chiede"; else -> "Spento: legge soltanto" }
                 Text("Assistente · $stato", color = Color(0xFFD6D0FF), fontSize = 14.sp)
             }
         }
@@ -101,7 +105,7 @@ fun Home(a: MainActivity) {
             Text("Come risponde ai messaggi", color = Grigio, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             FlowRow {
-                Pillola("⚡ Da solo", d.modo == "auto", Verde) { d.modo = "auto"; Store.salva() }
+                Pillola("⚡ Da solo se sicuro", d.modo == "auto", Verde) { d.modo = "auto"; Store.salva() }
                 Pillola("✋ Chiedi a me", d.modo == "chiedi", Giallo) { d.modo = "chiedi"; Store.salva() }
                 Pillola("⏸ Spento", d.modo == "spento", Rosso) { d.modo = "spento"; Store.salva() }
             }
@@ -193,7 +197,7 @@ fun Elemento(a: MainActivity, v: Voce) {
     val ora = SimpleDateFormat("dd/MM HH:mm", Locale.ITALIAN).format(Date(v.t))
     Riquadro {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(v.chi, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
+            Text(v.chi + (Store.TIPI[v.tipo]?.let { "  ·  $it" } ?: ""), fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
             Text("${v.app} · $ora", color = Grigio, fontSize = 12.sp)
         }
         Text(v.testo, color = Color(0xFFE2E4F7), fontSize = 15.sp, modifier = Modifier.padding(vertical = 4.dp))
@@ -364,5 +368,49 @@ fun Impostazioni(a: MainActivity) {
 fun Riga(t: String, v: Boolean, on: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(t, color = Color.White, modifier = Modifier.weight(1f)); Switch(v, on)
+    }
+}
+
+
+/* ---------------- Persone: chi è e se l'agente può rispondere da solo ---------------- */
+@Composable
+fun Persone() {
+    Store.ver.intValue
+    var cerca by remember { mutableStateOf("") }
+    val tutte = Store.d.persone.values.filter { cerca.isBlank() || it.nome.contains(cerca, true) }
+        .sortedWith(compareByDescending<Persona> { it.deciso }.thenBy { it.nome.lowercase() })
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Titolo("Persone", "L'agente capisce da solo chi ti scrive. Qui puoi correggerlo e decidere a chi risponde da solo e per chi chiede prima a te (con un suono).")
+            OutlinedTextField(cerca, { cerca = it }, Modifier.fillMaxWidth().semantics { contentDescription = "Cerca persona" }, placeholder = { Text("Cerca o aggiungi un nome") },
+                singleLine = true, shape = RoundedCornerShape(12.dp))
+            if (cerca.isNotBlank() && Store.d.persone[cerca.trim().lowercase()] == null)
+                TextButton({ Store.persona(cerca).deciso = true; Store.salva() }) { Text("+ Aggiungi \"${cerca.trim()}\"", color = Viola) }
+        }
+        if (tutte.isEmpty()) item { Text("Ancora nessuno: le persone compaiono qui appena ti scrivono.", color = Grigio) }
+        items(tutte.toList(), key = { it.nome.lowercase() }) { p -> SchedaPersona(p) }
+    }
+}
+
+@Composable
+fun SchedaPersona(p: Persona) {
+    Store.ver.intValue
+    var nota by remember(p.nome) { mutableStateOf(p.nota) }
+    Riquadro {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(p.nome, fontWeight = FontWeight.Bold, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Text(if (p.deciso) "deciso da te" else if (p.tipo.isNotBlank()) "capito dall'agente" else "", color = Grigio, fontSize = 11.sp)
+        }
+        Text("Chi è", color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Store.TIPI.forEach { (k, t) -> Pillola(t, p.tipo == k) { p.tipo = k; p.deciso = true; Store.salva() } }
+        }
+        Text("Risposte", color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Store.INVII.forEach { (k, t) -> Pillola(t, p.invio == k, if (k == "mai") Rosso else if (k == "auto") Verde else Viola) { p.invio = k; p.deciso = true; Store.salva() } }
+        }
+        OutlinedTextField(nota, { nota = it; p.nota = it }, Modifier.fillMaxWidth().padding(top = 6.dp), placeholder = { Text("Note per l'agente (es. mia sorella, cliente del bar…)", fontSize = 13.sp) },
+            shape = RoundedCornerShape(12.dp), textStyle = LocalTextStyle.current.copy(fontSize = 14.sp))
+        if (nota != p.nota || nota.isNotBlank()) TextButton({ p.nota = nota; p.deciso = true; Store.salva() }) { Text("Salva nota", color = Viola) }
     }
 }

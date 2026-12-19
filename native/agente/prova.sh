@@ -40,13 +40,19 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 3
 # messaggio finto da un cliente del fotografo
 adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 4
-tap "Chiedi a me" fisso; sleep 1
+tap "Da solo se sicuro" fisso; sleep 1
 adb shell "cmd notification post -S messaging --conversation 'Lucia Rossi' --message 'Lucia Rossi:Buongiorno, quanto costa un servizio foto per una comunione il 10 maggio?' prova1 x" >> $ESITO 2>&1
 sleep 30
 tap "Registro" fisso; shot 04-registro 3
 dump; grep -o 'text="[^"]*"' /tmp/u.xml | grep -v 'text=""' | head -30 >> $ESITO
 adb shell "cmd notification post -S messaging --conversation 'Marco' --message 'Marco:Massi è urgente, mia mamma è in ospedale, chiamami appena puoi' prova2 y" >> $ESITO 2>&1
 sleep 30; tap "Registro" fisso; shot 05-registro-passa 3
+adb shell "cmd notification post -S messaging --conversation 'Giada' --message 'Giada:Ciao! Ci sei stasera alla pizzata? 🍕' prova3 z" >> $ESITO 2>&1
+sleep 30; tap "Registro" fisso; shot 05b-registro-amica 3
+dump; grep -o 'text="[^"]*"' /tmp/u.xml | grep -v 'text=""' | head -30 >> $ESITO
+tap "Persone" fisso; shot 05c-persone 3
+dump; grep -o 'text="[^"]*"' /tmp/u.xml | grep -v 'text=""' | head -40 >> $ESITO
+tap "Da solo" ; shot 05d-persona-da-solo 2
 adb shell cmd statusbar expand-notifications; shot 06-notifiche 3
 adb shell cmd statusbar collapse; sleep 1
 tap "Profili" fisso; shot 07-profili 3
@@ -58,6 +64,7 @@ giu; shot 10-impostazioni-giu 2
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 11-riaperta 6
+adb shell dumpsys notification | grep -o "channel=conferma\|Confermi la risposta[^,]*" | sort | uniq -c >> $ESITO
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO

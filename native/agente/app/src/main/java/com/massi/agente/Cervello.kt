@@ -60,17 +60,24 @@ object Cervello {
 
     fun adesso(): String = LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, 'ore' HH:mm", Locale.ITALIAN))
 
-    data class Decisione(val azione: String, val testo: String, val motivo: String)
+    data class Decisione(val azione: String, val testo: String, val motivo: String, val tipo: String = "", val sicuro: Boolean = false)
 
     /** decide come rispondere a un messaggio arrivato */
-    suspend fun rispondi(p: Profilo, app: String, chi: String, storia: List<String>, msg: String, gruppo: Boolean): Decisione? = withContext(Dispatchers.IO) {
+    suspend fun rispondi(p: Profilo, app: String, chi: String, storia: List<String>, msg: String, gruppo: Boolean, pers: Persona? = null): Decisione? = withContext(Dispatchers.IO) {
+        val conosci = if (pers != null && pers.tipo.isNotBlank())
+            "CHI SCRIVE: $chi è ${if (pers.deciso) "(lo ha detto lui)" else "(lo avevi capito tu)"} un/una ${pers.tipo}.${if (pers.nota.isNotBlank()) " Note: ${pers.nota}." else ""}"
+        else "CHI SCRIVE: non sai ancora chi è $chi: capiscilo tu dal nome, dal messaggio e dalla conversazione."
         val sys = "${p.chi}\n\nREGOLE: ${p.regole}\n\nPASSA A LUI (non rispondere tu) quando: ${p.passa}\n\n" +
+            "$conosci Tipi possibili: famiglia, amico, cliente, collega, sconosciuto. Adatta il tono a chi è: famiglia e amici alla buona, col tu e con affetto; " +
+            "clienti gentile e professionale (del lei se nuovi); colleghi diretto e pratico; sconosciuti cortese e prudente, senza dare informazioni. " +
+            "Decidi anche se la tua risposta può partire DA SOLA senza che lui la controlli (sicuro=true): solo saluti, informazioni generiche, raccolta di dati, " +
+            "'ti faccio sapere'. sicuro=false se tocca impegni, date, soldi, prezzi, promesse, cose personali o delicate, o se non sei certo di chi è.\n\n" +
             "Adesso è ${adesso()}. Il messaggio arriva da $app${if (gruppo) " (in un gruppo)" else ""}. " +
             "Scrivi come in chat: corto (massimo 45 parole), naturale, niente elenchi. Se la persona ti chiede se sei un'AI rispondi sinceramente di sì. " +
-            "Rispondi SOLO con JSON: {\"azione\":\"rispondi\"|\"passa\"|\"ignora\",\"testo\":\"messaggio da mandare (anche quando passi: un breve 'glielo dico subito')\",\"motivo\":\"perché, in 6 parole\"}. " +
+            "Rispondi SOLO con JSON: {\"azione\":\"rispondi\"|\"passa\"|\"ignora\",\"testo\":\"messaggio da mandare (anche quando passi: un breve 'glielo dico subito')\",\"motivo\":\"perché, in 6 parole\",\"tipo\":\"famiglia|amico|cliente|collega|sconosciuto\",\"sicuro\":true|false}. " +
             "Usa \"ignora\" per spam, pubblicità, codici di verifica, messaggi automatici, o quando non serve rispondere (es. solo 'ok', un pollice)."
         val dom = (if (storia.isNotEmpty()) "Conversazione precedente con $chi:\n" + storia.joinToString("\n") + "\n\n" else "") + "Nuovo messaggio da $chi: \"$msg\""
-        json(sys, dom)?.let { Decisione(it.optString("azione", "rispondi"), it.optString("testo").trim(), it.optString("motivo")) }
+        json(sys, dom)?.let { Decisione(it.optString("azione", "rispondi"), it.optString("testo").trim(), it.optString("motivo"), it.optString("tipo").trim().lowercase(), it.optBoolean("sicuro", false)) }
     }
 
     /** messaggio per chi ha chiamato e non ha trovato risposta */

@@ -68,8 +68,11 @@ class Ascolto : NotificationListenerService() {
         val v = Store.aggiungi(Voce(app = app, pkg = pkg, chi = chi, testo = msg, stato = "arrivato", profilo = p.nome))
         if (azione != null) risposte[v.id] = azione
 
+        val pers = Store.persona(chi)
+        v.tipo = pers.tipo
         when {
             Store.d.modo == "spento" -> { v.stato = "letto"; Store.salva(); return }
+            pers.invio == "mai" -> { v.stato = "escluso"; v.motivo = "non rispondere a questa persona"; Store.salva(); return }
             Store.escluso(chi) -> { v.stato = "escluso"; Store.salva(); return }
             Store.inSilenzio() -> { v.stato = "silenzio"; Store.salva(); return }
             !Store.puoRispondere(k) -> { v.stato = "pausa"; v.motivo = "già 6 risposte in un'ora"; Store.salva(); return }
@@ -77,19 +80,25 @@ class Ascolto : NotificationListenerService() {
         v.stato = "penso"; Store.salva()
         scope.launch {
             val st = Store.d.storie[k]?.dropLast(1) ?: emptyList()
-            val dec = Cervello.rispondi(p, app, chi, st, msg, gruppo)
+            val dec = Cervello.rispondi(p, app, chi, st, msg, gruppo, pers)
             if (dec == null) { v.stato = "errore"; v.motivo = Cervello.ultimoErrore; Store.salva(); return@launch }
             v.risposta = dec.testo; v.motivo = dec.motivo
+            // impara chi è (se Massi non l'ha già deciso lui)
+            if (!pers.deciso && dec.tipo in Store.TIPI.keys) pers.tipo = dec.tipo
+            v.tipo = pers.tipo
+            // da solo: se Massi l'ha deciso per questa persona, oppure modo automatico e la risposta è sicura
+            val daSolo = when (pers.invio) { "auto" -> true; "chiedi" -> false; else -> Store.d.modo == "auto" && dec.sicuro }
+            if (!daSolo && Store.d.modo == "auto" && pers.invio.isBlank()) v.motivo = dec.motivo + " · serve la tua conferma"
             when (dec.azione) {
                 "ignora" -> { v.stato = "ignorato"; Store.salva() }
                 "passa" -> {
                     v.stato = "passato"; Store.salva()
                     Avvisi.passa(this@Ascolto, v)
-                    if (Store.d.modo == "auto" && dec.testo.isNotBlank() && azione != null) manda(this@Ascolto, v, dec.testo, false)
+                    if (daSolo && dec.testo.isNotBlank() && azione != null) manda(this@Ascolto, v, dec.testo, false)
                 }
                 else -> {
                     if (dec.testo.isBlank()) { v.stato = "ignorato"; Store.salva(); return@launch }
-                    if (Store.d.modo == "auto" && azione != null) manda(this@Ascolto, v, dec.testo, true)
+                    if (daSolo && azione != null) manda(this@Ascolto, v, dec.testo, true)
                     else { v.stato = "proposta"; Store.salva(); Avvisi.proposta(this@Ascolto, v, azione != null) }
                 }
             }
@@ -158,7 +167,13 @@ object Avvisi {
     fun canali(c: Context) {
         val nm = c.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("passa", "Ti cercano", NotificationManager.IMPORTANCE_HIGH))
-        nm.createNotificationChannel(NotificationChannel("proposte", "Risposte da approvare", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null) })
+        nm.deleteNotificationChannel("proposte")
+        // conferme: con suono e vibrazione, così te ne accorgi subito
+        nm.createNotificationChannel(NotificationChannel("conferma", "Risposte da confermare (con suono)", NotificationManager.IMPORTANCE_HIGH).apply {
+            enableVibration(true); vibrationPattern = longArrayOf(0, 300, 150, 300)
+            setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION),
+                android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build())
+        })
     }
 
     private fun apri(c: Context): PendingIntent = PendingIntent.getActivity(c, 1,
@@ -178,10 +193,11 @@ object Avvisi {
     }
 
     fun proposta(c: Context, v: Voce, puoInviare: Boolean) {
-        val b = Notification.Builder(c, "proposte").setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("✍️ Risposta per ${v.chi} (${v.app})")
+        val tipo = Store.TIPI[v.tipo]?.let { " · $it" } ?: ""
+        val b = Notification.Builder(c, "conferma").setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle("🔔 Confermi la risposta a ${v.chi}?$tipo")
             .setContentText(v.risposta)
-            .setStyle(Notification.BigTextStyle().bigText("Ha scritto: ${v.testo}\n\nRisposta: ${v.risposta}"))
+            .setStyle(Notification.BigTextStyle().bigText("${v.app} · ha scritto: ${v.testo}\n\nRisposta pronta: ${v.risposta}"))
             .setContentIntent(apri(c)).setAutoCancel(true)
         if (puoInviare) {
             b.addAction(Notification.Action.Builder(null, "✅ Invia", br(c, "invia", v.id)).build())

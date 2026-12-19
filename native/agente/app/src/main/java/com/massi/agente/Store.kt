@@ -11,8 +11,13 @@ data class Profilo(
 
 data class Voce(
     var id: Long = 0, var t: Long = 0, var app: String = "", var pkg: String = "", var chi: String = "",
-    var testo: String = "", var risposta: String = "", var stato: String = "", var motivo: String = "", var profilo: String = ""
+    var testo: String = "", var risposta: String = "", var stato: String = "", var motivo: String = "", var profilo: String = "",
+    var tipo: String = ""
 )
+
+/** chi scrive: tipo (amico, famiglia, cliente, collega, sconosciuto) e se l'agente può rispondere da solo
+ *  invio: "" = decide l'agente | "auto" = risponde sempre da solo | "chiedi" = chiede sempre a te | "mai" = non risponde */
+data class Persona(var nome: String = "", var tipo: String = "", var invio: String = "", var nota: String = "", var deciso: Boolean = false)
 
 data class Dati(
     var profili: MutableList<Profilo> = mutableListOf(),
@@ -28,7 +33,8 @@ data class Dati(
     var registro: MutableList<Voce> = mutableListOf(),
     var storie: MutableMap<String, MutableList<String>> = mutableMapOf(),
     var conti: MutableMap<String, MutableList<Long>> = mutableMapOf(),
-    var comandi: MutableList<String> = mutableListOf()
+    var comandi: MutableList<String> = mutableListOf(),
+    var persone: MutableMap<String, Persona> = mutableMapOf()
 )
 
 object Store {
@@ -51,12 +57,14 @@ object Store {
         val s = ctx.getSharedPreferences("agente", 0).getString("dati", null)
         d = try { s?.let { gson.fromJson(it, Dati::class.java) } ?: Dati() } catch (_: Exception) { Dati() }
         if (d.profili.isEmpty()) { d.profili = base().filter { it.id == BuildConfig.PROFILO }.toMutableList(); d.attivo = BuildConfig.PROFILO }
+        if (d.persone == null) d.persone = mutableMapOf()
         APPS.keys.forEach { if (it !in d.appOn) d.appOn[it] = it != "com.instagram.android" && it != "com.facebook.orca" }
         salva()
     }
 
     @Synchronized fun salva() {
         if (d.registro.size > 300) d.registro = d.registro.takeLast(300).toMutableList()
+        if (d.persone.size > 400) d.persone.entries.filter { !it.value.deciso }.take(d.persone.size - 400).map { it.key }.forEach { d.persone.remove(it) }
         ctx.getSharedPreferences("agente", 0).edit().putString("dati", gson.toJson(d)).apply()
         ver.intValue++
     }
@@ -84,6 +92,14 @@ object Store {
         val a = d.silenzioDa; val b = d.silenzioA; if (a < 0 || b < 0 || a == b) return false
         val h = java.time.LocalTime.now().hour
         return if (a < b) h in a until b else h >= a || h < b
+    }
+
+    val TIPI = linkedMapOf("famiglia" to "👪 Famiglia", "amico" to "🤝 Amico", "cliente" to "💼 Cliente", "collega" to "🚛 Collega", "sconosciuto" to "❔ Sconosciuto")
+    val INVII = linkedMapOf("" to "🧠 Decide l'agente", "auto" to "⚡ Da solo", "chiedi" to "🔔 Chiede a me", "mai" to "🚫 Mai")
+
+    @Synchronized fun persona(chi: String): Persona {
+        if (d.persone == null) d.persone = mutableMapOf()
+        return d.persone.getOrPut(chi.trim().lowercase()) { Persona(nome = chi.trim()) }
     }
 
     fun escluso(chi: String): Boolean = d.esclusi.split(",", "\n").map { it.trim().lowercase() }.filter { it.isNotBlank() }.any { chi.lowercase().contains(it) }
