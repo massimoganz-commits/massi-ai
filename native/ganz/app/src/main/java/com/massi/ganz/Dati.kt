@@ -143,7 +143,8 @@ object Cervello {
         if (dd.mem.isNotEmpty()) p += " Cose che sai di Massi: " + dd.mem.joinToString("; ") { it.t } + "."
         val open = dd.tasks.filter { !it.d }; if (open.isNotEmpty()) p += " I suoi compiti aperti: " + open.joinToString("; ") { it.t } + "."
         if (dd.notes.isNotEmpty()) p += " Le sue note: " + dd.notes.take(8).joinToString("; ") { it.t } + "."
-        return p.take(3400)
+        p = p.take(3300) + " IMPORTANTE: adesso sei solo ${pp.n} (${pp.c}). Nella chat ci possono essere risposte date prima da altri personaggi con altri dialetti: non imitarle, usa solo il tuo modo di parlare."
+        return p
     }
 
     private fun post(url: String, body: String, timeout: Int, key: String? = null): JSONObject {

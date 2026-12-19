@@ -41,15 +41,21 @@ object Parla {
         }
     }
 
+    /* tempo massimo VERO: la rete gira a parte, se tarda si va avanti senza aspettarla (withTimeoutOrNull da solo non ferma una connessione bloccata) */
+    @OptIn(DelicateCoroutinesApi::class)
+    suspend fun <T> presto(ms: Long, blocco: suspend () -> T?): T? = withTimeoutOrNull(ms) {
+        kotlinx.coroutines.GlobalScope.async(kotlinx.coroutines.Dispatchers.IO) { try { blocco() } catch (_: Exception) { null } }.await()
+    }
+
     fun dici(testo: String, fine: () -> Unit = {}) {
         ferma(); val my = ++seq
         suona.value = testo; parla.value = true; stato.value = "Sta pensando a come dirlo…"
         volumeZero()
         main.launch {
             // 1) Gemini (se scelta)  2) voce Microsoft italiana  3) voce del telefono solo se manca internet
-            var f = if (Store.d.opt.v == "__gemini") withTimeoutOrNull(12000) { Cervello.voce(testo) } else null
+            var f = if (Store.d.opt.v == "__gemini") presto(12000) { Cervello.voce(testo) } else null
             if (my != seq) return@launch
-            if (f == null) f = withTimeoutOrNull(20000) { Cervello.edge(testo) }
+            if (f == null) f = presto(15000) { Cervello.edge(testo) }
             if (my != seq) return@launch
             if (f != null && suonaWav(f, my, fine)) return@launch
             stato.value = "Senza internet: uso la voce del telefono"
@@ -175,8 +181,8 @@ object Parla {
 object Vocale {
     /* voce Gemini se disponibile, altrimenti la voce del telefono registrata in un file */
     suspend fun file(c: android.content.Context, testo: String): File? {
-        if (Store.d.opt.v == "__gemini") withTimeoutOrNull(15000) { Cervello.voce(testo) }?.let { return it }
-        withTimeoutOrNull(20000) { Cervello.edge(testo) }?.let { return it }
+        if (Store.d.opt.v == "__gemini") Parla.presto(15000) { Cervello.voce(testo) }?.let { return it }
+        Parla.presto(20000) { Cervello.edge(testo) }?.let { return it }
         return telefono(c, testo)
     }
 

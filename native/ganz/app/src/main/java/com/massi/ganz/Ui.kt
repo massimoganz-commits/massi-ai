@@ -326,8 +326,8 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                         }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!io) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    if (!io) FlowRow(Modifier.weight(1f)) {
                         val attivo = Parla.suona.value == x.t
                         Text(if (attivo && Parla.stato.value.startsWith("Sta pensando")) "⏳ Preparo…" else if (attivo) "■ Ferma" else "▶ Ascolta", Modifier.padding(top = 6.dp).clickable { if (attivo) Parla.ferma() else Parla.dici(x.t) }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Text(if (prepara) "  ⏳" else "   ⬇ Scarica", Modifier.padding(top = 6.dp).clickable(enabled = !prepara) {
@@ -344,9 +344,8 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
                                 if (f != null) Vocale.condividi(ctx, f, "Ganz_" + ORA2.format(Date(if (x.ts > 0) x.ts else System.currentTimeMillis())) + ".wav") else Ui.toast("Non riesco a creare il vocale adesso")
                             }
                         }, color = C.ac, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.weight(1f, false).width(12.dp))
-                    }
-                    if (x.ts > 0) Text(ORA.format(Date(x.ts)), Modifier.padding(top = 6.dp, start = 10.dp), fontSize = 11.sp, color = C.mut)
+                    } else Spacer(Modifier.weight(1f))
+                    if (x.ts > 0) Text(ORA.format(Date(x.ts)), Modifier.padding(top = 6.dp, start = 10.dp), fontSize = 11.sp, color = C.mut, maxLines = 1, softWrap = false)
                 }
             }
             DropdownMenu(menu, { menu = false }, containerColor = C.pan2) {
