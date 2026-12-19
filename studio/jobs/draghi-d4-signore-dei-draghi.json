@@ -1,0 +1,47 @@
+{
+ "file": "draghi-d4-signore-dei-draghi",
+ "title": "Chi era il Signore dei Draghi?",
+ "channel": "Il Signore dei Draghi",
+ "accent": "#ffb347",
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Chi era il Signore dei Draghi?",
+ "outroText": "Vuoi la sua storia completa?",
+ "tts": [
+  "it-IT-DiegoNeural",
+  "+0%",
+  "-8Hz"
+ ],
+ "scenes": [
+  {
+   "say": "Si racconta di un mago che viveva in un castello tra le montagne. Lo chiamavano il Signore dei Draghi.",
+   "pan": 1,
+   "local": "draghi/d4-01.jpg"
+  },
+  {
+   "say": "I re mandavano eserciti per catturare i draghi con catene e frecce. Nessuno ci riusciva.",
+   "pan": -1,
+   "local": "draghi/d4-02.jpg"
+  },
+  {
+   "say": "Il mago invece saliva da solo sulla montagna, di notte, con un bastone che brillava di luce azzurra.",
+   "pan": 1,
+   "local": "draghi/d4-03.jpg"
+  },
+  {
+   "say": "Non usava catene. Usava una canzone, antica come le rocce, che solo i draghi capivano.",
+   "pan": -1,
+   "local": "draghi/d4-04.jpg"
+  },
+  {
+   "say": "E i draghi scendevano dal cielo, uno dopo l'altro, e si posavano accanto a lui.",
+   "pan": 1,
+   "local": "draghi/d4-05.jpg"
+  },
+  {
+   "say": "Non era il loro padrone. Era il loro amico. Ed è per questo che lo seguivano.",
+   "pan": -1,
+   "local": "draghi/d4-06.jpg"
+  }
+ ]
+}

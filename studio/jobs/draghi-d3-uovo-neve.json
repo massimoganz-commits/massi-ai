@@ -1,0 +1,47 @@
+{
+ "file": "draghi-d3-uovo-neve",
+ "title": "La bambina e l'uovo nella neve",
+ "channel": "Il Signore dei Draghi",
+ "accent": "#ffb347",
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Un uovo blu nella neve...",
+ "outroText": "Che nome daresti al draghetto?",
+ "tts": [
+  "it-IT-DiegoNeural",
+  "+0%",
+  "-8Hz"
+ ],
+ "scenes": [
+  {
+   "say": "Una bambina sola camminava nella neve, quando vide qualcosa brillare. Un uovo blu, grande come un melone.",
+   "pan": 1,
+   "local": "draghi/d3-01.jpg"
+  },
+  {
+   "say": "Era freddo come il ghiaccio, ma dentro qualcosa si muoveva ancora.",
+   "pan": -1,
+   "local": "draghi/d3-02.jpg"
+  },
+  {
+   "say": "Lo portò di nascosto a casa. Nessuno doveva saperlo.",
+   "pan": 1,
+   "local": "draghi/d3-03.jpg"
+  },
+  {
+   "say": "Per sette notti lo tenne vicino al fuoco. All'ottava notte, l'uovo si crepò.",
+   "pan": -1,
+   "local": "draghi/d3-04.jpg"
+  },
+  {
+   "say": "Uscì un draghetto azzurro, piccolo e affamato. La guardò, e da quel momento non la lasciò più.",
+   "pan": 1,
+   "local": "draghi/d3-05.jpg"
+  },
+  {
+   "say": "Gli altri dicevano che era debole e sola. Ma ora la bambina aveva un amico che un giorno avrebbe toccato le nuvole.",
+   "pan": -1,
+   "local": "draghi/d3-06.jpg"
+  }
+ ]
+}

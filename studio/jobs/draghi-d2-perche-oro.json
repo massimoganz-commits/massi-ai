@@ -1,0 +1,47 @@
+{
+ "file": "draghi-d2-perche-oro",
+ "title": "Perché i draghi dormono sull'oro? La leggenda",
+ "channel": "Il Signore dei Draghi",
+ "accent": "#ffb347",
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Perché i draghi dormono sull'oro?",
+ "outroText": "Conoscevi questa leggenda?",
+ "tts": [
+  "it-IT-DiegoNeural",
+  "+0%",
+  "-8Hz"
+ ],
+ "scenes": [
+  {
+   "say": "In tutte le storie i draghi dormono sopra montagne d'oro. Ma perché? Ecco una piccola leggenda, da raccontare davanti al fuoco.",
+   "pan": 1,
+   "local": "draghi/d2-01.jpg"
+  },
+  {
+   "say": "Il fuoco di un drago è caldissimo, ma quando dorme, il suo corpo si raffredda in fretta.",
+   "pan": -1,
+   "local": "draghi/d2-02.jpg"
+  },
+  {
+   "say": "L'oro, dice la leggenda, trattiene il calore del suo respiro. Ogni moneta è un piccolo braciere.",
+   "pan": 1,
+   "local": "draghi/d2-03.jpg"
+  },
+  {
+   "say": "Per questo i draghi che vivevano tra i ghiacci cercavano oro: non per avidità, ma per non congelare d'inverno.",
+   "pan": -1,
+   "local": "draghi/d2-04.jpg"
+  },
+  {
+   "say": "E chi rubava una moneta non rubava un tesoro. Rubava un po' di calore a un drago addormentato.",
+   "pan": 1,
+   "local": "draghi/d2-05.jpg"
+  },
+  {
+   "say": "È solo una favola, certo. Ma la prossima volta che vedi un drago sul suo tesoro, pensa che forse ha solo freddo.",
+   "pan": -1,
+   "local": "draghi/d2-06.jpg"
+  }
+ ]
+}

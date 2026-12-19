@@ -1,6 +1,5 @@
-# Ricette 21-22/12
-studio/jobs/ricette-07-rinforzo.json
-studio/jobs/ricette-08-struffoli.json
-
-# AI Smontata 30/12
-studio/jobs/smontata-05-ai-da-sola.json
+# Il Signore dei Draghi 19-22/12
+studio/jobs/draghi-d1-paura-del-buio.json
+studio/jobs/draghi-d2-perche-oro.json
+studio/jobs/draghi-d3-uovo-neve.json
+studio/jobs/draghi-d4-signore-dei-draghi.json

@@ -1,0 +1,47 @@
+{
+ "file": "draghi-d1-paura-del-buio",
+ "title": "Il drago che aveva paura del buio",
+ "channel": "Il Signore dei Draghi",
+ "accent": "#ffb347",
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Un drago con paura del buio?",
+ "outroText": "Tu da piccolo di cosa avevi paura?",
+ "tts": [
+  "it-IT-DiegoNeural",
+  "+0%",
+  "-8Hz"
+ ],
+ "scenes": [
+  {
+   "say": "C'era una volta un piccolo drago che viveva sopra un villaggio di montagna. Aveva un problema: aveva paura del buio.",
+   "pan": 1,
+   "local": "draghi/d1-01.jpg"
+  },
+  {
+   "say": "Gli altri draghi volavano di notte, fieri, sotto la luna. Lui no. Appena il sole scendeva, si nascondeva.",
+   "pan": -1,
+   "local": "draghi/d1-02.jpg"
+  },
+  {
+   "say": "Il suo fuoco era debole, una fiammella. E tutti ridevano di lui.",
+   "pan": 1,
+   "local": "draghi/d1-03.jpg"
+  },
+  {
+   "say": "Ma una notte d'inverno, al villaggio si spensero tutte le luci. Il vento aveva soffiato via ogni fiamma.",
+   "pan": -1,
+   "local": "draghi/d1-04.jpg"
+  },
+  {
+   "say": "Il piccolo drago tremava. Poi pensò: se io ho paura del buio, anche loro ce l'hanno. E soffiò, più forte che poteva.",
+   "pan": 1,
+   "local": "draghi/d1-05.jpg"
+  },
+  {
+   "say": "Lanterna dopo lanterna, il villaggio tornò a brillare. Da quella notte, il drago della paura divenne il drago delle luci.",
+   "pan": -1,
+   "local": "draghi/d1-06.jpg"
+  }
+ ]
+}
