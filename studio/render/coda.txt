@@ -1,3 +1,6 @@
 # Ricette 21-22/12
 studio/jobs/ricette-07-rinforzo.json
 studio/jobs/ricette-08-struffoli.json
+
+# AI Smontata 30/12
+studio/jobs/smontata-05-ai-da-sola.json

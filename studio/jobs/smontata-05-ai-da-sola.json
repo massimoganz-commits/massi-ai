@@ -1,0 +1,18 @@
+{
+ "file": "ai-smontata-ai-che-fa-tutto-da-sola",
+ "title": "Promessa vs realtà: l'AI che fa tutto da sola",
+ "channel": "AI Smontata",
+ "accent": "#f5a524",
+ "voice": "Puck",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Promessa vs realtà.",
+ "scenes": [
+  {"say": "Promessa: un agente AI che lavora da solo. Tu dormi, lui fa tutto.", "pan": 1, "file": "Working Late (Unsplash).jpg"},
+  {"say": "Realtà: gli agenti di oggi sanno davvero cliccare, scrivere e programmare. Ma si fermano spesso.", "pan": -1, "file": "Keyboard close-up.jpg"},
+  {"say": "Chiedono permessi, sbagliano pulsante, si bloccano su un accesso o su un controllo anti robot.", "pan": 1, "file": "Black smartphone in hand (Unsplash).jpg"},
+  {"say": "E ogni passo consuma: più lavora da solo, più in fretta finisce il tuo piano.", "pan": -1, "file": "Hourglass with sand.jpg"},
+  {"say": "Funziona bene su compiti ripetuti e controllati. Per tutto il resto, serve ancora qualcuno che guardi.", "pan": 1, "file": "Magnifying glass on antique table.jpg"},
+  {"say": "Tu ci hai provato? Dove si è bloccato il tuo?", "pan": -1, "file": "Retro light bulb (Unsplash).jpg"}
+ ]
+}
