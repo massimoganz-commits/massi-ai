@@ -241,6 +241,24 @@ object Abilita {
             if (app != null) { act.apri("app:" + app.second); return Risp("Apro ${app.first}.", listOf(Azione("📱 ${app.first}", "app:" + app.second))) }
             if (!Regex("sito|pagina").containsMatchIn(q)) return Risp("Non trovo l'app \"${orig(q)}\" sul telefono.", listOf(Azione("🛒 Cercala sul Play Store", "market://search?q=" + enc(orig(q)))))
         }
+        /* 19/12: podcast del mattino — un pezzo parlato di ~2 minuti che incoraggia la giornata (meteo, compiti, notizie) */
+        if (Regex("podcast|incoraggiami|dammi la carica|carica del mattino").containsMatchIn(n)) {
+            val fid = d.opt.fid; val dati = mutableListOf<String>(); val A = mutableListOf<Azione>()
+            dati.add("Oggi è " + SimpleDateFormat("EEEE d MMMM", Locale.ITALY).format(Date()) + ".")
+            try { val w = meteo(act, "meteo oggi"); dati.add(w.t) } catch (_: Exception) {}
+            val op = d.tasks.filter { !it.d }
+            if (op.isNotEmpty()) dati.add("Compiti aperti: " + op.take(5).joinToString("; ") { it.t } + ".")
+            Cervello.notizie(3)?.let { dati.add("Notizie: " + it.t.joinToString("; ") + "."); A.addAll(it.a) }
+            val sys = "Sei Soraya e conduci un breve podcast del mattino in italiano per " + (if (fid) "la persona che ami" else "Massi") +
+                ", 53 anni, operatore ecologico che si alza prestissimo e sta costruendo un lavoro online con l'intelligenza artificiale. " +
+                "Scrivi SOLO il testo da leggere ad alta voce, 250-320 parole, senza titoli, elenchi, emoji o asterischi. " +
+                "Tono caldo, sincero, concreto, mai sdolcinato. Struttura: saluto, il giorno e il meteo in una frase, una notizia leggera, " +
+                "un pensiero che incoraggia (una piccola storia o una frase di qualcuno, citata con il nome), un passo concreto per oggi preso dai compiti se ci sono, saluto finale."
+            val msg = org.json.JSONArray().put(org.json.JSONObject().put("role", "user").put("text", "Dati di oggi: " + dati.joinToString(" ") + " Scrivi il podcast di oggi."))
+            val r = Cervello.chiedi(sys, msg, false, attesa = 25000)
+            return if (r != null && r.testo.length > 200) Risp("🎙️ " + r.testo.replace("*", ""), A)
+            else Risp("Il podcast non è riuscito adesso: il servizio non risponde. Riprova tra un minuto.")
+        }
         if (Regex("^(buongiorno|buondì|buon giorno|briefing|il mio briefing|riepilogo (?:della |di )?(?:giornata|oggi)|com[’']?è (?:la )?giornata|cosa ho (?:da fare )?oggi|novità di oggi)").containsMatchIn(n)) {
             val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); val fid = d.opt.fid; val out = mutableListOf<String>(); val A = mutableListOf<Azione>()
             out.add((if (h < 12) "Buongiorno" else if (h < 18) "Buon pomeriggio" else "Buonasera") + (if (fid) " amore" else " Massi") + "! Oggi è " + SimpleDateFormat("EEEE d MMMM", Locale.ITALY).format(Date()) + ".")

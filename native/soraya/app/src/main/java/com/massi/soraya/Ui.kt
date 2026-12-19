@@ -198,7 +198,7 @@ fun Chat(act: MainActivity) {
             }
         }
         // risposte rapide
-        val qr = listOf("Buongiorno", "Ultime notizie", "Che tempo fa?", "Timer 5 minuti", "Ricordami alle 18 di chiamare Francesco", "Portami a Pavia",
+        val qr = listOf("Buongiorno", "Podcast del mattino", "Ultime notizie", "Che tempo fa?", "Timer 5 minuti", "Ricordami alle 18 di chiamare Francesco", "Portami a Pavia",
             "Accendi la torcia", "Apri WhatsApp", "Quanto fa 18 per 23", "Chi è Alessandro Volta?", "Dammi un'idea per un video YouTube", "Quali sono i miei compiti?")
         LazyRow(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(qr) { q ->

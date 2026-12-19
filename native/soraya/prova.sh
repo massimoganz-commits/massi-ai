@@ -53,6 +53,7 @@ tap "⬇ Scarica" fisso
 for i in $(seq 1 40); do sleep 4; adb shell ls /sdcard/Download/Soraya 2>/dev/null | grep -q wav && break; done
 shot 07b-scarica 1; adb shell ls -l /sdcard/Download/Soraya >> $ESITO 2>&1 || echo "NESSUN VOCALE SCARICATO" >> $ESITO
 tap "Buongiorno" fisso; sleep 20; shot 08-buongiorno 1; testi 6
+scrivi "Podcast%sdel%smattino"; for i in $(seq 1 15); do sleep 3; dump; grep -q "🎙" /tmp/u.xml && break; done; chiudiTastiera; shot 08b-podcast 1; testi 8
 sleep 8; adb shell cmd statusbar collapse; sleep 2
 tap "Menu: chat, note, compiti, memoria, impostazioni" fisso; shot 09-pannello 2
 tap "Note" fisso; shot 10-note 2
