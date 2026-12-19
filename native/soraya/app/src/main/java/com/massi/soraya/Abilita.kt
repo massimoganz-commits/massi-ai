@@ -253,7 +253,7 @@ object Abilita {
                 ", 53 anni, operatore ecologico che si alza prestissimo e sta costruendo un lavoro online con l'intelligenza artificiale. " +
                 "Scrivi SOLO il testo da leggere ad alta voce, 250-320 parole, senza titoli, elenchi, emoji o asterischi. " +
                 "Tono caldo, sincero, concreto, mai sdolcinato. Struttura: saluto, il giorno e il meteo in una frase, una notizia leggera, " +
-                "un pensiero che incoraggia (una piccola storia o una frase di qualcuno, citata con il nome), un passo concreto per oggi preso dai compiti se ci sono, saluto finale."
+                "un pensiero che incoraggia (una piccola storia o una frase di qualcuno, citata con il nome), un passo concreto per oggi preso SOLO dai compiti elencati; se non ci sono compiti proponi un gesto semplice e generico. Non inventare mai impegni, corsi, persone o fatti che non sono nei dati. Saluto finale."
             val msg = org.json.JSONArray().put(org.json.JSONObject().put("role", "user").put("text", "Dati di oggi: " + dati.joinToString(" ") + " Scrivi il podcast di oggi."))
             val r = Cervello.chiedi(sys, msg, false, attesa = 25000)
             return if (r != null && r.testo.length > 200) Risp("🎙️ " + r.testo.replace("*", ""), A)
