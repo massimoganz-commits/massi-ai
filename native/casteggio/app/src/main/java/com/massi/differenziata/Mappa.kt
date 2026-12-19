@@ -162,6 +162,16 @@ fun MappaTab(act: MainActivity) {
     LaunchedEffect(mv, Store.vaiA) { val m = mv ?: return@LaunchedEffect; Store.vaiA?.let { m.controller.setZoom(it.getOrElse(2) { 17.0 }); m.controller.animateTo(GeoPoint(it[0], it[1])); Store.vaiA = null } }
     LaunchedEffect(mv, Store.mostraGiro) { val m = mv ?: return@LaunchedEffect; Store.mostraGiro?.let { inquadra(m, it.pt.map { p -> GeoPoint(p[0], p[1]) }) } }
     LaunchedEffect(mv, Mappa.risultati) { val m = mv ?: return@LaunchedEffect; if (Mappa.risultati.size > 1) inquadra(m, Mappa.risultati.take(40).map { GeoPoint(it.lat, it.lon) }) }
+    // punto blu sempre visibile: all'apertura centra su di me, poi lo aggiorna da solo
+    DisposableEffect(mv) {
+        val m = mv
+        var primo = Mappa.io == null
+        if (m != null) {
+            act.dovesono { la, lo -> val p = GeoPoint(la, lo); Mappa.io = p; if (primo && Store.vaiA == null && Store.mostraGiro == null) { primo = false; m.controller.setZoom(17.0); m.controller.animateTo(p) } }
+            act.seguiPosizione { la, lo -> Mappa.io = GeoPoint(la, lo) }
+        }
+        onDispose { act.fermaPosizione() }
+    }
     // durante il giro la mappa segue la posizione
     LaunchedEffect(mv, cur?.pt?.size, Mappa.segui) {
         val m = mv ?: return@LaunchedEffect
@@ -210,7 +220,7 @@ fun MappaTab(act: MainActivity) {
             items.filter { it.lat != null && it.lng != null && it.categoria != "cassonetto" }.forEach { s ->
                 m.overlays.add(pin(m, s.lat!!, s.lng!!, s.cat().e, statoCol(s.stato), 34, onClick = { Store.aperta = s.id }))
             }
-            Mappa.io?.let { m.overlays.add(pin(m, it.latitude, it.longitude, "", 0xFF3B82F6, 18, onClick = null)) }
+            Mappa.io?.let { m.overlays.add(pin(m, it.latitude, it.longitude, "", 0xFF2563EB, 24, 0xFFFFFFFF, onClick = null)) }
             Mappa.scelto?.let { m.overlays.add(pin(m, it.lat, it.lon, it.e, 0xFFFFFFFF, 44, 0xFF3B82F6, null)) }
         }
 

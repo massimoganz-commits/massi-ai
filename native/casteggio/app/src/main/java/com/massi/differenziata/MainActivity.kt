@@ -81,6 +81,20 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) { if (l == null) Ui.toast("Posizione non disponibile") }
     }
 
+    /* posizione continua mentre la mappa è aperta: il punto blu si vede sempre */
+    private var ascolto: android.location.LocationListener? = null
+    @SuppressLint("MissingPermission")
+    fun seguiPosizione(fn: (Double, Double) -> Unit) = posizione {
+        fermaPosizione()
+        val lm = getSystemService(LocationManager::class.java)
+        val li = android.location.LocationListener { x -> fn(x.latitude, x.longitude) }
+        ascolto = li
+        for (p in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) try {
+            if (lm.isProviderEnabled(p)) lm.requestLocationUpdates(p, 3000L, 3f, li, mainLooper)
+        } catch (_: Exception) {}
+    }
+    fun fermaPosizione() { ascolto?.let { try { getSystemService(LocationManager::class.java).removeUpdates(it) } catch (_: Exception) {} }; ascolto = null }
+
     fun iniziaGiro(nome: String) = posizione {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 9)
