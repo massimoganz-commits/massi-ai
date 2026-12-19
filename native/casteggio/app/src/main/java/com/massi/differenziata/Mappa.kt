@@ -276,7 +276,16 @@ private fun cercaTipo(t: Tipo, mv: MapView?) {
     val c = (mv ?: Mappa.mvRef)?.mapCenter ?: CENTRO
     Ui.scope?.launch {
         Ui.toast("Cerco ${t.t.lowercase()}…")
-        val l = Rete.luoghi(t, c.latitude, c.longitude)
+        var l = Rete.luoghi(t, c.latitude, c.longitude)
+        if (l.isNullOrEmpty()) {
+            // riserva: se il server delle mappe non risponde, cerco per nome intorno alla mappa
+            val parola = mapOf("Cassonetti" to "isola ecologica", "Centri raccolta" to "centro di raccolta", "Farmacie" to "farmacia", "Supermercati" to "supermercato",
+                "Bar" to "bar", "Ristoranti" to "ristorante", "Benzinai" to "distributore", "Bagni" to "bagni pubblici", "Bancomat" to "bancomat",
+                "Stazioni" to "stazione", "Ospedali" to "ospedale", "Parcheggi" to "parcheggio")[t.t] ?: t.t
+            val qui = doubleArrayOf(c.latitude, c.longitude)
+            val r = Rete.cercaLuoghi(parola, c.latitude, c.longitude).filter { dist(qui, doubleArrayOf(it.lat, it.lon)) < 8 }.map { it.copy(e = t.e) }
+            if (r.isNotEmpty()) l = r
+        }
         when {
             l == null -> { Ui.toast("Ricerca non riuscita, riprova"); Mappa.tipoAttivo = null }
             l.isEmpty() -> { Ui.toast("Nessun risultato qui vicino: sposta la mappa e riprova"); Mappa.tipoAttivo = null }

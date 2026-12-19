@@ -1,4 +1,5 @@
 package com.massi.ganz
+// 20/12: riprova (la prova precedente fu interrotta dal telefono virtuale)
 
 import android.content.Context
 import android.media.MediaPlayer
