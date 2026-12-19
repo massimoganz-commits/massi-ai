@@ -66,11 +66,13 @@ class Pin(private val e: String, private val px: Int, fondo: Int, bordo: Int) : 
     private val ps = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x55000000; }
     private val pt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = px * 0.5f; textAlign = Paint.Align.CENTER }
     override fun draw(c: Canvas) {
-        val r = px / 2f
-        c.drawCircle(r, r + px / 20f, r - pb.strokeWidth / 2, ps)
-        c.drawCircle(r, r, r - pb.strokeWidth, pf)
-        c.drawCircle(r, r, r - pb.strokeWidth, pb)
-        c.drawText(e, r, r - (pt.descent() + pt.ascent()) / 2, pt)
+        // disegna DENTRO i bordi dati dalla mappa (prima finiva sempre nell'angolo in alto a sinistra)
+        val b = bounds; val r = px / 2f
+        val x = if (b.width() > 0) b.exactCenterX() else r; val y = if (b.height() > 0) b.exactCenterY() else r
+        c.drawCircle(x, y + px / 20f, r - pb.strokeWidth / 2, ps)
+        c.drawCircle(x, y, r - pb.strokeWidth, pf)
+        c.drawCircle(x, y, r - pb.strokeWidth, pb)
+        c.drawText(e, x, y - (pt.descent() + pt.ascent()) / 2, pt)
     }
     override fun getIntrinsicWidth() = px
     override fun getIntrinsicHeight() = px
