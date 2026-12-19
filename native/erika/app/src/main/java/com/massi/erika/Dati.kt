@@ -264,6 +264,12 @@ object Audio {
     }
 
     fun ferma() { try { mp?.stop(); mp?.release() } catch (_: Exception) {}; mp = null; tts?.stop(); suona.value = null }
+
+    /* vocale in preparazione (id del messaggio): si può sempre annullare con Ferma */
+    val prepara = mutableStateOf<String?>(null)
+    private var lavoro: kotlinx.coroutines.Job? = null
+    fun avvia(id: String, j: kotlinx.coroutines.Job) { lavoro?.cancel(); prepara.value = id; lavoro = j; j.invokeOnCompletion { if (lavoro === j) { lavoro = null; prepara.value = null } } }
+    fun annulla() { lavoro?.cancel(); lavoro = null; prepara.value = null; ferma() }
 }
 
 /* ---------- file: scarica e condividi i vocali ---------- */

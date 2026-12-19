@@ -161,5 +161,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    fun lancia(fn: suspend () -> Unit) { lifecycleScope.launch { fn() } }
+    fun lancia(fn: suspend () -> Unit) = lifecycleScope.launch { fn() }
 }

@@ -123,6 +123,7 @@ fun Chat(act: MainActivity) {
             IconButton({ act.conPermessi(false) { act.schermo.value = "voce" } }) { Text("📞", Modifier.semantics { contentDescription = "Chiamata" }, fontSize = 22.sp) }
             IconButton({ act.schermo.value = "impostazioni" }) { Text("⋮", Modifier.semantics { contentDescription = "Impostazioni" }, fontSize = 24.sp, color = C.mut) }
         }
+        BarraFerma()
         LazyColumn(Modifier.weight(1f).fillMaxWidth().background(Brush.verticalGradient(listOf(C.fondo, Color(0xFF221432)))), state = lista,
             contentPadding = PaddingValues(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (m.isEmpty()) item {
@@ -194,17 +195,16 @@ fun Fumetto(act: MainActivity, x: Msg, apri: (String) -> Unit) {
                 }
                 "voce" -> {
                     val attivo = Audio.suona.value == x.id
-                    var prepara by remember(x.id) { mutableStateOf(false) }
-                    /* se il file del vocale manca (fatto con la voce del telefono) lo crea, poi ascolta / scarica / condivide */
+                    val prepara = Audio.prepara.value == x.id
+                    /* se il file del vocale manca (fatto con la voce del telefono) lo crea, poi ascolta / scarica / condivide; Ferma annulla sempre */
                     fun conFile(fn: (java.io.File) -> Unit) {
-                        prepara = true
-                        act.lancia { try { val f = Vocale.file(ctx, x); if (f != null) fn(f) else Ui.toast("Non riesco a preparare il vocale adesso") } finally { prepara = false } }
+                        Audio.avvia(x.id, act.lancia { val f = Vocale.file(ctx, x); Audio.prepara.value = null; if (f != null) fn(f) else Ui.toast("Non riesco a preparare il vocale adesso") })
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (!io) Avatar(34.dp)
-                        IconButton({ if (attivo) Audio.ferma() else conFile { f -> Audio.play(x.id, f, x.t) } }, enabled = !prepara,
-                            modifier = Modifier.semantics { contentDescription = if (attivo) "Ferma vocale" else "Ascolta vocale" }) {
-                            Text(if (prepara) "⏳" else if (attivo) "⏸" else "▶", fontSize = 22.sp, color = C.rosa)
+                        IconButton({ if (attivo || prepara) Audio.annulla() else conFile { f -> Audio.play(x.id, f, x.t) } },
+                            modifier = Modifier.semantics { contentDescription = if (attivo || prepara) "Ferma vocale" else "Ascolta vocale" }) {
+                            Text(if (prepara) "⏹" else if (attivo) "⏸" else "▶", fontSize = 22.sp, color = C.rosa)
                         }
                         Onda(attivo, Modifier.width(110.dp).height(24.dp))
                         Text(" " + durata(x.dur), fontSize = 12.sp, color = C.mut)
@@ -219,15 +219,14 @@ fun Fumetto(act: MainActivity, x: Msg, apri: (String) -> Unit) {
                 else -> {
                     Text(x.t, fontSize = 15.sp, lineHeight = 21.sp)
                     if (!io && x.t.isNotBlank()) {
-                        var prepara by remember(x.id) { mutableStateOf(false) }
+                        val prepara = Audio.prepara.value == x.id
                         val attivo = Audio.suona.value == x.id
                         fun conFile(fn: (java.io.File) -> Unit) {
-                            prepara = true
-                            act.lancia { val f = Vocale.file(ctx, x); prepara = false; if (f != null) fn(f) else Ui.toast("Non riesco a creare il vocale adesso") }
+                            Audio.avvia(x.id, act.lancia { val f = Vocale.file(ctx, x); Audio.prepara.value = null; if (f != null) fn(f) else Ui.toast("Non riesco a creare il vocale adesso") })
                         }
                         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            TextButton({ if (attivo) Audio.ferma() else conFile { f -> Audio.play(x.id, f, x.t) } }, enabled = !prepara, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                Text(if (prepara) "⏳ Preparo…" else if (attivo) "⏸ Ferma" else "▶ Ascolta", fontSize = 13.sp, color = C.rosa, fontWeight = FontWeight.SemiBold)
+                            TextButton({ if (attivo || prepara) Audio.annulla() else conFile { f -> Audio.play(x.id, f, x.t) } }, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                                Text(if (prepara) "⏹ Annulla" else if (attivo) "⏸ Ferma" else "▶ Ascolta", fontSize = 13.sp, color = C.rosa, fontWeight = FontWeight.SemiBold)
                             }
                             TextButton({ conFile { f -> Ui.toast(if (Condividi.scarica(ctx, f, "Erika_${x.id}.wav")) "Vocale salvato in Download › Erika" else "Non riesco a salvarlo") } }, enabled = !prepara, contentPadding = PaddingValues(horizontal = 4.dp)) {
                                 Text("⬇ Scarica", fontSize = 13.sp, color = C.rosa, fontWeight = FontWeight.SemiBold)
@@ -335,5 +334,17 @@ fun AvatarParla(parla: Boolean, size: Dp) {
     Box(contentAlignment = Alignment.Center) {
         Box(Modifier.size(size * 1.25f).scale(s).clip(CircleShape).background(Brush.radialGradient(listOf(C.rosa.copy(alpha = g), Color.Transparent))))
         Avatar(size, Modifier.scale(s))
+    }
+}
+
+
+/* sempre visibile mentre una voce parla o si prepara: un tocco e si ferma tutto */
+@Composable
+fun BarraFerma() {
+    val id = Audio.suona.value ?: Audio.prepara.value ?: return
+    val prep = Audio.suona.value == null
+    Row(Modifier.fillMaxWidth().background(Color(0xFFB0285A)).clickable { Audio.annulla() }.padding(vertical = 9.dp)
+        .semantics { contentDescription = "Ferma la voce" }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Text(if (prep) "⏳ Preparo la voce…   ⏹ Annulla" else "🔊 Sta parlando…   ⏹ FERMA", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }

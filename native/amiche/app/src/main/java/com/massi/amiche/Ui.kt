@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -293,6 +295,7 @@ fun ChatView(act: MainActivity, c: Contatto) {
             IconButton({ act.conPermessi(true) { act.schermo.value = "video" } }) { Text("📹", fontSize = 22.sp) }
             IconButton({ act.conPermessi(false) { act.schermo.value = "voce" } }) { Text("📞", fontSize = 22.sp) }
         }
+        BarraFerma()
         LazyColumn(Modifier.weight(1f).fillMaxWidth().background(Color(0xFF0B141A)), state = lista,
             contentPadding = PaddingValues(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             item {
@@ -445,11 +448,26 @@ fun Fumetto(act: MainActivity, c: Contatto, ch: Chat, x: Msg, apri: (String) -> 
                             if (x.t.isNotBlank()) Text(x.t, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
                         }
                         "voce" -> {
-                            val f = x.file.takeIf { it.isNotBlank() }?.let { Store.f(it) }
+                            val f = x.file.takeIf { it.isNotBlank() }?.let { Store.f(it) }?.takeIf { it.exists() }
                             val attivo = Audio.suona.value == x.id
+                            val prep = Audio.prepara.value == x.id
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (!io) Avatar(c, 34.dp)
-                                IconButton({ if (attivo) Audio.ferma() else Audio.play(x.id, f, x.t, c.eta) }) { Text(if (attivo) "⏸" else "▶", fontSize = 22.sp, color = C.rosa) }
+                                IconButton({
+                                    when {
+                                        attivo || prep -> Audio.annulla()
+                                        f != null -> Audio.play(x.id, f, x.t, c.eta)
+                                        // vocale senza file (era voce del telefono): lo rifà con la voce bella e lo tiene
+                                        else -> Audio.avvia(x.id, act.lancia {
+                                            val n = Cervello.voce(c, x.t, x.id)
+                                            if (n != null) { x.file = n.name; x.tel = false; Store.salvaChat(ch) }
+                                            Audio.prepara.value = null
+                                            Audio.play(x.id, n, x.t, c.eta)
+                                        })
+                                    }
+                                }, modifier = Modifier.semantics { contentDescription = if (attivo || prep) "Ferma vocale" else "Ascolta vocale" }) {
+                                    Text(if (prep) "⏹" else if (attivo) "⏸" else "▶", fontSize = 22.sp, color = C.rosa)
+                                }
                                 Onda(attivo, Modifier.width(110.dp).height(24.dp))
                                 Text(" " + durata(x.dur), fontSize = 12.sp, color = C.mut)
                             }
@@ -608,5 +626,17 @@ fun AvatarParla(c: Contatto, parla: Boolean, size: Dp) {
     Box(contentAlignment = Alignment.Center) {
         Box(Modifier.size(size * 1.25f).scale(s).clip(CircleShape).background(Brush.radialGradient(listOf(C.rosa.copy(alpha = g), Color.Transparent))))
         Avatar(c, size, Modifier.scale(s))
+    }
+}
+
+
+/* sempre visibile mentre una voce parla o si prepara: un tocco e si ferma tutto */
+@Composable
+fun BarraFerma() {
+    val id = Audio.suona.value ?: Audio.prepara.value ?: return
+    val prep = Audio.suona.value == null
+    Row(Modifier.fillMaxWidth().background(Color(0xFFB0285A)).clickable { Audio.annulla() }.padding(vertical = 9.dp)
+        .semantics { contentDescription = "Ferma la voce" }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Text(if (prep) "⏳ Preparo la voce…   ⏹ Annulla" else "🔊 Sta parlando…   ⏹ FERMA", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }

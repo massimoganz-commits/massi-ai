@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) { Ui.toast("Dettatura non disponibile") }
     }
 
-    fun lancia(fn: suspend () -> Unit) { lifecycleScope.launch { fn() } }
+    fun lancia(fn: suspend () -> Unit) = lifecycleScope.launch { fn() }
 
     /* ---------- messaggi ---------- */
     fun invia(c: Contatto, testo: String, foto: String = "", re: String = "", daVoce: Boolean = false) {
