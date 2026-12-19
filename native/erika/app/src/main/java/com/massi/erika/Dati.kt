@@ -183,7 +183,18 @@ object Cervello {
     private val EMOJI = Regex("[\\p{So}\\p{Cn}\\x{1F300}-\\x{1FAFF}❤️]")
 
     /* vocale: file .wav nella cartella foto, o null */
-    suspend fun voce(testo: String, nome: String): File? = withContext(Dispatchers.IO) {
+    /* voce Microsoft italiana (gratis, senza limiti): si usa quando Gemini non c'è */
+    suspend fun edge(testo: String, nome: String): File? {
+        val (r, t) = when (Store.d.opt.tono) { "passionale" -> "-8%" to "-3Hz"; "civetta" -> "+2%" to "+2Hz"; else -> "-5%" to "+0Hz" }
+        val v = if (Store.d.opt.voce in listOf("Leda", "Aoede")) "it-IT-ElsaNeural" else "it-IT-IsabellaNeural"
+        val res = withContext(Dispatchers.IO) { VoceEdge.parla(pulisci(testo), Store.f("$nome.wav"), v, r, t) }
+        android.util.Log.w("Erika", "voce Microsoft: " + (if (res != null) "ok ${res.length()} byte" else "NO " + VoceEdge.ultimoErrore))
+        return res
+    }
+
+    suspend fun voce(testo: String, nome: String): File? = kotlinx.coroutines.withTimeoutOrNull(15000) { gemini(testo, nome) } ?: edge(testo, nome)
+
+    private suspend fun gemini(testo: String, nome: String): File? = withContext(Dispatchers.IO) {
         if (!ttsOk && System.currentTimeMillis() < ttsStop) return@withContext null
         ttsOk = true
         try {
@@ -218,7 +229,14 @@ object Audio {
 
     fun init(c: Context) {
         if (tts != null) return
-        tts = TextToSpeech(c.applicationContext) { s -> ttsPronto = s == TextToSpeech.SUCCESS; if (ttsPronto) { tts?.language = Locale.ITALY; tts?.setPitch(1.1f); tts?.setSpeechRate(.95f) } }
+        tts = TextToSpeech(c.applicationContext) { s -> ttsPronto = s == TextToSpeech.SUCCESS; if (ttsPronto) { tts?.language = Locale.ITALY; italiana(); tts?.setPitch(1.1f); tts?.setSpeechRate(.95f) } }
+    }
+
+    /* sempre una voce italiana installata, mai quella inglese */
+    private fun italiana() {
+        val v = tts?.voices?.filter { it.locale.language == "it" && !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) }
+            ?.sortedByDescending { it.quality } ?: return
+        (v.firstOrNull { !it.isNetworkConnectionRequired } ?: v.firstOrNull())?.let { tts?.voice = it }
     }
 
     fun durata(f: File): Double = try { MediaPlayer().run { setDataSource(f.path); prepare(); val d = duration / 1000.0; release(); d } } catch (_: Exception) { 0.0 }
@@ -273,7 +291,7 @@ object Condividi {
 object Vocale {
     suspend fun file(c: Context, x: Msg): File? {
         if (x.file.endsWith(".wav") && Store.f(x.file).exists()) return Store.f(x.file)
-        val f = kotlinx.coroutines.withTimeoutOrNull(20000) { Cervello.voce(x.t, "t" + x.id) } ?: telefono(c, x.t, Store.f("t" + x.id + "tel.wav"))
+        val f = kotlinx.coroutines.withTimeoutOrNull(40000) { Cervello.voce(x.t, "t" + x.id) } ?: telefono(c, x.t, Store.f("t" + x.id + "tel.wav"))
         if (f != null) { x.file = f.name; Store.salva() }
         return f
     }

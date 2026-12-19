@@ -496,7 +496,7 @@ fun Impostazioni(act: MainActivity) {
         Text("Voce", color = C.mut, fontSize = 13.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Scelta("✨ Gemini naturale", o.v == "__gemini") { o.v = "__gemini"; prova("Ciao Massi, questa è la mia voce.") }
-            Scelta("📱 Del telefono", o.v != "__gemini") { o.v = "telefono"; prova("Ciao Massi, questa è la mia voce.") }
+            Scelta("🎙️ Microsoft naturale (sempre gratis)", o.v != "__gemini") { o.v = "telefono"; prova("Ciao Massi, questa è la mia voce.") }
         }
         if (o.v == "__gemini") {
             Interruttore("Voce del personaggio", "Ogni personaggio ha la sua voce; spenta = scegli tu il timbro", !o.gvFissa) { o.gvFissa = !it; prova(Cervello.P().saluto) }

@@ -328,7 +328,23 @@ object Cervello {
     fun pulisci(t: String) = t.replace(EMOJI, "").trim()
 
     /* vocale: file .wav nella cartella foto, o null (allora legge la voce del telefono) */
-    suspend fun voce(c: Contatto, testo: String, nome: String): File? = withContext(Dispatchers.IO) {
+    /* voce Microsoft italiana (gratis, senza limiti) quando Gemini non c'è: ogni ragazza ha il suo timbro */
+    suspend fun edge(c: Contatto, testo: String, nome: String): File? {
+        val h = Math.abs(c.id.hashCode())
+        val v = if (h % 2 == 0) "it-IT-IsabellaNeural" else "it-IT-ElsaNeural"
+        val tono = ((35 - c.eta) / 4).coerceIn(-8, 6) + (h / 2 % 5) - 2
+        val vel = when (Store.tono(c)) { "sensuale", "sexy", "calda" -> -8; "caliente" -> 6; else -> -3 }
+        val res = withContext(Dispatchers.IO) {
+            VoceEdge.parla(pulisci(testo), Store.f("$nome.wav"), v, (if (vel >= 0) "+" else "") + vel + "%", (if (tono >= 0) "+" else "") + tono + "Hz")
+        }
+        android.util.Log.w("Amiche", "voce Microsoft: " + (if (res != null) "ok ${res.length()} byte" else "NO " + VoceEdge.ultimoErrore))
+        return res
+    }
+
+    suspend fun voce(c: Contatto, testo: String, nome: String): File? =
+        kotlinx.coroutines.withTimeoutOrNull(15000) { gemini(c, testo, nome) } ?: edge(c, testo, nome)
+
+    private suspend fun gemini(c: Contatto, testo: String, nome: String): File? = withContext(Dispatchers.IO) {
         val k = Store.g.chiave.trim()
         if ((stop[k] ?: 0) > System.currentTimeMillis()) return@withContext null
         val frase = "Leggi in italiano ${VSTILE[Store.tono(c)] ?: VSTILE["dolce"]}: ${pulisci(testo)}"
@@ -373,7 +389,14 @@ object Audio {
 
     fun init(c: Context) {
         if (tts != null) return
-        tts = TextToSpeech(c.applicationContext) { s -> ttsPronto = s == TextToSpeech.SUCCESS; if (ttsPronto) { tts?.language = Locale.ITALY; tts?.setSpeechRate(.95f) } }
+        tts = TextToSpeech(c.applicationContext) { s -> ttsPronto = s == TextToSpeech.SUCCESS; if (ttsPronto) { tts?.language = Locale.ITALY; italiana(); tts?.setSpeechRate(.95f) } }
+    }
+
+    /* sempre una voce italiana installata, mai quella inglese */
+    private fun italiana() {
+        val v = tts?.voices?.filter { it.locale.language == "it" && !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) }
+            ?.sortedByDescending { it.quality } ?: return
+        (v.firstOrNull { !it.isNetworkConnectionRequired } ?: v.firstOrNull())?.let { tts?.voice = it }
     }
 
     fun durata(f: File): Double = try { MediaPlayer().run { setDataSource(f.path); prepare(); val d = duration / 1000.0; release(); d } } catch (_: Exception) { 0.0 }

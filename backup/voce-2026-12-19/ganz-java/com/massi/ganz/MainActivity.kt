@@ -1,0 +1,356 @@
+package com.massi.ganz
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.util.Log
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import org.json.JSONTokener
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class MainActivity : ComponentActivity() {
+    companion object { var suonata: ((String) -> Unit)? = null }
+
+    val live = mutableStateOf(false)
+    val pensa = mutableStateOf<String?>(null)     // "Sto pensando…" / "Cerco su internet…"
+    val ascolta = mutableStateOf(false)
+    val sentito = mutableStateOf("")              // testo che sta dettando
+    val liveTesto = mutableStateOf("")
+    val pannello = mutableStateOf(false)
+    var occupata = false
+    private var rec: SpeechRecognizer? = null
+    private var tentativi = 0
+
+    private var dopoFoto: ((Uri) -> Unit)? = null
+    private var dopoPerm: (() -> Unit)? = null
+    private val foto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) dopoFoto?.invoke(u) }
+    private val perm = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.all { it }) dopoPerm?.invoke(); dopoPerm = null }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Store.init(this); Parla.init(this); Allarmi.canale(this)
+        setContent {
+            Tema {
+                BackHandler(live.value || pannello.value) { if (live.value) fineLive() else pannello.value = false }
+                App(this)
+            }
+        }
+        if (Store.d.migrato != true) recuperaVecchia() else primiPermessi()
+        suonata = { msg -> runOnUiThread { Store.aggiungi(Msg("model", "⏰ $msg")); Parla.dici(msg) } }
+        lifecycleScope.launch { while (true) { delay(1000); controllaTimer() } }
+    }
+
+    override fun onResume() { super.onResume(); Store.ver.intValue++ }
+    override fun onPause() { super.onPause(); if (!live.value) Parla.ferma() }
+    override fun onDestroy() { super.onDestroy(); suonata = null; try { rec?.destroy() } catch (_: Exception) {} }
+
+    /* i promemoria scaduti mentre l'app era chiusa li ha già suonati la notifica */
+    private fun controllaTimer() {
+        val now = System.currentTimeMillis()
+        val vecchi = Store.d.timers.filter { it.at < now - 5000 }
+        if (vecchi.isNotEmpty()) { Store.d.timers.removeAll(vecchi); Store.salva() }
+    }
+
+    private fun primiPermessi() {
+        if (Store.d.permessi == true) return
+        Store.d.permessi = true; Store.salva()
+        val p = mutableListOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 33) p.add(Manifest.permission.POST_NOTIFICATIONS)
+        val mancano = p.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+        if (mancano.isNotEmpty()) try { perm.launch(mancano.toTypedArray()) } catch (_: Exception) {}
+    }
+
+    fun permessoNotifiche() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            try { perm.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) } catch (_: Exception) {}
+    }
+    fun permessoContatti() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
+            try { perm.launch(arrayOf(Manifest.permission.READ_CONTACTS)) } catch (_: Exception) {}
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun recuperaVecchia() {
+        try {
+            val w = WebView(this)
+            w.settings.javaScriptEnabled = true; w.settings.domStorageEnabled = true
+            w.webViewClient = object : WebViewClient() {
+                override fun onPageFinished(v: WebView, url: String?) {
+                    v.evaluateJavascript("(function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('ganz_')==0)o[k.slice(5)]=localStorage.getItem(k);if(k=='ganz_key')o.ganz_key=localStorage.getItem(k)}return JSON.stringify(o)})()") { r ->
+                        lifecycleScope.launch {
+                            val ok = withContext(Dispatchers.IO) {
+                                try { (JSONTokener(r).nextValue() as? String)?.let { Store.caricaVecchia(JSONObject(it)) } ?: false } catch (_: Exception) { false }
+                            }
+                            Store.d.migrato = true; Store.salva(); v.destroy()
+                            if (ok) Ui.toast("📥 Recuperate le chat della vecchia Ganz")
+                            primiPermessi()
+                        }
+                    }
+                }
+            }
+            w.loadDataWithBaseURL("https://massimoganz-commits.github.io/massi-ai/ganz/", "<html></html>", "text/html", "utf-8", null)
+        } catch (_: Exception) { Store.d.migrato = true; Store.salva(); primiPermessi() }
+    }
+
+    fun apri(u: String) { if (!Abilita.apriUri(this, u)) Ui.toast("Non riesco ad aprirlo") }
+
+    fun scegliFoto(fn: (Uri) -> Unit) {
+        dopoFoto = fn
+        try { foto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (_: Exception) { Ui.toast("Galleria non disponibile") }
+    }
+
+    /* ---------- domanda ---------- */
+    private fun storia(): JSONArray {
+        val a = JSONArray()
+        Store.chat()?.m?.filter { it.t.isNotBlank() && !it.t.startsWith("⏰") }?.takeLast(8)?.forEach { a.put(JSONObject().put("role", it.r).put("text", it.t)) }
+        return a
+    }
+
+    fun chiedi(t0: String, aVoce: Boolean, audio: String? = null) {
+        val t = t0.trim(); if (t.isEmpty() || occupata) return
+        Log.w("Ganz", "domanda: $t")
+        Parla.ferma(); Store.aggiungi(Msg("user", t, audio = audio)); occupata = true
+        lifecycleScope.launch { try {
+            var r: String? = try { Abilita.locale(t) } catch (e: Exception) { null }; var az: List<Azione> = emptyList()
+            if (r == null) try {
+                Abilita.smart(this@MainActivity, t)?.let { s ->
+                    if (s.quiet) { Store.aggiungi(Msg("model", s.t)); occupata = false; if (live.value) ascoltaDopo(); return@launch }
+                    r = s.t; az = s.a
+                }
+            } catch (e: Exception) { Log.w("Ganz", "smart: $e") }
+            if (r == null) {
+                pensa.value = "Sto pensando…"
+                val h = storia()
+                val wk = Cervello.wiki(t)
+                var web: Cervello.Web? = null
+                if (Abilita.serveWeb(t)) { pensa.value = "Cerco su internet…"; web = Cervello.cerca(t) }
+                val sys = (Cervello.persona() + if (wk.isNotBlank()) " Usa questi dati se servono, senza citarli parola per parola. $wk" else "").take(3400)
+                fun conWeb(w: Cervello.Web): JSONArray {
+                    val a = JSONArray(); for (i in 0 until h.length() - 1) a.put(h.get(i))
+                    a.put(JSONObject().put("role", "user").put("text", t + "\n\nRISULTATI DI RICERCA DAL WEB (oggi " + SimpleDateFormat("d/M/yyyy", Locale.ITALY).format(Date()) + "):\n" + w.txt)); return a
+                }
+                var ris = Cervello.chiedi(sys, if (web != null) conWeb(web) else h, web == null)
+                if (ris != null && web == null && Abilita.NEGA.containsMatchIn(ris.testo)) {
+                    pensa.value = "Cerco su internet…"; web = Cervello.cerca(t)
+                    if (web != null) Cervello.chiedi(sys, conWeb(web), false)?.let { ris = it }
+                }
+                r = ris?.testo; az = ris?.fonti ?: emptyList()
+                if (web != null && web.src.isNotEmpty()) az = web.src
+                if (r != null && az.isEmpty() && Regex("\\b(oggi|ieri|stasera|ultim[aoei]|notizi[ae]|risultat[oi]|partita|classifica|prezzo|quotazione|elezioni|news)\\b", RegexOption.IGNORE_CASE).containsMatchIn(t))
+                    az = listOf(Azione("🔎 Controlla su Google", "https://www.google.com/search?q=" + java.net.URLEncoder.encode(t, "UTF-8")))
+                pensa.value = null
+                if (r == null) r = "Scusa, adesso non riesco a collegarmi. Controlla la connessione e riprova tra un attimo."
+            }
+            val testo = r!!
+            Log.w("Ganz", "risposta: ${testo.take(160)}")
+            Store.aggiungi(Msg("model", testo, az.toMutableList().takeIf { it.isNotEmpty() }))
+            occupata = false
+            if (aVoce || Store.d.opt.voce || live.value) Parla.dici(testo) { if (live.value) ascoltaDopo() }
+        } catch (e: Exception) {
+            Log.w("Ganz", "chiedi: $e")
+            if (e !is kotlinx.coroutines.CancellationException) Store.aggiungi(Msg("model", "Scusa, mi sono perso un attimo. Riprova."))
+        } finally { occupata = false; pensa.value = null } }
+    }
+
+    fun conFoto(u: Uri, domanda: String) {
+        if (occupata) return
+        lifecycleScope.launch {
+            val nome = withContext(Dispatchers.IO) { Store.daUri(this@MainActivity, u, "f" + System.currentTimeMillis() + ".jpg") }
+            if (nome == null) { Ui.toast("Non riesco ad aprire questa foto"); return@launch }
+            conFotoSalvata(nome, domanda)
+        }
+    }
+
+    fun conFotoSalvata(nome: String, domanda: String, selfie: Boolean = false) {
+        if (occupata) return
+        lifecycleScope.launch { try {
+            val q = domanda.ifBlank { if (selfie) "Ti ho mandato un mio selfie 😊" else "Cosa vedi in questa foto? Dimmi qualcosa di utile." }
+            Parla.ferma(); Store.aggiungi(Msg("user", q, img = nome)); occupata = true; pensa.value = "Sto guardando la foto…"
+            val img = withContext(Dispatchers.IO) { Store.b64(nome) }
+            val r = Cervello.chiedi(Cervello.persona(), JSONArray().put(JSONObject().put("role", "user").put("text", if (selfie) "[Massi ti ha mandato un suo selfie appena scattato] $q — rispondi con naturalezza e affetto, commentando la foto." else q).put("img", img)), false)?.testo
+                ?: "Scusa, non riesco a guardare la foto adesso. Riprova tra un attimo."
+            pensa.value = null; occupata = false
+            Store.aggiungi(Msg("model", r))
+            if (Store.d.opt.voce || live.value) Parla.dici(r)
+        } catch (e: Exception) { Log.w("Ganz", "foto: $e") } finally { occupata = false; pensa.value = null } }
+    }
+
+    /* ---------- selfie, posizione, vocali ---------- */
+    private var scattoFile: java.io.File? = null
+    private var dopoScatto: ((String) -> Unit)? = null
+    private val scatta = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val f = scattoFile
+        if (r.resultCode == RESULT_OK && f != null && f.length() > 0) lifecycleScope.launch {
+            val n = withContext(Dispatchers.IO) { Store.ruotaESalva(f) }
+            if (n != null) dopoScatto?.invoke(n) else Ui.toast("Non riesco a leggere la foto")
+        }
+    }
+    private var dopoVocale: ((String, String?) -> Unit)? = null
+    private val vocale = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val testo = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+        val au = r.data?.data
+        if (testo.isBlank()) return@registerForActivityResult
+        lifecycleScope.launch {
+            val nome = if (au != null) withContext(Dispatchers.IO) {
+                try { val n = "v" + System.currentTimeMillis() + ".amr"; contentResolver.openInputStream(au)?.use { i -> Store.f(n).outputStream().use { i.copyTo(it) } }; if (Store.f(n).length() > 0) n else null } catch (_: Exception) { null }
+            } else null
+            dopoVocale?.invoke(testo, nome)
+        }
+    }
+
+    /* foto con la fotocamera (frontale per il selfie) */
+    fun fotocamera(frontale: Boolean, fn: (String) -> Unit) {
+        try {
+            val f = Store.f("c" + System.currentTimeMillis() + ".jpg"); scattoFile = f; dopoScatto = fn
+            val u = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", f)
+            val i = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT, u)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (frontale) i.putExtra("android.intent.extras.CAMERA_FACING", 1).putExtra("android.intent.extras.LENS_FACING_FRONT", 1).putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
+            scatta.launch(i)
+        } catch (_: Exception) { Ui.toast("Fotocamera non disponibile") }
+    }
+
+    /* messaggio vocale: registra la voce (se il telefono la restituisce) e la trascrive */
+    fun registraVocale() {
+        dopoVocale = { testo, audio -> chiedi(testo, true, audio) }
+        try {
+            vocale.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT").putExtra(RecognizerIntent.EXTRA_PROMPT, "Parla, registro il vocale per Ganz")
+                .putExtra("android.speech.extra.GET_AUDIO_FORMAT", "audio/AMR").putExtra("android.speech.extra.GET_AUDIO", true))
+        } catch (_: Exception) { Ui.toast("Registrazione vocale non disponibile") }
+    }
+
+    fun mandaPosizione() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            dopoPerm = { mandaPosizione() }; perm.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)); return
+        }
+        if (occupata) return
+        occupata = true; pensa.value = "Cerco dove sei…"
+        lifecycleScope.launch {
+            val p = Posizione.adesso(this@MainActivity)
+            if (p == null) { pensa.value = null; occupata = false; Ui.toast("Non trovo la posizione: accendi il GPS"); return@launch }
+            val ind = withContext(Dispatchers.IO) { Posizione.indirizzo(this@MainActivity, p.first, p.second) }
+            val map = "https://www.google.com/maps/search/?api=1&query=${p.first},${p.second}"
+            Store.aggiungi(Msg("user", "📍 La mia posizione: $ind", mutableListOf(Azione("🗺️ Apri la mappa", map), Azione("🧭 OsmAnd", "geo:${p.first},${p.second}?q=${p.first},${p.second}"))))
+            pensa.value = "Sto pensando…"
+            val h = storia(); h.put(JSONObject().put("role", "user").put("text", "[Massi ti ha mandato la sua posizione dal telefono: $ind (coordinate ${"%.5f".format(Locale.US, p.first)}, ${"%.5f".format(Locale.US, p.second)})] Rispondi in modo naturale e breve: commenta dove si trova e, se utile, digli cosa c'è di comodo o di bello lì vicino."))
+            val r = Cervello.chiedi(Cervello.persona(), h, true)?.testo ?: "Ricevuta la tua posizione: sei a $ind."
+            pensa.value = null; occupata = false
+            Store.aggiungi(Msg("model", r)); if (Store.d.opt.voce || live.value) Parla.dici(r)
+        }
+    }
+
+    /* Soraya manda un suo selfie (foto generata) */
+    fun selfieDiLei(richiesta: String = "") {
+        if (occupata) return
+        occupata = true; pensa.value = "Si sta facendo un selfie…"
+        lifecycleScope.launch {
+            val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            val scena = when {
+                Regex("mare|spiaggia").containsMatchIn(richiesta) -> "on a sunny Italian beach"
+                Regex("cucina|cucinando").containsMatchIn(richiesta) -> "in a cozy home kitchen while cooking"
+                Regex("palestra").containsMatchIn(richiesta) -> "in a gym with sportswear"
+                h < 10 -> listOf("at home in the morning with a cup of coffee", "near a bright window in the morning light").random()
+                h < 18 -> listOf("in a cafe in an Italian old town", "walking in a park in winter with a coat and scarf", "at a desk with a laptop").random()
+                else -> listOf("on a sofa at home with soft warm lamp light", "in a restaurant at dinner, elegant", "under city lights at night with a coat").random()
+            }
+            val cap = Cervello.chiedi(Cervello.persona(), storia().put(JSONObject().put("role", "user").put("text",
+                "(Gli stai mandando un tuo selfie${if (richiesta.isNotBlank()) " perché te l'ha chiesto: \"$richiesta\"" else ""}. Scrivi SOLO la didascalia, breve e dolce, massimo 15 parole, con un'emoji.)")), false)?.testo?.lines()?.first()?.take(160) ?: "Eccomi 😊"
+            val prompt = "casual smartphone selfie photo of a beautiful Italian woman about 30 years old, long dark brown wavy hair, warm brown eyes, soft natural makeup, gentle smile, $scena, fully clothed, natural light, realistic, candid, tasteful"
+            val nome = Cervello.immagine(prompt, "sel" + System.currentTimeMillis() + ".jpg")
+            pensa.value = null; occupata = false
+            if (nome != null) Store.aggiungi(Msg("model", cap, img = nome)) else Store.aggiungi(Msg("model", "Uffa, la fotocamera non collabora 😅 riprova tra un attimo."))
+            if (Store.d.opt.voce || live.value) Parla.dici(cap)
+        }
+    }
+
+    /* ---------- microfono ---------- */
+    fun microfono() {
+        if (ascolta.value) { rec?.stopListening(); return }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            dopoPerm = { ascolta() }; perm.launch(arrayOf(Manifest.permission.RECORD_AUDIO)); return
+        }
+        ascolta()
+    }
+
+    private fun ascoltaDopo() { lifecycleScope.launch { delay(350); if (live.value && !Parla.parla.value && !occupata) ascolta() } }
+
+    fun ascolta() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { Ui.toast("Il riconoscimento vocale non è disponibile su questo telefono"); return }
+        Parla.ferma()
+        try { rec?.destroy() } catch (_: Exception) {}
+        rec = SpeechRecognizer.createSpeechRecognizer(this)
+        var fin = ""
+        rec?.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(p: Bundle?) { ascolta.value = true }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(v: Float) {}
+            override fun onBufferReceived(b: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(e: Int) { ascolta.value = false; fine(fin) }
+            override fun onResults(r: Bundle?) {
+                ascolta.value = false
+                fin = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty(); fine(fin)
+            }
+            override fun onPartialResults(r: Bundle?) {
+                r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { sentito.value = it; if (live.value) liveTesto.value = it }
+            }
+            override fun onEvent(t: Int, b: Bundle?) {}
+        })
+        sentito.value = ""; ascolta.value = true
+        try {
+            rec?.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT").putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true))
+        } catch (_: Exception) { ascolta.value = false }
+    }
+
+    private fun fine(fin: String) {
+        val t = fin.trim(); sentito.value = ""
+        if (t.isNotBlank()) {
+            tentativi = 0
+            if (live.value && Regex("^(chiudi( il)? live|fine|ciao ganz|ciao stella|arrivederci)$", RegexOption.IGNORE_CASE).matches(t)) { Parla.dici("A dopo, Massi."); fineLive(false); return }
+            chiedi(t, true)
+        } else if (live.value && tentativi < 2) { tentativi++; lifecycleScope.launch { delay(300); if (live.value) ascolta() } }
+        else if (live.value) { tentativi = 0; liveTesto.value = "Tocca il mio volto o \"Parla\" quando vuoi" }
+    }
+
+    fun iniziaLive() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            dopoPerm = { iniziaLive() }; perm.launch(arrayOf(Manifest.permission.RECORD_AUDIO)); return
+        }
+        live.value = true; pannello.value = false
+        val s = Cervello.P().saluto
+        liveTesto.value = s
+        Parla.dici(s) { if (live.value) ascolta() }
+    }
+
+    fun fineLive(zitta: Boolean = true) {
+        live.value = false; try { rec?.cancel() } catch (_: Exception) {}; ascolta.value = false
+        if (zitta) Parla.ferma()
+    }
+}

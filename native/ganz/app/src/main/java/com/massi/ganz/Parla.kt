@@ -45,15 +45,16 @@ object Parla {
         ferma(); val my = ++seq
         suona.value = testo; parla.value = true; stato.value = "Sta pensando a come dirlo…"
         volumeZero()
-        if (Store.d.opt.v == "__gemini") {
-            main.launch {
-                val f = withTimeoutOrNull(12000) { Cervello.voce(testo) }
-                if (my != seq) return@launch
-                if (f != null && suonaWav(f, my, fine)) return@launch
-                if (f == null) stato.value = "Voce Gemini non disponibile adesso: uso la voce del telefono"
-                if (my == seq) telefono(testo, my, fine)
-            }
-        } else telefono(testo, my, fine)
+        main.launch {
+            // 1) Gemini (se scelta)  2) voce Microsoft italiana  3) voce del telefono solo se manca internet
+            var f = if (Store.d.opt.v == "__gemini") withTimeoutOrNull(12000) { Cervello.voce(testo) } else null
+            if (my != seq) return@launch
+            if (f == null) f = withTimeoutOrNull(20000) { Cervello.edge(testo) }
+            if (my != seq) return@launch
+            if (f != null && suonaWav(f, my, fine)) return@launch
+            stato.value = "Senza internet: uso la voce del telefono"
+            if (my == seq) telefono(testo, my, fine)
+        }
     }
 
     private fun finito(my: Int, fine: () -> Unit) {
@@ -175,6 +176,7 @@ object Vocale {
     /* voce Gemini se disponibile, altrimenti la voce del telefono registrata in un file */
     suspend fun file(c: android.content.Context, testo: String): File? {
         if (Store.d.opt.v == "__gemini") withTimeoutOrNull(15000) { Cervello.voce(testo) }?.let { return it }
+        withTimeoutOrNull(20000) { Cervello.edge(testo) }?.let { return it }
         return telefono(c, testo)
     }
 

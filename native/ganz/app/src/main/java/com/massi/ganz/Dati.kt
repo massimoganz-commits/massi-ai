@@ -248,11 +248,11 @@ object Cervello {
         val o = Store.d.opt
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
         val acc = P().acc; val gv = vocePers()
-        val txt = if (acc.isNotBlank()) "Say with a strong, friendly $acc Italian accent: $clean" else "Leggi in italiano con tono caldo, naturale e cordiale: $clean"
+        val txt = if (acc.isNotBlank()) "Leggi SOLO in italiano, con un forte e simpatico accento ${ACCENTI[acc] ?: "italiano"}: $clean" else "Leggi in italiano con tono caldo, naturale e cordiale: $clean"
         val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
         val f = File(cache, (gv + "|" + o.pers + "|" + clean).hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000) return@withContext f
-        if (System.currentTimeMillis() < ttsFermoFino) return@withContext null
+        if (System.currentTimeMillis() < ttsFermoFino) return@withContext edge(clean, f)
         var audio: String? = null; var mime = ""
         if (o.gkey.isBlank()) try {
             val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", gv).toString(), 15000)
@@ -269,7 +269,7 @@ object Cervello {
                 if (p != null) { audio = p.optString("data"); mime = p.optString("mimeType"); break }
             } catch (_: Exception) {}
         }
-        if (audio.isNullOrBlank()) return@withContext null
+        if (audio.isNullOrBlank()) return@withContext edge(clean, f)
         try {
             val by = Base64.decode(audio, Base64.DEFAULT)
             if (Regex("wav").containsMatchIn(mime)) f.writeBytes(by)
@@ -277,6 +277,29 @@ object Cervello {
             cache.listFiles()?.sortedBy { it.lastModified() }?.dropLast(60)?.forEach { it.delete() }
             f
         } catch (_: Exception) { null }
+    }
+
+    val ACCENTI = mapOf("Roman" to "romano", "Neapolitan" to "napoletano", "Milanese" to "milanese", "Sicilian" to "siciliano", "Florentine" to "fiorentino")
+
+    /* voce Microsoft italiana (gratis, senza limiti) per ogni personaggio: nome voce, velocità, tono */
+    private fun edgePers(): Triple<String, String, String> = when (P().id) {
+        "romano" -> Triple("it-IT-DiegoNeural", "+5%", "+0Hz")
+        "napoli" -> Triple("it-IT-ElsaNeural", "+3%", "+2Hz")
+        "milano" -> Triple("it-IT-GiuseppeMultilingualNeural", "+8%", "+0Hz")
+        "sicilia" -> Triple("it-IT-DiegoNeural", "-12%", "-6Hz")
+        "toscana" -> Triple("it-IT-ElsaNeural", "+6%", "+5Hz")
+        else -> if (P().donna) Triple("it-IT-IsabellaNeural", "+0%", "+0Hz") else Triple("it-IT-DiegoNeural", "+0%", "+0Hz")
+    }
+
+    suspend fun edge(testo: String, f: File? = null): File? {
+        val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
+        val (v, r, t) = edgePers()
+        val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
+        val out = f ?: File(cache, ("edge|" + v + "|" + clean).hashCode().toString() + ".wav")
+        if (out.exists() && out.length() > 1000) return out
+        val res = withContext(Dispatchers.IO) { VoceEdge.parla(clean, out, v, r, t) }
+        android.util.Log.w("Ganz", "voce Microsoft: " + (if (res != null) "ok ${res.length()} byte" else "NO " + VoceEdge.ultimoErrore))
+        return res
     }
 
     private fun wav(pcm: ByteArray, rate: Int): ByteArray {
