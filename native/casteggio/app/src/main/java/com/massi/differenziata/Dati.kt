@@ -235,7 +235,7 @@ val TIPI = listOf(
     Tipo("♻️", "Cassonetti", "nwr[amenity~\"recycling|waste_disposal\"]"),
     Tipo("🏭", "Centri raccolta", "nwr[recycling_type=centre]"),
     Tipo("💊", "Farmacie", "nwr[amenity=pharmacy]"),
-    Tipo("🛒", "Supermercati", "nwr[shop~\"supermarket|convenience\"]"),
+    Tipo("🛒", "Supermercati", "nwr[shop~\"supermarket|convenience|general|deli|greengrocer|butcher|bakery\"]"),
     Tipo("☕", "Bar", "nwr[amenity~\"cafe|bar\"]"),
     Tipo("🍕", "Ristoranti", "nwr[amenity~\"restaurant|fast_food\"]"),
     Tipo("⛽", "Benzinai", "nwr[amenity=fuel]"),
@@ -245,3 +245,18 @@ val TIPI = listOf(
     Tipo("🏥", "Ospedali", "nwr[amenity~\"hospital|clinic|doctors\"]"),
     Tipo("🅿️", "Parcheggi", "nwr[amenity=parking]"),
 )
+
+/* parole che si scrivono nella ricerca → tipo di luogo da cercare vicino */
+fun tipoDaParola(q: String): Tipo? {
+    val t = q.trim().lowercase()
+    if (t.length < 3) return null
+    val m = listOf(
+        listOf("cassonett", "differenziata", "rifiut", "campana") to 0, listOf("centro raccolta", "centri raccolta", "isola ecologica", "discarica") to 1,
+        listOf("farmac") to 2, listOf("supermerc", "alimentar", "spesa", "market", "panett", "macell", "frutta", "fruttivendol", "conad", "coop", "esselunga", "carrefour", "lidl", "eurospin", "despar") to 3,
+        listOf("bar", "caff") to 4, listOf("ristorant", "pizzer", "trattori", "mangiare", "osteria", "kebab") to 5,
+        listOf("benzin", "distribut", "carburant", "gasolio") to 6, listOf("bagn", "toilet", "wc") to 7,
+        listOf("bancomat", "banca", "banche", "atm") to 8, listOf("stazion", "treno", "treni") to 9,
+        listOf("ospedal", "pronto soccorso", "medic", "clinica") to 10, listOf("parchegg", "posteggi") to 11)
+    for ((parole, i) in m) if (parole.any { w -> if (w.length <= 3) t == w || t.startsWith("$w ") else t.startsWith(w) || t.contains(" $w") }) return TIPI[i]
+    return null
+}

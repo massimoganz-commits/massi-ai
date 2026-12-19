@@ -96,7 +96,7 @@ object Rete {
             }
         } catch (e: Exception) { Log.w("Casteggio", "photon: $e") }
         try {
-            val j = JsonParser.parseString(get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&accept-language=it&countrycodes=it&viewbox=8.85,45.25,9.45,44.75&bounded=1&q=${enc(q)}")).asJsonArray
+            val j = JsonParser.parseString(get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&accept-language=it&countrycodes=it&viewbox=${lon - 0.3},${lat + 0.25},${lon + 0.3},${lat - 0.25}&bounded=1&q=${enc(q)}")).asJsonArray
             j.forEach { e -> val o = e.asJsonObject
                 val dn = o.get("display_name").asString
                 out.add(Luogo(dn.substringBefore(","), dn.substringAfter(", ").take(80), o.get("lat").asDouble, o.get("lon").asDouble, emojiTipo(o.get("type")?.asString)))

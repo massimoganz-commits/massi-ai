@@ -436,7 +436,8 @@ fun CercaSchermo(act: MainActivity, onClose: () -> Unit) {
         web = null
         if (q.trim().length < 3) { luoghi = emptyList(); return@LaunchedEffect }
         delay(450)
-        luoghi = Rete.cercaLuoghi(q.trim(), CENTRO.latitude, CENTRO.longitude)
+        val c = Mappa.mvRef?.mapCenter ?: Mappa.io ?: CENTRO
+        luoghi = Rete.cercaLuoghi(q.trim(), c.latitude, c.longitude)
     }
     fun online() {
         val t = q.trim(); if (t.isBlank()) return
@@ -455,7 +456,8 @@ fun CercaSchermo(act: MainActivity, onClose: () -> Unit) {
                     OutlinedTextField(q, { q = it }, Modifier.weight(1f).focusRequester(fr), placeholder = { Text("Via, negozio, frazione, domanda…") },
                         singleLine = true, shape = RoundedCornerShape(24.dp),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = {
-                            if (luoghi.isNotEmpty()) scegli(luoghi[0]) else online()
+                            val tp = tipoDaParola(q)
+                            if (tp != null) { onClose(); Mappa.tipoAttivo = null; cercaTipo(tp, null) } else if (luoghi.isNotEmpty()) scegli(luoghi[0]) else online()
                         }),
                         trailingIcon = { if (q.isNotEmpty()) Text("✕", Modifier.clickable { q = "" }.padding(8.dp), color = cs.onSurfaceVariant) })
                 }
@@ -491,11 +493,21 @@ fun CercaSchermo(act: MainActivity, onClose: () -> Unit) {
                             items(Store.d.cercate.toList(), key = { "c$it" }) { c -> Riga("🕘", c, "") { q = c } }
                         }
                     } else {
+                        tipoDaParola(q)?.let { tp ->
+                            item {
+                                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = cs.primaryContainer, onClick = { onClose(); Mappa.tipoAttivo = null; cercaTipo(tp, null) }) {
+                                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(tp.e, fontSize = 22.sp); Spacer(Modifier.width(10.dp))
+                                        Text("${tp.t} qui vicino, sulla mappa", color = cs.onPrimaryContainer, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    }
+                                }
+                            }
+                        }
                         item {
-                            Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = cs.primaryContainer, onClick = { online() }) {
+                            Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = cs.surfaceContainer, onClick = { online() }) {
                                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("🌐", fontSize = 22.sp); Spacer(Modifier.width(10.dp))
-                                    Text("Cerca su internet: «${q.trim()}»", color = cs.onPrimaryContainer, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text("Cerca su internet: «${q.trim()}»", color = cs.onSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 }
                             }
                         }
