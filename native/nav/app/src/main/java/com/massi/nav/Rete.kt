@@ -6,6 +6,10 @@ import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.osmdroid.util.GeoPoint
 import java.net.HttpURLConnection
 import java.net.URL
@@ -13,23 +17,24 @@ import java.net.URLEncoder
 
 data class Luogo(val nome: String, val dett: String, val lat: Double, val lon: Double, val e: String = "📍", val tel: String? = null, val orari: String? = null)
 
-data class Categoria(val e: String, val t: String, val filtro: String)
+/* 20/12: niente espressioni regolari (lente su Overpass, davano "non risponde"): solo etichette esatte unite */
+data class Categoria(val e: String, val t: String, val filtri: List<String>, val parola: String)
 
 val CATEGORIE = listOf(
-    Categoria("💊", "Farmacie", "nwr[amenity=pharmacy]"),
-    Categoria("🛒", "Alimentari", "nwr[shop~\"^(supermarket|convenience|greengrocer|bakery|butcher)$\"]"),
-    Categoria("☕", "Bar", "nwr[amenity~\"^(cafe|bar)$\"]"),
-    Categoria("🍕", "Mangiare", "nwr[amenity~\"^(restaurant|fast_food|pizzeria)$\"]"),
-    Categoria("🏧", "Bancomat", "nwr[amenity~\"^(atm|bank)$\"]"),
-    Categoria("🚌", "Fermate bus", "node[highway=bus_stop]"),
-    Categoria("🚉", "Stazioni", "nwr[railway~\"^(station|halt)$\"]"),
-    Categoria("🚻", "Bagni", "nwr[amenity=toilets]"),
-    Categoria("🚬", "Tabacchi", "nwr[shop=tobacco]"),
-    Categoria("📮", "Poste", "nwr[amenity=post_office]"),
-    Categoria("⛽", "Benzina", "nwr[amenity=fuel]"),
-    Categoria("🅿️", "Parcheggi", "nwr[amenity=parking]"),
-    Categoria("🏥", "Ospedali", "nwr[amenity~\"^(hospital|clinic)$\"]"),
-    Categoria("🚰", "Fontanelle", "node[amenity=drinking_water]"),
+    Categoria("💊", "Farmacie", listOf("nwr[amenity=pharmacy]"), "farmacia"),
+    Categoria("🛒", "Alimentari", listOf("nwr[shop=supermarket]", "nwr[shop=convenience]", "nwr[shop=greengrocer]", "nwr[shop=bakery]", "nwr[shop=butcher]", "nwr[shop=deli]"), "supermercato"),
+    Categoria("☕", "Bar", listOf("nwr[amenity=cafe]", "nwr[amenity=bar]"), "bar"),
+    Categoria("🍕", "Mangiare", listOf("nwr[amenity=restaurant]", "nwr[amenity=fast_food]", "nwr[amenity=pizzeria]"), "ristorante"),
+    Categoria("🏧", "Bancomat", listOf("nwr[amenity=atm]", "nwr[amenity=bank]"), "bancomat"),
+    Categoria("🚌", "Fermate bus", listOf("node[highway=bus_stop]"), "fermata autobus"),
+    Categoria("🚉", "Stazioni", listOf("nwr[railway=station]", "nwr[railway=halt]"), "stazione"),
+    Categoria("🚻", "Bagni", listOf("nwr[amenity=toilets]"), "bagni pubblici"),
+    Categoria("🚬", "Tabacchi", listOf("nwr[shop=tobacco]"), "tabacchi"),
+    Categoria("📮", "Poste", listOf("nwr[amenity=post_office]"), "ufficio postale"),
+    Categoria("⛽", "Benzina", listOf("nwr[amenity=fuel]"), "distributore benzina"),
+    Categoria("🅿️", "Parcheggi", listOf("nwr[amenity=parking]"), "parcheggio"),
+    Categoria("🏥", "Ospedali", listOf("nwr[amenity=hospital]", "nwr[amenity=clinic]"), "ospedale"),
+    Categoria("🚰", "Fontanelle", listOf("node[amenity=drinking_water]"), "fontanella"),
 )
 
 data class Passo(val testo: String, val freccia: String, val lat: Double, val lon: Double, val dist: Double, val voce: String)
@@ -92,18 +97,36 @@ object Rete {
         out.sortedBy { metri(lat, lon, it.lat, it.lon) }
     }
 
-    /* posti di una categoria intorno a me (Overpass, con server di riserva) */
+    /* posti di una categoria intorno a me: i 3 server Overpass in gara (vince il primo che risponde),
+       se non c'è niente a 3 km si allarga a 8 km, se Overpass non risponde si cerca per nome (Nominatim) */
+    private fun interroga(u: String, q: String): JsonObject? = try {
+        val c = URL(u).openConnection() as HttpURLConnection
+        c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("User-Agent", UA)
+        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded"); c.connectTimeout = 7000; c.readTimeout = 15000
+        c.outputStream.use { it.write(("data=" + enc(q)).toByteArray()) }
+        try { if (c.responseCode == 200) JsonParser.parseString(c.inputStream.bufferedReader().use { it.readText() }).asJsonObject.takeIf { it.has("elements") } else { Log.w("Nav", "overpass $u: " + c.responseCode); null } } finally { c.disconnect() }
+    } catch (e: Exception) { Log.w("Nav", "overpass $u: $e"); null }
+
+    private val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private suspend fun overpass(q: String): JsonObject? {
+        val srv = listOf("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
+        val ris = Channel<JsonObject?>(srv.size)
+        srv.forEach { u -> bg.launch { ris.trySend(interroga(u, q)) } }
+        var r: JsonObject? = null
+        withTimeoutOrNull(18000) { repeat(srv.size) { val x = ris.receive(); if (x != null) { r = x; return@withTimeoutOrNull } } }
+        return r
+    }
+
     suspend fun vicino(c: Categoria, lat: Double, lon: Double, raggio: Int = 3000): List<Luogo>? = withContext(Dispatchers.IO) {
-        val q = "[out:json][timeout:20];${c.filtro}(around:$raggio,$lat,$lon);out center tags 80;"
-        val srv = listOf("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
-        var j: JsonObject? = null
-        for (u in srv) {
-            j = withTimeoutOrNull(25000) {
-                try { JsonParser.parseString(post(u, "data=" + enc(q))).asJsonObject.takeIf { it.has("elements") } } catch (e: Exception) { Log.w("Nav", "overpass $u: $e"); null }
-            }
-            if (j != null) break
+        fun q(r: Int) = "[out:json][timeout:15];(" + c.filtri.joinToString("") { "$it(around:$r,$lat,$lon);" } + ");out center tags 80;"
+        var j = overpass(q(raggio))
+        if (j != null && (j.getAsJsonArray("elements")?.size() ?: 0) == 0) overpass(q(8000))?.let { j = it }
+        val jj = j
+        if (jj == null) {
+            val l = cerca(c.parola, lat, lon).map { it.copy(e = c.e) }
+            Log.w("Nav", "overpass non risponde: riserva per nome, ${l.size} posti")
+            return@withContext l.ifEmpty { null }
         }
-        val jj = j ?: return@withContext null
         jj.getAsJsonArray("elements").mapNotNull { e ->
             val o = e.asJsonObject
             val la = o.get("lat")?.asDouble ?: o.getAsJsonObject("center")?.get("lat")?.asDouble ?: return@mapNotNull null

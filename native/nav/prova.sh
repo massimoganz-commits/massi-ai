@@ -39,6 +39,15 @@ gps 9.1253 45.0128; sleep 2; gps 9.1254 45.0129
 shot 01-mappa 8
 tap "Cerca un posto" fisso; shot 02-cerca 3
 tap "Farmacie" fisso; shot 03-farmacie 15
+echo "--- 20/12: tutte le categorie devono trovare posti" >> $ESITO
+for c in "Bar" "Alimentari" "Mangiare" "Bancomat"; do
+  adb shell input keyevent KEYCODE_BACK; sleep 1; tap "Cerca un posto" fisso; sleep 1
+  tap "$c" fisso; sleep 14; dump
+  grep -q "non risponde" /tmp/u.xml && echo "CATEGORIA $c: ERRORE non risponde" >> $ESITO || echo "CATEGORIA $c: ok" >> $ESITO
+  grep -o 'text="[^"]*qui vicino[^"]*"\|text="[^"]*posti[^"]*"' /tmp/u.xml | head -2 >> $ESITO
+  shot "03-$c" 1
+done
+adb logcat -d | grep -E " W Nav " | tail -10 >> $ESITO
 tap "La mia posizione" fisso; sleep 2
 # tocco su un punto della mappa
 adb shell input tap $((W/2+W/6)) $((H/2-H/8)); shot 04-punto 6
