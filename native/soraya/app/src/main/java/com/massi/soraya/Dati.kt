@@ -31,7 +31,7 @@ data class Promemoria(var id: String = "", var at: Long = 0, var t: String = "")
 data class Opz(
     var voce: Boolean = true, var v: String = "__gemini", var gv: String = "Aoede", var rate: Float = 1f,
     var fid: Boolean = true, var tono: String = "passionale", var dia: String = "it", var gkey: String = "", var lat: Double? = null, var lon: Double? = null, var voceAccesa1: Boolean = false,
-    var stile: String = "dolce",
+    var stile: String = "dolce", var voceGem2: Boolean = false,
 )
 data class Dati(
     var chats: MutableList<Conv> = mutableListOf(), var cur: String? = null,
@@ -63,6 +63,7 @@ object Store {
         if (d.opt.gv.isNullOrBlank()) d.opt.gv = "Aoede"; if (d.opt.dia.isNullOrBlank()) d.opt.dia = "it"; if (d.opt.v.isNullOrBlank()) d.opt.v = "__gemini"
         if (d.opt.gkey == null) d.opt.gkey = ""; if (d.opt.tono.isNullOrBlank()) d.opt.tono = "passionale"; if (d.opt.rate <= 0f) d.opt.rate = 1f
         if (d.opt.stile.isNullOrBlank() || d.opt.stile !in Cervello.STILI) d.opt.stile = "dolce"
+        if (!d.opt.voceGem2) { d.opt.v = "__gemini"; d.opt.voceGem2 = true }   // Massi: sempre la voce bella (Gemini, poi Microsoft), il telefono solo come ultima riserva
         if (!d.opt.voceAccesa1) { d.opt.voce = true; d.opt.voceAccesa1 = true }   // Massi: risposte lette a voce già accese
         if (chat() == null) nuova()
     }
@@ -309,7 +310,7 @@ object Cervello {
     fun voceInCache(testo: String): File? {
         val o = Store.d.opt
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
-        val f = File(File(Store.app.cacheDir, "voce"), (o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
+        val f = File(File(Store.app.cacheDir, "voce"), ("v2|" + o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
         return if (f.exists() && f.length() > 1000) f else null
     }
     suspend fun voce(testo: String, attesa: Int = 15000, forza: Boolean = false): File? = withContext(Dispatchers.IO) {
@@ -317,13 +318,15 @@ object Cervello {
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
         val acc = (Cervello.DIA[o.dia] ?: Cervello.DIA["it"]!!)[2]
         val st = (STILI[o.stile] ?: STILI["dolce"]!!)[1]
-        val txt = if (acc.isNotBlank()) "$st, with a warm, friendly $acc Italian accent: $clean" else "$st: $clean"
+        /* note di regia separate dal testo: Gemini legge SOLO la trascrizione (prima a volte leggeva ad alta voce "Say in a sweet voice...") */
+        val note = st.removePrefix("Say ").removePrefix("Leggi in italiano ") + (if (acc.isNotBlank()) ", with a warm, friendly $acc Italian accent" else "")
+        val txt = "### DIRECTOR'S NOTES\nStyle: $note.\nLanguage: Italian. Speak ONLY the words in the transcript. Never read these notes, headings or any style description aloud.\n\n#### TRANSCRIPT\n$clean"
         val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
-        val f = File(cache, (o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
+        val f = File(cache, ("v2|" + o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000) return@withContext f
-        if (!forza && System.currentTimeMillis() < ttsFermoFino) return@withContext null
+        val fermo = !forza && System.currentTimeMillis() < ttsFermoFino
         var audio: String? = null; var mime = ""
-        if (o.gkey.isNotBlank()) for (mod in listOf("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts")) {
+        if (!fermo && o.gkey.isNotBlank()) for (mod in listOf("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts")) {
             try {
                 val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", txt)))))
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
@@ -335,13 +338,18 @@ object Cervello {
             } catch (e: Exception) { android.util.Log.w("Soraya", "tts $mod: $e") }
         }
         // senza chiave, o se la chiave non risponde/ha finito la quota: il server di Massi (stessa voce Gemini), così la voce non cambia a metà
-        if (audio.isNullOrBlank()) try {
+        if (!fermo && audio.isNullOrBlank()) try {
             val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), attesa)
             audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
             if (audio == null) android.util.Log.w("Soraya", "tts server: " + j.optString("error"))
             if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 60000  // il limite del server è al minuto: dopo 1 minuto si riprova la voce bella
         } catch (_: Exception) {}
-        if (audio.isNullOrBlank()) return@withContext null
+        /* niente voce Gemini (quota finita o rete): voce neurale italiana di Microsoft, gratis, prima della voce del telefono */
+        if (audio.isNullOrBlank()) {
+            val e = VoceEdge.parla(clean, f, "it-IT-IsabellaNeural", "+0%", "+0Hz")
+            android.util.Log.w("Soraya", "voce Microsoft: " + (if (e != null) "ok" else "NO " + VoceEdge.ultimoErrore))
+            return@withContext e
+        }
         try {
             val by = Base64.decode(audio, Base64.DEFAULT)
             if (Regex("wav").containsMatchIn(mime)) f.writeBytes(by)
