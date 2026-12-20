@@ -51,7 +51,7 @@ object Parla {
                 /* a pezzi: la prima frase parte subito, le altre si preparano mentre parla */
                 val pz = pezzi(testo)
                 val fut = ArrayList<Deferred<File?>>()
-                fun prendi(i: Int) = async(Dispatchers.IO) { withTimeoutOrNull(if (i == 0) 12000L else 25000L) { Cervello.voce(pz[i]) } }
+                fun prendi(i: Int) = async(Dispatchers.IO) { withTimeoutOrNull(if (i == 0) 22000L else 35000L) { Cervello.voce(pz[i]) } }
                 for (i in 0 until minOf(2, pz.size)) fut.add(prendi(i))
                 for (i in pz.indices) {
                     if (i + 2 < pz.size) fut.add(prendi(i + 2))
@@ -230,7 +230,9 @@ object Vocale {
                     val pezziCache = blocchi[k].map { Cervello.voceInCache(it) }
                     files[k] = if (pezziCache.all { it != null }) {
                         if (pezziCache.size == 1) pezziCache[0] else File(out.parentFile, "b" + out.name.hashCode() + "_" + k + ".wav").also { unisci(pezziCache.filterNotNull(), it) }
-                    } else Cervello.voce(blocchi[k].joinToString(" "), 90000, forza = true)
+                    } else (Cervello.voce(blocchi[k].joinToString(" "), 90000, forza = giro == 0)
+                        // blocco intero non riuscito: si prova frase per frase (anche con la voce Microsoft), così il vocale si scarica comunque
+                        ?: blocchi[k].map { Cervello.voce(it, 30000) }.let { l -> if (l.all { it != null }) File(out.parentFile, "p" + out.name.hashCode() + "_" + k + ".wav").also { unisci(l.filterNotNull(), it) } else null })
                 }
                 if (files.all { it != null }) break
             }
