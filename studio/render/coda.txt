@@ -1,2 +1,7 @@
-# provini foto 23-24 dicembre
-studio/render/sett23.cerca
+# Short 23/12
+studio/jobs/ottavio-pnc-08-banane.json
+studio/jobs/massiai-10-foto-frigo.json
+studio/jobs/pensieri-09-cosa-lascio.json
+studio/jobs/fuoriservizio-10-falsa-polizia.json
+studio/jobs/pandoro-05-divano.json
+studio/jobs/ricette-09-alici-mollica.json

@@ -1,0 +1,37 @@
+{
+ "file": "massi-ai-foto-frigo",
+ "title": "Fotografa il frigo e l'AI ti dice cosa cucinare",
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Cosa c'è nel tuo frigo stasera?",
+ "scenes": [
+  {
+   "say": "Frigo mezzo vuoto e nessuna idea per la cena? Fai una foto e chiedila all'AI.",
+   "pan": 1,
+   "file": "Open refrigerator with food at night.jpg"
+  },
+  {
+   "say": "Apri Gemini o ChatGPT, tocca la graffetta o la fotocamera e manda la foto del frigo aperto.",
+   "pan": -1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "Poi scrivi: dimmi tre piatti semplici con quello che vedi, pronti in venti minuti, senza comprare niente.",
+   "pan": 1,
+   "file": "Vegetables in Refrigerator Bin.jpg"
+  },
+  {
+   "say": "Controlla sempre la lista: a volte l'AI vede un ingrediente che non c'è. Correggila e ti rifà la proposta.",
+   "pan": -1,
+   "file": "Fruits and Vegetables in Refrigerator - 50838357566.jpg"
+  },
+  {
+   "say": "Funziona benissimo anche con gli avanzi delle feste.",
+   "pan": 1,
+   "file": "Christmas dinner table (5300036540).jpg"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "file": "ottavio-peppino-banane-curve",
+ "title": "Peppino non ci crede: perché le banane sono curve?",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. E tu, quale mito vuoi smontare?",
+ "scenes": [
+  {
+   "say": "Le banane sono curve perché le piegano apposta, per farle entrare nelle cassette. Lo so per certo.",
+   "pan": 1,
+   "file": "181 365+1 Banana (7623220032).jpg",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "No, Peppino. Le banane nascono già curve, sulla pianta.",
+   "pan": -1,
+   "file": "Starr-121108-1126-Musa x paradisiaca-Dwarf Namwa bunch on tree-Pali o Waipio-Maui (24901200700).jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Il casco all'inizio pende verso il basso. Poi ogni banana gira la punta verso l'alto, verso la luce del sole.",
+   "pan": 1,
+   "file": "2011-03-05 03-13 Madeira 331 Jardim do Mar.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Mentre cresce, il frutto va giù col peso e su verso la luce. Da queste due spinte nasce la curva.",
+   "pan": -1,
+   "file": "10.5 inch banana.JPG",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Allora la banana fa ginnastica tutta la vita. Più di me.",
+   "pan": 1,
+   "file": "2016 366 253 Ripe (29575004875).jpg",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  }
+ ]
+}

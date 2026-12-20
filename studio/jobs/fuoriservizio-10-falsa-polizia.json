@@ -1,0 +1,37 @@
+{
+ "file": "fuori-servizio-falsa-email-polizia",
+ "title": "La falsa email della Polizia: \"rispondi entro 72 ore\"",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Nel dubbio, chiama tu il 112 o la Polizia Postale. Ti è mai arrivata?",
+ "scenes": [
+  {
+   "say": "Ti arriva un'email con lo stemma della Polizia: sei accusato di un reato e devi rispondere entro settantadue ore.",
+   "pan": 1,
+   "file": "Lenovo G500s laptop-2905.jpg"
+  },
+  {
+   "say": "È una truffa che gira da anni e torna con nomi diversi: Polizia Postale, Europol, Carabinieri.",
+   "pan": -1,
+   "file": "Keyboard close-up.jpg"
+  },
+  {
+   "say": "Lo scopo è spaventarti. Poi ti chiedono soldi per chiudere la pratica, oppure i tuoi dati.",
+   "pan": 1,
+   "file": "Close-up of a woman looking at a credit card while working on her laptop.jpg"
+  },
+  {
+   "say": "Le forze dell'ordine non ti convocano con un'email minacciosa e non chiedono di pagare per evitare una denuncia.",
+   "pan": -1,
+   "file": "Magnifying glass.jpg"
+  },
+  {
+   "say": "Non rispondere, non aprire allegati e segnala la mail sul sito della Polizia Postale.",
+   "pan": 1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  }
+ ]
+}

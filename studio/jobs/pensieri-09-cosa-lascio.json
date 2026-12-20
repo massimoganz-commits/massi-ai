@@ -1,0 +1,37 @@
+{
+ "file": "pensieri-09-cosa-lascio-2026",
+ "channel": "Pensieri di Massi",
+ "accent": "#ffc27a",
+ "title": "Cosa lascio nel 2026",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "E tu, cosa lasci in questo 2026?",
+ "scenes": [
+  {
+   "say": "Mancano pochi giorni alla fine dell'anno. Tutti pensano a cosa portarsi nel nuovo. Io penso a cosa lasciare.",
+   "pan": 1,
+   "file": "Toropetsky District. Winter sunset in field.jpg"
+  },
+  {
+   "say": "Lascio le arrabbiature per cose che dopo una settimana non ricordavo nemmeno.",
+   "pan": -1,
+   "file": "Raindrops on a window with vibrant bokeh lights creating an artistic, abstract effect.jpg"
+  },
+  {
+   "say": "Lascio il dirmi sempre: lo faccio domani. Domani arriva, ma non aspetta.",
+   "pan": 1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "E lascio la paura di sbagliare. Quest'anno ho sbagliato tante volte, e ogni volta ho imparato qualcosa.",
+   "pan": -1,
+   "file": "Winter sunset - geograph.org.uk - 7397479.jpg"
+  },
+  {
+   "say": "Per portarsi dietro cose nuove, bisogna prima fare un po' di spazio.",
+   "pan": 1,
+   "file": "Sunrise in Crete dell'Orcia.jpg"
+  }
+ ]
+}

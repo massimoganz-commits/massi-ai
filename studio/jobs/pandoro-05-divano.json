@@ -1,0 +1,40 @@
+{
+ "file": "pandoro-ultimo-divano",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Pandoro e Ultimo: la guerra del divano",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "A casa tua chi vince il posto migliore?",
+ "hook": "La guerra del divano",
+ "scenes": [
+  {
+   "say": "Casa nostra. Ore sei del mattino. C'è un solo posto caldo, e due gatti.",
+   "pan": 1,
+   "local": "gatti/g00.jpg"
+  },
+  {
+   "say": "Questo posto è mio. L'ho scaldato io per tre ore.",
+   "pan": -1,
+   "local": "gatti/g06.jpg",
+   "speaker": "Pandoro"
+  },
+  {
+   "say": "Tu dormivi. Chi dorme perde il posto. È la regola.",
+   "pan": 1,
+   "local": "gatti/g04.jpg",
+   "speaker": "Ultimo"
+  },
+  {
+   "say": "Allora mi siedo qui e ti guardo. Finché non ti senti in colpa.",
+   "pan": -1,
+   "local": "gatti/g13.jpg",
+   "speaker": "Pandoro"
+  },
+  {
+   "say": "Alla fine, come sempre, nessuno ha vinto. Dormono tutti e due, attaccati.",
+   "pan": 1,
+   "local": "gatti/g14.jpg"
+  }
+ ]
+}
