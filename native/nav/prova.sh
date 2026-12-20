@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 20/12: prova delle categorie (Bar, Alimentari, Mangiare, Bancomat)
+# 20/12 sera: categorie (Bar, Alimentari devono trovare posti), OpenTopo, menu, impostazioni, icona di guida, segnalazioni
 # Prova automatica sul telefono virtuale: installa, apre, tocca i tasti, fa le foto dello schermo.
 set -u
 mkdir -p shots
@@ -38,48 +38,68 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 4; dump; b=$(trova "Consenti"); [ -n "$b" ] && adb shell input tap $b
 gps 9.1253 45.0128; sleep 2; gps 9.1254 45.0129
 shot 01-mappa 8
-tap "Cerca un posto" fisso; shot 02-cerca 3
-tap "Farmacie" fisso; shot 03-farmacie 15
-echo "--- 20/12: tutte le categorie devono trovare posti" >> $ESITO
-for c in "Bar" "Alimentari" "Mangiare" "Bancomat"; do
-  adb shell input keyevent KEYCODE_BACK; sleep 1; tap "Cerca un posto" fisso; sleep 1
-  tap "$c" fisso; sleep 14; dump
-  grep -q "non risponde" /tmp/u.xml && echo "CATEGORIA $c: ERRORE non risponde" >> $ESITO || echo "CATEGORIA $c: ok" >> $ESITO
-  grep -o 'text="[^"]*qui vicino[^"]*"\|text="[^"]*posti[^"]*"' /tmp/u.xml | head -2 >> $ESITO
-  shot "03-$c" 1
+# aspetta nel log la riga "overpass <cat>: N posti" o "riserva ... N posti" (max 70 s)
+posti(){ for i in $(seq 1 35); do l=$(adb logcat -d | grep -E "overpass $1: [0-9]+ posti|riserva Nominatim per etichetta $1, [0-9]+ posti" | tail -1); [ -n "$l" ] && { echo "$l"; return; }; sleep 2; done; echo "NESSUNA RISPOSTA"; }
+echo "--- 20/12: le categorie devono trovare posti" >> $ESITO
+for c in "Farmacie" "Bar" "Alimentari"; do
+  tap "$c" fisso
+  r=$(posti "$c"); n=$(echo "$r" | grep -o '[0-9]* posti' | grep -o '[0-9]*')
+  if [ -n "$n" ] && [ "$n" -gt 0 ]; then echo "CATEGORIA $c: OK $n posti ($r)" >> $ESITO; else echo "CATEGORIA $c: ERRORE ($r)" >> $ESITO; fi
+  adb logcat -d | grep -E "overpass|nominatim|riserva" | tail -6 >> $ESITO
+  shot "03-$c" 3
+  dump; b=$(trova "Togli i"); [ -z "$b" ] && b=$(trova "Togli il"); [ -n "$b" ] && adb shell input tap $b; sleep 1
 done
-adb logcat -d | grep -E " W Nav " | tail -10 >> $ESITO
-tap "La mia posizione" fisso; sleep 2
-# tocco su un punto della mappa
-adb shell input tap $((W/2+W/6)) $((H/2-H/8)); shot 04-punto 6
-tap "Portami qui" fisso; shot 05-percorso 12
-tap "Avvia la navigazione" fisso; shot 06-guida 5
-gps 9.1258 45.0131; sleep 3; gps 9.1262 45.0133; shot 07-guida-gps 5
-tap "Fine navigazione" fisso; sleep 2
+echo "--- menu laterale e impostazioni" >> $ESITO
+tap "Menu" fisso; shot 04-menu 2
+tap "Impostazioni" fisso; shot 05-impostazioni 2
+tap "Chiaro" fisso; shot 06-tema-chiaro 2
+giu; giu; tap "Gatto" fisso; shot 07-icone 2
+tap "Indietro" fisso; shot 08-mappa-chiara 3
+echo "--- segnalazioni" >> $ESITO
+tap "Segnala" fisso; shot 09-segnala 2
+tap "Segnala Lavori" fisso; sleep 6
+adb logcat -d | grep -E "segnalazion" | tail -4 >> $ESITO
+shot 10-segnalato 1
+tap "Menu" fisso; sleep 1; tap "Segnalazioni" fisso; shot 11-lista-segnalazioni 4
+tap "Indietro" fisso; sleep 1
+echo "--- guida con l'icona del gatto" >> $ESITO
 tap "Cerca un posto" fisso; sleep 1
 dump; b=$(trova "Indirizzo o nome del posto"); [ -n "$b" ] && adb shell input tap $b
-adb shell input text "Piazza%sCavour%sCasteggio"; adb shell input keyevent 66; shot 08-cerca-indirizzo 10
-dump; b=$(python3 - <<'P'
+adb shell input text "Piazza%sCavour%sCasteggio"; adb shell input keyevent 66; shot 12-cerca-indirizzo 10
+dump; b=$(python3 - <<'P2'
 import re
 x=open('/tmp/u.xml',encoding='utf-8').read()
 m=[g for g in re.finditer(r'text="([^"]*Cavour[^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)]
 m=[g for g in m if int(g.group(3))>400]
 if m: a,b,c,d=map(int,m[0].groups()[1:]); print((a+c)//2,(b+d)//2)
-P
+P2
 ); [ -n "$b" ] && adb shell input tap $b && echo "toccato risultato ($b)" >> $ESITO
-shot 09-posto 4
-tap "Salva nei preferiti" fisso; shot 10-salva 2; tap "Salva" fisso; sleep 1
-tap "Chiudi" fisso; sleep 1
+shot 13-posto 4
+tap "Portami qui" fisso; shot 14-percorso 12
+tap "Avvia la navigazione" fisso; sleep 3
+# cammino verso est e poi verso nord: il gatto deve girarsi
+for i in 1 2 3 4 5; do gps 9.12$((54+i)) 45.0129; sleep 2; done
+shot 15-guida-est 1
+for i in 1 2 3 4; do gps 9.1259 45.01$((29+i)); sleep 2; done
+shot 16-guida-nord 1
+dump; grep -o 'content-desc="Velocità"' /tmp/u.xml | head -1 >> $ESITO
+tap "Fine navigazione" fisso; sleep 2
+echo "--- preferiti: salva la mia posizione, manda la posizione" >> $ESITO
+tap "Menu" fisso; sleep 1; tap "Salva la mia posizione" fisso; shot 17-salva-posizione 2
+tap "Salva" fisso; sleep 1
+tap "Menu" fisso; sleep 1; tap "Manda la mia posizione" fisso; shot 18-manda-posizione 3
+dump; if grep -q "Manda la mia posizione" /tmp/u.xml && ! grep -q 'content-desc="Menu"' /tmp/u.xml; then echo "CONDIVISIONE: finestra aperta" >> $ESITO; adb shell input keyevent KEYCODE_BACK; sleep 2; else echo "CONDIVISIONE: finestra NON vista" >> $ESITO; fi
+echo "--- registrazione percorso" >> $ESITO
 tap "Registra il percorso" fisso; sleep 2
 for i in 1 2 3 4 5 6; do gps 9.12$((53+i)) 45.01$((28+i)); sleep 2; done
-shot 11-registra 2
-tap "Ferma la registrazione" fisso; shot 12-salvato 4
-tap "Percorsi registrati" fisso; shot 13-percorsi 3
-tap "Indietro" fisso; sleep 1
-tap "Preferiti" fisso; shot 14-preferiti 3
-tap "Indietro" fisso; sleep 1
-tap "Strati e impostazioni" fisso; shot 15-impostazioni 3
-tap "Sentieri e rilievi" fisso; shot 16-topo 8
+shot 19-registra 2
+tap "Ferma la registrazione" fisso; shot 20-salvato 4
+echo "--- OpenTopo (zoom 18 prima: deve fermarsi a 17 e mostrare la mappa)" >> $ESITO
+tap "Ingrandisci" fisso; tap "Ingrandisci" fisso; sleep 1
+tap "Menu" fisso; sleep 1; tap "Tipo di mappa" fisso; sleep 1
+tap "Sentieri e rilievi" fisso; shot 21-topo 15
+adb logcat -d | grep -E "opentopo" | tail -2 >> $ESITO
+tap "Menu" fisso; sleep 1; tap "Impostazioni" fisso; sleep 1; tap "Scuro" fisso; tap "Indietro" fisso; shot 22-topo-scuro 4
 adb logcat -d | grep -E " Nav *:" | tail -60 >> $ESITO
 adb logcat -b crash -d >> $ESITO
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi

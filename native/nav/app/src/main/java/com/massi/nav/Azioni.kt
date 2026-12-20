@@ -61,6 +61,13 @@ object Azioni {
         try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lon?q=$lat,$lon")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { Ui.toast("Nessuna altra app di mappe") }
     }
 
+    /* la mia posizione: link Google Maps (si apre su ogni telefono, anteprima su WhatsApp) e OpenStreetMap */
+    fun condividiPosizione(ctx: Context, lat: Double, lon: Double) {
+        val la = String.format(Locale.US, "%.6f", lat); val lo = String.format(Locale.US, "%.6f", lon)
+        val t = "📍 Sono qui: https://maps.google.com/?q=$la,$lo\n(OpenStreetMap: https://www.openstreetmap.org/?mlat=$la&mlon=$lo#map=18/$la/$lo)"
+        try { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Manda la mia posizione").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+    }
+
     fun condividiPosto(ctx: Context, nome: String, lat: Double, lon: Double) {
         val t = "$nome\nhttps://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=18/$lat/$lon"
         try { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Manda il posto").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}

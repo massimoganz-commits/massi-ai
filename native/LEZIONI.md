@@ -65,3 +65,8 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - **Conta solo l'allegato più recente**: un vecchio link YouTube nella conversazione faceva rispondere "serve la chiave" anche al PDF nuovo.
 - **PDF di prova scritto a mano**: deve avere la tabella xref giusta (controllare con `qpdf --check`), altrimenti il telefono non lo apre e la prova inganna.
 - **Prova sul telefono vero**: controllare `dumpsys telephony.registry | grep mCallState` (2 = in chiamata) e non toccare lo schermo mentre Massi telefona.
+
+## Aggiunte del 20/12 sera (Massi Nav)
+- **Overpass**: un server può rispondere 200 con una pagina HTML d'errore o con `"remark"` e 0 elementi: non vale come risposta. mail.ru ci mette 7-11 s con più etichette: tempo massimo ≥ 24 s. Riserva: Nominatim con `q=[amenity=bar]` + `viewbox` + `bounded=1` (1 richiesta al secondo).
+- **OpenTopoMap arriva solo allo zoom 17**: a 17,5-18 osmdroid non scarica niente e la mappa resta una griglia. Dopo `setTileSource` mettere `maxZoomLevel` e riportare lo zoom dentro (`mettiStrato` in nav/Mappa.kt).
+- **Prove: BACK sulla mappa chiude l'app**: per togliere i risultati toccare il tasto "Togli…", non BACK. Non usare `logcat -c` a metà prova (si perdono i crash).

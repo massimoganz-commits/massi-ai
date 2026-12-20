@@ -3,6 +3,9 @@ package com.massi.nav
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -38,13 +41,15 @@ import org.osmdroid.views.MapView
 import kotlin.math.roundToInt
 
 val Blu = Color(0xFF3B82F6)
-val Fondo = Color(0xFF0E1726)
-val Carta = Color(0xFF17233A)
-val Carta2 = Color(0xFF22314F)
-val Testo = Color(0xFFF1F5F9)
-val Grigio = Color(0xFF94A3B8)
 val Verde = Color(0xFF22C55E)
 val Rosso = Color(0xFFEF4444)
+val Ambra = Color(0xFFF59E0B)
+// colori che cambiano col tema chiaro/scuro (letti dentro i composable: cambiando tema si ridisegna tutto)
+val Fondo: Color get() = if (Vista.scuro) Color(0xFF0E1726) else Color(0xFFF1F5F9)
+val Carta: Color get() = if (Vista.scuro) Color(0xFF17233A) else Color.White
+val Carta2: Color get() = if (Vista.scuro) Color(0xFF22314F) else Color(0xFFE2E8F0)
+val Testo: Color get() = if (Vista.scuro) Color(0xFFF1F5F9) else Color(0xFF0F172A)
+val Grigio: Color get() = if (Vista.scuro) Color(0xFF94A3B8) else Color(0xFF64748B)
 
 object Ui {
     var ctx: Context? = null
@@ -62,23 +67,33 @@ object Vista {
     var vaiA by mutableStateOf<GeoPoint?>(null)
     var inquadraPts by mutableStateOf<List<GeoPoint>?>(null)
     var cercando by mutableStateOf(false)
+    var scuro by mutableStateOf(true)
+    var segnala by mutableStateOf(false)
     var mv: MapView? = null
 }
 
 @Composable
 fun Tema(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = darkColorScheme(
+    @Suppress("UNUSED_VARIABLE") val v = Store.ver.intValue
+    val sistema = androidx.compose.foundation.isSystemInDarkTheme()
+    Vista.scuro = when (Store.d.tema) { "chiaro" -> false; "scuro" -> true; else -> sistema }
+    val cs = if (Vista.scuro) darkColorScheme(
         primary = Blu, onPrimary = Color.White, background = Fondo, onBackground = Testo, surface = Fondo, onSurface = Testo,
-        surfaceVariant = Carta, onSurfaceVariant = Grigio, surfaceContainer = Carta, surfaceContainerHigh = Carta2,
+        surfaceVariant = Carta, onSurfaceVariant = Grigio, surfaceContainer = Carta, surfaceContainerHigh = Carta2, surfaceContainerLow = Carta,
         surfaceContainerHighest = Carta2, secondaryContainer = Carta2, onSecondaryContainer = Testo, outline = Carta2, error = Rosso,
-    ), content = content)
+    ) else lightColorScheme(
+        primary = Color(0xFF2563EB), onPrimary = Color.White, background = Fondo, onBackground = Testo, surface = Fondo, onSurface = Testo,
+        surfaceVariant = Carta, onSurfaceVariant = Grigio, surfaceContainer = Carta, surfaceContainerHigh = Carta2, surfaceContainerLow = Carta,
+        surfaceContainerHighest = Carta2, secondaryContainer = Color(0xFFDBEAFE), onSecondaryContainer = Testo, outline = Color(0xFFCBD5E1), error = Color(0xFFDC2626),
+    )
+    MaterialTheme(colorScheme = cs, content = content)
 }
 
 @Composable
 fun Tasto(t: String, desc: String, mod: Modifier = Modifier, col: Color = Carta2, onClick: () -> Unit) {
     Box(mod.clip(RoundedCornerShape(20.dp)).background(col).clickable { onClick() }.semantics { contentDescription = desc }
         .padding(horizontal = 14.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-        Text(t, color = Testo, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(t, color = if (col == Blu || col == Verde || col == Rosso) Color.White else Testo, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -101,9 +116,20 @@ fun App(act: MainActivity) {
     val curN = cur?.pts?.size ?: 0
     val strato = Store.d.strato
     val pref = Store.d.preferiti.toList()
+    val segn = Segnala.tutte
+    val icona = if (attiva) iconaGuida(Store.d.icona) else null
+    val menu = rememberDrawerState(DrawerValue.Closed)
+    val sc = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) { Segnala.avvia(); Rete.provaTopo(); Vista.mv?.let { mettiStrato(it, Store.d.strato) } }
+    // l'icona di guida è animata: ridisegno la mappa ~25 volte al secondo solo mentre guidi
+    LaunchedEffect(icona) { while (icona != null) { Vista.mv?.invalidate(); kotlinx.coroutines.delay(40) } }
 
     val den = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(den.density, den.fontScale.coerceAtMost(1.2f))) {
+    ModalNavigationDrawer(drawerState = menu, gesturesEnabled = menu.isOpen, drawerContent = {
+        Menu { sc.launch { menu.close() } }
+    }) {
     Box(Modifier.fillMaxSize().background(Fondo)) {
         OsmMap(Modifier.fillMaxSize(),
             onReady = { Vista.mv = it },
@@ -112,7 +138,7 @@ fun App(act: MainActivity) {
             onDrag = { Vista.segui = false },
         ) { mv ->
             @Suppress("UNUSED_VARIABLE") val x = v + curN
-            if (mv.tileProvider.tileSource.name() != strato(strato).name()) mv.setTileSource(strato(strato))
+            mettiStrato(mv, strato)
             traccia?.let { t -> mv.overlays.add(linea(mv, t.pts.map { GeoPoint(it.lat, it.lon) }, 0xFFF97316, 5f)) }
             cur?.let { t -> if (t.pts.size >= 2) mv.overlays.add(linea(mv, t.pts.map { GeoPoint(it.lat, it.lon) }, 0xFFEF4444, 5f)) }
             (perc ?: ante)?.let { p ->
@@ -123,11 +149,14 @@ fun App(act: MainActivity) {
             for (l in risultati) mv.overlays.add(pin(mv, l.lat, l.lon, l.e, if (l == scelto) 0xFFFDE68A else 0xFFFFFFFF, if (l == scelto) 40 else 32) { Vista.tocco = null; Vista.scelto = l })
             if (scelto != null && scelto !in risultati) mv.overlays.add(pin(mv, scelto.lat, scelto.lon, scelto.e, 0xFFFDE68A, 40))
             tocco?.let { mv.overlays.add(pin(mv, it.latitude, it.longitude, "📌", 0xFFFFFFFF, 36, 0xFFEF4444)) }
-            pos?.let { mv.overlays.add(io(mv, it, rotta)) }
+            for (x in segn) mv.overlays.add(pin(mv, x.lat, x.lon, x.tipo.e, 0xFFFFFFFF, 34, 0xFFEF4444) {
+                Ui.toast("${x.tipo.e} ${x.tipo.nome} · ${((System.currentTimeMillis() - x.t) / 60000).coerceAtLeast(0)} min fa")
+            })
+            pos?.let { mv.overlays.add(io(mv, it, rotta, icona)) }
             if (vaiA != null) { mv.controller.setZoom(17.0); mv.controller.animateTo(vaiA); Vista.vaiA = null }
             else if (inq != null) { inquadra(mv, inq); Vista.inquadraPts = null }
             else if (segui && pos != null) {
-                if (attiva && mv.zoomLevelDouble < 17) mv.controller.setZoom(17.5)
+                if (attiva && mv.zoomLevelDouble < 17) mv.controller.setZoom(minOf(17.5, mv.maxZoomLevel))
                 mv.controller.animateTo(pos)
             }
         }
@@ -138,9 +167,12 @@ fun App(act: MainActivity) {
             else {
                 Row(Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(Carta)
                     .clickable { Vista.pannello = "cerca" }.semantics { contentDescription = "Cerca un posto" }
-                    .padding(start = 18.dp, end = 10.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("🔍", fontSize = 18.sp)
-                    Spacer(Modifier.width(12.dp))
+                    .padding(start = 6.dp, end = 10.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(42.dp).clip(CircleShape).clickable { sc.launch { menu.open() } }.semantics { contentDescription = "Menu" },
+                        contentAlignment = Alignment.Center) { IconaMenu(Testo) }
+                    Spacer(Modifier.width(6.dp))
+                    Text("🔍", fontSize = 16.sp)
+                    Spacer(Modifier.width(10.dp))
                     Text("Dove vuoi andare?", color = Grigio, fontSize = 16.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (pos != null) Color(0x3322C55E) else Carta2).padding(horizontal = 8.dp, vertical = 4.dp)) {
                         Text(if (pos != null) "● GPS" else "○ GPS", color = if (pos != null) Verde else Grigio, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -165,6 +197,15 @@ fun App(act: MainActivity) {
             Tondo("➤", "La mia posizione", 56, if (segui) Blu else Carta, if (segui) Color.White else Blu) {
                 Vista.segui = true; Store.pos?.let { Vista.vaiA = it } ?: Ui.toast("Aspetto il GPS…")
             }
+            Spacer(Modifier.height(16.dp))
+            Tondo("⚠️", "Segnala", 56, Color(0xFFFFF1F2)) { Vista.segnala = true }
+        }
+        // tachimetro durante la guida
+        if (attiva) Column(Modifier.align(Alignment.CenterStart).padding(start = 12.dp).size(74.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(Carta)
+            .semantics { contentDescription = "Velocità" }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            val (n, u) = velo(Store.velo).split(" ").let { it[0] to it.getOrElse(1) { "" } }
+            Text(n, color = Testo, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(u, color = Grigio, fontSize = 11.sp)
         }
 
         // ---- in basso ----
@@ -183,7 +224,12 @@ fun App(act: MainActivity) {
             "preferiti" -> Preferiti()
             "percorsi" -> Percorsi(act)
             "strati" -> Strati()
+            "impostazioni" -> Impostazioni()
+            "segnalazioni" -> ListaSegnalazioni()
         }
+        if (Vista.segnala) SegnalaDialog()
+        NuovoPrefDialog()
+    }
     }
     }
 }
@@ -253,7 +299,7 @@ fun BarraPrincipale(act: MainActivity) {
             Row {
                 Dato(km(cur.km() * 1000), "distanza", Modifier.weight(1f))
                 Dato(tempo(cur.durata()), "tempo", Modifier.weight(1f))
-                Dato("${(Store.velo * 3.6f).roundToInt()} km/h", "velocità", Modifier.weight(1f))
+                Dato(velo(Store.velo), "velocità", Modifier.weight(1f))
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -295,7 +341,6 @@ fun SchedaPunto(p: GeoPoint) {
             Tasto("✖", "Chiudi") { Vista.tocco = null }
         }
     }
-    NuovoPrefDialog()
 }
 
 @Composable
@@ -315,7 +360,6 @@ fun SchedaPosto(l: Luogo) {
             Tasto("✖", "Chiudi") { Vista.scelto = null }
         }
     }
-    NuovoPrefDialog()
 }
 
 @Composable
@@ -376,7 +420,7 @@ fun BarraGuida(act: MainActivity) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("$min min · ${km(Guida.resto)}", color = Testo, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("Arrivo alle $arrivo · ${(Store.velo * 3.6f).roundToInt()} km/h", color = Grigio, fontSize = 13.sp)
+                Text("Arrivo alle $arrivo", color = Grigio, fontSize = 13.sp)
             }
             Tasto(if (Store.d.voce) "🔊" else "🔇", "Voce") { Store.d.voce = !Store.d.voce; Store.salva(); if (!Store.d.voce) Voce.zitto() }
             Spacer(Modifier.width(8.dp))
@@ -417,13 +461,14 @@ fun scegli(l: Luogo) { Vista.pannello = null; Vista.tocco = null; Vista.scelto =
 
 @Composable
 fun Cerca() {
+    @Suppress("UNUSED_VARIABLE") val v = Store.ver.intValue
     var q by remember { mutableStateOf("") }
     var trovati by remember { mutableStateOf<List<Luogo>?>(null) }
     val fr = remember { FocusRequester() }
     val io = Store.pos ?: GeoPoint(Store.d.ultimaLat, Store.d.ultimaLon)
     fun vai() {
         val t = q.trim(); if (t.isEmpty()) return
-        Vista.cercando = true; trovati = null
+        Vista.cercando = true; trovati = null; Store.cercato(t)
         Guida.scope.launch {
             val pf = Store.d.preferiti.filter { it.nome.contains(t, true) }.map { Luogo(it.nome, "Preferito", it.lat, it.lon, it.e) }
             trovati = pf + Rete.cerca(t, io.latitude, io.longitude); Vista.cercando = false
@@ -451,6 +496,14 @@ fun Cerca() {
                 if (lista.isEmpty()) item { Text("Non ho trovato niente. Prova a scrivere anche il paese.", color = Grigio, modifier = Modifier.padding(8.dp)) }
                 items(lista) { l -> Riga(l.e, l.nome, listOf(l.dett, km(metri(io.latitude, io.longitude, l.lat, l.lon))).filter { it.isNotBlank() }.joinToString(" · "), { Vista.risultati = lista; scegli(l) }) }
             } else {
+                val cro = Store.d.cronologia.toList()
+                if (cro.isNotEmpty()) item {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                        Text("Ricerche recenti", color = Grigio, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        Text("Cancella", color = Blu, fontSize = 13.sp, modifier = Modifier.clickable { Store.d.cronologia.clear(); Store.salva() }.semantics { contentDescription = "Cancella la cronologia" }.padding(6.dp))
+                    }
+                }
+                items(cro) { c -> Riga("🔎", c, "", { q = c; vai() }) }
                 val rec = Store.d.recenti.toList()
                 if (rec.isNotEmpty()) item { Text("Ultime mete", color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp)) }
                 items(rec) { r -> Riga("🕒", r.nome, km(metri(io.latitude, io.longitude, r.lat, r.lon)), { scegli(Luogo(r.nome, "", r.lat, r.lon, r.e)) }) }
@@ -578,5 +631,184 @@ fun Strati() {
         Riga("🔈", "Prova la voce", "Senti come ti parlo per strada", { Voce.di("Tra 100 metri, gira a destra in via Roma") })
         Spacer(Modifier.height(10.dp))
         Text("Le zone della mappa già viste restano salvate e si vedono anche senza internet.\nPercorsi: OpenStreetMap (routing.openstreetmap.de). Mappa © OpenStreetMap.", color = Grigio, fontSize = 12.sp)
+    }
+}
+
+/* ---------- menu laterale ---------- */
+@Composable
+fun IconaMenu(col: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { repeat(3) { i -> Box(Modifier.width(if (i == 1) 14.dp else 18.dp).height(2.5.dp).clip(RoundedCornerShape(2.dp)).background(col)) } }
+}
+
+@Composable
+fun VoceMenu(e: String, t: String, s: String, fondo: Color, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onClick() }.semantics { contentDescription = t }.padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(fondo), contentAlignment = Alignment.Center) { Text(e, fontSize = 19.sp) }
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(t, color = Testo, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            if (s.isNotBlank()) Text(s, color = Grigio, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+fun Menu(chiudi: () -> Unit) {
+    @Suppress("UNUSED_VARIABLE") val v = Store.ver.intValue
+    val ctx = LocalContext.current
+    val n = Segnala.tutte.size
+    ModalDrawerSheet(drawerContainerColor = Fondo, drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)) {
+        Column(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF1D4ED8), Color(0xFF0EA5E9))))
+            .statusBarsPadding().padding(20.dp)) {
+            Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x33FFFFFF)), contentAlignment = Alignment.Center) { Text("🧭", fontSize = 28.sp) }
+            Spacer(Modifier.height(10.dp))
+            Text("Massi Nav", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(Store.gpsTxt, color = Color(0xFFDBEAFE), fontSize = 13.sp)
+        }
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(10.dp)) {
+            VoceMenu("🔍", "Cerca", "Indirizzi, posti, ricerche recenti", Color(0x333B82F6)) { chiudi(); Vista.pannello = "cerca" }
+            VoceMenu("⭐", "Preferiti", "${Store.d.preferiti.size} posti salvati", Color(0x33F59E0B)) { chiudi(); Vista.pannello = "preferiti" }
+            VoceMenu("〰️", "Percorsi registrati", "${Store.d.tracce.size} percorsi", Color(0x3322C55E)) { chiudi(); Vista.pannello = "percorsi" }
+            VoceMenu("⚠️", "Segnalazioni", if (n == 0) "Nessuna qui intorno" else "$n nelle ultime 2 ore", Color(0x33EF4444)) { chiudi(); Vista.pannello = "segnalazioni" }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Carta2)
+            VoceMenu("📍", "Salva la mia posizione", "Nei preferiti, con un nome", Color(0x33A855F7)) {
+                chiudi(); Store.pos?.let { NuovoPref.punto = Luogo("La mia posizione", "", it.latitude, it.longitude, "⭐") } ?: Ui.toast("Aspetto il GPS…")
+            }
+            VoceMenu("📤", "Manda la mia posizione", "WhatsApp, SMS e altre app", Color(0x3314B8A6)) {
+                chiudi(); Store.pos?.let { Azioni.condividiPosizione(ctx, it.latitude, it.longitude) } ?: Ui.toast("Aspetto il GPS…")
+            }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Carta2)
+            VoceMenu("🗺️", "Tipo di mappa", STRATI[Store.d.strato.coerceIn(0, 2)].drop(3), Color(0x3364748B)) { chiudi(); Vista.pannello = "strati" }
+            VoceMenu("⚙️", "Impostazioni", "Tema, voce, unità, icona di guida", Color(0x3364748B)) { chiudi(); Vista.pannello = "impostazioni" }
+        }
+    }
+}
+
+/* ---------- impostazioni ---------- */
+@Composable
+fun Gruppo(titolo: String, content: @Composable ColumnScope.() -> Unit) {
+    Text(titolo.uppercase(), color = Grigio, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp, top = 14.dp, bottom = 6.dp))
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Carta).padding(12.dp), content = content)
+}
+
+@Composable
+fun Scelte(opz: List<Pair<String, String>>, sel: String, onSel: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Carta2).padding(4.dp)) {
+        for ((k, t) in opz) Box(Modifier.weight(1f).clip(RoundedCornerShape(11.dp)).background(if (k == sel) Blu else Color.Transparent)
+            .clickable { onSel(k) }.semantics { contentDescription = t }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+            Text(t, color = if (k == sel) Color.White else Testo, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+    }
+}
+
+/* emoji che si muove come sulla mappa (stessa animazione di IoGuida) */
+@Composable
+fun AnteprimaIcona(ic: IconaGuida, scelta: Boolean, onClick: () -> Unit) {
+    val t by produceState(0L) { while (true) { value = android.os.SystemClock.uptimeMillis(); kotlinx.coroutines.delay(40) } }
+    val (su, incl, sq) = animaIcona(ic.anim, t)
+    Column(Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).background(if (scelta) Color(0x333B82F6) else Carta2)
+        .then(if (scelta) Modifier.border(2.dp, Blu, RoundedCornerShape(16.dp)) else Modifier)
+        .clickable { onClick() }.semantics { contentDescription = ic.nome }.padding(vertical = 10.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(ic.e, fontSize = 32.sp, modifier = Modifier.graphicsLayer {
+            translationY = -su * 40.dp.toPx(); rotationZ = incl; scaleY = sq; scaleX = if (ic.destra) 1f else -1f   // in anteprima guardano a destra
+        })
+        Text(ic.nome, color = Testo, fontSize = 11.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 13.sp)
+    }
+}
+
+@Composable
+fun Impostazioni() {
+    @Suppress("UNUSED_VARIABLE") val v = Store.ver.intValue
+    val d = Store.d
+    Pannello("⚙️ Impostazioni") {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Gruppo("Aspetto") {
+                Text("Tema", color = Testo, fontSize = 14.sp, modifier = Modifier.padding(bottom = 6.dp))
+                Scelte(listOf("auto" to "Automatico", "chiaro" to "Chiaro", "scuro" to "Scuro"), d.tema) { d.tema = it; Store.salva() }
+            }
+            Gruppo("Guida") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Voce della guida", color = Testo, fontSize = 14.sp)
+                        Text("Indicazioni e avvisi delle segnalazioni", color = Grigio, fontSize = 12.sp)
+                    }
+                    Switch(d.voce, { d.voce = it; Store.salva(); if (!it) Voce.zitto() }, Modifier.semantics { contentDescription = "Voce della guida" })
+                }
+                Spacer(Modifier.height(8.dp))
+                Tasto("🔈 Prova la voce", "Prova la voce", Modifier.fillMaxWidth()) { Voce.di("Tra 100 metri, gira a destra in via Roma") }
+                Spacer(Modifier.height(12.dp))
+                Text("Modo preferito", color = Testo, fontSize = 14.sp, modifier = Modifier.padding(bottom = 6.dp))
+                Scelte(listOf("piedi" to "🚶 A piedi", "bici" to "🚲 Bici", "auto" to "🚗 Auto"), d.modo) { d.modo = it; Store.salva() }
+                Spacer(Modifier.height(12.dp))
+                Text("Unità", color = Testo, fontSize = 14.sp, modifier = Modifier.padding(bottom = 6.dp))
+                Scelte(listOf("km" to "km · km/h", "mi" to "miglia · mph"), d.unita) { d.unita = it; Store.salva() }
+            }
+            Gruppo("Icona che si muove durante la guida") {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (d.icona == "freccia") Color(0x333B82F6) else Carta2)
+                    .clickable { d.icona = "freccia"; Store.salva() }.semantics { contentDescription = "Freccia blu" }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(26.dp).clip(CircleShape).background(Blu)); Spacer(Modifier.width(12.dp))
+                    Text("Freccia blu classica", color = Testo, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    if (d.icona == "freccia") Text("✓", color = Blu, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+                for ((tit, l) in listOf("Mezzi" to MEZZI, "Animali" to ANIMALI)) {
+                    Text(tit, color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (ic in l) AnteprimaIcona(ic, d.icona == ic.k) { d.icona = ic.k; Store.salva(); Ui.toast("${ic.e} ${ic.nome}: la vedrai sulla mappa durante la guida") }
+                    }
+                }
+            }
+            Gruppo("Mappa predefinita") {
+                Text("Quella che vedi quando apri l'app", color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
+                Scelte(listOf("0" to "Stradale", "1" to "Rilievi", "2" to "Satellite"), d.mappaAvvio.toString()) { d.mappaAvvio = it.toInt(); d.strato = it.toInt(); Store.salva() }
+            }
+            Spacer(Modifier.height(14.dp))
+            Text("Le zone della mappa già viste restano salvate e si vedono anche senza internet.\nPercorsi: routing.openstreetmap.de · Posti: Overpass e Nominatim · Segnalazioni: ntfy.sh (condivise con Scanner) · Mappe © OpenStreetMap, OpenTopoMap, Esri.",
+                color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 6.dp))
+            Spacer(Modifier.height(20.dp))
+        }
+    }
+}
+
+/* ---------- segnalazioni ---------- */
+@Composable
+fun SegnalaDialog() {
+    AlertDialog(onDismissRequest = { Vista.segnala = false },
+        title = { Text("Cosa c'è qui?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Un tocco e lo vedono subito tutti quelli che usano l'app. Sparisce da solo dopo 1-2 ore.", color = Grigio, fontSize = 13.sp)
+                for (r in TIPI_SEGN.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (t in r) Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Carta2).clickable { Vista.segnala = false; Segnala.manda(t) }
+                        .semantics { contentDescription = "Segnala ${t.nome}" }.padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(t.e, fontSize = 34.sp); Text(t.nome, color = Testo, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton({ Vista.segnala = false }) { Text("Annulla") } })
+}
+
+@Composable
+fun ListaSegnalazioni() {
+    val io = Store.pos ?: GeoPoint(Store.d.ultimaLat, Store.d.ultimaLon)
+    val perc = Guida.perc ?: Guida.anteprima
+    var lungo by remember { mutableStateOf(perc != null) }
+    LaunchedEffect(Unit) { Segnala.leggi() }
+    Pannello("⚠️ Segnalazioni") {
+        if (perc != null) { Scelte(listOf("intorno" to "Intorno a me", "percorso" to "Lungo il percorso"), if (lungo) "percorso" else "intorno") { lungo = it == "percorso" }; Spacer(Modifier.height(8.dp)) }
+        val tutte = Segnala.tutte.filter { Segnala.vive(it) }
+        val l = if (lungo && perc != null) tutte.filter { Segnala.dalPercorso(it, perc) < 150 } else tutte.filter { metri(io.latitude, io.longitude, it.lat, it.lon) < 30000 }
+        Tasto("⚠️ Segnala qualcosa qui", "Segnala qualcosa qui", Modifier.fillMaxWidth(), Rosso) { Vista.segnala = true }
+        Spacer(Modifier.height(8.dp))
+        if (l.isEmpty()) Text(if (lungo) "Nessuna segnalazione lungo il percorso. 👍" else "Nessuna segnalazione qui intorno nelle ultime 2 ore. 👍", color = Grigio, modifier = Modifier.padding(8.dp))
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(l.sortedBy { metri(io.latitude, io.longitude, it.lat, it.lon) }) { x ->
+                val min = ((System.currentTimeMillis() - x.t) / 60000).coerceAtLeast(0)
+                Riga(x.tipo.e, x.tipo.nome, "a ${km(metri(io.latitude, io.longitude, x.lat, x.lon))} · ${if (min < 1) "adesso" else "$min min fa"}", {
+                    Vista.pannello = null; Vista.segui = false; Vista.vaiA = GeoPoint(x.lat, x.lon)
+                })
+            }
+        }
     }
 }

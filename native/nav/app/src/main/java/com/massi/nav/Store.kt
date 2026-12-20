@@ -33,6 +33,12 @@ data class Dati(
     var voce: Boolean = true,
     var strato: Int = 0,
     var ultimaLat: Double = 45.0128, var ultimaLon: Double = 9.1253,
+    // impostazioni (20/12)
+    var tema: String = "auto",          // auto, chiaro, scuro
+    var unita: String = "km",           // km, mi
+    var mappaAvvio: Int = 0,            // mappa con cui si apre l'app
+    var icona: String = "freccia",      // icona che si muove durante la guida (MEZZI/ANIMALI in Mappa.kt)
+    var cronologia: MutableList<String> = mutableListOf(),   // ultime ricerche scritte
 )
 
 fun metri(la1: Double, lo1: Double, la2: Double, lo2: Double): Double {
@@ -42,7 +48,10 @@ fun metri(la1: Double, lo1: Double, la2: Double, lo2: Double): Double {
     return 2 * r * asin(sqrt(min(1.0, a)))
 }
 
-fun km(m: Double): String = if (m < 1000) "${(m / 10).roundToInt() * 10} m" else String.format("%.1f km", m / 1000).replace('.', ',')
+fun km(m: Double): String = if (Store.d.unita == "mi") {
+    if (m < 160.9) "${(m * 3.28084 / 10).roundToInt() * 10} ft" else String.format("%.1f mi", m / 1609.34).replace('.', ',')
+} else if (m < 1000) "${(m / 10).roundToInt() * 10} m" else String.format("%.1f km", m / 1000).replace('.', ',')
+fun velo(mps: Float): String = if (Store.d.unita == "mi") "${(mps * 2.23694f).roundToInt()} mph" else "${(mps * 3.6f).roundToInt()} km/h"
 fun tempo(ms: Long): String { val m = ms / 60000; return if (m < 60) "$m min" else "${m / 60} h ${m % 60} min" }
 
 object Store {
@@ -62,6 +71,8 @@ object Store {
         if (::file.isInitialized) return
         file = File(ctx.filesDir, "nav.json")
         try { if (file.exists()) d = gson.fromJson(file.readText(), Dati::class.java) ?: Dati() } catch (e: Exception) { Log.w("Nav", "lettura: $e") }
+        d.strato = d.mappaAvvio.coerceIn(0, 2)
+        @Suppress("SENSELESS_COMPARISON") if (d.cronologia == null) d.cronologia = mutableListOf()   // Gson lascia null i campi nuovi se il file è vecchio
         Voce.init(ctx.applicationContext)
     }
 
@@ -91,6 +102,13 @@ object Store {
             }
         }
         Guida.aggiorna(l)
+        Segnala.vicino(l)
+    }
+
+    fun cercato(q: String) {
+        d.cronologia.removeAll { it.equals(q, true) }; d.cronologia.add(0, q)
+        while (d.cronologia.size > 12) d.cronologia.removeAt(d.cronologia.size - 1)
+        salva()
     }
 
     fun recente(nome: String, lat: Double, lon: Double, e: String) {

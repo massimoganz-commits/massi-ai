@@ -17,12 +17,13 @@ import java.net.URLEncoder
 
 data class Luogo(val nome: String, val dett: String, val lat: Double, val lon: Double, val e: String = "📍", val tel: String? = null, val orari: String? = null)
 
-/* 20/12: niente espressioni regolari (lente su Overpass, davano "non risponde"): solo etichette esatte unite */
+/* 20/12: niente espressioni regolari (lente su Overpass): solo etichette esatte unite.
+   Le stesse etichette [k=v] servono anche alla riserva su Nominatim. */
 data class Categoria(val e: String, val t: String, val filtri: List<String>, val parola: String)
 
 val CATEGORIE = listOf(
     Categoria("💊", "Farmacie", listOf("nwr[amenity=pharmacy]"), "farmacia"),
-    Categoria("🛒", "Alimentari", listOf("nwr[shop=supermarket]", "nwr[shop=convenience]", "nwr[shop=greengrocer]", "nwr[shop=bakery]", "nwr[shop=butcher]", "nwr[shop=deli]"), "supermercato"),
+    Categoria("🛒", "Alimentari", listOf("nwr[shop=supermarket]", "nwr[shop=convenience]", "nwr[shop=grocery]"), "supermercato"),
     Categoria("☕", "Bar", listOf("nwr[amenity=cafe]", "nwr[amenity=bar]"), "bar"),
     Categoria("🍕", "Mangiare", listOf("nwr[amenity=restaurant]", "nwr[amenity=fast_food]", "nwr[amenity=pizzeria]"), "ristorante"),
     Categoria("🏧", "Bancomat", listOf("nwr[amenity=atm]", "nwr[amenity=bank]"), "bancomat"),
@@ -67,6 +68,16 @@ object Rete {
         cl == "place" -> "🏘️"; cl == "highway" -> "🛣️"; cl == "building" -> "🏠"; else -> "📍"
     }
 
+    /* OpenTopoMap risponde? Se no la mappa "Sentieri e rilievi" usa Esri Topo (vedi strato() in Mappa.kt) */
+    suspend fun provaTopo() = withContext(Dispatchers.IO) {
+        topoOk = try {
+            val c = URL("https://a.tile.opentopomap.org/12/2151/1471.png").openConnection() as HttpURLConnection
+            c.setRequestProperty("User-Agent", UA); c.connectTimeout = 6000; c.readTimeout = 8000
+            val ok = c.responseCode == 200 && c.contentType?.startsWith("image") == true; c.disconnect(); ok
+        } catch (e: Exception) { false }
+        Log.w("Nav", "opentopo risponde: $topoOk")
+    }
+
     /* indirizzo di un punto */
     suspend fun via(lat: Double, lon: Double): String? = withContext(Dispatchers.IO) {
         try {
@@ -97,36 +108,66 @@ object Rete {
         out.sortedBy { metri(lat, lon, it.lat, it.lon) }
     }
 
-    /* posti di una categoria intorno a me: i 3 server Overpass in gara (vince il primo che risponde),
-       se non c'è niente a 3 km si allarga a 8 km, se Overpass non risponde si cerca per nome (Nominatim) */
+    /* posti di una categoria intorno a me: 4 server Overpass in gara (vince il primo con una risposta JSON valida),
+       se non c'è niente a 3 km si allarga a 8 km; solo se Overpass non risponde si cerca per etichetta su Nominatim.
+       20/12 sera: overpass-api.de dava 502, kumi e private.coffee una pagina HTML d'errore, mail.ru rispondeva in 7-11 s:
+       col vecchio limite di 15-18 s Bar e Alimentari scadevano, Farmacie (1 sola etichetta) ce la faceva. */
     private fun interroga(u: String, q: String): JsonObject? = try {
         val c = URL(u).openConnection() as HttpURLConnection
         c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("User-Agent", UA)
-        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded"); c.connectTimeout = 7000; c.readTimeout = 15000
+        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded"); c.connectTimeout = 8000; c.readTimeout = 24000
         c.outputStream.use { it.write(("data=" + enc(q)).toByteArray()) }
-        try { if (c.responseCode == 200) JsonParser.parseString(c.inputStream.bufferedReader().use { it.readText() }).asJsonObject.takeIf { it.has("elements") } else { Log.w("Nav", "overpass $u: " + c.responseCode); null } } finally { c.disconnect() }
+        try {
+            if (c.responseCode != 200) { Log.w("Nav", "overpass $u: " + c.responseCode); null }
+            else {
+                val j = JsonParser.parseString(c.inputStream.bufferedReader().use { it.readText() }).asJsonObject
+                // "remark" con 0 elementi = il server si è arreso (timeout, memoria): non vale come risposta
+                val vuoto = (j.getAsJsonArray("elements")?.size() ?: 0) == 0
+                if (!j.has("elements") || (vuoto && j.has("remark"))) { Log.w("Nav", "overpass $u: ${j.get("remark")}"); null } else j
+            }
+        } finally { c.disconnect() }
     } catch (e: Exception) { Log.w("Nav", "overpass $u: $e"); null }
 
     private val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private suspend fun overpass(q: String): JsonObject? {
-        val srv = listOf("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
+        val srv = listOf("https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter")
         val ris = Channel<JsonObject?>(srv.size)
-        srv.forEach { u -> bg.launch { ris.trySend(interroga(u, q)) } }
+        val lavori = srv.map { u -> bg.launch { ris.trySend(interroga(u, q)) } }
         var r: JsonObject? = null
-        withTimeoutOrNull(18000) { repeat(srv.size) { val x = ris.receive(); if (x != null) { r = x; return@withTimeoutOrNull } } }
+        withTimeoutOrNull(26000) { repeat(srv.size) { val x = ris.receive(); if (x != null) { r = x; return@withTimeoutOrNull } } }
+        lavori.forEach { it.cancel() }
         return r
     }
 
+    /* riserva: Nominatim cerca per etichetta ("[amenity=bar]") dentro un riquadro intorno a me */
+    private fun etichette(c: Categoria) = c.filtri.mapNotNull { Regex("""\[(\w+)=(\w+)]""").find(it)?.let { m -> "[${m.groupValues[1]}=${m.groupValues[2]}]" } }
+    private suspend fun perEtichetta(c: Categoria, lat: Double, lon: Double): List<Luogo>? {
+        val out = mutableListOf<Luogo>(); var ok = false
+        for (d in listOf(0.05, 0.15)) {
+            for ((i, t) in etichette(c).take(3).withIndex()) {
+                if (i > 0) kotlinx.coroutines.delay(1100)   // Nominatim: al massimo 1 richiesta al secondo
+                try {
+                    val txt = get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&accept-language=it&viewbox=${lon - d * 1.4},${lat + d},${lon + d * 1.4},${lat - d}&bounded=1&q=${enc(t)}", 12000)
+                    ok = true
+                    for (e in JsonParser.parseString(txt).asJsonArray) {
+                        val o = e.asJsonObject
+                        val l = Luogo(o.get("name")?.asString?.ifBlank { null } ?: c.t.dropLast(1), o.get("display_name").asString.split(",").drop(1).take(2).joinToString(",").trim(), o.get("lat").asDouble, o.get("lon").asDouble, c.e)
+                        if (out.none { metri(it.lat, it.lon, l.lat, l.lon) < 25 }) out.add(l)
+                    }
+                } catch (e: Exception) { Log.w("Nav", "nominatim $t: $e") }
+            }
+            if (out.isNotEmpty()) break
+        }
+        Log.w("Nav", "overpass non risponde: riserva Nominatim per etichetta ${c.t}, ${out.size} posti")
+        return if (ok) out.sortedBy { metri(lat, lon, it.lat, it.lon) } else null
+    }
+
     suspend fun vicino(c: Categoria, lat: Double, lon: Double, raggio: Int = 3000): List<Luogo>? = withContext(Dispatchers.IO) {
-        fun q(r: Int) = "[out:json][timeout:15];(" + c.filtri.joinToString("") { "$it(around:$r,$lat,$lon);" } + ");out center tags 80;"
+        fun q(r: Int) = "[out:json][timeout:25];(" + c.filtri.joinToString("") { "$it(around:$r,$lat,$lon);" } + ");out center tags 80;"
         var j = overpass(q(raggio))
         if (j != null && (j.getAsJsonArray("elements")?.size() ?: 0) == 0) overpass(q(8000))?.let { j = it }
-        val jj = j
-        if (jj == null) {
-            val l = cerca(c.parola, lat, lon).map { it.copy(e = c.e) }
-            Log.w("Nav", "overpass non risponde: riserva per nome, ${l.size} posti")
-            return@withContext l.ifEmpty { null }
-        }
+        val jj = j ?: return@withContext perEtichetta(c, lat, lon)
+        Log.w("Nav", "overpass ${c.t}: ${jj.getAsJsonArray("elements").size()} posti")
         jj.getAsJsonArray("elements").mapNotNull { e ->
             val o = e.asJsonObject
             val la = o.get("lat")?.asDouble ?: o.getAsJsonObject("center")?.get("lat")?.asDouble ?: return@mapNotNull null

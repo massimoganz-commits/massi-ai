@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity(), LocationListener {
         Store.init(this)
         Configuration.getInstance().apply {
             load(this@MainActivity, getSharedPreferences("osm", MODE_PRIVATE))
-            userAgentValue = "MassiNav/1.0"
+            userAgentValue = "MassiNav/2.0 (com.massi.nav)"
             osmdroidBasePath = File(filesDir, "osmdroid")
             osmdroidTileCache = File(filesDir, "osmdroid/tiles")
             tileFileSystemCacheMaxBytes = 500L * 1024 * 1024
