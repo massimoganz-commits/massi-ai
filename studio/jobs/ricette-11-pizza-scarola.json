@@ -1,0 +1,50 @@
+{
+ "file": "ricette-pizza-di-scarola",
+ "title": "Pizza di scarola: il rustico napoletano di Natale con meno di 5 euro",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Il rustico di Natale",
+ "outroText": "A casa tua la pizza di scarola si fa?",
+ "scenes": [
+  {
+   "say": "A Napoli, a Natale, sulla tavola non manca la pizza di scarola: due dischi di pasta e dentro un ripieno saporito.",
+   "pan": 1,
+   "q": "pizza di scarola"
+  },
+  {
+   "say": "Ti servono: due cespi di scarola, olive nere, capperi, aglio, una scatoletta di alici e un rotolo di pasta per pizza. Circa quattro euro e mezzo.",
+   "pan": -1,
+   "q": "escarole",
+   "card": [
+    "Spesa per 4",
+    "scarola 2 cespi ~1,60€",
+    "olive e capperi ~1,00€",
+    "alici sott'olio ~1,00€",
+    "pasta pizza ~0,90€",
+    "Totale ~4,50€"
+   ]
+  },
+  {
+   "say": "Lava la scarola e falla appassire in padella con olio e aglio. Poi aggiungi olive, capperi e alici.",
+   "pan": 1,
+   "file": "Acciughe sotto sale.acciughe sott'olio.jpg"
+  },
+  {
+   "say": "Stendi metà pasta nella teglia, metti il ripieno, chiudi con l'altra metà e fai qualche buco con la forchetta.",
+   "pan": -1,
+   "file": "Making a better homemade pasta.jpg"
+  },
+  {
+   "say": "Forno a duecento gradi per mezz'ora, finché è dorata. È buona anche fredda, il giorno dopo.",
+   "pan": 1,
+   "file": "Napoli vista dall'alto. 0009.jpg"
+  }
+ ]
+}

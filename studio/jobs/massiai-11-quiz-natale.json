@@ -1,0 +1,37 @@
+{
+ "file": "massi-ai-quiz-natale",
+ "title": "Il quiz di Natale per la famiglia, preparato dall'AI in un minuto",
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Chi vince il quiz a casa tua?",
+ "scenes": [
+  {
+   "say": "Dopo il cenone tutti al telefono? Prepara un quiz di Natale per la famiglia, in un minuto.",
+   "pan": 1,
+   "local": "mascotte/massi-ai-mascotte-intera.png"
+  },
+  {
+   "say": "Apri Gemini o ChatGPT e scrivi: fammi un quiz di dieci domande sul Natale, per una famiglia con nonni e bambini.",
+   "pan": -1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "Aggiungi: tre risposte a scelta per ogni domanda, la soluzione in fondo, e qualche domanda sulla nostra città.",
+   "pan": 1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "Leggi le domande ad alta voce, chi risponde giusto prende un punto. Al vincitore, l'ultimo struffolo.",
+   "pan": -1,
+   "file": "Struffoli Napoletani.jpg"
+  },
+  {
+   "say": "Un consiglio: controlla le risposte prima di giocare. Anche l'AI a volte sbaglia.",
+   "pan": 1,
+   "file": "Magnifying glass.jpg"
+  }
+ ]
+}

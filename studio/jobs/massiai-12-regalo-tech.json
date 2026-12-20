@@ -1,0 +1,37 @@
+{
+ "file": "massi-ai-regalo-tecnologico",
+ "title": "Ti hanno regalato un aggeggio nuovo? Fattelo spiegare dall'AI",
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Che regalo tecnologico hai ricevuto?",
+ "scenes": [
+  {
+   "say": "Ti hanno regalato un telefono, uno smartwatch o una friggitrice ad aria, e non sai da dove cominciare?",
+   "pan": 1,
+   "q": "gift box christmas"
+  },
+  {
+   "say": "Fai una foto alla scatola o all'oggetto e mandala all'AI, con Gemini o ChatGPT.",
+   "pan": -1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "Scrivi: spiegami come si accende e le tre cose più utili che può fare, con parole semplici, un passo alla volta.",
+   "pan": 1,
+   "file": "HTC Desire - front with dark screen.jpg"
+  },
+  {
+   "say": "Se resti bloccato, manda la foto dello schermo e chiedi: dove devo toccare adesso?",
+   "pan": -1,
+   "file": "Moto Q9h (1717694043).jpg"
+  },
+  {
+   "say": "E tieni a portata il libretto: l'AI aiuta, ma le istruzioni del produttore restano quelle giuste.",
+   "pan": 1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  }
+ ]
+}

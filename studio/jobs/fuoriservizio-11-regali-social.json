@@ -1,0 +1,37 @@
+{
+ "file": "fuori-servizio-regali-scontati-social",
+ "title": "Regali scontati del 90% sui social: la truffa dei negozi falsi",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Nel dubbio, compra dal sito ufficiale. Ti è mai capitato?",
+ "scenes": [
+  {
+   "say": "Sotto Natale sui social spuntano pubblicità di marche famose: scarpe, borse, telefoni, tutto scontato del novanta per cento.",
+   "pan": 1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "Clicchi e arrivi in un negozio che sembra vero. Paghi con la carta, e il pacco non arriva mai. O arriva un oggetto che non vale niente.",
+   "pan": -1,
+   "file": "Close-up of a woman looking at a credit card while working on her laptop.jpg"
+  },
+  {
+   "say": "Primo segnale: il prezzo. Uno sconto così grande, su una marca famosa, non esiste.",
+   "pan": 1,
+   "file": "Magnifying glass.jpg"
+  },
+  {
+   "say": "Secondo: l'indirizzo del sito. Spesso ha un nome strano, un trattino in più, o finisce in modo insolito.",
+   "pan": -1,
+   "file": "Keyboard close-up.jpg"
+  },
+  {
+   "say": "Prima di comprare, cerca il nome del negozio più la parola truffa. E paga solo con metodi che permettono il rimborso.",
+   "pan": 1,
+   "file": "Lenovo G500s laptop-2905.jpg"
+  }
+ ]
+}

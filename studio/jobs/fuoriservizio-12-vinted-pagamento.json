@@ -1,0 +1,37 @@
+{
+ "file": "fuori-servizio-finto-pagamento-vinted",
+ "title": "Vendi il regalo che non ti piace? Attento al finto pagamento",
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "outroText": "Il pagamento si controlla solo nell'app ufficiale. Ti è successo?",
+ "scenes": [
+  {
+   "say": "Dopo Natale metti in vendita il regalo che non ti serve. Su Vinted, Subito o Marketplace scrive subito un acquirente.",
+   "pan": 1,
+   "file": "HTC Desire - front with dark screen.jpg"
+  },
+  {
+   "say": "Ti chiede il numero e ti porta su WhatsApp. Poi ti manda un link: ho già pagato, clicca qui per ricevere i soldi.",
+   "pan": -1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "La pagina sembra quella del sito, con il logo e i colori giusti. E ti chiede i dati della tua carta, per accreditarti la somma.",
+   "pan": 1,
+   "file": "Close-up of a woman looking at a credit card while working on her laptop.jpg"
+  },
+  {
+   "say": "È una trappola. Per ricevere soldi non serve mai dare i dati della carta, e nessuno ti paga con un link su WhatsApp.",
+   "pan": -1,
+   "file": "Keyboard close-up.jpg"
+  },
+  {
+   "say": "Resta sempre dentro l'app ufficiale. Il pagamento vero lo vedi lì, e solo lì.",
+   "pan": 1,
+   "file": "Moto Q9h (1717694043).jpg"
+  }
+ ]
+}

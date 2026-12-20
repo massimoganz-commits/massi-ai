@@ -1,0 +1,39 @@
+{
+ "file": "pandoro-ultimo-regali-natale",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Pandoro e Ultimo: abbiamo aperto noi i regali",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Il tuo gatto preferisce il regalo o la scatola?",
+ "hook": "Il regalo più bello",
+ "scenes": [
+  {
+   "say": "Mattina di Natale. Sotto l'albero ci sono dei pacchi. Nessuno ci ha detto di non toccarli.",
+   "pan": 1,
+   "local": "gatti/g11.jpg"
+  },
+  {
+   "say": "Questa carta fa rumore. Il rumore più bello del mondo. La devo distruggere.",
+   "pan": -1,
+   "local": "gatti/g05.jpg",
+   "speaker": "Ultimo"
+  },
+  {
+   "say": "Io ho trovato il regalo vero: il nastro. Lungo, morbido, e scappa quando lo prendi.",
+   "pan": 1,
+   "local": "gatti/g12.jpg",
+   "speaker": "Pandoro"
+  },
+  {
+   "say": "Dentro il pacco c'era un gioco nuovo per noi. L'abbiamo guardato un secondo, poi siamo entrati nella scatola.",
+   "pan": -1,
+   "local": "gatti/g02.jpg"
+  },
+  {
+   "say": "Un consiglio dal papà: il nastro dopo si toglie. Per i gatti, ingoiarlo è pericoloso.",
+   "pan": 1,
+   "local": "gatti/g09.jpg"
+  }
+ ]
+}

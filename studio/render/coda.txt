@@ -1,7 +1,12 @@
-# Short 23/12
-studio/jobs/ottavio-pnc-08-banane.json
-studio/jobs/massiai-10-foto-frigo.json
-studio/jobs/pensieri-09-cosa-lascio.json
-studio/jobs/fuoriservizio-10-falsa-polizia.json
-studio/jobs/pandoro-05-divano.json
-studio/jobs/ricette-09-alici-mollica.json
+studio/jobs/ottavio-pnc-09-renne.json
+studio/jobs/ottavio-pnc-10-neve-bianca.json
+studio/jobs/massiai-11-quiz-natale.json
+studio/jobs/massiai-12-regalo-tech.json
+studio/jobs/fuoriservizio-11-regali-social.json
+studio/jobs/fuoriservizio-12-vinted-pagamento.json
+studio/jobs/pandoro-08-cenone.json
+studio/jobs/pandoro-09-regali.json
+studio/jobs/ricette-10-vongole-fujute.json
+studio/jobs/ricette-11-pizza-scarola.json
+studio/jobs/pensieri-10-sedia-in-piu.json
+studio/jobs/pensieri-11-regalo-non-incarta.json

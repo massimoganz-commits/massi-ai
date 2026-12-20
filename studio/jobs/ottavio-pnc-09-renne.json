@@ -1,0 +1,44 @@
+{
+ "file": "ottavio-peppino-occhi-renne",
+ "title": "Peppino non ci crede: gli occhi delle renne cambiano colore d'inverno",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. E tu, lo sapevi?",
+ "scenes": [
+  {
+   "say": "Le renne di Babbo Natale hanno gli occhi rossi, per vedere di notte. Come i fanali.",
+   "pan": 1,
+   "q": "reindeer snow",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "No, Peppino. Ma hai sentito parlare di una cosa vera: gli occhi delle renne cambiano colore con le stagioni.",
+   "pan": -1,
+   "q": "reindeer portrait",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "D'estate, con la luce del sole a mezzanotte, il fondo dell'occhio è dorato. D'inverno, con mesi di buio, diventa blu.",
+   "pan": 1,
+   "q": "Lapland winter polar night",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "L'occhio blu sparge di più la poca luce che c'è. Così la renna vede meglio nel buio, anche se un po' meno nitido.",
+   "pan": -1,
+   "q": "reindeer herd winter Norway",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Quindi a Natale le renne cambiano gli occhi, e io non riesco nemmeno a cambiare le lampadine.",
+   "pan": 1,
+   "file": "Snowy street at night (8461557196).jpg",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  }
+ ]
+}

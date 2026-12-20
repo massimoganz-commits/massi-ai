@@ -1,0 +1,40 @@
+{
+ "file": "pandoro-ultimo-cenone-vigilia",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Pandoro e Ultimo: il cenone della Vigilia visto da noi",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "I tuoi animali stanno vicino al tavolo a Natale?",
+ "hook": "La Vigilia vista da noi",
+ "scenes": [
+  {
+   "say": "Sera della Vigilia. In cucina c'è un profumo che non sentivamo da un anno.",
+   "pan": 1,
+   "local": "gatti/g15.jpg"
+  },
+  {
+   "say": "Pesce. Tanto pesce. Questo è il giorno più bello della mia vita.",
+   "pan": -1,
+   "local": "gatti/g01.jpg",
+   "speaker": "Pandoro"
+  },
+  {
+   "say": "Calmo. Il papà dice che per noi c'è la nostra pappa. Il pesce fritto ai gatti fa male.",
+   "pan": 1,
+   "local": "gatti/g10.jpg",
+   "speaker": "Ultimo"
+  },
+  {
+   "say": "Allora mi siedo sotto la sedia e aspetto. Qualcosa cadrà.",
+   "pan": -1,
+   "local": "gatti/g03.jpg",
+   "speaker": "Pandoro"
+  },
+  {
+   "say": "Alla fine è caduto solo un tovagliolo. Ma anche quello, per un gatto, è una festa.",
+   "pan": 1,
+   "local": "gatti/g07.jpg"
+  }
+ ]
+}

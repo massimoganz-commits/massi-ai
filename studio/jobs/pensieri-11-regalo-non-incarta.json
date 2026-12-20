@@ -1,0 +1,37 @@
+{
+ "file": "pensieri-regalo-che-non-si-incarta",
+ "channel": "Pensieri di Massi",
+ "accent": "#ffc27a",
+ "title": "Il regalo che non si può incartare",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Qual è il regalo più bello che hai ricevuto senza carta?",
+ "scenes": [
+  {
+   "say": "Fra qualche anno, di questo Natale, non ricorderemo quasi nessun regalo.",
+   "pan": 1,
+   "file": "Foggy glass unsplash 4.jpg"
+  },
+  {
+   "say": "Ricorderemo chi c'era. Una risata a tavola, una storia raccontata dal nonno, una partita a carte finita tardi.",
+   "pan": -1,
+   "file": "Person serving coffee into two cups at a wooden table indoors.jpg"
+  },
+  {
+   "say": "Il tempo che dedichiamo a qualcuno è l'unico regalo che non si può comprare, e nemmeno restituire.",
+   "pan": 1,
+   "file": "Hourglass with sand.jpg"
+  },
+  {
+   "say": "Allora oggi, se puoi, metti via il telefono per un'ora. Ascolta, guarda, resta.",
+   "pan": -1,
+   "file": "Raindrops on a window with vibrant bokeh lights creating an artistic, abstract effect.jpg"
+  },
+  {
+   "say": "È il regalo più semplice. E spesso, il più bello.",
+   "pan": 1,
+   "file": "Vesuvius from Naples at sunset.jpg"
+  }
+ ]
+}

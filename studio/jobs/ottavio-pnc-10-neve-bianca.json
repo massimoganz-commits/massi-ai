@@ -1,0 +1,44 @@
+{
+ "file": "ottavio-peppino-neve-bianca",
+ "title": "Peppino non ci crede: perché la neve è bianca se il ghiaccio è trasparente?",
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Peppino non ci crede. Che domanda vuoi fargli?",
+ "scenes": [
+  {
+   "say": "La neve è bianca perché in cielo c'è il latte. Le nuvole sono di latte.",
+   "pan": 1,
+   "q": "snowfall",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  },
+  {
+   "say": "No, Peppino. La neve è fatta di ghiaccio, e il ghiaccio è trasparente come il vetro.",
+   "pan": -1,
+   "file": "Frost on the window 05.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Ma un fiocco di neve ha tantissime facce piccole, e in mezzo c'è aria. La luce entra, rimbalza da tutte le parti ed esce.",
+   "pan": 1,
+   "q": "snowflake macro",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Tutti i colori della luce tornano indietro insieme. E tutti i colori mescolati, ai nostri occhi, fanno il bianco.",
+   "pan": -1,
+   "file": "Sunrise in Winter over snowy Fields.jpg",
+   "speaker": "Ottavio"
+  },
+  {
+   "say": "Allora pure io sono bianco perché rimbalzo da tutte le parti.",
+   "pan": 1,
+   "file": "Snowy street at night (8461557196).jpg",
+   "speaker": "Peppino",
+   "voice": "Fenrir"
+  }
+ ]
+}

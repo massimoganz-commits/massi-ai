@@ -1,0 +1,50 @@
+{
+ "file": "ricette-vongole-fujute",
+ "title": "Spaghetti con le vongole fujute: il mare senza vongole, a meno di 1 euro",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Le vongole che sono scappate",
+ "outroText": "Le conoscevi le vongole fujute?",
+ "scenes": [
+  {
+   "say": "A Napoli, quando le vongole costavano troppo, si facevano gli spaghetti con le vongole fujute. Cioè scappate.",
+   "pan": 1,
+   "file": "Naples from the Castello Sant Elmo with Abbazia San Martino the port and the Vesuv.jpg"
+  },
+  {
+   "say": "Per quattro: spaghetti, aglio, prezzemolo, olio, un po' di peperoncino e qualche pomodorino. Meno di tre euro.",
+   "pan": -1,
+   "file": "Aglio e olio e prezzemolo.jpg",
+   "card": [
+    "Spesa per 4",
+    "spaghetti 320 g ~0,60€",
+    "pomodorini ~1,00€",
+    "aglio e prezzemolo ~0,50€",
+    "olio ~0,60€",
+    "Totale ~2,70€"
+   ]
+  },
+  {
+   "say": "Fai soffriggere l'aglio nell'olio, aggiungi i pomodorini tagliati e un mestolo d'acqua della pasta.",
+   "pan": 1,
+   "file": "Spaghetti aglio olio e peperoncino by matsuyuki retouched.jpg"
+  },
+  {
+   "say": "Scola gli spaghetti al dente e finisci di cuocerli nella padella, così prendono tutto il sapore.",
+   "pan": -1,
+   "file": "2008-07-05 Water boiling in cooking pot.jpg"
+  },
+  {
+   "say": "Prezzemolo fresco alla fine. Chiudi gli occhi: le vongole non ci sono, ma il profumo di mare sì.",
+   "pan": 1,
+   "file": "Linguine al pomodoro.jpg"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "file": "pensieri-una-sedia-in-piu",
+ "channel": "Pensieri di Massi",
+ "accent": "#ffc27a",
+ "title": "La sera della Vigilia, una sedia in più",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "C'è qualcuno che stasera potresti chiamare?",
+ "scenes": [
+  {
+   "say": "Stasera tante case sono piene di voci, piatti e risate. Ma non tutte.",
+   "pan": 1,
+   "file": "Winter Lights on 50th Street W.jpg"
+  },
+  {
+   "say": "C'è chi passa la Vigilia da solo: un vicino anziano, un collega lontano da casa, un amico che quest'anno ha perso qualcuno.",
+   "pan": -1,
+   "file": "Bench, Hyde Park in Autumn 5146065000.jpg"
+  },
+  {
+   "say": "Una volta, nelle case di campagna, si lasciava una sedia in più a tavola. Per chi poteva bussare.",
+   "pan": 1,
+   "file": "Person serving coffee into two cups at a wooden table indoors.jpg"
+  },
+  {
+   "say": "Oggi la sedia in più può essere una telefonata. Un messaggio. Un piatto di struffoli portato al piano di sopra.",
+   "pan": -1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "Costa cinque minuti. Per qualcuno, può cambiare tutta la sera.",
+   "pan": 1,
+   "file": "City lights in Gediminas Avenue in Vilnius, Lithuania.jpg"
+  }
+ ]
+}
