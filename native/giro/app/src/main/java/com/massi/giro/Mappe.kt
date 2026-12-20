@@ -96,10 +96,12 @@ class EmojiDrawable(private val e: String, private val px: Int) : android.graphi
     }
     private val testo = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = px * 0.55f; textAlign = android.graphics.Paint.Align.CENTER }
     override fun draw(c: android.graphics.Canvas) {
-        val r = px / 2f
-        c.drawCircle(r, r, r - bordo.strokeWidth, fondo)
-        c.drawCircle(r, r, r - bordo.strokeWidth, bordo)
-        c.drawText(e, r, r - (testo.descent() + testo.ascent()) / 2, testo)
+        // disegna DENTRO i bordi dati dalla mappa (prima finiva sempre nell'angolo in alto a sinistra)
+        val b = bounds; val r = px / 2f
+        val x = if (b.width() > 0) b.exactCenterX() else r; val y = if (b.height() > 0) b.exactCenterY() else r
+        c.drawCircle(x, y, r - bordo.strokeWidth, fondo)
+        c.drawCircle(x, y, r - bordo.strokeWidth, bordo)
+        c.drawText(e, x, y - (testo.descent() + testo.ascent()) / 2, testo)
     }
     override fun getIntrinsicWidth() = px
     override fun getIntrinsicHeight() = px
