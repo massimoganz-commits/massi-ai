@@ -92,6 +92,7 @@ class MainActivity : ComponentActivity(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         // con il servizio acceso è lui a registrare: qui solo il punto blu
+        if (Guida.demo) return
         if (Store.d.cur != null || Guida.attiva) { Store.pos = GeoPoint(location.latitude, location.longitude); return }
         Store.onPos(location)
     }

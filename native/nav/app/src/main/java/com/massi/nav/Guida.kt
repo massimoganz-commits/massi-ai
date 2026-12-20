@@ -25,6 +25,8 @@ object Guida {
     var resto by mutableStateOf(0.0)                  // metri all'arrivo
     var calcolo by mutableStateOf(false)
     var errore by mutableStateOf<String?>(null)
+    var demo by mutableStateOf(false)                 // simulazione: la posizione si muove da sola lungo il percorso
+    private var demoJob: kotlinx.coroutines.Job? = null
 
     private var detto1 = -1; private var detto2 = -1
     private var fuori = 0; private var ultimoRicalcolo = 0L
@@ -50,7 +52,41 @@ object Guida {
         onCambio?.invoke()
     }
 
+    /* DEMO: fa il viaggio da solo (più veloce del vero), con voce e indicazioni, senza camminare */
+    fun avviaDemo() {
+        val p = anteprima ?: return
+        demo = true
+        avvia()
+        demoJob?.cancel()
+        demoJob = scope.launch {
+            val v = when (p.modo) { "auto" -> 25.0; "bici" -> 12.0; else -> 6.0 }   // metri al secondo (circa 4 volte il vero)
+            var fatto = 0.0
+            val tot = cum.lastOrNull() ?: 0.0
+            while (attiva && demo && fatto <= tot) {
+                val pp = perc ?: break
+                val c = cum
+                var i = 1
+                while (i < pp.pts.size - 1 && i < c.size - 1 && c[i] < fatto) i++
+                val a = pp.pts[i - 1]; val b = pp.pts[i]
+                val seg = (c.getOrElse(i) { tot } - c.getOrElse(i - 1) { 0.0 }).takeIf { it > 0 } ?: 1.0
+                val t = ((fatto - c.getOrElse(i - 1) { 0.0 }) / seg).coerceIn(0.0, 1.0)
+                val l = Location("demo").apply {
+                    latitude = a.latitude + (b.latitude - a.latitude) * t; longitude = a.longitude + (b.longitude - a.longitude) * t
+                    accuracy = 5f; speed = v.toFloat(); time = System.currentTimeMillis()
+                    bearing = ((Math.toDegrees(atan2((b.longitude - a.longitude) * cos(Math.toRadians(a.latitude)), b.latitude - a.latitude)) + 360) % 360).toFloat()
+                }
+                Store.onPos(l)
+                if (fatto >= tot) break
+                fatto = min(tot, fatto + v * 0.5)
+                kotlinx.coroutines.delay(500)
+            }
+            if (demo && attiva) { kotlinx.coroutines.delay(1500); if (demo) ferma() }
+            demo = false
+        }
+    }
+
     fun ferma() {
+        demoJob?.cancel(); demo = false
         attiva = false; perc = null; anteprima = null; meta = null; errore = null
         Voce.zitto(); onCambio?.invoke()
     }
@@ -88,7 +124,7 @@ object Guida {
         // arrivo
         val ult = p.passi.lastOrNull()
         if (ult != null && metri(l.latitude, l.longitude, ult.lat, ult.lon) < (if (auto) 35.0 else 20.0)) {
-            Voce.di("Sei arrivato a destinazione"); attiva = false; perc = null; meta = null; onCambio?.invoke(); return
+            Voce.di("Sei arrivato a destinazione"); demo = false; attiva = false; perc = null; meta = null; onCambio?.invoke(); return
         }
         // fuori percorso → ricalcolo
         if (lontano > (if (auto) 70.0 else 45.0) && l.accuracy < 50) fuori++ else fuori = 0

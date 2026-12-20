@@ -92,6 +92,28 @@ for i in 1 2 3 4; do gps 9.1259 45.01$((29+i)); sleep 2; done
 shot 16-guida-nord 1
 dump; grep -o 'content-desc="Velocità"' /tmp/u.xml | head -1 >> $ESITO
 tap "Fine navigazione" fisso; sleep 2
+echo "--- 20/12: DEMO del percorso (si muove da sola, senza GPS)" >> $ESITO
+gps 9.1230 45.0120; sleep 2
+tap "Cerca un posto" fisso; sleep 1
+dump; b=$(trova "Indirizzo o nome del posto"); [ -n "$b" ] && adb shell input tap $b
+adb shell input text "Piazza%sCavour%sCasteggio"; adb shell input keyevent 66; shot 23-cerca-demo 10
+dump; b=$(python3 - <<'P2'
+import re
+x=open('/tmp/u.xml',encoding='utf-8').read()
+m=[g for g in re.finditer(r'text="([^"]*Cavour[^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)]
+m=[g for g in m if int(g.group(3))>400]
+if m: a,b,c,d=map(int,m[0].groups()[1:]); print((a+c)//2,(b+d)//2)
+P2
+); [ -n "$b" ] && adb shell input tap $b && echo "toccato risultato ($b)" >> $ESITO
+shot 24-posto-demo 4
+tap "Portami qui" fisso; shot 25-percorso-demo 12
+dump; grep -q 'Avvia una demo del percorso' /tmp/u.xml && echo "TASTO DEMO: presente" >> $ESITO || echo "TASTO DEMO: NON presente" >> $ESITO
+adb logcat -c
+tap "Avvia una demo del percorso" fisso; shot 26-demo-partita 6
+shot 27-demo-dopo 12
+n=$(adb logcat -d | grep -c "guida: passo"); echo "DEMO: $n aggiornamenti di guida in 18 s" >> $ESITO
+adb logcat -d | grep "guida: passo" | sed -n '1p;$p' >> $ESITO
+tap "Fine navigazione" fisso; sleep 2
 echo "--- preferiti: salva la mia posizione, manda la posizione" >> $ESITO
 tap "Menu" fisso; sleep 1; tap "Salva la mia posizione" fisso; shot 17-salva-posizione 2
 tap "Salva" fisso; sleep 1

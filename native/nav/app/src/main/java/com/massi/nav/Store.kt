@@ -97,6 +97,7 @@ object Store {
     private var ultimoPunto: Location? = null
 
     fun onPos(l: Location) {
+        if (Guida.demo && l.provider != "demo") return   // durante la demo il GPS vero non sposta il punto blu
         val p = GeoPoint(l.latitude, l.longitude)
         pos = p
         if (l.hasBearing() && l.speed > 0.7f) rotta = l.bearing

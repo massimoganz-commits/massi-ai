@@ -458,6 +458,9 @@ fun SchedaPercorso(act: MainActivity) {
             if (ante != null) Tasto("▶ Avvia", "Avvia la navigazione", Modifier.weight(1f), Verde) {
                 act.chiediPermessi { Vista.tocco = null; Vista.scelto = null; Vista.segui = true; Guida.avvia(); act.servizio() }
             }
+            if (ante != null) Tasto("🎬 Demo", "Avvia una demo del percorso", Modifier.weight(1f), Blu) {
+                Vista.tocco = null; Vista.scelto = null; Vista.segui = true; Guida.avviaDemo(); act.servizio()
+            }
             Tasto("Annulla", "Annulla il percorso") { Guida.ferma(); act.servizio() }
         }
     }
@@ -488,7 +491,7 @@ fun BarraGuida(act: MainActivity) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("$min min · ${km(Guida.resto)}", color = Testo, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("Arrivo alle $arrivo", color = Grigio, fontSize = 13.sp)
+                Text(if (Guida.demo) "🎬 Demo · arrivo alle $arrivo" else "Arrivo alle $arrivo", color = Grigio, fontSize = 13.sp)
             }
             Tasto(if (Store.d.voce) "🔊" else "🔇", "Voce") { Store.d.voce = !Store.d.voce; Store.salva(); if (!Store.d.voce) Voce.zitto() }
             Spacer(Modifier.width(8.dp))
