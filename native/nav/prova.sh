@@ -16,10 +16,16 @@ dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdca
 trova(){ python3 - "$1" <<'P'
 import re,sys
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
-ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
-hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
+ns=[]
+for n in re.finditer(r'<node ([^>]*)>',x):
+    a=n.group(1); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',a)
+    if not b: continue
+    for k in ('text','content-desc'):
+        m=re.search(k+r'="([^"]*)"',a)
+        if m and m.group(1).strip(): ns.append((m.group(1).strip(),b))
+hit=[b for v,b in ns if v==t] or [b for v,b in ns if t in v]
 if hit:
-    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+    a,b,c,d=map(int,hit[0].groups());print((a+c)//2,(b+d)//2)
 P
 }
 # scorre in basso dal bordo sinistro (fuori dalla mappa)
