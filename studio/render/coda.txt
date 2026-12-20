@@ -1,3 +1,4 @@
-studio/jobs/ottavio-pnc-09-renne.json
-studio/jobs/massiai-12-regalo-tech.json
-studio/jobs/ricette-11-pizza-scarola.json
+studio/jobs/pandoro-10-miagolio.json
+studio/jobs/pandoro-11-in-piedi.json
+studio/jobs/ricette-12-pasta-lenticchie.json
+studio/jobs/ricette-13-cacio-pepe.json

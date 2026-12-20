@@ -1,0 +1,50 @@
+{
+ "file": "ricette-pasta-e-lenticchie",
+ "title": "Pasta e lenticchie alla napoletana: il piatto dopo le feste con meno di 3 euro",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Dopo le feste",
+ "outroText": "Le lenticchie a casa tua si mangiano solo a Capodanno?",
+ "scenes": [
+  {
+   "say": "Dopo i pranzi di Natale, a Napoli si torna leggeri con un piatto povero: pasta e lenticchie.",
+   "pan": 1,
+   "file": "Naples from the Castello Sant Elmo with Abbazia San Martino the port and the Vesuv.jpg"
+  },
+  {
+   "say": "Per quattro: trecento grammi di lenticchie secche, pasta mista, sedano, carota, cipolla e un pomodoro. Meno di tre euro.",
+   "pan": -1,
+   "q": "lentils",
+   "card": [
+    "Spesa per 4",
+    "lenticchie 300 g ~1,00€",
+    "pasta mista ~0,70€",
+    "sedano, carota, cipolla ~0,60€",
+    "pomodoro e olio ~0,40€",
+    "Totale ~2,70€"
+   ]
+  },
+  {
+   "say": "Fai un soffritto con sedano, carota e cipolla tritati. Aggiungi il pomodoro a pezzetti.",
+   "pan": 1,
+   "file": "Mirepoix on cutting board.jpg"
+  },
+  {
+   "say": "Metti le lenticchie, coprile d'acqua e cuoci piano per mezz'ora, finché sono morbide.",
+   "pan": -1,
+   "file": "2008-07-05 Water boiling in cooking pot.jpg"
+  },
+  {
+   "say": "Butta la pasta direttamente lì dentro, aggiungendo acqua calda poca alla volta. Deve restare cremosa. Un filo d'olio a crudo e si mangia.",
+   "pan": 1,
+   "q": "pasta e lenticchie"
+  }
+ ]
+}

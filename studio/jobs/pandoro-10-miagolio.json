@@ -1,0 +1,39 @@
+{
+ "file": "pandoro-ultimo-miagolio",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Pandoro e Ultimo: il miagolio è una lingua solo per voi",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Il tuo gatto che miagolio fa quando ha fame?",
+ "hook": "Miao, ma per chi?",
+ "scenes": [
+  {
+   "say": "Lo sapevi? Tra di loro i gatti adulti quasi non miagolano. Si parlano con gli occhi, la coda e gli odori.",
+   "pan": 1,
+   "local": "gatti/g06.jpg"
+  },
+  {
+   "say": "Il miao lo usiamo soprattutto con voi umani. Perché voi la coda non la capite.",
+   "pan": -1,
+   "local": "gatti/g07.jpg",
+   "speaker": "Ultimo"
+  },
+  {
+   "say": "E ogni gatto si inventa i suoi miagolii. Il mio per la pappa, il papà lo riconosce subito.",
+   "pan": 1,
+   "local": "gatti/g08.jpg",
+   "speaker": "Pandoro"
+  },
+  {
+   "say": "I gattini miagolano alla mamma. Da grandi, la mamma diventate voi.",
+   "pan": -1,
+   "local": "gatti/g13.jpg"
+  },
+  {
+   "say": "Quindi se il tuo gatto ti parla tanto, non si lamenta: ti sta cercando.",
+   "pan": 1,
+   "local": "gatti/g14.jpg"
+  }
+ ]
+}

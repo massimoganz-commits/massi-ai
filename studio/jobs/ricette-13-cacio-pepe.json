@@ -1,0 +1,49 @@
+{
+ "file": "ricette-cacio-e-pepe",
+ "title": "Cacio e pepe: la ricetta romana con tre ingredienti e meno di 4 euro",
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "hook": "Tre ingredienti",
+ "outroText": "La tua cacio e pepe viene cremosa o a grumi?",
+ "scenes": [
+  {
+   "say": "Dopo Napoli, il viaggio va a Roma. Si parte dal piatto più semplice e più difficile: cacio e pepe.",
+   "pan": 1,
+   "q": "Colosseum Rome"
+  },
+  {
+   "say": "Servono solo tonnarelli o spaghetti, pecorino romano e pepe nero. Per quattro, circa tre euro e ottanta.",
+   "pan": -1,
+   "q": "pecorino romano",
+   "card": [
+    "Spesa per 4",
+    "spaghetti 400 g ~0,80€",
+    "pecorino romano 150 g ~2,70€",
+    "pepe nero ~0,30€",
+    "Totale ~3,80€"
+   ]
+  },
+  {
+   "say": "Tosta il pepe macinato grosso in padella, poi aggiungi un mestolo d'acqua di cottura.",
+   "pan": 1,
+   "q": "black pepper"
+  },
+  {
+   "say": "Grattugia il pecorino in una ciotola e mescolalo con un po' d'acqua tiepida, non bollente: diventa una crema.",
+   "pan": -1,
+   "q": "grated pecorino"
+  },
+  {
+   "say": "Scola la pasta al dente nella padella, togli dal fuoco e aggiungi la crema. Mescola veloce. Se fa grumi, l'acqua era troppo calda.",
+   "pan": 1,
+   "q": "cacio e pepe"
+  }
+ ]
+}

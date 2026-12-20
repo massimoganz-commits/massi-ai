@@ -1,0 +1,39 @@
+{
+ "file": "pandoro-ultimo-in-piedi",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Pandoro e Ultimo: perché cadiamo sempre in piedi?",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Il tuo gatto ha mai fatto un volo dal divano?",
+ "hook": "Sempre in piedi",
+ "scenes": [
+  {
+   "say": "Si dice che i gatti cadono sempre in piedi. È vero quasi sempre, e c'è un motivo.",
+   "pan": 1,
+   "local": "gatti/g15.jpg"
+  },
+  {
+   "say": "Mentre cado, prima giro la testa, poi le zampe davanti, poi quelle dietro. Mezzo secondo.",
+   "pan": -1,
+   "local": "gatti/g10.jpg",
+   "speaker": "Ultimo"
+  },
+  {
+   "say": "Si chiama riflesso di raddrizzamento. I gattini lo imparano già a poche settimane.",
+   "pan": 1,
+   "local": "gatti/g03.jpg"
+  },
+  {
+   "say": "Io però dal divano scendo con calma. Il riflesso lo tengo per le emergenze.",
+   "pan": -1,
+   "local": "gatti/g04.jpg",
+   "speaker": "Pandoro"
+  },
+  {
+   "say": "Attenzione: da un balcone o da una finestra un gatto si fa male lo stesso. Meglio una rete.",
+   "pan": 1,
+   "local": "gatti/g00.jpg"
+  }
+ ]
+}
