@@ -6,6 +6,9 @@ mkdir -p shots
 ESITO=shots/esito.txt; : > $ESITO
 PKG=com.massi.nav
 adb install -r out/Nav.apk >> $ESITO 2>&1
+# 20/12: "Pixel Launcher isn't responding" copriva lo schermo a ogni passo: spengo il launcher del telefono virtuale (non serve alla prova)
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
+adb shell settings put global anr_show_background 0 >/dev/null 2>&1 || true
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p; done
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 echo "schermo ${W}x${H}" >> $ESITO
@@ -96,7 +99,7 @@ echo "--- 20/12: DEMO del percorso (si muove da sola, senza GPS)" >> $ESITO
 gps 9.1230 45.0120; sleep 2
 tap "Cerca un posto" fisso; sleep 1
 dump; b=$(trova "Indirizzo o nome del posto"); [ -n "$b" ] && adb shell input tap $b
-adb shell input text "Piazza%sCavour%sCasteggio"; adb shell input keyevent 66; shot 23-cerca-demo 10
+adb shell input text "Piazza%sCavour%sCasteggio"; adb shell input keyevent 66; shot 23-cerca-demo 10; adb shell input keyevent 111
 dump; b=$(python3 - <<'P2'
 import re
 x=open('/tmp/u.xml',encoding='utf-8').read()
