@@ -138,6 +138,12 @@ tap "YouTube" fisso; sleep 2
 adb shell input text "bocelli"; adb shell input keyevent 66; shot 20c-youtube 10
 adb logcat -d | grep -E "youtube" | tail -2 >> $ESITO
 tap "Indietro" fisso; sleep 1
+echo "--- 20/12: zoom extra (oltre il massimo)" >> $ESITO
+for i in $(seq 1 12); do tap "Ingrandisci" fisso; sleep 0.5; done
+shot 28-zoom-extra 5
+adb logcat -d | grep "zoom extra" | tail -1 >> $ESITO
+for i in 1 2 3 4 5; do tap "Rimpicciolisci" fisso; sleep 0.5; done
+shot 29-zoom-tolto 4
 echo "--- OpenTopo (zoom 18 prima: deve fermarsi a 17 e mostrare la mappa)" >> $ESITO
 tap "Ingrandisci" fisso; tap "Ingrandisci" fisso; sleep 1
 tap "Menu" fisso; sleep 1; tap "Tipo di mappa" fisso; sleep 1

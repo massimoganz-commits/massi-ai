@@ -191,9 +191,9 @@ fun App(act: MainActivity) {
 
         // ---- tasti a destra ----
         Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Tondo("+", "Ingrandisci", 46) { Vista.mv?.controller?.zoomIn() }
+            Tondo("+", "Ingrandisci", 46) { Vista.mv?.let { zoomPiu(it) } }
             Spacer(Modifier.height(8.dp))
-            Tondo("−", "Rimpicciolisci", 46) { Vista.mv?.controller?.zoomOut() }
+            Tondo("−", "Rimpicciolisci", 46) { Vista.mv?.let { zoomMeno(it) } }
             Spacer(Modifier.height(16.dp))
             Tondo("➤", "La mia posizione", 56, if (segui) Blu else Carta, if (segui) Color.White else Blu) {
                 Vista.segui = true; Store.pos?.let { Vista.vaiA = it } ?: Ui.toast("Aspetto il GPS…")

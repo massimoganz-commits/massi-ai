@@ -52,6 +52,27 @@ fun mettiStrato(mv: MapView, i: Int) {
     if (mv.zoomLevelDouble > s.maximumZoomLevel) mv.controller.setZoom(s.maximumZoomLevel.toDouble())
 }
 
+/* 20/12: zoom extra oltre il massimo del server (Massi: "la mappa si deve ingrandire molto di più").
+   Quando la mappa è già al massimo, "+" ingrandisce le tessere stesse (×2, ×4, ×8): 3 livelli in più. "−" toglie prima l'extra. */
+fun zoomPiu(mv: MapView) {
+    if (mv.zoomLevelDouble < mv.maxZoomLevel - 0.01) { mv.controller.zoomIn(); return }
+    if (mv.tilesScaleFactor >= 8f) { com.massi.nav.Ui.toast("Zoom massimo"); return }
+    val c = mv.mapCenter.let { GeoPoint(it.latitude, it.longitude) }
+    mv.tilesScaleFactor = mv.tilesScaleFactor * 2f
+    mv.controller.setCenter(c); mv.invalidate()
+    android.util.Log.w("Nav", "zoom extra x${mv.tilesScaleFactor.toInt()}")
+}
+fun zoomMeno(mv: MapView) {
+    if (mv.tilesScaleFactor > 1.01f) {
+        val c = mv.mapCenter.let { GeoPoint(it.latitude, it.longitude) }
+        mv.tilesScaleFactor = maxOf(1f, mv.tilesScaleFactor / 2f)
+        mv.controller.setCenter(c); mv.invalidate()
+        android.util.Log.w("Nav", "zoom extra x${mv.tilesScaleFactor.toInt()}")
+        return
+    }
+    mv.controller.zoomOut()
+}
+
 /* segnaposto tondo con emoji: disegnato DENTRO i bordi dati dalla mappa (altrimenti finisce nell'angolo in alto) */
 class Pin(private val e: String, private val px: Int, fondo: Int, bordo: Int) : Drawable() {
     private val pf = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fondo }
