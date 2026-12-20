@@ -214,12 +214,15 @@ let ttsFailAt=0;const TTSC=new Map();/* voce già generata: riascoltare non cons
 const cleanT=t=>t.replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'il link').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').slice(0,2500);
 /* voce a pezzi: la prima frase parte subito, le altre si preparano mentre parla (stessa voce) */
 function ttsParts(c){const fr=c.match(/[^.!?\n]+[.!?…]*\s*/g)||[c];const out=[];let cur='';
- for(const f of fr){cur+=f;if(cur.trim().length>=(out.length?260:40)){out.push(cur.trim());cur=''}}
- if(cur.trim())out.length&&cur.trim().length<40?out[out.length-1]+=' '+cur.trim():out.push(cur.trim());return out.length?out:[c]}
+ /* 20/12: solo 2-3 richieste per risposta (inizio corto + resto in blocchi grandi): la quota gratis dura molto di più */
+ for(const f of fr){if(cur&&(cur.length+f.length>(out.length?1500:90))){out.push(cur.trim());cur=''}cur+=f}
+ if(cur.trim())out.push(cur.trim());return out.length?out:[c]}
+let keyStop=0,srvStop=0;
 async function ttsGet(clean){const k=gKey();const ck='v2|'+(S.opt.gv||'Aoede')+'|'+(S.opt.dia||'it')+'|'+sty()+'|'+clean;let p=TTSC.get(ck);if(p)return p;let j,ok=false;
- if(!k){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);try{const s=await fetch(API,{method:'POST',body:JSON.stringify({action:'tts',text:ttsText(clean),voice:S.opt.gv||'Aoede'}),signal:ctl.signal}).then(r=>r.json());if(s.audio){j={candidates:[{content:{parts:[{inlineData:{data:s.audio,mimeType:s.mime||'audio/L16;rate=24000'}}]}}]};ok=true}}catch(_){}clearTimeout(tm)}
- else for(const m of (await ttsModels(k)).slice(0,3)){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:ctl.signal,body:JSON.stringify({contents:[{parts:[{text:ttsText(clean)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});clearTimeout(tm);
-  j=await r.json().catch(()=>({}));if(r.ok){ok=true;break}}catch(_){}}
+ const useKey=k&&Date.now()>keyStop;if(!useKey&&Date.now()<srvStop)throw new Error('quota');
+ if(!useKey){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);try{const s=await fetch(API,{method:'POST',body:JSON.stringify({action:'tts',text:ttsText(clean),voice:S.opt.gv||'Aoede'}),signal:ctl.signal}).then(r=>r.json());if(s.audio){j={candidates:[{content:{parts:[{inlineData:{data:s.audio,mimeType:s.mime||'audio/L16;rate=24000'}}]}}]};ok=true}else if(/429|quota|RESOURCE/i.test(s.error||''))srvStop=Date.now()+600000}catch(_){}clearTimeout(tm)}
+ else for(const m of ['gemini-2.5-flash-preview-tts']){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:ctl.signal,body:JSON.stringify({contents:[{parts:[{text:ttsText(clean)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});clearTimeout(tm);
+  j=await r.json().catch(()=>({}));if(r.ok){ok=true;break}if(r.status===429)keyStop=Date.now()+600000}catch(_){}}
  if(!ok)throw new Error('tts');p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)throw new Error('noaudio');
  TTSC.set(ck,p);if(TTSC.size>80)TTSC.delete(TTSC.keys().next().value);return p}
 function playPart(p){return new Promise(async res=>{try{
@@ -233,7 +236,7 @@ async function geminiSpeak(t,done){const my=++gSeq;const parts=ttsParts(cleanT(t
  talking=true;face.classList.add('talk');setSt('Sta pensando a come dirlo…');
  const pr=[];const get=i=>pr[i]||(pr[i]=ttsGet(parts[i]));
  for(let i=0;i<parts.length;i++){let p;
-  try{p=await get(i)}catch(e){if(i===0)throw e;break}
+  try{p=i===0?await Promise.race([get(0),new Promise((_,no)=>setTimeout(()=>no(new Error('lenta')),10000))]):await get(i)}catch(e){if(i===0)throw e;if(my===gSeq)return phoneSpeak(parts.slice(i).join(' '),done);return}
   if(i+1<parts.length)get(i+1).catch(()=>{});
   if(my!==gSeq)return;await playPart(p);if(my!==gSeq)return}
  gAudio=null;lipStop();talking=false;face.classList.remove('talk');setSt();done&&done()}
