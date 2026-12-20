@@ -18,7 +18,8 @@ data class Luogo(val nome: String, val dett: String, val lat: Double, val lon: D
 
 /* 20/12: niente espressioni regolari (lente su Overpass): solo etichette esatte unite.
    Le stesse etichette [k=v] servono anche alla riserva su Nominatim. */
-data class Categoria(val e: String, val t: String, val filtri: List<String>, val parola: String)
+/* solo/escludi (20/12): parola cercata nel nome o nei dettagli, per separare Carabinieri e Polizia (in OSM sono entrambi amenity=police) */
+data class Categoria(val e: String, val t: String, val filtri: List<String>, val parola: String, val solo: String? = null, val escludi: String? = null)
 
 val CATEGORIE = listOf(
     Categoria("💊", "Farmacie", listOf("nwr[amenity=pharmacy]"), "farmacia"),
@@ -35,7 +36,18 @@ val CATEGORIE = listOf(
     Categoria("🅿️", "Parcheggi", listOf("nwr[amenity=parking]"), "parcheggio"),
     Categoria("🏥", "Ospedali", listOf("nwr[amenity=hospital]", "nwr[amenity=clinic]"), "ospedale"),
     Categoria("🚰", "Fontanelle", listOf("node[amenity=drinking_water]"), "fontanella"),
+    Categoria("🔌", "Ricarica auto", listOf("nwr[amenity=charging_station]"), "colonnina ricarica"),
+    Categoria("🏛️", "Comune", listOf("nwr[amenity=townhall]"), "municipio"),
+    Categoria("🚓", "Polizia", listOf("nwr[amenity=police]"), "polizia", escludi = "carabinier"),
+    Categoria("🚔", "Carabinieri", listOf("nwr[amenity=police]"), "carabinieri", solo = "carabinier"),
+    Categoria("🚒", "Vigili del fuoco", listOf("nwr[amenity=fire_station]"), "vigili del fuoco"),
 )
+
+/* tiene solo i posti giusti per solo/escludi */
+fun Categoria.filtra(l: List<Luogo>): List<Luogo> = if (solo == null && escludi == null) l else l.filter {
+    val t = (it.nome + " " + it.dett).lowercase()
+    (solo == null || solo in t) && (escludi == null || escludi !in t)
+}
 
 data class Passo(val testo: String, val freccia: String, val lat: Double, val lon: Double, val dist: Double, val voce: String)
 data class Percorso(val pts: List<GeoPoint>, val passi: List<Passo>, val dist: Double, val durata: Double, val modo: String)
@@ -64,6 +76,7 @@ object Rete {
         t == "pharmacy" -> "💊"; t in setOf("supermarket", "convenience") -> "🛒"; t in setOf("cafe", "bar") -> "☕"
         t in setOf("restaurant", "fast_food") -> "🍕"; t == "fuel" -> "⛽"; t in setOf("station", "halt") -> "🚉"
         t in setOf("hospital", "clinic", "doctors") -> "🏥"; t == "school" -> "🏫"; t == "place_of_worship" -> "⛪"; t == "parking" -> "🅿️"
+        t == "charging_station" -> "🔌"; t == "townhall" -> "🏛️"; t == "police" -> "🚓"; t == "fire_station" -> "🚒"
         cl == "place" -> "🏘️"; cl == "highway" -> "🛣️"; cl == "building" -> "🏠"; else -> "📍"
     }
 
@@ -150,7 +163,13 @@ object Rete {
         val tg = o.getAsJsonObject("tags") ?: JsonObject()
         fun s(k: String) = tg.get(k)?.asString
         val dett = listOfNotNull(listOfNotNull(s("addr:street"), s("addr:housenumber")).joinToString(" ").ifBlank { null }, s("brand") ?: s("operator")).joinToString(" · ")
-        Luogo(s("name") ?: c.t.dropLast(1), dett, la, lo, c.e, s("phone") ?: s("contact:phone"), s("opening_hours"))
+        Luogo(s("name") ?: nomeBase(c), dett, la, lo, c.e, s("phone") ?: s("contact:phone"), s("opening_hours"))
+    }
+
+    /* nome se il posto non ne ha: "Farmacie" → "Farmacia" come prima; per le nuove un nome giusto (un posto di polizia senza nome non finisce fra i Carabinieri) */
+    private fun nomeBase(c: Categoria) = when (c.t) {
+        "Ricarica auto" -> "Colonnina di ricarica"; "Comune" -> "Municipio"; "Polizia" -> "Polizia"
+        "Carabinieri" -> "Polizia"; "Vigili del fuoco" -> "Vigili del fuoco"; else -> c.t.dropLast(1)
     }
 
     /* etichette [k=v] della categoria */
@@ -165,7 +184,7 @@ object Rete {
             val co = o.getAsJsonObject("geometry")?.getAsJsonArray("coordinates") ?: return@mapNotNull null
             fun s(k: String) = p.get(k)?.asString
             val dett = listOfNotNull(listOfNotNull(s("street"), s("housenumber")).joinToString(" ").ifBlank { null }, s("city")).joinToString(", ")
-            Luogo(s("name") ?: c.t.dropLast(1), dett, co[1].asDouble, co[0].asDouble, c.e)
+            Luogo(s("name") ?: nomeBase(c), dett, co[1].asDouble, co[0].asDouble, c.e)
         }
     } catch (e: Exception) { Log.w("Nav", "photon ${c.t}: $e"); null }
 
@@ -179,7 +198,7 @@ object Rete {
                 ok = true
                 dai(JsonParser.parseString(txt).asJsonArray.map { e ->
                     val o = e.asJsonObject
-                    Luogo(o.get("name")?.asString?.ifBlank { null } ?: c.t.dropLast(1), o.get("display_name").asString.split(",").drop(1).take(2).joinToString(",").trim(), o.get("lat").asDouble, o.get("lon").asDouble, c.e)
+                    Luogo(o.get("name")?.asString?.ifBlank { null } ?: nomeBase(c), o.get("display_name").asString.split(",").drop(1).take(2).joinToString(",").trim(), o.get("lat").asDouble, o.get("lon").asDouble, c.e)
                 })
             } catch (e: Exception) { Log.w("Nav", "nominatim ${t.first}=${t.second}: $e") }
         }
@@ -232,6 +251,7 @@ object Rete {
         var tutti = emptyList<Luogo>(); var risposto = false
         suspend fun dai(fonte: String, l: List<Luogo>?) {
             if (l == null) return
+            val l = c.filtra(l)
             mutex.lock()
             try {
                 risposto = true

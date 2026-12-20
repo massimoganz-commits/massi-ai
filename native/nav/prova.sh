@@ -58,6 +58,16 @@ for c in "Farmacie" "Bar" "Alimentari"; do
   shot "03-$c" 3
   dump; b=$(trova "Togli i"); [ -z "$b" ] && b=$(trova "Togli il"); [ -n "$b" ] && adb shell input tap $b; sleep 1
 done
+echo "--- 20/12: categorie nuove (si scorre la fila con la freccia ›)" >> $ESITO
+for c in "Benzina" "Ricarica auto" "Comune" "Polizia" "Carabinieri" "Vigili del fuoco"; do
+  ok=""; for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "$c"); [ -n "$b" ] && { adb shell input tap $b; ok=1; echo "toccato: $c" >> $ESITO; break; }; f=$(trova "Altre categorie"); [ -z "$f" ] && break; adb shell input tap $f; sleep 1; done
+  [ -z "$ok" ] && { echo "CATEGORIA $c: ERRORE (pulsante non trovato)" >> $ESITO; continue; }
+  r=$(posti "$c"); n=$(echo "$r" | grep -o '[0-9]* posti' | grep -o '[0-9]*')
+  if [ -n "$n" ] && [ "$n" -gt 0 ]; then echo "CATEGORIA $c: OK $n posti ($r)" >> $ESITO; else echo "CATEGORIA $c: ERRORE ($r)" >> $ESITO; fi
+  adb logcat -d | grep -E "posti $c:" | tail -4 >> $ESITO
+  shot "03b-$c" 3
+  dump; b=$(trova "Togli i"); [ -z "$b" ] && b=$(trova "Togli il"); [ -n "$b" ] && adb shell input tap $b; sleep 1
+done
 echo "--- menu laterale e impostazioni" >> $ESITO
 tap "Menu" fisso; shot 04-menu 2
 tap "Impostazioni" fisso; shot 05-impostazioni 2

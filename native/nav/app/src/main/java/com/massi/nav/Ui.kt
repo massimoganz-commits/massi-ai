@@ -307,7 +307,7 @@ fun FilaCategorie() {
     val st = androidx.compose.foundation.lazy.rememberLazyListState()
     val sc = rememberCoroutineScope()
     val snap = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(st)
-    val lista = CATEGORIE.take(8)
+    val lista = CATEGORIE   // 20/12: tutte, anche benzina, ricarica, parcheggi, ospedali, comune, polizia, carabinieri, vigili del fuoco
     Row(verticalAlignment = Alignment.CenterVertically) {
         BoxWithConstraints(Modifier.weight(1f)) {
             val w = (maxWidth - 16.dp) / 3
