@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# 20/12: prova delle categorie (Bar, Alimentari, Mangiare, Bancomat)
 # Prova automatica sul telefono virtuale: installa, apre, tocca i tasti, fa le foto dello schermo.
 set -u
 mkdir -p shots
