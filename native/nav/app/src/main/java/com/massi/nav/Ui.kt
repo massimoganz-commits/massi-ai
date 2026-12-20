@@ -22,6 +22,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -72,9 +75,9 @@ fun Tema(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun Tasto(t: String, desc: String, mod: Modifier = Modifier, col: Color = Carta, onClick: () -> Unit) {
-    Box(mod.clip(RoundedCornerShape(16.dp)).background(col).clickable { onClick() }.semantics { contentDescription = desc }
-        .padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+fun Tasto(t: String, desc: String, mod: Modifier = Modifier, col: Color = Carta2, onClick: () -> Unit) {
+    Box(mod.clip(RoundedCornerShape(20.dp)).background(col).clickable { onClick() }.semantics { contentDescription = desc }
+        .padding(horizontal = 14.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
         Text(t, color = Testo, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
@@ -99,6 +102,8 @@ fun App(act: MainActivity) {
     val strato = Store.d.strato
     val pref = Store.d.preferiti.toList()
 
+    val den = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(den.density, den.fontScale.coerceAtMost(1.2f))) {
     Box(Modifier.fillMaxSize().background(Fondo)) {
         OsmMap(Modifier.fillMaxSize(),
             onReady = { Vista.mv = it },
@@ -128,40 +133,42 @@ fun App(act: MainActivity) {
         }
 
         // ---- in alto ----
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(10.dp)) {
+        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
             if (attiva && perc != null) BannerGuida(perc)
             else {
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Carta).clickable { Vista.pannello = "cerca" }
-                    .semantics { contentDescription = "Cerca un posto" }.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("🔍  Dove vuoi andare?", color = Grigio, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                    Text(Store.gpsTxt, color = if (pos != null) Verde else Grigio, fontSize = 11.sp)
+                Row(Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(Carta)
+                    .clickable { Vista.pannello = "cerca" }.semantics { contentDescription = "Cerca un posto" }
+                    .padding(start = 18.dp, end = 10.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("🔍", fontSize = 18.sp)
+                    Spacer(Modifier.width(12.dp))
+                    Text("Dove vuoi andare?", color = Grigio, fontSize = 16.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (pos != null) Color(0x3322C55E) else Carta2).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                        Text(if (pos != null) "● GPS" else "○ GPS", color = if (pos != null) Verde else Grigio, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
-                if (risultati.isNotEmpty()) Row(Modifier.padding(top = 6.dp)) {
-                    Tasto("✖ Togli i ${risultati.size} risultati", "Togli i risultati") { Vista.risultati = emptyList(); Vista.scelto = null }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (risultati.isNotEmpty()) Chip("✖", if (risultati.size == 1) "Togli il risultato" else "Togli i ${risultati.size} risultati", Carta2) { Vista.risultati = emptyList(); Vista.scelto = null }
+                    if (traccia != null) Chip("✖", "Nascondi il percorso", Carta2) { Vista.traccia = null }
+                    for (c in CATEGORIE.take(8)) Chip(c.e, c.t) { cercaVicino(c) }
                 }
-                if (traccia != null) Row(Modifier.padding(top = 6.dp)) {
-                    Tasto("✖ Nascondi «${traccia.nome.take(22)}»", "Nascondi il percorso") { Vista.traccia = null }
-                }
+                if (Vista.cercando) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(4.dp)), color = Blu)
             }
         }
 
-        // ---- tasto posizione ----
-        Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(52.dp).clip(CircleShape).background(if (segui) Blu else Carta).clickable {
-                    Vista.segui = true; Store.pos?.let { Vista.vaiA = it } ?: Ui.toast("Aspetto il GPS…")
-                }.semantics { contentDescription = "La mia posizione" }, contentAlignment = Alignment.Center) { Text("📍", fontSize = 22.sp) }
-                Spacer(Modifier.height(10.dp))
-                Box(Modifier.size(46.dp).clip(CircleShape).background(Carta).clickable { Vista.mv?.controller?.zoomIn() }
-                    .semantics { contentDescription = "Ingrandisci" }, contentAlignment = Alignment.Center) { Text("+", color = Testo, fontSize = 24.sp) }
-                Spacer(Modifier.height(6.dp))
-                Box(Modifier.size(46.dp).clip(CircleShape).background(Carta).clickable { Vista.mv?.controller?.zoomOut() }
-                    .semantics { contentDescription = "Rimpicciolisci" }, contentAlignment = Alignment.Center) { Text("−", color = Testo, fontSize = 24.sp) }
+        // ---- tasti a destra ----
+        Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Tondo("+", "Ingrandisci", 46) { Vista.mv?.controller?.zoomIn() }
+            Spacer(Modifier.height(8.dp))
+            Tondo("−", "Rimpicciolisci", 46) { Vista.mv?.controller?.zoomOut() }
+            Spacer(Modifier.height(16.dp))
+            Tondo("➤", "La mia posizione", 56, if (segui) Blu else Carta, if (segui) Color.White else Blu) {
+                Vista.segui = true; Store.pos?.let { Vista.vaiA = it } ?: Ui.toast("Aspetto il GPS…")
             }
         }
 
         // ---- in basso ----
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(10.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp)) {
             when {
                 attiva && perc != null -> BarraGuida(act)
                 ante != null || Guida.calcolo || Guida.errore != null -> SchedaPercorso(act)
@@ -178,11 +185,57 @@ fun App(act: MainActivity) {
             "strati" -> Strati()
         }
     }
+    }
+}
+
+@Composable
+fun Chip(e: String, t: String, col: Color = Carta, onClick: () -> Unit) {
+    Row(Modifier.shadow(4.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(col).clickable { onClick() }
+        .semantics { contentDescription = t }.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(e, fontSize = 14.sp); Spacer(Modifier.width(6.dp))
+        Text(t, color = Testo, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+    }
+}
+
+@Composable
+fun Tondo(t: String, desc: String, dp: Int, fondo: Color = Carta, col: Color = Testo, onClick: () -> Unit) {
+    Box(Modifier.size(dp.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(fondo).clickable { onClick() }
+        .semantics { contentDescription = desc }, contentAlignment = Alignment.Center) {
+        Text(t, color = col, fontSize = (dp / 2.3).sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+fun cercaVicino(c: Categoria) {
+    val io = Store.pos ?: GeoPoint(Store.d.ultimaLat, Store.d.ultimaLon)
+    Vista.cercando = true
+    Guida.scope.launch {
+        val r = Rete.vicino(c, io.latitude, io.longitude)
+        Vista.cercando = false
+        when {
+            r == null -> Ui.toast("Il servizio dei posti non risponde, riprova tra poco")
+            r.isEmpty() -> Ui.toast("Nessun posto «${c.t}» qui vicino (3 km)")
+            else -> {
+                Vista.risultati = r; Vista.scelto = null; Vista.tocco = null; Vista.pannello = null; Vista.segui = false
+                Vista.inquadraPts = (r.take(15).map { GeoPoint(it.lat, it.lon) } + io)
+                Ui.toast("${c.e} ${r.size} ${c.t.lowercase()} qui vicino")
+            }
+        }
+    }
 }
 
 @Composable
 fun Scheda(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Carta).padding(16.dp), content = content)
+    Column(Modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(Carta).padding(18.dp), content = content)
+}
+
+@Composable
+fun VoceDock(e: String, t: String, desc: String, mod: Modifier, acceso: Boolean = false, onClick: () -> Unit) {
+    Column(mod.clip(RoundedCornerShape(18.dp)).background(if (acceso) Color(0x33EF4444) else Color.Transparent).clickable { onClick() }
+        .semantics { contentDescription = desc }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(e, fontSize = 22.sp)
+        Spacer(Modifier.height(2.dp))
+        Text(t, color = if (acceso) Rosso else Testo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+    }
 }
 
 @Composable
@@ -191,21 +244,40 @@ fun BarraPrincipale(act: MainActivity) {
     @Suppress("UNUSED_VARIABLE") val v = Store.ver.intValue
     if (cur != null) {
         Scheda {
-            Text("⏺ Sto registrando il percorso", color = Rosso, fontWeight = FontWeight.Bold)
-            Text("${km(cur.km() * 1000)} · ${tempo(cur.durata())} · ${(Store.velo * 3.6f).roundToInt()} km/h", color = Testo, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(12.dp).clip(CircleShape).background(Rosso))
+                Spacer(Modifier.width(8.dp))
+                Text("Sto registrando il percorso", color = Rosso, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row {
+                Dato(km(cur.km() * 1000), "distanza", Modifier.weight(1f))
+                Dato(tempo(cur.durata()), "tempo", Modifier.weight(1f))
+                Dato("${(Store.velo * 3.6f).roundToInt()} km/h", "velocità", Modifier.weight(1f))
+            }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (cur == null) Tasto("⏺ Registra", "Registra il percorso", Modifier.weight(1f)) { act.chiediPermessi { Azioni.inizia(); act.servizio() ; Ui.toast("⏺ Registro il percorso, anche a schermo spento") } }
-        else Tasto("⏹ Ferma", "Ferma la registrazione", Modifier.weight(1f), Rosso) {
+    Row(Modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(Carta).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        if (cur == null) VoceDock("⏺", "Registra", "Registra il percorso", Modifier.weight(1f)) {
+            act.chiediPermessi { Azioni.inizia(); act.servizio(); Ui.toast("⏺ Registro il percorso, anche a schermo spento") }
+        } else VoceDock("⏹", "Ferma", "Ferma la registrazione", Modifier.weight(1f), true) {
             val t = Azioni.ferma(); act.servizio()
             if (t != null) { Vista.traccia = t; Vista.inquadraPts = t.pts.map { GeoPoint(it.lat, it.lon) }; Ui.toast("✅ Salvato: ${km(t.km() * 1000)} in ${tempo(t.durata())}") }
             else Ui.toast("Percorso troppo corto, non salvato")
         }
-        Tasto("⭐ Preferiti", "Preferiti", Modifier.weight(1f)) { Vista.pannello = "preferiti" }
-        Tasto("🗺️ Percorsi", "Percorsi registrati", Modifier.weight(1f)) { Vista.pannello = "percorsi" }
-        Tasto("⚙️", "Strati e impostazioni") { Vista.pannello = "strati" }
+        VoceDock("⭐", "Preferiti", "Preferiti", Modifier.weight(1f)) { Vista.pannello = "preferiti" }
+        VoceDock("〰️", "Percorsi", "Percorsi registrati", Modifier.weight(1f)) { Vista.pannello = "percorsi" }
+        VoceDock("🗺️", "Mappa", "Strati e impostazioni", Modifier.weight(1f)) { Vista.pannello = "strati" }
+    }
+}
+
+@Composable
+fun Dato(v: String, t: String, mod: Modifier) {
+    Column(mod) {
+        Text(v, color = Testo, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        Text(t, color = Grigio, fontSize = 11.sp)
     }
 }
 
@@ -357,22 +429,7 @@ fun Cerca() {
             trovati = pf + Rete.cerca(t, io.latitude, io.longitude); Vista.cercando = false
         }
     }
-    fun categoria(c: Categoria) {
-        Vista.cercando = true
-        Guida.scope.launch {
-            val r = Rete.vicino(c, io.latitude, io.longitude)
-            Vista.cercando = false
-            when {
-                r == null -> Ui.toast("Il servizio dei posti non risponde, riprova tra poco")
-                r.isEmpty() -> Ui.toast("Nessun posto «${c.t}» qui vicino (3 km)")
-                else -> {
-                    Vista.risultati = r; Vista.scelto = null; Vista.tocco = null; Vista.pannello = null; Vista.segui = false
-                    Vista.inquadraPts = (r.take(15).map { GeoPoint(it.lat, it.lon) } + io)
-                    Ui.toast("${c.e} ${r.size} ${c.t.lowercase()} qui vicino, sulla mappa")
-                }
-            }
-        }
-    }
+    fun categoria(c: Categoria) = cercaVicino(c)
     LaunchedEffect(Unit) { try { fr.requestFocus() } catch (_: Exception) {} }
     Pannello("Cerca") {
         Row(verticalAlignment = Alignment.CenterVertically) {
