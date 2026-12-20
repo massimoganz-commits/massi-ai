@@ -28,6 +28,13 @@ object Voce {
                 } catch (_: Exception) {}
                 t.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                // la radio si abbassa mentre parlo e torna su quando ho finito
+                t.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                    override fun onStart(id: String?) { Radio.voce(true) }
+                    override fun onDone(id: String?) { Radio.voce(false) }
+                    @Deprecated("vecchie versioni") override fun onError(id: String?) { Radio.voce(false) }
+                    override fun onStop(id: String?, interrupted: Boolean) { Radio.voce(false) }
+                })
                 pronta = true
             } else Log.w("Nav", "voce non disponibile: $st")
         }

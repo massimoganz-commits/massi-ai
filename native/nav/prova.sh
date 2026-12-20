@@ -44,13 +44,14 @@ sleep 4; dump; b=$(trova "Consenti"); [ -n "$b" ] && adb shell input tap $b
 gps 9.1253 45.0128; sleep 2; gps 9.1254 45.0129
 shot 01-mappa 8
 # aspetta nel log la riga "overpass <cat>: N posti" o "riserva ... N posti" (max 70 s)
-posti(){ for i in $(seq 1 35); do l=$(adb logcat -d | grep -E "overpass $1: [0-9]+ posti|riserva Nominatim per etichetta $1, [0-9]+ posti" | tail -1); [ -n "$l" ] && { echo "$l"; return; }; sleep 2; done; echo "NESSUNA RISPOSTA"; }
+# 20/12: Rete.vicino scrive "posti <cat>: N posti in X ms" (gara Photon + Nominatim + Overpass, max ~16 s) o "N dalla cache"
+posti(){ for i in $(seq 1 35); do l=$(adb logcat -d | grep -E "posti $1: [0-9]+ posti in [0-9]+ ms|posti $1: [0-9]+ dalla cache" | tail -1); [ -n "$l" ] && { echo "$l"; return; }; sleep 2; done; echo "NESSUNA RISPOSTA"; }
 echo "--- 20/12: le categorie devono trovare posti" >> $ESITO
 for c in "Farmacie" "Bar" "Alimentari"; do
   tap "$c" fisso
   r=$(posti "$c"); n=$(echo "$r" | grep -o '[0-9]* posti' | grep -o '[0-9]*')
   if [ -n "$n" ] && [ "$n" -gt 0 ]; then echo "CATEGORIA $c: OK $n posti ($r)" >> $ESITO; else echo "CATEGORIA $c: ERRORE ($r)" >> $ESITO; fi
-  adb logcat -d | grep -E "overpass|nominatim|riserva" | tail -6 >> $ESITO
+  adb logcat -d | grep -E "posti $c:|overpass|nominatim|photon" | tail -8 >> $ESITO
   shot "03-$c" 3
   dump; b=$(trova "Togli i"); [ -z "$b" ] && b=$(trova "Togli il"); [ -n "$b" ] && adb shell input tap $b; sleep 1
 done
@@ -100,7 +101,21 @@ echo "--- registrazione percorso" >> $ESITO
 tap "Registra il percorso" fisso; sleep 2
 for i in 1 2 3 4 5 6; do gps 9.12$((53+i)) 45.01$((28+i)); sleep 2; done
 shot 19-registra 2
+tap "Metti in pausa la registrazione" fisso; sleep 1
+for i in 1 2 3; do gps 9.12$((60+i)) 45.0135; sleep 2; done
+shot 19b-pausa 1
+dump; grep -o 'text="In pausa: non registro"' /tmp/u.xml | head -1 >> $ESITO
+tap "Riprendi la registrazione" fisso; sleep 1; gps 9.1264 45.0136; sleep 2
 tap "Ferma la registrazione" fisso; shot 20-salvato 4
+echo "--- radio" >> $ESITO
+tap "Radio" fisso; shot 20b-radio 8
+dump; echo "radio in lista: $(grep -o 'alle preferite' /tmp/u.xml | wc -l)" >> $ESITO
+tap "Indietro" fisso; sleep 1
+echo "--- youtube" >> $ESITO
+tap "YouTube" fisso; sleep 2
+adb shell input text "bocelli"; adb shell input keyevent 66; shot 20c-youtube 10
+adb logcat -d | grep -E "youtube" | tail -2 >> $ESITO
+tap "Indietro" fisso; sleep 1
 echo "--- OpenTopo (zoom 18 prima: deve fermarsi a 17 e mostrare la mappa)" >> $ESITO
 tap "Ingrandisci" fisso; tap "Ingrandisci" fisso; sleep 1
 tap "Menu" fisso; sleep 1; tap "Tipo di mappa" fisso; sleep 1

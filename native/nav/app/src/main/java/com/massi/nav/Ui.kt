@@ -67,6 +67,7 @@ object Vista {
     var vaiA by mutableStateOf<GeoPoint?>(null)
     var inquadraPts by mutableStateOf<List<GeoPoint>?>(null)
     var cercando by mutableStateOf(false)
+    var cercoTesto by mutableStateOf<String?>(null)   // "Cerco bar qui vicino…" al centro finché non arriva il primo posto
     var scuro by mutableStateOf(true)
     var segnala by mutableStateOf(false)
     var mv: MapView? = null
@@ -179,10 +180,10 @@ fun App(act: MainActivity) {
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (risultati.isNotEmpty()) Chip("✖", if (risultati.size == 1) "Togli il risultato" else "Togli i ${risultati.size} risultati", Carta2) { Vista.risultati = emptyList(); Vista.scelto = null }
+                FilaCategorie()
+                if (risultati.isNotEmpty() || traccia != null) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (risultati.isNotEmpty()) Chip("✖", if (risultati.size == 1) "Togli il risultato" else "Togli i ${risultati.size} risultati", Carta2) { ricerca?.cancel(); Vista.cercando = false; Vista.risultati = emptyList(); Vista.scelto = null }
                     if (traccia != null) Chip("✖", "Nascondi il percorso", Carta2) { Vista.traccia = null }
-                    for (c in CATEGORIE.take(8)) Chip(c.e, c.t) { cercaVicino(c) }
                 }
                 if (Vista.cercando) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(4.dp)), color = Blu)
             }
@@ -208,8 +209,11 @@ fun App(act: MainActivity) {
             Text(u, color = Grigio, fontSize = 11.sp)
         }
 
+        Vista.cercoTesto?.let { Box(Modifier.align(Alignment.Center)) { CaricoCentro(it) } }
+
         // ---- in basso ----
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp)) {
+            if (Radio.stazione != null) BarraRadio()
             when {
                 attiva && perc != null -> BarraGuida(act)
                 ante != null || Guida.calcolo || Guida.errore != null -> SchedaPercorso(act)
@@ -226,6 +230,8 @@ fun App(act: MainActivity) {
             "strati" -> Strati()
             "impostazioni" -> Impostazioni()
             "segnalazioni" -> ListaSegnalazioni()
+            "radio" -> RadioPannello()
+            "youtube" -> YouTubePannello()
         }
         if (Vista.segnala) SegnalaDialog()
         NuovoPrefDialog()
@@ -243,6 +249,16 @@ fun Chip(e: String, t: String, col: Color = Carta, onClick: () -> Unit) {
     }
 }
 
+/* emoji sopra e nome sotto: il nome ha tutta la larghezza del pulsante (sul telefono vero "Alimentari" veniva tagliato) */
+@Composable
+fun ChipCategoria(c: Categoria, mod: Modifier) {
+    Column(mod.shadow(4.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(Carta).clickable { cercaVicino(c) }
+        .semantics { contentDescription = c.t }.padding(horizontal = 4.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(c.e, fontSize = 16.sp)
+        Text(c.t, color = Testo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 @Composable
 fun Tondo(t: String, desc: String, dp: Int, fondo: Color = Carta, col: Color = Testo, onClick: () -> Unit) {
     Box(Modifier.size(dp.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(fondo).clickable { onClick() }
@@ -251,20 +267,58 @@ fun Tondo(t: String, desc: String, dp: Int, fondo: Color = Carta, col: Color = T
     }
 }
 
+private var ricerca: kotlinx.coroutines.Job? = null
 fun cercaVicino(c: Categoria) {
     val io = Store.pos ?: GeoPoint(Store.d.ultimaLat, Store.d.ultimaLon)
-    Vista.cercando = true
-    Guida.scope.launch {
-        val r = Rete.vicino(c, io.latitude, io.longitude)
-        Vista.cercando = false
-        when {
-            r == null -> Ui.toast("Il servizio dei posti non risponde, riprova tra poco")
-            r.isEmpty() -> Ui.toast("Nessun posto «${c.t}» qui vicino (3 km)")
-            else -> {
-                Vista.risultati = r; Vista.scelto = null; Vista.tocco = null; Vista.pannello = null; Vista.segui = false
-                Vista.inquadraPts = (r.take(15).map { GeoPoint(it.lat, it.lon) } + io)
-                Ui.toast("${c.e} ${r.size} ${c.t.lowercase()} qui vicino")
+    ricerca?.cancel()
+    Vista.cercando = true; Vista.cercoTesto = "Cerco ${c.t.lowercase()} qui vicino…"
+    var primo = true
+    fun mostra(r: List<Luogo>) {
+        Vista.risultati = r; Vista.cercoTesto = null; Vista.scelto = null; Vista.tocco = null; Vista.pannello = null
+        // inquadro solo la prima volta: dopo aggiungo i posti senza spostare la mappa sotto il dito
+        if (primo) { primo = false; Vista.segui = false; Vista.inquadraPts = (r.take(15).map { GeoPoint(it.lat, it.lon) } + io) }
+    }
+    ricerca = Guida.scope.launch {
+        try {
+            val r = Rete.vicino(c, io.latitude, io.longitude) { mostra(it) }
+            when {
+                r == null -> Ui.toast("Il servizio dei posti non risponde, riprova tra poco")
+                r.isEmpty() -> Ui.toast("Nessun posto «${c.t}» qui vicino (10 km)")
+                else -> { mostra(r); Ui.toast("${c.e} ${r.size} ${c.t.lowercase()} qui vicino") }
             }
+        } finally { if (ricerca === coroutineContext[kotlinx.coroutines.Job]) { Vista.cercando = false; Vista.cercoTesto = null } }   // una ricerca nuova non viene spenta da quella vecchia
+    }
+}
+
+/* caricamento ben visibile al centro della mappa */
+@Composable
+fun CaricoCentro(t: String) {
+    Column(Modifier.shadow(12.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Carta)
+        .semantics { contentDescription = t }.padding(horizontal = 26.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        CircularProgressIndicator(color = Blu, strokeWidth = 4.dp, modifier = Modifier.size(44.dp))
+        Spacer(Modifier.height(12.dp))
+        Text(t, color = Testo, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/* categorie: 3 pulsanti interi per schermata, si scorre a scatti (mai un pulsante tagliato), freccia per le altre */
+@Composable
+fun FilaCategorie() {
+    val st = androidx.compose.foundation.lazy.rememberLazyListState()
+    val sc = rememberCoroutineScope()
+    val snap = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(st)
+    val lista = CATEGORIE.take(8)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val w = (maxWidth - 16.dp) / 3
+            androidx.compose.foundation.lazy.LazyRow(state = st, flingBehavior = snap, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(lista) { c -> ChipCategoria(c, Modifier.width(w)) }
+            }
+        }
+        Spacer(Modifier.width(6.dp))
+        val avanti = st.canScrollForward
+        Tondo(if (avanti) "›" else "‹", if (avanti) "Altre categorie" else "Prime categorie", 34) {
+            sc.launch { if (avanti) st.animateScrollToItem(minOf(st.firstVisibleItemIndex + 3, lista.size - 3)) else st.animateScrollToItem(0) }
         }
     }
 }
@@ -289,17 +343,27 @@ fun BarraPrincipale(act: MainActivity) {
     val cur = Store.d.cur
     @Suppress("UNUSED_VARIABLE") val v = Store.ver.intValue
     if (cur != null) {
+        val pausa = cur.inPausa
+        // il tempo scorre anche senza nuovi punti GPS: ridisegno ogni 10 s
+        var tic by remember { mutableIntStateOf(0) }
+        LaunchedEffect(pausa) { while (!pausa) { kotlinx.coroutines.delay(10000); tic++ } }
+        @Suppress("UNUSED_EXPRESSION") tic
         Scheda {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(12.dp).clip(CircleShape).background(Rosso))
+                Box(Modifier.size(12.dp).clip(CircleShape).background(if (pausa) Ambra else Rosso))
                 Spacer(Modifier.width(8.dp))
-                Text("Sto registrando il percorso", color = Rosso, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(if (pausa) "In pausa: non registro" else "Sto registrando il percorso", color = if (pausa) Ambra else Rosso, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
             Spacer(Modifier.height(8.dp))
             Row {
                 Dato(km(cur.km() * 1000), "distanza", Modifier.weight(1f))
                 Dato(tempo(cur.durata()), "tempo", Modifier.weight(1f))
-                Dato(velo(Store.velo), "velocità", Modifier.weight(1f))
+                Dato(if (pausa) "—" else velo(Store.velo), "velocità", Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (pausa) Tasto("▶️ Riprendi", "Riprendi la registrazione", Modifier.weight(1f), Verde) { Azioni.riprendi(); act.servizio(); Ui.toast("▶️ Riprendo a registrare") }
+                else Tasto("⏸ Pausa", "Metti in pausa la registrazione", Modifier.weight(1f), Ambra) { Azioni.pausa(); act.servizio(); Ui.toast("⏸ In pausa: non registro punti, distanza e tempo") }
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -308,15 +372,19 @@ fun BarraPrincipale(act: MainActivity) {
         verticalAlignment = Alignment.CenterVertically) {
         if (cur == null) VoceDock("⏺", "Registra", "Registra il percorso", Modifier.weight(1f)) {
             act.chiediPermessi { Azioni.inizia(); act.servizio(); Ui.toast("⏺ Registro il percorso, anche a schermo spento") }
-        } else VoceDock("⏹", "Ferma", "Ferma la registrazione", Modifier.weight(1f), true) {
-            val t = Azioni.ferma(); act.servizio()
-            if (t != null) { Vista.traccia = t; Vista.inquadraPts = t.pts.map { GeoPoint(it.lat, it.lon) }; Ui.toast("✅ Salvato: ${km(t.km() * 1000)} in ${tempo(t.durata())}") }
-            else Ui.toast("Percorso troppo corto, non salvato")
-        }
+        } else VoceDock("⏹", "Ferma", "Ferma la registrazione", Modifier.weight(1f), true) { fermaRegistrazione(act) }
         VoceDock("⭐", "Preferiti", "Preferiti", Modifier.weight(1f)) { Vista.pannello = "preferiti" }
         VoceDock("〰️", "Percorsi", "Percorsi registrati", Modifier.weight(1f)) { Vista.pannello = "percorsi" }
+        VoceDock("📻", "Radio", "Radio", Modifier.weight(1f), Radio.acceso) { Vista.pannello = "radio" }
+        VoceDock("▶️", "YouTube", "YouTube", Modifier.weight(1f)) { Vista.pannello = "youtube" }
         VoceDock("🗺️", "Mappa", "Strati e impostazioni", Modifier.weight(1f)) { Vista.pannello = "strati" }
     }
+}
+
+fun fermaRegistrazione(act: MainActivity) {
+    val t = Azioni.ferma(); act.servizio()
+    if (t != null) { Vista.traccia = t; Vista.inquadraPts = t.pts.map { GeoPoint(it.lat, it.lon) }; Ui.toast("✅ Salvato: ${km(t.km() * 1000)} in ${tempo(t.durata())}") }
+    else Ui.toast("Percorso troppo corto, non salvato")
 }
 
 @Composable
@@ -671,6 +739,8 @@ fun Menu(chiudi: () -> Unit) {
             VoceMenu("⭐", "Preferiti", "${Store.d.preferiti.size} posti salvati", Color(0x33F59E0B)) { chiudi(); Vista.pannello = "preferiti" }
             VoceMenu("〰️", "Percorsi registrati", "${Store.d.tracce.size} percorsi", Color(0x3322C55E)) { chiudi(); Vista.pannello = "percorsi" }
             VoceMenu("⚠️", "Segnalazioni", if (n == 0) "Nessuna qui intorno" else "$n nelle ultime 2 ore", Color(0x33EF4444)) { chiudi(); Vista.pannello = "segnalazioni" }
+            VoceMenu("📻", "Radio", Radio.stazione?.let { (if (Radio.acceso) "In onda: " else "In pausa: ") + it.nome } ?: "Radio italiane in diretta", Color(0x33EC4899)) { chiudi(); Vista.pannello = "radio" }
+            VoceMenu("▶️", "YouTube", "Cerca un video e guardalo in NewPipe", Color(0x33EF4444)) { chiudi(); Vista.pannello = "youtube" }
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Carta2)
             VoceMenu("📍", "Salva la mia posizione", "Nei preferiti, con un nome", Color(0x33A855F7)) {
                 chiudi(); Store.pos?.let { NuovoPref.punto = Luogo("La mia posizione", "", it.latitude, it.longitude, "⭐") } ?: Ui.toast("Aspetto il GPS…")
@@ -807,6 +877,138 @@ fun ListaSegnalazioni() {
                 val min = ((System.currentTimeMillis() - x.t) / 60000).coerceAtLeast(0)
                 Riga(x.tipo.e, x.tipo.nome, "a ${km(metri(io.latitude, io.longitude, x.lat, x.lon))} · ${if (min < 1) "adesso" else "$min min fa"}", {
                     Vista.pannello = null; Vista.segui = false; Vista.vaiA = GeoPoint(x.lat, x.lon)
+                })
+            }
+        }
+    }
+}
+
+/* ---------- radio ---------- */
+@Composable
+fun BarraRadio() {
+    val s = Radio.stazione ?: return
+    val ctx = LocalContext.current
+    Row(Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(Carta).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable { Vista.pannello = "radio" }.semantics { contentDescription = "Apri le radio" }
+            .padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("📻", fontSize = 20.sp); Spacer(Modifier.width(8.dp))
+            Column {
+                Text(s.nome, color = Testo, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(when { Radio.carica -> "Mi collego…"; Radio.acceso -> "In onda"; else -> "In pausa" }, color = if (Radio.acceso && !Radio.carica) Verde else Grigio, fontSize = 11.sp)
+            }
+        }
+        Tondo("⏮", "Radio precedente", 36) { Radio.prossima(ctx, -1) }
+        Spacer(Modifier.width(4.dp))
+        Tondo(if (Radio.acceso) "⏸" else "▶", if (Radio.acceso) "Pausa radio" else "Play radio", 44, Blu, Color.White) { if (Radio.acceso) Radio.pausa() else Radio.riprendi(ctx) }
+        Spacer(Modifier.width(4.dp))
+        Tondo("⏭", "Radio successiva", 36) { Radio.prossima(ctx, 1) }
+        Spacer(Modifier.width(4.dp))
+        Tondo("✖", "Chiudi la radio", 30, Carta2) { Radio.chiudi() }
+    }
+    Spacer(Modifier.height(8.dp))
+}
+
+@Composable
+fun RigaRadio(s: Stazione, lista: List<Stazione>) {
+    val ctx = LocalContext.current
+    val pref = Store.d.radioPref.any { it.id == s.id }
+    Riga(if (Radio.stazione?.id == s.id && Radio.acceso) "🔊" else "📻", s.nome, listOf(s.tag, s.luogo).filter { it.isNotBlank() }.joinToString(" · "), { Radio.suona(ctx, s, lista) }) {
+        Tasto(if (pref) "⭐" else "☆", if (pref) "Togli ${s.nome} dalle preferite" else "Aggiungi ${s.nome} alle preferite", col = Carta2) {
+            if (pref) Store.d.radioPref.removeAll { it.id == s.id } else Store.d.radioPref.add(s)
+            Store.salva()
+        }
+    }
+}
+
+@Composable
+fun RadioPannello() {
+    @Suppress("UNUSED_VARIABLE") val v = Store.ver.intValue
+    var q by remember { mutableStateOf("") }
+    var cercato by remember { mutableStateOf("") }
+    var trovate by remember { mutableStateOf<List<Stazione>?>(null) }
+    var carico by remember { mutableStateOf(false) }
+    var errore by remember { mutableStateOf(false) }
+    val sc = rememberCoroutineScope()
+    fun cerca() {
+        carico = true; errore = false; val t = q.trim()
+        sc.launch { val r = Radio.cerca(t); carico = false; cercato = t; if (r == null) errore = true else trovate = r }
+    }
+    LaunchedEffect(Unit) { cerca() }
+    Pannello("📻 Radio") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(q, { q = it }, Modifier.weight(1f).semantics { contentDescription = "Nome della radio" },
+                placeholder = { Text("Nome della radio…") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { cerca() }))
+            Spacer(Modifier.width(8.dp))
+            Tasto("Cerca", "Cerca la radio", col = Blu) { cerca() }
+        }
+        if (Radio.stazione != null) { Spacer(Modifier.height(10.dp)); BarraRadio() }
+        if (carico) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 6.dp), color = Blu)
+        if (errore) Text("Il servizio delle radio non risponde, riprova tra poco", color = Grigio, modifier = Modifier.padding(8.dp))
+        val pref = Store.d.radioPref.toList()
+        val l = trovate
+        LazyColumn(Modifier.fillMaxSize()) {
+            if (pref.isNotEmpty() && cercato.isEmpty()) {
+                item { Text("⭐ Preferite", color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)) }
+                items(pref) { s -> RigaRadio(s, pref) }
+            }
+            if (l != null) {
+                item { Text(if (cercato.isEmpty()) "Le radio italiane più ascoltate" else "Radio con «$cercato»", color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)) }
+                if (l.isEmpty()) item { Text("Nessuna radio italiana con questo nome", color = Grigio, modifier = Modifier.padding(8.dp)) }
+                items(l) { s -> RigaRadio(s, l) }
+            }
+        }
+    }
+}
+
+/* ---------- YouTube (in NewPipe, finestrella sopra la mappa) ---------- */
+@Composable
+fun YouTubePannello() {
+    val ctx = LocalContext.current
+    var q by remember { mutableStateOf("") }
+    var trovati by remember { mutableStateOf<List<Video>?>(null) }
+    var carico by remember { mutableStateOf(false) }
+    var errore by remember { mutableStateOf(false) }
+    var manca by remember { mutableStateOf(!YouTube.installato(ctx)) }
+    val fr = remember { FocusRequester() }
+    val sc = rememberCoroutineScope()
+    fun cerca() {
+        val t = q.trim(); if (t.isEmpty()) return
+        carico = true; errore = false
+        sc.launch { val r = YouTube.cerca(t); carico = false; if (r == null) errore = true else trovati = r }
+    }
+    LaunchedEffect(Unit) { try { fr.requestFocus() } catch (_: Exception) {} }
+    Pannello("▶️ YouTube") {
+        if (manca) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Carta).padding(14.dp)) {
+                Text("Per guardare i video nella finestrella sopra la mappa serve NewPipe (gratis, senza pubblicità).", color = Testo, fontSize = 14.sp)
+                Spacer(Modifier.height(4.dp))
+                Text(YouTube.FDROID, color = Blu, fontSize = 13.sp, modifier = Modifier.clickable { YouTube.scarica(ctx) }.semantics { contentDescription = "Link di NewPipe su F-Droid" })
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Tasto("📥 Scarica da F-Droid", "Scarica NewPipe da F-Droid", Modifier.weight(1f), Blu) { YouTube.scarica(ctx) }
+                    Tasto("🔄", "Ho installato NewPipe", col = Carta2) { manca = !YouTube.installato(ctx); if (manca) Ui.toast("NewPipe non è ancora installato") }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(q, { q = it }, Modifier.weight(1f).focusRequester(fr).semantics { contentDescription = "Cosa vuoi guardare" },
+                placeholder = { Text("Cerca un video…") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { cerca() }))
+            Spacer(Modifier.width(8.dp))
+            Tasto("Cerca", "Cerca il video", col = Blu) { cerca() }
+        }
+        if (!manca) Text("La prima volta NewPipe chiede come aprire il video: scegli «Popup» e poi «Sempre».", color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        if (carico) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 6.dp), color = Blu)
+        if (errore) Text("YouTube non risponde, riprova tra poco", color = Grigio, modifier = Modifier.padding(8.dp))
+        val l = trovati
+        LazyColumn(Modifier.fillMaxSize()) {
+            if (l != null && l.isEmpty()) item { Text("Nessun video trovato", color = Grigio, modifier = Modifier.padding(8.dp)) }
+            if (l != null) items(l) { v ->
+                Riga("▶️", v.titolo, listOf(v.canale, v.durata).filter { it.isNotBlank() }.joinToString(" · "), {
+                    if (YouTube.apri(ctx, v)) { Vista.pannello = null } else { manca = true; Ui.toast("Serve NewPipe: scaricalo da F-Droid") }
                 })
             }
         }

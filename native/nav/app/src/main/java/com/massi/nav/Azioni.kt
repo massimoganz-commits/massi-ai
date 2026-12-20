@@ -21,8 +21,20 @@ object Azioni {
         Store.d.cur = t; Store.salva(); return t
     }
 
+    /* in pausa non si registrano punti, distanza e tempo */
+    fun pausa() {
+        val t = Store.d.cur ?: return
+        if (!t.inPausa) { t.pausaDa = System.currentTimeMillis(); Store.salva() }
+    }
+
+    fun riprendi() {
+        val t = Store.d.cur ?: return
+        if (t.inPausa) { t.pausaMs += System.currentTimeMillis() - t.pausaDa; t.pausaDa = 0L; t.seg++; Store.salva() }
+    }
+
     fun ferma(): Traccia? {
         val t = Store.d.cur ?: return null
+        riprendi()
         t.fine = System.currentTimeMillis()
         Store.d.cur = null
         if (t.pts.size >= 2) Store.d.tracce.add(0, t)
@@ -32,7 +44,10 @@ object Azioni {
     fun gpx(t: Traccia): String = buildString {
         append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Massi Nav\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n")
         append("<trk><name>").append(t.nome.replace("&", "e").replace("<", "")).append("</name><trkseg>\n")
-        for (p in t.pts) append("<trkpt lat=\"${p.lat}\" lon=\"${p.lon}\"><ele>${p.alt}</ele><time>${iso(p.t)}</time></trkpt>\n")
+        for ((i, p) in t.pts.withIndex()) {
+            if (i > 0 && p.seg != t.pts[i - 1].seg) append("</trkseg><trkseg>\n")   // dopo una pausa: pezzo nuovo
+            append("<trkpt lat=\"${p.lat}\" lon=\"${p.lon}\"><ele>${p.alt}</ele><time>${iso(p.t)}</time></trkpt>\n")
+        }
         append("</trkseg></trk>\n</gpx>\n")
     }
 

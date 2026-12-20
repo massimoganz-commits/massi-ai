@@ -6,13 +6,17 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <!-- per sapere se NewPipe è installato (tasto YouTube) -->
+        <package android:name="org.schabi.newpipe" />
     </queries>
     <application android:label="Massi Nav" android:icon="@drawable/ic_launcher"
-        android:theme="@style/Tema" android:supportsRtl="false">
+        android:theme="@style/Tema" android:supportsRtl="false"
+        android:usesCleartextTraffic="true">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode">
@@ -38,6 +42,9 @@
         </activity>
         <service android:name=".NavService" android:exported="false"
             android:foregroundServiceType="location" />
+        <!-- radio internet in background (molte radio italiane trasmettono ancora in http) -->
+        <service android:name=".RadioService" android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files" android:exported="false"
             android:grantUriPermissions="true">

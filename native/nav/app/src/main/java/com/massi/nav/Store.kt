@@ -12,14 +12,22 @@ import org.osmdroid.util.GeoPoint
 import java.io.File
 import kotlin.math.*
 
-data class Pt(val lat: Double = 0.0, val lon: Double = 0.0, val t: Long = 0L, val alt: Double = 0.0)
+// seg: pezzo di registrazione (cambia dopo ogni pausa: fra due pezzi non si conta la distanza)
+data class Pt(val lat: Double = 0.0, val lon: Double = 0.0, val t: Long = 0L, val alt: Double = 0.0, val seg: Int = 0)
 
 data class Traccia(
     val id: Long = 0L, var nome: String = "", val inizio: Long = 0L, var fine: Long = 0L,
     val pts: MutableList<Pt> = mutableListOf(),
+    var pausaDa: Long = 0L,     // >0 = in pausa da quel momento
+    var pausaMs: Long = 0L,     // tempo totale passato in pausa (non conta nella durata)
+    var seg: Int = 0,
 ) {
-    fun km(): Double { var s = 0.0; for (i in 1 until pts.size) s += metri(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon); return s / 1000 }
-    fun durata(): Long = (if (fine > 0) fine else System.currentTimeMillis()) - inizio
+    val inPausa get() = pausaDa > 0
+    fun km(): Double { var s = 0.0; for (i in 1 until pts.size) if (pts[i].seg == pts[i - 1].seg) s += metri(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon); return s / 1000 }
+    fun durata(): Long {
+        val ora = if (fine > 0) fine else System.currentTimeMillis()
+        return (ora - inizio - pausaMs - (if (pausaDa > 0) ora - pausaDa else 0L)).coerceAtLeast(0L)
+    }
 }
 
 data class Preferito(val id: Long = 0L, var nome: String = "", var e: String = "⭐", val lat: Double = 0.0, val lon: Double = 0.0)
@@ -39,6 +47,7 @@ data class Dati(
     var mappaAvvio: Int = 0,            // mappa con cui si apre l'app
     var icona: String = "freccia",      // icona che si muove durante la guida (MEZZI/ANIMALI in Mappa.kt)
     var cronologia: MutableList<String> = mutableListOf(),   // ultime ricerche scritte
+    var radioPref: MutableList<Stazione> = mutableListOf(),  // radio preferite
 )
 
 fun metri(la1: Double, lo1: Double, la2: Double, lo2: Double): Double {
@@ -72,7 +81,8 @@ object Store {
         file = File(ctx.filesDir, "nav.json")
         try { if (file.exists()) d = gson.fromJson(file.readText(), Dati::class.java) ?: Dati() } catch (e: Exception) { Log.w("Nav", "lettura: $e") }
         d.strato = d.mappaAvvio.coerceIn(0, 2)
-        @Suppress("SENSELESS_COMPARISON") if (d.cronologia == null) d.cronologia = mutableListOf()   // Gson lascia null i campi nuovi se il file è vecchio
+        @Suppress("SENSELESS_COMPARISON") if (d.cronologia == null) d.cronologia = mutableListOf()
+        @Suppress("SENSELESS_COMPARISON") if (d.radioPref == null) d.radioPref = mutableListOf()   // Gson lascia null i campi nuovi se il file è vecchio
         Voce.init(ctx.applicationContext)
     }
 
@@ -97,10 +107,10 @@ object Store {
         gpsTxt = "GPS ±${l.accuracy.roundToInt()} m"
         d.ultimaLat = l.latitude; d.ultimaLon = l.longitude
         val c = d.cur
-        if (c != null && l.accuracy < 40) {
+        if (c != null && !c.inPausa && l.accuracy < 40) {
             val u = c.pts.lastOrNull()
-            if (u == null || metri(u.lat, u.lon, l.latitude, l.longitude) >= 4) {
-                c.pts.add(Pt(l.latitude, l.longitude, System.currentTimeMillis(), l.altitude))
+            if (u == null || u.seg != c.seg || metri(u.lat, u.lon, l.latitude, l.longitude) >= 4) {
+                c.pts.add(Pt(l.latitude, l.longitude, System.currentTimeMillis(), l.altitude, c.seg))
                 if (System.currentTimeMillis() - ultimoSalvataggio > 20000) { ultimoSalvataggio = System.currentTimeMillis(); salva() } else tocca()
             }
         }
