@@ -11,7 +11,8 @@ android {
         applicationId = "com.massi.nav"
         minSdk = 26
         targetSdk = 35
-        versionCode = vcode
+        // +100: il 20/12 sul telefono di prova è finita una build locale 1193; senza questo l'APK della CI (11xx) sarebbe un "downgrade"
+        versionCode = vcode + 100
         versionName = "2.0.$vcode"
     }
     signingConfigs {
