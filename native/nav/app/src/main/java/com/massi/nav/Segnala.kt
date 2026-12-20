@@ -34,11 +34,14 @@ object Segnala {
 
     // shortcut: una sola cella di 1°×1° (quella dove sei), come Scanner; ai bordi della cella non vedi quelle accanto
     private fun cellaDi(la: Double, lo: Double) = "${floor(la).toInt()}_${floor(lo).toInt()}"
-    private fun canale(c: String) = "etichettachiara-segnalazioni-v1-" + c.replaceFirst('-', 'm')
+    // sul telefono virtuale delle prove automatiche un canale a parte, per non mandare segnalazioni finte agli utenti veri
+    private val prova = android.os.Build.FINGERPRINT.contains("generic") || android.os.Build.PRODUCT.contains("sdk")
+    private fun canale(c: String) = "etichettachiara-segnalazioni-v1-" + (if (prova) "prova-" else "") + c.replaceFirst('-', 'm')
+    private var avviata = false
 
     fun vive(s: Segnalazione) = System.currentTimeMillis() - s.t < s.tipo.minuti * 60000L
 
-    fun avvia() = Guida.scope.launch { while (true) { leggi(); delay(60000) } }
+    fun avvia() { if (avviata) return; avviata = true; Guida.scope.launch { while (true) { leggi(); delay(60000) } } }
 
     suspend fun leggi() = withContext(Dispatchers.IO) {
         val la = Store.pos?.latitude ?: Store.d.ultimaLat; val lo = Store.pos?.longitude ?: Store.d.ultimaLon
@@ -46,14 +49,18 @@ object Segnala {
         try {
             val txt = Rete.get("https://ntfy.sh/${canale(c)}/json?poll=1&since=2h", 12000)
             val l = mutableListOf<Segnalazione>()
+            val voti = mutableMapOf<String, IntArray>()   // id -> [sì, no], come in Scanner
             for (riga in txt.lines()) {
                 if (riga.isBlank()) continue
                 val m = try { JsonParser.parseString(riga).asJsonObject } catch (_: Exception) { continue }
                 if (m.get("event")?.asString != "message") continue
                 val d = try { JsonParser.parseString(m.get("message").asString).asJsonObject } catch (_: Exception) { continue }
+                if (d.get("k")?.asString == "v") { d.get("id")?.asString?.let { voti.getOrPut(it) { IntArray(2) }[if (d.get("ok")?.asBoolean == true) 0 else 1]++ }; continue }
                 leggiUna(m.get("id").asString, m.get("time").asLong * 1000, d)?.let { l.add(it) }
             }
-            withContext(Dispatchers.Main) { cella = c; tutte = l.filter { vive(it) } }
+            // 2 "non c'è più" (più uno per ogni "c'è ancora") la tolgono
+            val buone = l.filter { s -> vive(s) && voti[s.id].let { v -> v == null || v[1] < 2 + v[0] } }
+            withContext(Dispatchers.Main) { cella = c; tutte = buone }
             Log.w("Nav", "segnalazioni: ${l.size} nella cella $c")
         } catch (e: Exception) { Log.w("Nav", "segnalazioni: $e") }
     }
@@ -69,16 +76,19 @@ object Segnala {
     fun manda(tipo: TipoSegn) {
         val p = Store.pos ?: run { Ui.toast("Aspetto il GPS per sapere dove sei…"); return }
         Guida.scope.launch {
-            val ok = withContext(Dispatchers.IO) {
+            val ok: String? = withContext(Dispatchers.IO) {
                 try {
                     val corpo = JsonObject().apply { addProperty("k", "r"); addProperty("t", tipo.k); addProperty("la", p.latitude); addProperty("lo", p.longitude); addProperty("n", "") }
                     val c = URL("https://ntfy.sh/" + canale(cellaDi(p.latitude, p.longitude))).openConnection() as HttpURLConnection
                     c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 8000; c.readTimeout = 10000
                     c.outputStream.use { it.write(corpo.toString().toByteArray()) }
-                    val r = c.responseCode; c.disconnect(); r in 200..299
-                } catch (e: Exception) { Log.w("Nav", "manda segnalazione: $e"); false }
+                    val r = c.responseCode
+                    val id = if (r in 200..299) try { JsonParser.parseString(c.inputStream.bufferedReader().use { it.readText() }).asJsonObject.get("id")?.asString } catch (_: Exception) { null } else null
+                    c.disconnect(); if (r in 200..299) (id ?: "") else null
+                } catch (e: Exception) { Log.w("Nav", "manda segnalazione: $e"); null }
             }
-            if (ok) {
+            if (ok != null) {
+                dette.add(ok)   // la mia segnalazione non deve avvisare me
                 Ui.toast("${tipo.e} ${tipo.nome} segnalato a tutti. Grazie!")
                 tutte = tutte + Segnalazione("mia-" + System.currentTimeMillis(), tipo, p.latitude, p.longitude, System.currentTimeMillis())
                 dette.add(tutte.last().id)

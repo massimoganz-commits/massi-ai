@@ -679,7 +679,7 @@ fun Menu(chiudi: () -> Unit) {
                 chiudi(); Store.pos?.let { Azioni.condividiPosizione(ctx, it.latitude, it.longitude) } ?: Ui.toast("Aspetto il GPS…")
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Carta2)
-            VoceMenu("🗺️", "Tipo di mappa", STRATI[Store.d.strato.coerceIn(0, 2)].drop(3), Color(0x3364748B)) { chiudi(); Vista.pannello = "strati" }
+            VoceMenu("🗺️", "Tipo di mappa", STRATI[Store.d.strato.coerceIn(0, 2)].substringAfter(" "), Color(0x3364748B)) { chiudi(); Vista.pannello = "strati" }
             VoceMenu("⚙️", "Impostazioni", "Tema, voce, unità, icona di guida", Color(0x3364748B)) { chiudi(); Vista.pannello = "impostazioni" }
         }
     }
