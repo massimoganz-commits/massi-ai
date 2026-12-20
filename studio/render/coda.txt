@@ -1,2 +1,2 @@
-# AI Smontata - AI che fa tutto da sola
-studio/jobs/smontata-05-ai-da-sola.json
+# provini foto 23-24 dicembre
+studio/render/sett23.cerca
