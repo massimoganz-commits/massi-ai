@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths: ['native/**', '.github/workflows/native.yml']
   workflow_dispatch:
+    inputs:
+      app:
+        description: "Solo questa app (nome della cartella in native/, es. nav). Vuoto = tutte"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -14,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,9 +32,20 @@ jobs:
         run: |
           export VCODE=$((1000 + ${{ github.run_number }}))
           mkdir -p out
+          # quali app costruire: quella scelta a mano, oppure solo quelle cambiate nel push (se cambia il workflow: tutte)
+          SOLO="${{ github.event.inputs.app }}"
+          if [ -z "$SOLO" ] && [ "${{ github.event_name }}" = "push" ]; then
+            ch=$(git diff --name-only HEAD~1 HEAD 2>/dev/null)
+            if ! echo "$ch" | grep -q '^.github/workflows/native.yml'; then
+              SOLO=$(echo "$ch" | grep '^native/' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+            fi
+          fi
+          ok=""; for a in $SOLO; do [ -f "native/$a/settings.gradle.kts" ] && ok="$ok $a"; done; SOLO="$ok"
+          echo "Costruisco: ${SOLO:-tutte}"
           for d in native/*/; do
             [ -f "$d/settings.gradle.kts" ] || continue
             n=$(basename "$d")
+            if [ -n "$SOLO" ] && ! echo " $SOLO " | grep -q " $n "; then continue; fi
             (cd "$d" && gradle assembleRelease --no-daemon --stacktrace)
             if [ -f "$d/app/build/outputs/apk/release/app-release.apk" ]; then
               cp "$d/app/build/outputs/apk/release/app-release.apk" "out/${n^}.apk"
@@ -67,7 +85,8 @@ jobs:
           fetch-depth: 2
       - name: Quali app provare
         run: |
-          c=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep '^native/' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          c="${{ github.event.inputs.app }}"
+          [ -z "$c" ] && c=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep '^native/' | cut -d/ -f2 | sort -u | tr '\n' ' ')
           if [ -z "$c" ]; then c=$(ls native | tr '\n' ' '); fi
           echo "PROVA=$c" >> $GITHUB_ENV; echo "Provo: $c"
       - uses: actions/download-artifact@v4
