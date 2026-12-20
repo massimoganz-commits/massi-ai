@@ -58,7 +58,9 @@ echo "--- menu laterale e impostazioni" >> $ESITO
 tap "Menu" fisso; shot 04-menu 2
 tap "Impostazioni" fisso; shot 05-impostazioni 2
 tap "Chiaro" fisso; shot 06-tema-chiaro 2
-tap "Gatto"; shot 07-icone 2
+# nei pannelli il bordo sinistro non scorre (margine): scorro dal centro
+for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*25/100)) 400; sleep 1; done
+tap "Gatto" fisso; shot 07-icone 2
 tap "Indietro" fisso; shot 08-mappa-chiara 3
 echo "--- segnalazioni" >> $ESITO
 tap "Segnala" fisso; shot 09-segnala 2
