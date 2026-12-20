@@ -1,5 +1,2 @@
-# Il Signore dei Draghi 19-22/12
-studio/jobs/draghi-d1-paura-del-buio.json
-studio/jobs/draghi-d2-perche-oro.json
-studio/jobs/draghi-d3-uovo-neve.json
-studio/jobs/draghi-d4-signore-dei-draghi.json
+# AI Smontata - AI che fa tutto da sola
+studio/jobs/smontata-05-ai-da-sola.json
