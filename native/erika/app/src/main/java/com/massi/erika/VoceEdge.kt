@@ -32,11 +32,41 @@ object VoceEdge {
     suspend fun parla(testo: String, f: File, voce: String = "it-IT-IsabellaNeural", velocita: String = "+0%", tono: String = "+0Hz"): File? {
         val t = testo.replace("&", " e ").replace("<", " ").replace(">", " ").trim().take(3000)
         if (t.isBlank()) return null
-        for (formato in listOf("riff-24khz-16bit-mono-pcm", "audio-24khz-48kbitrate-mono-mp3")) {
-            val b = withTimeoutOrNull(25000) { scarica(t, voce, velocita, tono, formato) }
-            if (b != null && b.size > 2000) { f.writeBytes(b); return f }
+        /* 20/12: il formato "riff" non arriva mai (si aspettavano 25 s a vuoto): solo mp3, poi convertito in WAV per labiale e vocali */
+        val b = withTimeoutOrNull(15000) { scarica(t, voce, velocita, tono, "audio-24khz-48kbitrate-mono-mp3") }
+        if (b == null || b.size < 2000) return null
+        val mp3 = File(f.path + ".mp3"); mp3.writeBytes(b)
+        val ok = try { mp3inWav(mp3, f) } catch (e: Exception) { android.util.Log.w("Soraya", "mp3->wav: $e"); false }
+        if (!ok) mp3.copyTo(f, true)
+        mp3.delete()
+        return f
+    }
+
+    /* decodifica l'mp3 in PCM 16 bit mono e scrive un WAV vero */
+    private fun mp3inWav(src: File, out: File): Boolean {
+        val ex = android.media.MediaExtractor(); ex.setDataSource(src.path)
+        val fmt = ex.getTrackFormat(0); ex.selectTrack(0)
+        val mime = fmt.getString(android.media.MediaFormat.KEY_MIME) ?: return false
+        var rate = fmt.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE); var ch = fmt.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT)
+        val dec = android.media.MediaCodec.createDecoderByType(mime); dec.configure(fmt, null, null, 0); dec.start()
+        val pcm = ByteArrayOutputStream(); val info = android.media.MediaCodec.BufferInfo(); var finIn = false; var finOut = false
+        val t0 = System.currentTimeMillis()
+        while (!finOut && System.currentTimeMillis() - t0 < 10000) {
+            if (!finIn) { val i = dec.dequeueInputBuffer(5000); if (i >= 0) { val buf = dec.getInputBuffer(i)!!; val n = ex.readSampleData(buf, 0)
+                if (n < 0) { dec.queueInputBuffer(i, 0, 0, 0, android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM); finIn = true } else { dec.queueInputBuffer(i, 0, n, ex.sampleTime, 0); ex.advance() } } }
+            val o = dec.dequeueOutputBuffer(info, 5000)
+            if (o == android.media.MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) { val nf = dec.outputFormat; rate = nf.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE); ch = nf.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT) }
+            else if (o >= 0) { val buf = dec.getOutputBuffer(o)!!; val a = ByteArray(info.size); buf.get(a); pcm.write(a); dec.releaseOutputBuffer(o, false)
+                if (info.flags and android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) finOut = true }
         }
-        return null
+        dec.stop(); dec.release(); ex.release()
+        var d = pcm.toByteArray(); if (d.size < 2000) return false
+        if (ch == 2) { val m = ByteArray(d.size / 2); var j = 0; var i = 0; while (i + 3 < d.size) { m[j] = d[i]; m[j + 1] = d[i + 1]; j += 2; i += 4 }; d = m }
+        val h = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        h.put("RIFF".toByteArray()); h.putInt(36 + d.size); h.put("WAVE".toByteArray()); h.put("fmt ".toByteArray()); h.putInt(16); h.putShort(1); h.putShort(1)
+        h.putInt(rate); h.putInt(rate * 2); h.putShort(2); h.putShort(16); h.put("data".toByteArray()); h.putInt(d.size)
+        out.outputStream().use { it.write(h.array()); it.write(d) }
+        return true
     }
 
     private suspend fun scarica(t: String, voce: String, vel: String, tono: String, formato: String): ByteArray? = suspendCancellableCoroutine { k ->
