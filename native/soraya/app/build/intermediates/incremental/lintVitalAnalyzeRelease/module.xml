@@ -1,0 +1,19 @@
+<lint-module
+    format="1"
+    dir="/home/massiganz/massi-ai/native/soraya/app"
+    name=":app"
+    type="APP"
+    maven="Soraya:app:unspecified"
+    agpVersion="8.7.3"
+    buildFolder="build"
+    bootClassPath="/home/massiganz/Android/Sdk/platforms/android-35/android.jar:/home/massiganz/Android/Sdk/build-tools/34.0.0/core-lambda-stubs.jar"
+    javaSourceLevel="17"
+    compileTarget="android-35"
+    neverShrinking="true">
+  <lintOptions
+      abortOnError="true"
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true"/>
+  <variant name="release"/>
+</lint-module>

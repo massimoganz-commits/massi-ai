@@ -11,7 +11,7 @@ android {
         applicationId = "com.massi.soraya"
         minSdk = 26
         targetSdk = 35
-        versionCode = vcode
+        versionCode = vcode + 200 // build locale del 20/12 installata come 1300
         versionName = "2.0.$vcode"
     }
     signingConfigs {

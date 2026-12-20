@@ -1,0 +1,267 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.massi.soraya"
+4    android:versionCode="1300"
+5    android:versionName="2.0.1300" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:3:5-67
+11-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:3:22-64
+12    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+12-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:4:5-71
+12-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:4:22-68
+13    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+13-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:5:5-77
+13-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:5:22-74
+14    <uses-permission
+14-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:6:5-106
+15        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+15-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:6:22-76
+16        android:maxSdkVersion="32" />
+16-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:6:77-103
+17    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+17-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:7:5-74
+17-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:7:22-71
+18    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+18-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:8:5-81
+18-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:8:22-78
+19    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+19-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:9:5-79
+19-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:9:22-76
+20    <uses-permission android:name="android.permission.READ_CONTACTS" />
+20-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:10:5-72
+20-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:10:22-69
+21    <uses-permission android:name="android.permission.VIBRATE" />
+21-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:11:5-66
+21-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:11:22-63
+22    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+22-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:12:5-81
+22-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:12:22-78
+23    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+23-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:13:5-77
+23-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:13:22-74
+24    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+24-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:14:5-88
+24-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:14:22-85
+25    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+25-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:15:5-92
+25-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:15:22-89
+26    <uses-permission android:name="android.permission.WAKE_LOCK" />
+26-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:16:5-68
+26-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:16:22-65
+27
+28    <queries>
+28-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:17:5-21:15
+29        <intent>
+29-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:18:9-85
+30            <action android:name="android.speech.RecognitionService" />
+30-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:18:17-76
+30-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:18:25-73
+31        </intent>
+32        <intent>
+32-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:19:9-85
+33            <action android:name="android.intent.action.TTS_SERVICE" />
+33-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:19:17-76
+33-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:19:25-73
+34        </intent>
+35        <intent>
+35-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:20:9-138
+36            <action android:name="android.intent.action.MAIN" />
+36-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:20:17-69
+36-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:20:25-66
+37
+38            <category android:name="android.intent.category.LAUNCHER" />
+38-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:20:69-129
+38-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:20:79-126
+39        </intent>
+40    </queries>
+41
+42    <permission
+42-->[androidx.core:core:1.15.0] /home/massiganz/.gradle/caches/8.11.1/transforms/1a61afd81fb3678f6062741d553ee8dc/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
+43        android:name="com.massi.soraya.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+43-->[androidx.core:core:1.15.0] /home/massiganz/.gradle/caches/8.11.1/transforms/1a61afd81fb3678f6062741d553ee8dc/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
+44        android:protectionLevel="signature" />
+44-->[androidx.core:core:1.15.0] /home/massiganz/.gradle/caches/8.11.1/transforms/1a61afd81fb3678f6062741d553ee8dc/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
+45
+46    <uses-permission android:name="com.massi.soraya.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+46-->[androidx.core:core:1.15.0] /home/massiganz/.gradle/caches/8.11.1/transforms/1a61afd81fb3678f6062741d553ee8dc/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
+46-->[androidx.core:core:1.15.0] /home/massiganz/.gradle/caches/8.11.1/transforms/1a61afd81fb3678f6062741d553ee8dc/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
+47
+48    <application
+48-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:22:5-51:19
+49        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+49-->[androidx.core:core:1.15.0] /home/massiganz/.gradle/caches/8.11.1/transforms/1a61afd81fb3678f6062741d553ee8dc/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
+50        android:extractNativeLibs="false"
+51        android:icon="@drawable/ic_launcher"
+51-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:22:41-77
+52        android:label="Soraya"
+52-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:22:18-40
+53        android:supportsRtl="false"
+53-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:23:37-64
+54        android:theme="@style/Tema" >
+54-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:23:9-36
+55        <activity
+55-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:24:9-39:20
+56            android:name="com.massi.soraya.MainActivity"
+56-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:24:19-47
+57            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
+57-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:26:13-113
+58            android:exported="true"
+58-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:24:48-71
+59            android:launchMode="singleTop"
+59-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:24:72-102
+60            android:screenOrientation="portrait"
+60-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:25:56-92
+61            android:windowSoftInputMode="adjustResize" >
+61-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:25:13-55
+62            <intent-filter>
+62-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:27:13-30:29
+63                <action android:name="android.intent.action.MAIN" />
+63-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:20:17-69
+63-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:20:25-66
+64
+65                <category android:name="android.intent.category.LAUNCHER" />
+65-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:20:69-129
+65-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:20:79-126
+66            </intent-filter>
+67            <!-- "Condividi con Soraya" da galleria, YouTube, file -->
+68            <intent-filter>
+68-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:32:13-38:29
+69                <action android:name="android.intent.action.SEND" />
+69-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:33:17-69
+69-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:33:25-66
+70
+71                <category android:name="android.intent.category.DEFAULT" />
+71-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:34:17-76
+71-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:34:27-73
+72
+73                <data android:mimeType="image/*" />
+73-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:35:17-52
+73-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:35:23-49
+74                <data android:mimeType="application/pdf" />
+74-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:35:17-52
+74-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:35:23-49
+75                <data android:mimeType="text/*" />
+75-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:35:17-52
+75-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:35:23-49
+76            </intent-filter>
+77        </activity>
+78
+79        <provider
+80            android:name="androidx.core.content.FileProvider"
+80-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:40:19-68
+81            android:authorities="com.massi.soraya.files"
+81-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:41:13-57
+82            android:exported="false"
+82-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:41:58-82
+83            android:grantUriPermissions="true" >
+83-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:42:13-47
+84            <meta-data
+84-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:43:13-112
+85                android:name="android.support.FILE_PROVIDER_PATHS"
+85-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:43:24-74
+86                android:resource="@xml/file_paths" />
+86-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:43:75-109
+87        </provider>
+88
+89        <service
+89-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:45:9-46:72
+90            android:name="com.massi.soraya.LiveServizio"
+90-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:45:18-46
+91            android:exported="false"
+91-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:45:47-71
+92            android:foregroundServiceType="microphone|mediaPlayback" />
+92-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:46:13-69
+93
+94        <receiver
+94-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:47:9-70
+95            android:name="com.massi.soraya.Sveglia"
+95-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:47:19-42
+96            android:exported="false" />
+96-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:47:43-67
+97        <receiver
+97-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:48:9-50:20
+98            android:name="com.massi.soraya.Riavvio"
+98-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:48:19-42
+99            android:exported="true" >
+99-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:48:43-66
+100            <intent-filter>
+100-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:49:13-106
+101                <action android:name="android.intent.action.BOOT_COMPLETED" />
+101-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:49:28-90
+101-->/home/massiganz/massi-ai/native/soraya/app/src/main/AndroidManifest.xml:49:36-87
+102            </intent-filter>
+103        </receiver>
+104
+105        <provider
+105-->[androidx.emoji2:emoji2:1.3.0] /home/massiganz/.gradle/caches/8.11.1/transforms/bd6f95dcd6c1f117cf0bf309e8404f93/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+106            android:name="androidx.startup.InitializationProvider"
+106-->[androidx.emoji2:emoji2:1.3.0] /home/massiganz/.gradle/caches/8.11.1/transforms/bd6f95dcd6c1f117cf0bf309e8404f93/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+107            android:authorities="com.massi.soraya.androidx-startup"
+107-->[androidx.emoji2:emoji2:1.3.0] /home/massiganz/.gradle/caches/8.11.1/transforms/bd6f95dcd6c1f117cf0bf309e8404f93/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+108            android:exported="false" >
+108-->[androidx.emoji2:emoji2:1.3.0] /home/massiganz/.gradle/caches/8.11.1/transforms/bd6f95dcd6c1f117cf0bf309e8404f93/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+109            <meta-data
+109-->[androidx.emoji2:emoji2:1.3.0] /home/massiganz/.gradle/caches/8.11.1/transforms/bd6f95dcd6c1f117cf0bf309e8404f93/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+110                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+110-->[androidx.emoji2:emoji2:1.3.0] /home/massiganz/.gradle/caches/8.11.1/transforms/bd6f95dcd6c1f117cf0bf309e8404f93/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+111                android:value="androidx.startup" />
+111-->[androidx.emoji2:emoji2:1.3.0] /home/massiganz/.gradle/caches/8.11.1/transforms/bd6f95dcd6c1f117cf0bf309e8404f93/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+112            <meta-data
+112-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/massiganz/.gradle/caches/8.11.1/transforms/827890458e7205a872658023ca1cc1c7/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:29:13-31:52
+113                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+113-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/massiganz/.gradle/caches/8.11.1/transforms/827890458e7205a872658023ca1cc1c7/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:30:17-78
+114                android:value="androidx.startup" />
+114-->[androidx.lifecycle:lifecycle-process:2.8.7] /home/massiganz/.gradle/caches/8.11.1/transforms/827890458e7205a872658023ca1cc1c7/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:31:17-49
+115            <meta-data
+115-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+116                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+116-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+117                android:value="androidx.startup" />
+117-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+118        </provider>
+119
+120        <receiver
+120-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+121            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+121-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+122            android:directBootAware="false"
+122-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+123            android:enabled="true"
+123-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+124            android:exported="true"
+124-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+125            android:permission="android.permission.DUMP" >
+125-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+126            <intent-filter>
+126-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+127                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+127-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+127-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+128            </intent-filter>
+129            <intent-filter>
+129-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+130                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+130-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+130-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+131            </intent-filter>
+132            <intent-filter>
+132-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+133                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+133-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+133-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+134            </intent-filter>
+135            <intent-filter>
+135-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+136                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+136-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+136-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/massiganz/.gradle/caches/8.11.1/transforms/830f0c7dbd62bb48e2c695b73893428f/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+137            </intent-filter>
+138        </receiver>
+139    </application>
+140
+141</manifest>

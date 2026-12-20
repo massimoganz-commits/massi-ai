@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.massi.soraya.app-release-44:/drawable-nodpi_ic_launcher.png.flat",
+        "source": "com.massi.soraya.app-main-45:/drawable-nodpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.massi.soraya.app-release-44:/xml_file_paths.xml.flat",
+        "source": "com.massi.soraya.app-main-45:/xml/file_paths.xml"
+    }
+]
