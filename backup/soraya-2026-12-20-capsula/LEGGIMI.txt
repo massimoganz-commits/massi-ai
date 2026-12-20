@@ -1,0 +1,1 @@
+APK della versione con la capsula olografica (20/12 ore 21). Installare con: adb install -r Soraya-capsula.apk

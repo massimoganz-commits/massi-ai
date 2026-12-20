@@ -32,13 +32,18 @@ object VoceEdge {
     suspend fun parla(testo: String, f: File, voce: String = "it-IT-IsabellaNeural", velocita: String = "+0%", tono: String = "+0Hz"): File? {
         val t = testo.replace("&", " e ").replace("<", " ").replace(">", " ").trim().take(3000)
         if (t.isBlank()) return null
+        ultimoErrore = ""
         /* 20/12: il formato "riff" non arriva mai (si aspettavano 25 s a vuoto): solo mp3, poi convertito in WAV per labiale e vocali */
-        val b = withTimeoutOrNull(15000) { scarica(t, voce, velocita, tono, "audio-24khz-48kbitrate-mono-mp3") }
-        if (b == null || b.size < 2000) return null
+        val t0 = System.currentTimeMillis()
+        val b = withTimeoutOrNull(if (voce.contains("Multilingual")) 30000L else 15000L) { scarica(t, voce, velocita, tono, "audio-24khz-48kbitrate-mono-mp3") }
+        val t1 = System.currentTimeMillis()
+        if (b == null || b.size < 2000) { if (b != null) ultimoErrore = "audio troppo corto (${b.size} byte)" else if (ultimoErrore.isBlank()) ultimoErrore = "nessuna risposta in 15 s"; return null }
         val mp3 = File(f.path + ".mp3"); mp3.writeBytes(b)
+        ultimoErrore = ""
         val ok = try { mp3inWav(mp3, f) } catch (e: Exception) { android.util.Log.w("Soraya", "mp3->wav: $e"); false }
         if (!ok) mp3.copyTo(f, true)
         mp3.delete()
+        android.util.Log.w("Soraya", "Microsoft $voce: ${t.length} caratteri, scaricato in ${t1 - t0} ms (${b.size} byte), convertito in ${System.currentTimeMillis() - t1} ms")
         return f
     }
 

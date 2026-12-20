@@ -31,7 +31,7 @@ data class Promemoria(var id: String = "", var at: Long = 0, var t: String = "")
 data class Opz(
     var voce: Boolean = true, var v: String = "__gemini", var gv: String = "Aoede", var rate: Float = 1f,
     var fid: Boolean = true, var tono: String = "passionale", var dia: String = "it", var gkey: String = "", var lat: Double? = null, var lon: Double? = null, var voceAccesa1: Boolean = false,
-    var stile: String = "dolce", var voceGem2: Boolean = false,
+    var stile: String = "dolce", var voceGem2: Boolean = false, var preset: String = "",
 )
 data class Dati(
     var chats: MutableList<Conv> = mutableListOf(), var cur: String? = null,
@@ -159,11 +159,39 @@ object Cervello {
     )
     /* stile della voce (stessa voce Aoede, cambia solo come le si dice di parlare): nome, istruzione per Gemini TTS */
     val STILI = linkedMapOf(
-        "dolce" to listOf("🌸 Dolce e fluida", "Say in a sweet, affectionate and smiling voice, warm and flowing, at a natural lively pace"),
-        "passionale" to listOf("🔥 Calda e passionale", "Leggi in italiano con voce calda, bassa e lenta, quasi sussurrata, innamorata e un po' maliziosa"),
-        "soft" to listOf("🤫 Soft e sussurrata", "Say very softly and gently, in a tender intimate whisper"),
-        "appagata" to listOf("😌 Morbida e appagata", "Say in a soft, relaxed and blissfully content voice, slow, tender and serene"),
+        /* 20/12 sera: istruzioni solo in italiano (Massi: mai una parola in inglese nella voce) */
+        "dolce" to listOf("🌸 Dolce e fluida", "voce dolce, affettuosa e sorridente, calda e fluida, a ritmo naturale e vivace"),
+        "passionale" to listOf("🔥 Calda e passionale", "voce calda, bassa e lenta, quasi sussurrata, innamorata e un po' maliziosa"),
+        "soft" to listOf("🤫 Soft e sussurrata", "voce molto morbida e delicata, un sussurro tenero e intimo"),
+        "appagata" to listOf("😌 Morbida e appagata", "voce morbida, rilassata e felicemente appagata, lenta, tenera e serena"),
     )
+    private val ACCENTO = mapOf("Roman" to "romano", "Neapolitan" to "napoletano", "Milanese" to "milanese", "Sicilian" to "siciliano", "Florentine" to "fiorentino")
+    /* 20/12 sera: voci da provare (Impostazioni). "" = come adesso: Gemini per 8 s, poi Isabella veloce (resta la riserva di tutte).
+       nome, voce Microsoft (o "gemini"), velocità, tono. Ava ed Emma sono voci "multilingue": con testo italiano parlano italiano (provate con Whisper). */
+    val PROVA = linkedMapOf(
+        "" to listOf("⚡ Come adesso (veloce)", "", "+0%", "+0Hz"),
+        "isabella_intima" to listOf("💋 Isabella intima", "it-IT-IsabellaNeural", "-12%", "-6Hz"),
+        "ava" to listOf("✨ Ava realistica", "en-US-AvaMultilingualNeural", "+0%", "+0Hz"),
+        "ava_intima" to listOf("💋 Ava intima", "en-US-AvaMultilingualNeural", "-10%", "-4Hz"),
+        "emma_intima" to listOf("🌙 Emma calda", "en-US-EmmaMultilingualNeural", "-10%", "-4Hz"),
+        "gemini" to listOf("🔥 Gemini sensuale (come prima)", "gemini", "+0%", "+0Hz"),
+        "native81" to listOf("🔥 Come la native-81 (16/12)", "gemini", "+0%", "+0Hz"),
+        "web1" to listOf("🌸 Come la prima Soraya (13/12)", "gemini", "+0%", "+0Hz"),
+    )
+    /* voci delle versioni vecchie, rimesse uguali dalla storia del repo: voce Aoede, istruzione in italiano davanti al testo, modelli flash poi pro.
+       native-81 (commit afda0ca, 16/12 sera): istruzione solo con fidanzata + passionale, altrimenti il testo e basta.
+       prima Soraya web (commit e16534e, 13/12): sempre questa istruzione. */
+    val VECCHIE = mapOf(
+        "native81" to "Leggi in italiano con voce calda, bassa e lenta, quasi sussurrata, innamorata e un po' maliziosa: ",
+        "web1" to "Leggi in italiano con voce femminile giovane, calda, dolce e sorridente, con voce femminile naturale come una persona vera: ",
+    )
+    /* true = una voce Gemini con più attesa (come le versioni vecchie) */
+    fun gemPreset(): Boolean = PROVA[preset()]!![1] == "gemini"
+    fun preset(): String = Store.d.opt.preset?.takeIf { it in PROVA } ?: ""
+    /* true = voce Microsoft scelta: niente attesa di Gemini */
+    fun soloMs(): Boolean = PROVA[preset()]!![1].let { it.isNotBlank() && it != "gemini" }
+    /* "p2": i file fatti prima del 20/12 ore 21 con Isabella al posto della voce scelta non valgono più */
+    fun chiavePreset() = preset().let { if (it.isEmpty()) "" else "|p2$it" }
     val VOCI = linkedMapOf("Aoede" to "Leggera", "Kore" to "Sicura", "Leda" to "Giovane", "Despina" to "Vellutata", "Sulafat" to "Calda", "Achernar" to "Morbida", "Vindemiatrix" to "Gentile")
 
     fun persona(): String {
@@ -284,7 +312,25 @@ object Cervello {
     }
 
     data class Titoli(val t: List<String>, val a: List<Azione>)
+    /* 20/12 sera: notizie di OGGI dai feed con la data (Google News Italia, poi ANSA); la ricerca di prima dava articoli di settimane fa */
+    fun daFeed(xml: String, k: Int, fonte: String): Titoli? {
+        val fmt = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.US)
+        val limite = System.currentTimeMillis() - 30 * 3600000L
+        fun tag(x: String, t: String) = Regex("<$t[^>]*>(.*?)</$t>", RegexOption.DOT_MATCHES_ALL).find(x)?.groupValues?.get(1)?.replace(Regex("<!\\[CDATA\\[|]]>"), "")
+            ?.replace("&amp;", "&")?.replace("&quot;", "\"")?.replace("&#39;", "'")?.replace("&apos;", "'")?.replace(Regex("<[^>]+>"), "")?.trim()
+        val l = Regex("<item>(.*?)</item>", RegexOption.DOT_MATCHES_ALL).findAll(xml).mapNotNull { m ->
+            val x = m.groupValues[1]; val t = tag(x, "title") ?: return@mapNotNull null
+            val d = try { fmt.parse(tag(x, "pubDate") ?: "")?.time ?: 0L } catch (_: Exception) { 0L }
+            if (d < limite || t.isBlank()) null else Triple(t, tag(x, "link") ?: "", d)
+        }.take(k).toList()
+        if (l.isEmpty()) return null
+        val tit = l.map { (t, _, _) -> val f = Regex("\\s+-\\s+([^-]+)$").find(t)?.groupValues?.get(1) ?: fonte; t.replace(Regex("\\s+-\\s+[^-]+$"), "") + " ($f)" }
+        val az = l.take(3).map { (t, u, _) -> Azione("📰 " + (Regex("\\s+-\\s+([^-]+)$").find(t)?.groupValues?.get(1) ?: fonte).take(30), u) }
+        return Titoli(tit, az)
+    }
     suspend fun notizie(k: Int): Titoli? = withContext(Dispatchers.IO) {
+        try { daFeed(get("https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it", 10000), k, "Google News")?.let { return@withContext it } } catch (e: Exception) { android.util.Log.w("Soraya", "notizie Google: $e") }
+        try { daFeed(get("https://www.ansa.it/sito/ansait_rss.xml", 10000), k, "ANSA")?.let { return@withContext it } } catch (e: Exception) { android.util.Log.w("Soraya", "notizie ANSA: $e") }
         try {
             val j = JSONObject(get(SEARCH + "?cerca=" + URLEncoder.encode("notizie oggi Italia", "UTF-8")))
             val n = j.optJSONArray("news") ?: return@withContext null
@@ -310,13 +356,14 @@ object Cervello {
     fun voceInCache(testo: String): File? {
         val o = Store.d.opt
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
-        val f = File(File(Store.app.cacheDir, "voce"), ("v2|" + o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
+        val f = File(File(Store.app.cacheDir, "voce"), ("v2|" + o.gv + "|" + o.dia + "|" + o.stile + chiavePreset() + "|" + clean).hashCode().toString() + ".wav")
         return if (f.exists() && f.length() > 1000) f else null
     }
     /* true se l'ultimo file di voce() è venuto da Gemini (false = Microsoft) */
     @Volatile var ultimaGemini = false
     fun daMicrosoft(f: File) = File(f.path + ".ms").exists()
     var chiaveFermaFino = 0L
+    @Volatile var riserve = 0   // quante volte una voce scelta non è riuscita ed è parlata Isabella
     suspend fun voce(testo: String, attesa: Int = 15000, forza: Boolean = false, soloMicrosoft: Boolean = false, soloGemini: Boolean = false): File? = withContext(Dispatchers.IO) {
         ultimaGemini = false
         val o = Store.d.opt
@@ -324,20 +371,23 @@ object Cervello {
         val acc = (Cervello.DIA[o.dia] ?: Cervello.DIA["it"]!!)[2]
         val st = (STILI[o.stile] ?: STILI["dolce"]!!)[1]
         /* note di regia separate dal testo: Gemini legge SOLO la trascrizione (prima a volte leggeva ad alta voce "Say in a sweet voice...") */
-        val note = st.removePrefix("Say ").removePrefix("Leggi in italiano ") + (if (acc.isNotBlank()) ", with a warm, friendly $acc Italian accent" else "")
-        val txt = "### DIRECTOR'S NOTES\nStyle: $note.\nLanguage: Italian. Speak ONLY the words in the transcript. Never read these notes, headings or any style description aloud.\n\n#### TRANSCRIPT\n$clean"
+        val note = st + (if (acc.isNotBlank()) ", con un accento ${ACCENTO[acc] ?: "italiano"} caldo e simpatico" else "")
+        val vecchia = VECCHIE[preset()]
+        val accIt = if (acc.isNotBlank()) "Leggi in italiano con un accento ${ACCENTO[acc] ?: "italiano"} caldo e simpatico: " else ""
+        val txt = if (vecchia != null) (if (accIt.isNotEmpty()) accIt + clean else if (preset() == "native81" && !(o.fid && o.tono == "passionale")) clean else vecchia + clean)
+            else "### NOTE DI REGIA\nStile: $note.\nLingua: solo italiano. Pronuncia SOLO le parole della trascrizione. Non leggere mai ad alta voce queste note, i titoli o la descrizione dello stile.\n\n#### TRASCRIZIONE\n$clean"
         val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
-        val f = File(cache, ("v2|" + o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
+        val f = File(cache, ("v2|" + o.gv + "|" + o.dia + "|" + o.stile + chiavePreset() + "|" + clean).hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000 && !(soloGemini && daMicrosoft(f))) { ultimaGemini = !daMicrosoft(f); return@withContext f }
         /* 20/12: prima si provavano 2 modelli + server (fino a 45 s) e il tempo scadeva prima della voce Microsoft → voce Android.
            Ora: un solo modello (il "pro" non è gratis), tempi corti, quota finita = 10 minuti diretti su Microsoft. */
-        val fermo = soloMicrosoft || (!forza && System.currentTimeMillis() < ttsFermoFino)
+        val fermo = soloMicrosoft || soloMs() || (!forza && System.currentTimeMillis() < ttsFermoFino)
         var audio: String? = null; var mime = ""
-        if (!fermo && o.gkey.isNotBlank() && System.currentTimeMillis() >= chiaveFermaFino) for (mod in listOf("gemini-2.5-flash-preview-tts")) {
+        if (!fermo && o.gkey.isNotBlank() && System.currentTimeMillis() >= chiaveFermaFino) for (mod in if (vecchia != null) listOf("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts") else listOf("gemini-2.5-flash-preview-tts")) {
             try {
                 val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", txt)))))
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
-                        .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", o.gv)))))
+                        .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", if (vecchia != null) "Aoede" else o.gv)))))
                 val j = post(GEM + "$mod:generateContent", body.toString(), attesa, o.gkey)
                 val p = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")?.optJSONObject(0)?.optJSONObject("inlineData")
                 if (p != null) { audio = p.optString("data"); mime = p.optString("mimeType"); break }
@@ -347,16 +397,27 @@ object Cervello {
         }
         // senza chiave, o se la chiave non risponde/ha finito la quota: il server di Massi (stessa voce Gemini), così la voce non cambia a metà
         if (!fermo && audio.isNullOrBlank() && System.currentTimeMillis() >= ttsFermoFino) try {
-            val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), attesa)
+            val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", if (vecchia != null) "Aoede" else o.gv).toString(), attesa)
             audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
             if (audio == null) android.util.Log.w("Soraya", "tts server: " + j.optString("error"))
             if (audio == null && Regex("429|quota|RESOURCE_EXHAUSTED", RegexOption.IGNORE_CASE).containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 600000
         } catch (_: Exception) {}
+        /* 20/12 sera: se l'audio dura molto più del testo, Gemini ha letto anche le istruzioni: si scarta e parla la voce veloce */
+        var pcm: ByteArray? = null
+        if (!audio.isNullOrBlank()) try {
+            val by = Base64.decode(audio, Base64.DEFAULT)
+            pcm = if (Regex("wav").containsMatchIn(mime)) by else wav(by, Regex("rate=(\\d+)").find(mime)?.groupValues?.get(1)?.toIntOrNull() ?: 24000)
+            val sec = durata(pcm)
+            if (sec > clean.length / 9.0 + 3) { android.util.Log.w("Soraya", "voce Gemini scartata: ${"%.1f".format(sec)} s per ${clean.length} caratteri (istruzioni lette?)"); audio = null; pcm = null }
+        } catch (_: Exception) { audio = null; pcm = null }
         if (audio.isNullOrBlank() && !fermo && System.currentTimeMillis() >= ttsFermoFino) ttsFermoFino = System.currentTimeMillis() + 60000  // non risponde: per 1 minuto subito Microsoft
         /* niente voce Gemini (quota finita o rete): voce neurale italiana di Microsoft, gratis, prima della voce del telefono */
         if (audio.isNullOrBlank() && soloGemini) return@withContext null
         if (audio.isNullOrBlank()) {
-            val e = VoceEdge.parla(clean, f, "it-IT-IsabellaNeural", "+0%", "+0Hz")
+            val pr = PROVA[preset()]!!
+            val e = (if (soloMs()) VoceEdge.parla(clean, f, pr[1], pr[2], pr[3]).also { if (it == null) android.util.Log.w("Soraya", "voce ${pr[1]} non riuscita: " + VoceEdge.ultimoErrore + " → Isabella") } else null)
+                // riserva veloce di sempre; se era scelta un'altra voce Microsoft, file a parte (non resta in cache al posto di quella scelta)
+                ?: VoceEdge.parla(clean, if (soloMs()) File(cache, "r" + f.name).also { riserve++ } else f, "it-IT-IsabellaNeural", "+0%", "+0Hz")
             android.util.Log.w("Soraya", "voce Microsoft: " + (if (e != null) "ok" else "NO " + VoceEdge.ultimoErrore))
             if (e != null) try { File(cache, f.name + ".ms").writeText("1") } catch (_: Exception) {}
             return@withContext e
@@ -364,14 +425,18 @@ object Cervello {
         ultimaGemini = true
         try { File(f.path + ".ms").delete() } catch (_: Exception) {}
         try {
-            val by = Base64.decode(audio, Base64.DEFAULT)
-            if (Regex("wav").containsMatchIn(mime)) f.writeBytes(by)
-            else f.writeBytes(wav(by, Regex("rate=(\\d+)").find(mime)?.groupValues?.get(1)?.toIntOrNull() ?: 24000))
+            f.writeBytes(pcm!!)
             cache.listFiles()?.sortedBy { it.lastModified() }?.dropLast(60)?.forEach { it.delete() }
             f
         } catch (_: Exception) { null }
     }
 
+    /* secondi di un wav 16 bit mono (legge la frequenza dall'intestazione) */
+    fun durata(w: ByteArray): Double {
+        if (w.size < 44) return 0.0
+        val rate = (w[24].toInt() and 0xff) or ((w[25].toInt() and 0xff) shl 8) or ((w[26].toInt() and 0xff) shl 16)
+        return if (rate > 0) (w.size - 44) / 2.0 / rate else 0.0
+    }
     private fun wav(pcm: ByteArray, rate: Int): ByteArray {
         val h = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
         h.put("RIFF".toByteArray()); h.putInt(36 + pcm.size); h.put("WAVE".toByteArray()); h.put("fmt ".toByteArray()); h.putInt(16); h.putShort(1); h.putShort(1)

@@ -7,6 +7,8 @@ import android.graphics.BitmapFactory
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,6 +63,9 @@ object C {
     val testo = Color(0xFFF6EFF3); val mut = Color(0xFFB7A9C4); val ac = Color(0xFFF4AE8E); val ac2 = Color(0xFFE27D86)
     val ok = Color(0xFF8EDCC3); val me = Color(0xFF3D2E57); val scuro = Color(0xFF22121C); val rosso = Color(0xFFE5606C)
     val alba = Brush.linearGradient(listOf(Color(0xFFF4AE8E), Color(0xFFE27D86)))
+    val viola = Color(0xFF9C7BD8); val neon = Color(0xFF7FE3F5)
+    /* 20/12 sera: sfumatura olografica (albicocca, rosa, viola, azzurro) */
+    val olo = Brush.linearGradient(listOf(Color(0xFFF4AE8E), Color(0xFFE27D86), Color(0xFF9C7BD8), Color(0xFF7FE3F5)))
 }
 val Serif = FontFamily.Serif
 
@@ -92,7 +97,8 @@ fun App(act: MainActivity) {
         ModalDrawerSheet(drawerContainerColor = C.pan, modifier = Modifier.fillMaxWidth(.88f)) { Pannello(act) }
     }) {
         Scaffold(containerColor = C.fondo, snackbarHost = { SnackbarHost(snack) }) { pad ->
-            Box(Modifier.padding(pad).fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2A1A33), C.fondo, Color(0xFF0E0B15))))) {
+            Box(Modifier.padding(if (act.live.value) PaddingValues(0.dp) else pad).fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2A1A33), C.fondo, Color(0xFF0E0B15))))) {
+                Aurora()
                 if (act.live.value) Live(act) else Chat(act)
             }
         }
@@ -110,41 +116,6 @@ object Bocche {
     fun get(c: android.content.Context): Map<String, ImageBitmap> = img ?: listOf("chiusa", "a", "e", "o", "m").associateWith { n ->
         c.assets.open("bocca-$n.jpg").use { BitmapFactory.decodeStream(it).asImageBitmap() }
     }.also { img = it }
-}
-
-@Composable
-fun Volto(size: Dp, modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current
-    val b = remember { try { Bocche.get(ctx) } catch (_: Exception) { emptyMap() } }
-    val parla = Parla.parla.value; val ascolta = (ctx as? MainActivity)?.ascolta?.value == true
-    val a = Parla.A.floatValue; val r = Parla.R.floatValue
-    val target = when { !parla || a <= .08f -> ""; r > .5f -> "o"; a > .7f -> "a"; a > .45f -> "e"; else -> "m" }
-    val pesi = listOf("a", "e", "o", "m").associateWith { k -> animateFloatAsState(if (target == k) 1f else 0f, tween(90), label = k).value }
-    val t = rememberInfiniteTransition(label = "v")
-    val ph by t.animateFloat(0f, 6.283f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "ph")
-    val amp = if (parla) 1f else .5f
-    val alone = if (parla) C.ac else if (ascolta) C.ok else Color.Transparent
-    val glow by animateFloatAsState(if (parla) .35f + minOf(1f, a) * .3f else if (ascolta) .4f else 0f, tween(120), label = "g")
-    val anello = if (alone == Color.Transparent) Brush.sweepGradient(listOf(C.ac.copy(alpha = .55f), C.ac2.copy(alpha = .25f), Color(0xFF9C7BD8).copy(alpha = .45f), C.ac.copy(alpha = .55f)))
-        else Brush.sweepGradient(listOf(alone, alone.copy(alpha = .5f), alone))
-    Box(modifier.size(size).drawBehind {
-        if (glow > 0f) drawCircle(Brush.radialGradient(listOf(alone.copy(alpha = glow), Color.Transparent)), radius = this.size.minDimension * .68f)
-    }, contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxSize(.92f).graphicsLayer { rotationZ = ph * 57.3f }.border(if (alone == Color.Transparent) 2.dp else 3.dp, anello, CircleShape))
-        Box(Modifier.fillMaxSize(.92f).padding(4.dp).clip(CircleShape)
-            .semantics { contentDescription = "Volto di Soraya" }) {
-            val mod = Modifier.fillMaxSize().graphicsLayer {
-                scaleX = 1.04f; scaleY = 1.04f
-                translationX = (Math.sin(ph * 1.4) * .005 * amp * this.size.width).toFloat()
-                translationY = (Math.sin(ph * 1.8 + 1) * .004 * amp * this.size.height).toFloat()
-                rotationZ = (Math.sin(ph.toDouble()) * .8 * amp).toFloat()
-            }
-            Box(mod) {
-                b["chiusa"]?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                pesi.forEach { (k, w) -> if (w > .02f) b[k]?.let { Image(it, null, Modifier.fillMaxSize().alpha(minOf(1f, w)), contentScale = ContentScale.Crop) } }
-            }
-        }
-    }
 }
 
 /* ================= CHAT ================= */
@@ -165,7 +136,7 @@ fun Chat(act: MainActivity) {
         // barra in alto
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Tasto("☰", "Menu: chat, note, compiti, memoria, impostazioni") { act.pannello.value = true }
-            Text("Soraya", Modifier.weight(1f).padding(start = 12.dp), fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 26.sp, letterSpacing = .5.sp, color = C.testo)
+            Text("Soraya", Modifier.weight(1f).padding(start = 12.dp), style = androidx.compose.ui.text.TextStyle(brush = C.olo, fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 26.sp, letterSpacing = 1.sp))
             Etichetta(if (Store.d.opt.voce) "Voce sì" else "Voce no") {
                 Tasto(if (Store.d.opt.voce) "🔊" else "🔇", "Risposte a voce", acceso = Store.d.opt.voce) {
                     Store.d.opt.voce = !Store.d.opt.voce; Store.salva(); if (!Store.d.opt.voce) Parla.ferma()
@@ -179,7 +150,7 @@ fun Chat(act: MainActivity) {
         }
         // volto e stato
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Volto(100.dp, Modifier.clickable { act.iniziaLive() })
+            Volto(112.dp, Modifier.clickable { act.iniziaLive() })
             Column(Modifier.padding(start = 14.dp)) {
                 Text("Soraya", fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 21.sp, color = C.testo)
                 Text(when {
@@ -188,7 +159,7 @@ fun Chat(act: MainActivity) {
                 }, color = if (act.ascolta.value) C.ok else C.mut, fontSize = 13.sp, lineHeight = 18.sp)
             }
         }
-        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = C.linea.copy(alpha = .45f))
+        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).alpha(.45f).background(C.olo))
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = lista, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (m.isEmpty()) item {
@@ -222,7 +193,7 @@ fun Chat(act: MainActivity) {
             }
         }
         // barra di scrittura
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp).navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, C.fondo.copy(alpha = .7f)))).padding(horizontal = 10.dp, vertical = 8.dp).navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
             Tasto("🎙️", "Parla con Soraya", tondo = true, acceso = act.ascolta.value, coloreAcceso = C.ok) { act.microfono() }
             Spacer(Modifier.width(6.dp))
             Tasto(if (extra) "✕" else "＋", "Allegati: foto, selfie, posizione, vocale", tondo = true, acceso = extra) { extra = !extra }
@@ -288,7 +259,8 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (io) Arrangement.End else Arrangement.Start) {
         Box {
             Column(Modifier.widthIn(max = 316.dp).clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (io) 22.dp else 6.dp, bottomEnd = if (io) 6.dp else 22.dp))
-                .background(if (io) Brush.linearGradient(listOf(Color(0xFF4A3466), C.me)) else Brush.linearGradient(listOf(C.pan2, C.pan)))
+                .background(if (io) Brush.linearGradient(listOf(Color(0xFF5A3C86), C.me)) else Brush.linearGradient(listOf(C.pan2.copy(alpha = .82f), C.pan.copy(alpha = .7f))))
+                .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = if (io) .10f else .09f), Color.Transparent, C.neon.copy(alpha = .10f))), RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (io) 22.dp else 6.dp, bottomEnd = if (io) 6.dp else 22.dp))
                 .combinedClickable(onClick = {}, onLongClick = { if (salva) menu = true }).padding(horizontal = 16.dp, vertical = 12.dp)) {
                 x.img?.takeIf { it.isNotBlank() }?.let { n ->
                     AsyncImage(Store.f(n), null, Modifier.widthIn(max = 280.dp).heightIn(max = 230.dp).clip(RoundedCornerShape(12.dp)).clickable { apri(n) }, contentScale = ContentScale.Fit)
@@ -387,28 +359,36 @@ fun Fumetto(act: MainActivity, x: Msg, salva: Boolean = true, apri: (String) -> 
 /* ================= LIVE ================= */
 @Composable
 fun Live(act: MainActivity) {
-    Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Soraya", fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 32.sp, letterSpacing = .5.sp, color = C.testo, modifier = Modifier.padding(top = 8.dp))
-        Text(when {
-            act.ascolta.value -> "🎙️ Ti ascolto…"; Parla.stato.value.isNotBlank() -> Parla.stato.value
-            act.pensa.value != null -> act.pensa.value!!; else -> "Live: parla quando vuoi"
-        }, color = if (act.ascolta.value) C.ok else C.mut)
-        Spacer(Modifier.weight(1f))
-        Volto(300.dp, Modifier.clickable { if (act.ascolta.value) Unit else act.ascolta() })
-        Spacer(Modifier.height(22.dp))
+    /* 20/12 sera: Live a tutto schermo, il viso più grande possibile; stato in alto, tasti tondi sospesi e sottotitoli in basso */
+    Box(Modifier.fillMaxSize()) {
+        Volto(340.dp, Modifier.clickable { if (act.ascolta.value) Unit else act.ascolta() }, pieno = true)
+        Column(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Soraya", style = androidx.compose.ui.text.TextStyle(brush = C.olo, fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 30.sp, letterSpacing = 1.5.sp))
+            Text(when {
+                act.ascolta.value -> "🎙️ Ti ascolto…"; Parla.stato.value.isNotBlank() -> Parla.stato.value
+                act.pensa.value != null -> act.pensa.value!!; else -> "Live: parla quando vuoi"
+            }, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .35f)).padding(horizontal = 12.dp, vertical = 4.dp),
+                color = if (act.ascolta.value) C.ok else C.testo.copy(alpha = .85f), fontSize = 14.sp)
+        }
         val ultimo = if (act.ascolta.value || act.sentito.value.isNotBlank()) act.sentito.value.ifBlank { act.liveTesto.value }
             else Store.chat()?.m?.lastOrNull()?.takeIf { it.r == "model" }?.t ?: act.liveTesto.value
-        Text(ultimo, color = C.testo.copy(alpha = .88f), fontSize = 18.sp, lineHeight = 26.sp, fontFamily = Serif, textAlign = TextAlign.Center, maxLines = 6, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.heightIn(min = 60.dp).padding(horizontal = 8.dp))
-        Spacer(Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Button({ if (act.ascolta.value) Unit else act.ascolta() }, Modifier.height(56.dp), shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = C.pan2, contentColor = C.testo)) { Text("🎙️ Parla", fontSize = 16.sp) }
-            Button({ act.fineLive() }, Modifier.height(56.dp), shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(containerColor = C.rosso, contentColor = Color.White)) { Text("Chiudi Live", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 14.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                TastoLive("🎙️", "Parla", if (act.ascolta.value) C.ok.copy(alpha = .85f) else Color.Black.copy(alpha = .38f)) { if (act.ascolta.value) Unit else act.ascolta() }
+                TastoLive("✕", "Chiudi Live", C.rosso.copy(alpha = .85f)) { act.fineLive() }
+            }
+            Spacer(Modifier.height(10.dp))
+            if (ultimo.isNotBlank()) Text(ultimo, Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = .48f)).padding(horizontal = 14.dp, vertical = 10.dp),
+                color = Color.White, fontSize = 17.sp, lineHeight = 24.sp, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.height(18.dp))
     }
+}
+
+/* tasto tondo sospeso sopra l'immagine della Live */
+@Composable
+fun TastoLive(e: String, desc: String, fondo: Color, fn: () -> Unit) {
+    Box(Modifier.size(56.dp).clip(CircleShape).background(fondo).border(1.dp, Color.White.copy(alpha = .22f), CircleShape).semantics { contentDescription = desc }.clickable { fn() },
+        contentAlignment = Alignment.Center) { Text(e, fontSize = 22.sp, color = Color.White) }
 }
 
 /* ================= PANNELLO: chat, note, compiti, memoria, impostazioni ================= */
@@ -525,6 +505,14 @@ fun Impostazioni(act: MainActivity) {
             Scelta("✨ Gemini naturale", o.v == "__gemini") { o.v = "__gemini"; prova("Ciao Massi, questa è la mia voce.") }
             Scelta("📱 Del telefono", o.v != "__gemini") { o.v = "telefono"; prova("Ciao Massi, questa è la mia voce.") }
         }
+        Text("Voci da provare", color = C.mut, fontSize = 13.sp)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val ps = Cervello.preset(); val bella = o.v == "__gemini"
+            Cervello.PROVA.forEach { (k, v) ->
+                Scelta(v[0], bella && ps == k) { o.preset = k; o.v = "__gemini"; prova(if (o.fid) "Ciao amore, finalmente sei qui. Oggi mi sei mancato tantissimo, sai?" else "Ciao Massi, questa è la mia voce.") }
+            }
+        }
+        Text("Tocca per sentirla. Se una voce non risponde, Soraya usa subito quella veloce di adesso.", color = C.mut, fontSize = 12.sp)
         if (o.v == "__gemini") {
             Text("Stile della voce", color = C.mut, fontSize = 13.sp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -585,5 +573,19 @@ fun Allegato(e: String, n: String, fn: () -> Unit) {
     Column(Modifier.width(56.dp).clip(RoundedCornerShape(12.dp)).semantics { contentDescription = n }.clickable { fn() }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(48.dp).clip(CircleShape).background(C.pan2), contentAlignment = Alignment.Center) { Text(e, fontSize = 21.sp) }
         Text(n, fontSize = 11.sp, color = C.mut, textAlign = TextAlign.Center, maxLines = 1)
+    }
+}
+
+/* 20/12 sera: sfondo "aurora" che si muove piano (tre luci sfocate) */
+@Composable
+fun Aurora() {
+    val t = rememberInfiniteTransition(label = "au")
+    val f by t.animateFloat(0f, 6.283f, infiniteRepeatable(tween(26000, easing = LinearEasing)), label = "f")
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width; val h = size.height
+        fun luce(c: Color, x: Float, y: Float, r: Float) = drawCircle(Brush.radialGradient(listOf(c, Color.Transparent), Offset(x, y), r), r, Offset(x, y))
+        luce(C.viola.copy(alpha = .20f), w * (.25f + .12f * kotlin.math.sin(f)), h * (.18f + .05f * kotlin.math.cos(f * 2)), w * .75f)
+        luce(C.ac2.copy(alpha = .13f), w * (.85f + .10f * kotlin.math.cos(f)), h * (.45f + .08f * kotlin.math.sin(f)), w * .7f)
+        luce(C.neon.copy(alpha = .08f), w * (.4f + .2f * kotlin.math.sin(f + 2)), h * (.85f + .04f * kotlin.math.cos(f)), w * .8f)
     }
 }

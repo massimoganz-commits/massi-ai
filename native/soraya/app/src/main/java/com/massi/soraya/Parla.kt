@@ -55,12 +55,13 @@ object Parla {
                    Se Gemini non dà la prima frase entro 8 s → voce Microsoft per tutta la risposta (stessa voce dall'inizio alla fine).
                    La voce del telefono SOLO se manca anche Microsoft (niente internet). */
                 val pz = pezzi(testo)
-                var gem = System.currentTimeMillis() >= Cervello.ttsFermoFino
+                var gem = System.currentTimeMillis() >= Cervello.ttsFermoFino && !Cervello.soloMs()
+                val prima = if (Cervello.gemPreset()) 15000L else 8000L   // "Gemini sensuale": più tempo alla voce bella
                 val resto = if (gem && pz.size > 1) pz.drop(1).map { t -> io.async { Cervello.voce(t, 30000, soloGemini = true) } } else emptyList()
                 val t0 = System.currentTimeMillis()
                 for (i in pz.indices) {
                     var f: File? = null
-                    if (gem) f = if (i == 0) attendi(io.async { Cervello.voce(pz[0], 9000, soloGemini = true) }, 8000) else attendi(resto[i - 1], 35000)
+                    if (gem) f = if (i == 0) attendi(io.async { Cervello.voce(pz[0], prima.toInt() + 1000, soloGemini = true) }, prima) else attendi(resto[i - 1], 35000)
                     if (f == null) { if (gem) stato.value = "Preparo la voce…"; gem = false; resto.forEach { it.cancel() }; f = attendi(io.async { Cervello.voce(pz[i], 15000, soloMicrosoft = true) }, 20000) }
                     android.util.Log.w("Soraya", "VOCE pezzo $i/${pz.size}: " + (if (f == null) "NESSUNA" else if (Cervello.daMicrosoft(f)) "Microsoft" else "Gemini") + " dopo " + (System.currentTimeMillis() - t0) + " ms")
                     if (my != seq) return@launch
@@ -219,8 +220,9 @@ object Vocale {
 
     private suspend fun gemini(testo: String): File? = withContext(Dispatchers.IO) {
         val o = Store.d.opt
-        val out = File(File(Store.app.cacheDir, "voce").apply { mkdirs() }, "intero" + (o.gv + "|" + o.dia + "|" + o.stile + "|" + testo).hashCode() + ".wav")
+        val out = File(File(Store.app.cacheDir, "voce").apply { mkdirs() }, "intero" + (o.gv + "|" + o.dia + "|" + o.stile + Cervello.chiavePreset() + "|" + testo).hashCode() + ".wav")
         if (out.exists() && out.length() > 1000) return@withContext out
+        val r0 = Cervello.riserve
         // meno richieste = meno quota: i pezzi già detti a voce sono in cache, il resto si chiede in blocchi grandi (fino a ~1800 caratteri)
         val pz = Parla.pezzi(testo)
         val blocchi = mutableListOf<MutableList<String>>()
@@ -242,7 +244,9 @@ object Vocale {
             }
         }
         if (files.any { it == null }) return@withContext null
-        try { unisci(files.filterNotNull(), out); if (out.length() > 1000) out else null } catch (_: Exception) { null }
+        // se è servita la riserva, il vocale non si tiene in cache con il nome della voce scelta
+        val dst = if (Cervello.riserve != r0) File(out.parentFile, "r" + out.name) else out
+        try { unisci(files.filterNotNull(), dst); if (dst.length() > 1000) dst else null } catch (_: Exception) { null }
     }
 
     /* unisce più .wav (16 bit mono, stessa frequenza) in uno solo */
