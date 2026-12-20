@@ -43,6 +43,7 @@ val CATEGORIE = listOf(
     Categoria("🚒", "Vigili del fuoco", listOf("nwr[amenity=fire_station]"), "vigili del fuoco"),
     Categoria("🔧", "Officine", listOf("nwr[shop=car_repair]"), "officina meccanica"),
     Categoria("🛞", "Gommisti", listOf("nwr[shop=tyres]"), "gommista"),
+    Categoria("💇", "Parrucchieri", listOf("nwr[shop=hairdresser]"), "parrucchiere"),
 )
 
 /* tiene solo i posti giusti per solo/escludi */
@@ -78,7 +79,7 @@ object Rete {
         t == "pharmacy" -> "💊"; t in setOf("supermarket", "convenience") -> "🛒"; t in setOf("cafe", "bar") -> "☕"
         t in setOf("restaurant", "fast_food") -> "🍕"; t == "fuel" -> "⛽"; t in setOf("station", "halt") -> "🚉"
         t in setOf("hospital", "clinic", "doctors") -> "🏥"; t == "school" -> "🏫"; t == "place_of_worship" -> "⛪"; t == "parking" -> "🅿️"
-        t == "charging_station" -> "🔌"; t == "townhall" -> "🏛️"; t == "police" -> "🚓"; t == "fire_station" -> "🚒"; t == "car_repair" -> "🔧"; t == "tyres" -> "🛞"
+        t == "charging_station" -> "🔌"; t == "townhall" -> "🏛️"; t == "police" -> "🚓"; t == "fire_station" -> "🚒"; t == "car_repair" -> "🔧"; t == "tyres" -> "🛞"; t == "hairdresser" -> "💇"
         cl == "place" -> "🏘️"; cl == "highway" -> "🛣️"; cl == "building" -> "🏠"; else -> "📍"
     }
 
@@ -171,7 +172,7 @@ object Rete {
     /* nome se il posto non ne ha: "Farmacie" → "Farmacia" come prima; per le nuove un nome giusto (un posto di polizia senza nome non finisce fra i Carabinieri) */
     private fun nomeBase(c: Categoria) = when (c.t) {
         "Ricarica auto" -> "Colonnina di ricarica"; "Comune" -> "Municipio"; "Polizia" -> "Polizia"
-        "Carabinieri" -> "Polizia"; "Vigili del fuoco" -> "Vigili del fuoco"; "Officine" -> "Officina"; "Gommisti" -> "Gommista"; else -> c.t.dropLast(1)
+        "Carabinieri" -> "Polizia"; "Vigili del fuoco" -> "Vigili del fuoco"; "Officine" -> "Officina"; "Gommisti" -> "Gommista"; "Parrucchieri" -> "Parrucchiere"; else -> c.t.dropLast(1)
     }
 
     /* etichette [k=v] della categoria */

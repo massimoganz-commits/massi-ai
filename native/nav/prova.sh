@@ -59,7 +59,7 @@ for c in "Farmacie" "Bar" "Alimentari"; do
   dump; b=$(trova "Togli i"); [ -z "$b" ] && b=$(trova "Togli il"); [ -n "$b" ] && adb shell input tap $b; sleep 1
 done
 echo "--- 20/12: categorie nuove (si scorre la fila con la freccia ›)" >> $ESITO
-for c in "Benzina" "Ricarica auto" "Comune" "Polizia" "Carabinieri" "Vigili del fuoco" "Officine" "Gommisti"; do
+for c in "Benzina" "Ricarica auto" "Comune" "Polizia" "Carabinieri" "Vigili del fuoco" "Officine" "Gommisti" "Parrucchieri"; do
   ok=""; for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "$c"); [ -n "$b" ] && { adb shell input tap $b; ok=1; echo "toccato: $c" >> $ESITO; break; }; f=$(trova "Altre categorie"); [ -z "$f" ] && break; adb shell input tap $f; sleep 1; done
   [ -z "$ok" ] && { echo "CATEGORIA $c: ERRORE (pulsante non trovato)" >> $ESITO; continue; }
   r=$(posti "$c"); n=$(echo "$r" | grep -o '[0-9]* posti' | grep -o '[0-9]*')
