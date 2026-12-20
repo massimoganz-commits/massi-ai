@@ -21,7 +21,6 @@
   {
    "say": "Per quattro: trecento grammi di lenticchie secche, pasta mista, sedano, carota, cipolla e un pomodoro. Meno di tre euro.",
    "pan": -1,
-   "q": "lentils",
    "card": [
     "Spesa per 4",
     "lenticchie 300 g ~1,00€",
@@ -29,7 +28,8 @@
     "sedano, carota, cipolla ~0,60€",
     "pomodoro e olio ~0,40€",
     "Totale ~2,70€"
-   ]
+   ],
+   "file": "3 types of lentil.jpg"
   },
   {
    "say": "Fai un soffritto con sedano, carota e cipolla tritati. Aggiungi il pomodoro a pezzetti.",
@@ -43,8 +43,8 @@
   },
   {
    "say": "Butta la pasta direttamente lì dentro, aggiungendo acqua calda poca alla volta. Deve restare cremosa. Un filo d'olio a crudo e si mangia.",
-   "pan": 1,
-   "q": "pasta e lenticchie"
+   "pan": -1,
+   "file": "3 types of lentil.jpg"
   }
  ]
 }

@@ -16,34 +16,34 @@
   {
    "say": "Dopo Napoli, il viaggio va a Roma. Si parte dal piatto più semplice e più difficile: cacio e pepe.",
    "pan": 1,
-   "q": "Colosseum Rome"
+   "file": "Colosseum in Rome-April 2007-1- copie 2B.jpg"
   },
   {
    "say": "Servono solo tonnarelli o spaghetti, pecorino romano e pepe nero. Per quattro, circa tre euro e ottanta.",
    "pan": -1,
-   "q": "pecorino romano",
    "card": [
     "Spesa per 4",
     "spaghetti 400 g ~0,80€",
     "pecorino romano 150 g ~2,70€",
     "pepe nero ~0,30€",
     "Totale ~3,80€"
-   ]
+   ],
+   "file": "Pecorino romano cheese.jpg"
   },
   {
    "say": "Tosta il pepe macinato grosso in padella, poi aggiungi un mestolo d'acqua di cottura.",
    "pan": 1,
-   "q": "black pepper"
+   "file": "2008-07-05 Water boiling in cooking pot.jpg"
   },
   {
    "say": "Grattugia il pecorino in una ciotola e mescolalo con un po' d'acqua tiepida, non bollente: diventa una crema.",
    "pan": -1,
-   "q": "grated pecorino"
+   "file": "Pecorino romano cheese.jpg"
   },
   {
    "say": "Scola la pasta al dente nella padella, togli dal fuoco e aggiungi la crema. Mescola veloce. Se fa grumi, l'acqua era troppo calda.",
    "pan": 1,
-   "q": "cacio e pepe"
+   "file": "Spaghetti, cacio e pepe & bitter leaf salad - Tutto 2024-04-04.jpg"
   }
  ]
 }

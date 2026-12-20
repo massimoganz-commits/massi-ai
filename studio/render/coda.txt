@@ -1,4 +1,2 @@
-studio/jobs/pandoro-10-miagolio.json
-studio/jobs/pandoro-11-in-piedi.json
 studio/jobs/ricette-12-pasta-lenticchie.json
 studio/jobs/ricette-13-cacio-pepe.json
