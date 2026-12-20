@@ -184,7 +184,7 @@ object Cervello {
 
     private fun post(url: String, body: String, timeout: Int, key: String? = null): JSONObject {
         val c = URL(url).openConnection() as HttpURLConnection
-        c.requestMethod = "POST"; c.doOutput = true; c.instanceFollowRedirects = true; c.connectTimeout = 15000; c.readTimeout = timeout
+        c.requestMethod = "POST"; c.doOutput = true; c.instanceFollowRedirects = true; c.connectTimeout = minOf(15000, maxOf(5000, timeout / 2)); c.readTimeout = timeout
         c.setRequestProperty("Content-Type", if (key != null) "application/json" else "text/plain;charset=utf-8")
         if (key != null) c.setRequestProperty("x-goog-api-key", key)
         c.outputStream.use { it.write(body.toByteArray()) }
@@ -313,7 +313,12 @@ object Cervello {
         val f = File(File(Store.app.cacheDir, "voce"), ("v2|" + o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
         return if (f.exists() && f.length() > 1000) f else null
     }
-    suspend fun voce(testo: String, attesa: Int = 15000, forza: Boolean = false): File? = withContext(Dispatchers.IO) {
+    /* true se l'ultimo file di voce() è venuto da Gemini (false = Microsoft) */
+    @Volatile var ultimaGemini = false
+    fun daMicrosoft(f: File) = File(f.path + ".ms").exists()
+    var chiaveFermaFino = 0L
+    suspend fun voce(testo: String, attesa: Int = 15000, forza: Boolean = false, soloMicrosoft: Boolean = false, soloGemini: Boolean = false): File? = withContext(Dispatchers.IO) {
+        ultimaGemini = false
         val o = Store.d.opt
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
         val acc = (Cervello.DIA[o.dia] ?: Cervello.DIA["it"]!!)[2]
@@ -323,10 +328,12 @@ object Cervello {
         val txt = "### DIRECTOR'S NOTES\nStyle: $note.\nLanguage: Italian. Speak ONLY the words in the transcript. Never read these notes, headings or any style description aloud.\n\n#### TRANSCRIPT\n$clean"
         val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
         val f = File(cache, ("v2|" + o.gv + "|" + o.dia + "|" + o.stile + "|" + clean).hashCode().toString() + ".wav")
-        if (f.exists() && f.length() > 1000) return@withContext f
-        val fermo = !forza && System.currentTimeMillis() < ttsFermoFino
+        if (f.exists() && f.length() > 1000 && !(soloGemini && daMicrosoft(f))) { ultimaGemini = !daMicrosoft(f); return@withContext f }
+        /* 20/12: prima si provavano 2 modelli + server (fino a 45 s) e il tempo scadeva prima della voce Microsoft → voce Android.
+           Ora: un solo modello (il "pro" non è gratis), tempi corti, quota finita = 10 minuti diretti su Microsoft. */
+        val fermo = soloMicrosoft || (!forza && System.currentTimeMillis() < ttsFermoFino)
         var audio: String? = null; var mime = ""
-        if (!fermo && o.gkey.isNotBlank()) for (mod in listOf("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts")) {
+        if (!fermo && o.gkey.isNotBlank() && System.currentTimeMillis() >= chiaveFermaFino) for (mod in listOf("gemini-2.5-flash-preview-tts")) {
             try {
                 val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", txt)))))
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
@@ -335,21 +342,27 @@ object Cervello {
                 val p = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")?.optJSONObject(0)?.optJSONObject("inlineData")
                 if (p != null) { audio = p.optString("data"); mime = p.optString("mimeType"); break }
                 android.util.Log.w("Soraya", "tts $mod: " + j.optInt("_err"))
+                if (j.optInt("_err") == 429) chiaveFermaFino = System.currentTimeMillis() + 600000
             } catch (e: Exception) { android.util.Log.w("Soraya", "tts $mod: $e") }
         }
         // senza chiave, o se la chiave non risponde/ha finito la quota: il server di Massi (stessa voce Gemini), così la voce non cambia a metà
-        if (!fermo && audio.isNullOrBlank()) try {
+        if (!fermo && audio.isNullOrBlank() && System.currentTimeMillis() >= ttsFermoFino) try {
             val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", o.gv).toString(), attesa)
             audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
             if (audio == null) android.util.Log.w("Soraya", "tts server: " + j.optString("error"))
-            if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 60000  // il limite del server è al minuto: dopo 1 minuto si riprova la voce bella
+            if (audio == null && Regex("429|quota|RESOURCE_EXHAUSTED", RegexOption.IGNORE_CASE).containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 600000
         } catch (_: Exception) {}
+        if (audio.isNullOrBlank() && !fermo && System.currentTimeMillis() >= ttsFermoFino) ttsFermoFino = System.currentTimeMillis() + 60000  // non risponde: per 1 minuto subito Microsoft
         /* niente voce Gemini (quota finita o rete): voce neurale italiana di Microsoft, gratis, prima della voce del telefono */
+        if (audio.isNullOrBlank() && soloGemini) return@withContext null
         if (audio.isNullOrBlank()) {
             val e = VoceEdge.parla(clean, f, "it-IT-IsabellaNeural", "+0%", "+0Hz")
             android.util.Log.w("Soraya", "voce Microsoft: " + (if (e != null) "ok" else "NO " + VoceEdge.ultimoErrore))
+            if (e != null) try { File(cache, f.name + ".ms").writeText("1") } catch (_: Exception) {}
             return@withContext e
         }
+        ultimaGemini = true
+        try { File(f.path + ".ms").delete() } catch (_: Exception) {}
         try {
             val by = Base64.decode(audio, Base64.DEFAULT)
             if (Regex("wav").containsMatchIn(mime)) f.writeBytes(by)

@@ -28,6 +28,9 @@ object Parla {
     private var seq = 0
     private var pezziJob: Job? = null
     private val h = Handler(Looper.getMainLooper())
+    private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /* aspetta al massimo ms millisecondi: la richiesta lenta resta in background ma Soraya non si blocca */
+    private suspend fun attendi(d: Deferred<File?>, ms: Long): File? = withTimeoutOrNull(ms) { d.await() }
 
     fun init(c: Context) {
         appCtx = c.applicationContext
@@ -48,23 +51,24 @@ object Parla {
         volumeZero()
         if (Store.d.opt.v == "__gemini") {
             pezziJob = main.launch {
-                /* a pezzi: la prima frase parte subito, le altre si preparano mentre parla */
+                /* 20/12: solo 2 richieste per risposta (inizio corto + tutto il resto), così la quota gratis di Gemini dura.
+                   Se Gemini non dà la prima frase entro 8 s → voce Microsoft per tutta la risposta (stessa voce dall'inizio alla fine).
+                   La voce del telefono SOLO se manca anche Microsoft (niente internet). */
                 val pz = pezzi(testo)
-                val fut = ArrayList<Deferred<File?>>()
-                fun prendi(i: Int) = async(Dispatchers.IO) { withTimeoutOrNull(if (i == 0) 22000L else 35000L) { Cervello.voce(pz[i]) } }
-                for (i in 0 until minOf(2, pz.size)) fut.add(prendi(i))
+                var gem = System.currentTimeMillis() >= Cervello.ttsFermoFino
+                val resto = if (gem && pz.size > 1) pz.drop(1).map { t -> io.async { Cervello.voce(t, 30000, soloGemini = true) } } else emptyList()
+                val t0 = System.currentTimeMillis()
                 for (i in pz.indices) {
-                    if (i + 2 < pz.size) fut.add(prendi(i + 2))
-                    val f = fut[i].await()
+                    var f: File? = null
+                    if (gem) f = if (i == 0) attendi(io.async { Cervello.voce(pz[0], 9000, soloGemini = true) }, 8000) else attendi(resto[i - 1], 35000)
+                    if (f == null) { if (gem) stato.value = "Preparo la voce…"; gem = false; resto.forEach { it.cancel() }; f = attendi(io.async { Cervello.voce(pz[i], 15000, soloMicrosoft = true) }, 20000) }
+                    android.util.Log.w("Soraya", "VOCE pezzo $i/${pz.size}: " + (if (f == null) "NESSUNA" else if (Cervello.daMicrosoft(f)) "Microsoft" else "Gemini") + " dopo " + (System.currentTimeMillis() - t0) + " ms")
                     if (my != seq) return@launch
                     val ok = f != null && suspendCancellableCoroutine<Boolean> { k ->
                         if (!suonaWav(f, my) { if (k.isActive) k.resumeWith(Result.success(true)) }) k.resumeWith(Result.success(false))
                     }
                     if (my != seq) return@launch
-                    if (!ok) {
-                        if (i == 0) stato.value = "Voce Gemini non disponibile adesso: uso la voce del telefono"
-                        telefono(pz.drop(i).joinToString(" "), my, fine); return@launch
-                    }
+                    if (!ok) { telefono(pz.drop(i).joinToString(" "), my, fine); return@launch }
                 }
                 finito(my, fine)
             }
@@ -92,14 +96,14 @@ object Parla {
         return out
     }
 
-    /* divide il testo in frasi: primo pezzo corto (parte prima), poi pezzi da ~350 caratteri */
+    /* divide il testo: primo pezzo corto (parte subito), poi TUTTO il resto in blocchi grandi (~1500 caratteri) */
     fun pezzi(t: String): List<String> {
         val fr = t.trim().split(Regex("(?<=[.!?…])\\s+|\\n+")).map { it.trim() }.filter { it.isNotBlank() }
         if (fr.size <= 1) return listOf(t.trim())
         val out = mutableListOf<String>(); var cur = ""
         for (x in fr) {
-            val lim = if (out.isEmpty()) 60 else 350
-            if (cur.isEmpty()) cur = x else if (cur.length < lim && cur.length + x.length < lim + 120) cur += " " + x else { out.add(cur); cur = x }
+            val lim = if (out.isEmpty()) 90 else 1500
+            if (cur.isEmpty()) cur = x else if (cur.length + x.length + 1 <= lim) cur += " " + x else { out.add(cur); cur = x }
         }
         if (cur.isNotBlank()) out.add(cur)
         return out

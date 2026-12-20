@@ -45,7 +45,11 @@ for q in "Come%sti%schiami" "Dimmi%sun%sproverbio" "Qual%se%sla%scapitale%sdella
   scrivi "$q"; for i in $(seq 1 20); do sleep 3; dump; grep -q 'Sto pensando' /tmp/u.xml || break; done; chiudiTastiera
 done
 shot 06b-quattro-di-fila 1; testi 14
-tap "▶ Ascolta" fisso; shot 07-ascolta 6
+echo "--- 20/12: prova voce (mai voce Android, partenza entro 10 s)" >> $ESITO
+T0=$(date +%s); tap "▶ Ascolta" fisso
+for i in $(seq 1 30); do sleep 1; dump; grep -q 'Sta parlando' /tmp/u.xml && break; done
+echo "VOCE PARTITA DOPO $(( $(date +%s) - T0 )) s" >> $ESITO; shot 07-ascolta 1
+sleep 8; adb logcat -d | grep -E "VOCE pezzo|voce Microsoft|tts " | tail -8 >> $ESITO
 dump; grep -o 'text="Sta[^"]*"' /tmp/u.xml >> $ESITO
 tap "■ Ferma" fisso
 tap "⬇ Scarica" fisso
