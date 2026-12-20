@@ -13,7 +13,12 @@ gps(){ adb emu geo fix "$1" "$2" >/dev/null 2>&1 || true; }
 gps 9.1230 45.0120
 adb logcat -c
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/$1.png"; echo "foto $1" >> $ESITO; }
-dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
+  # "… isn't responding" del telefono virtuale: premo Wait e rileggo (LEZIONI, prove n. 8)
+  if grep -q "isn't responding" /tmp/u.xml; then w=$(python3 -c "
+import re;x=open('/tmp/u.xml',encoding='utf-8').read();m=re.search(r'text=\"Wait\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',x)
+print((int(m[1])+int(m[3]))//2,(int(m[2])+int(m[4]))//2) if m else None"); [ -n "$w" ] && [ "$w" != None ] && adb shell input tap $w && echo "premuto Wait (non risponde)" >> $ESITO; sleep 1
+    adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; fi; }
 trova(){ python3 - "$1" <<'P'
 import re,sys
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
