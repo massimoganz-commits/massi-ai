@@ -53,7 +53,7 @@ echo "--- menu laterale e impostazioni" >> $ESITO
 tap "Menu" fisso; shot 04-menu 2
 tap "Impostazioni" fisso; shot 05-impostazioni 2
 tap "Chiaro" fisso; shot 06-tema-chiaro 2
-giu; giu; tap "Gatto" fisso; shot 07-icone 2
+tap "Gatto"; shot 07-icone 2
 tap "Indietro" fisso; shot 08-mappa-chiara 3
 echo "--- segnalazioni" >> $ESITO
 tap "Segnala" fisso; shot 09-segnala 2
@@ -88,7 +88,7 @@ echo "--- preferiti: salva la mia posizione, manda la posizione" >> $ESITO
 tap "Menu" fisso; sleep 1; tap "Salva la mia posizione" fisso; shot 17-salva-posizione 2
 tap "Salva" fisso; sleep 1
 tap "Menu" fisso; sleep 1; tap "Manda la mia posizione" fisso; shot 18-manda-posizione 3
-dump; if grep -q "Manda la mia posizione" /tmp/u.xml && ! grep -q 'content-desc="Menu"' /tmp/u.xml; then echo "CONDIVISIONE: finestra aperta" >> $ESITO; adb shell input keyevent KEYCODE_BACK; sleep 2; else echo "CONDIVISIONE: finestra NON vista" >> $ESITO; fi
+dump; if grep -q "Sharing text\|Condivisione\|Sono qui" /tmp/u.xml; then echo "CONDIVISIONE: finestra aperta" >> $ESITO; adb shell input keyevent KEYCODE_BACK; sleep 2; else echo "CONDIVISIONE: finestra NON vista" >> $ESITO; fi
 echo "--- registrazione percorso" >> $ESITO
 tap "Registra il percorso" fisso; sleep 2
 for i in 1 2 3 4 5 6; do gps 9.12$((53+i)) 45.01$((28+i)); sleep 2; done

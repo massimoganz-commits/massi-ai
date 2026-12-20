@@ -84,11 +84,14 @@ object Store {
     fun tocca() { ver.intValue++ }
 
     private var ultimoSalvataggio = 0L
+    private var ultimoPunto: Location? = null
 
     fun onPos(l: Location) {
         val p = GeoPoint(l.latitude, l.longitude)
         pos = p
         if (l.hasBearing() && l.speed > 0.7f) rotta = l.bearing
+        else if (!l.hasBearing()) ultimoPunto?.let { u -> if (u.distanceTo(l) > 5f) rotta = (u.bearingTo(l) + 360f) % 360f }   // GPS senza direzione: la calcolo dagli ultimi due punti
+        if (ultimoPunto == null || ultimoPunto!!.distanceTo(l) > 5f) ultimoPunto = Location(l)
         velo = if (l.hasSpeed()) l.speed else 0f
         precisione = l.accuracy
         gpsTxt = "GPS ±${l.accuracy.roundToInt()} m"
