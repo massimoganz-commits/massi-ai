@@ -11,7 +11,7 @@
   {
    "say": "Ti hanno regalato un telefono, uno smartwatch o una friggitrice ad aria, e non sai da dove cominciare?",
    "pan": 1,
-   "q": "gift box christmas"
+   "local": "mascotte/massi-ai-mascotte-intera.png"
   },
   {
    "say": "Fai una foto alla scatola o all'oggetto e mandala all'AI, con Gemini o ChatGPT.",

@@ -11,27 +11,27 @@
   {
    "say": "Le renne di Babbo Natale hanno gli occhi rossi, per vedere di notte. Come i fanali.",
    "pan": 1,
-   "q": "reindeer snow",
    "speaker": "Peppino",
-   "voice": "Fenrir"
+   "voice": "Fenrir",
+   "file": "Hietaliete forest in snow with reindeer sled.jpg"
   },
   {
    "say": "No, Peppino. Ma hai sentito parlare di una cosa vera: gli occhi delle renne cambiano colore con le stagioni.",
    "pan": -1,
-   "q": "reindeer portrait",
-   "speaker": "Ottavio"
+   "speaker": "Ottavio",
+   "file": "2011-06-07 133 Small herd of femaie Svalbard reindeer.jpg"
   },
   {
    "say": "D'estate, con la luce del sole a mezzanotte, il fondo dell'occhio è dorato. D'inverno, con mesi di buio, diventa blu.",
    "pan": 1,
-   "q": "Lapland winter polar night",
-   "speaker": "Ottavio"
+   "speaker": "Ottavio",
+   "file": "Polar Night (94208663).jpeg"
   },
   {
    "say": "L'occhio blu sparge di più la poca luce che c'è. Così la renna vede meglio nel buio, anche se un po' meno nitido.",
    "pan": -1,
-   "q": "reindeer herd winter Norway",
-   "speaker": "Ottavio"
+   "speaker": "Ottavio",
+   "file": "Sunrise in Winter over snowy Fields.jpg"
   },
   {
    "say": "Quindi a Natale le renne cambiano gli occhi, e io non riesco nemmeno a cambiare le lampadine.",
