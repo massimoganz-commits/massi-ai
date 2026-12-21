@@ -1,0 +1,51 @@
+{
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "file": "ottavio-peppino-muraglia-spazio",
+ "title": "Peppino non ci crede: la Muraglia cinese si vede dallo spazio?",
+ "outroText": "Peppino non ci crede. Quale mito vuoi smontare?",
+ "scenes": [
+  {
+   "say": "La Muraglia cinese è l'unica cosa costruita dall'uomo che si vede dallo spazio!",
+   "pan": 1,
+   "speaker": "Peppino",
+   "voice": "Fenrir",
+   "q": "Great Wall of China Mutianyu"
+  },
+  {
+   "say": "Caro Peppino, è lunghissima, ma larga pochi metri. E ha quasi lo stesso colore del terreno intorno.",
+   "pan": -1,
+   "speaker": "Ottavio",
+   "q": "Great Wall of China Jinshanling"
+  },
+  {
+   "say": "Non ci credo! Gli astronauti la vedono di sicuro.",
+   "pan": 1,
+   "speaker": "Peppino",
+   "voice": "Fenrir",
+   "file": "The Earth seen from Apollo 17.jpg"
+  },
+  {
+   "say": "Il primo astronauta cinese, Yang Liwei, nel 2003 disse che non era riuscito a vederla a occhio nudo.",
+   "pan": -1,
+   "speaker": "Ottavio",
+   "q": "International Space Station"
+  },
+  {
+   "say": "Dall'orbita si vedono meglio autostrade, aeroporti e, di notte, le luci delle città.",
+   "pan": 1,
+   "speaker": "Ottavio",
+   "q": "city lights at night from space"
+  },
+  {
+   "say": "Allora la prossima volta guardo le luci di Napoli. Si vedono di sicuro.",
+   "pan": -1,
+   "speaker": "Peppino",
+   "voice": "Fenrir",
+   "file": "Vesuvius from Naples at sunset.jpg"
+  }
+ ]
+}

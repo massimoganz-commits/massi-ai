@@ -1,0 +1,37 @@
+{
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "file": "fuori-servizio-premio-spedizione",
+ "title": "Hai vinto un premio, paghi solo la spedizione? È una truffa",
+ "outroText": "Nessun premio vero ti chiede la carta. Ti è arrivato questo messaggio?",
+ "scenes": [
+  {
+   "say": "Ti arriva un messaggio: congratulazioni, sei stato scelto per vincere un telefono nuovo. Paghi solo la spedizione, meno di due euro.",
+   "pan": 1,
+   "file": "Moto Q9h (1717694043).jpg"
+  },
+  {
+   "say": "Sembra poco. Ti chiede nome, indirizzo e i dati della carta.",
+   "pan": -1,
+   "file": "Close-up of a woman looking at a credit card while working on her laptop.jpg"
+  },
+  {
+   "say": "In piccolo, però, c'è scritto che ti iscrivi a un abbonamento. E ogni mese ti tolgono soldi.",
+   "pan": 1,
+   "file": "Magnifying glass.jpg"
+  },
+  {
+   "say": "Il premio non arriva mai. Arrivano solo gli addebiti.",
+   "pan": -1,
+   "file": "Euro banknotes, First series.png"
+  },
+  {
+   "say": "Regola semplice: se non hai partecipato a nessun concorso, non hai vinto niente. Cancella il messaggio. E se hai già dato la carta, chiama subito la banca.",
+   "pan": 1,
+   "file": "Keyboard close-up.jpg"
+  }
+ ]
+}

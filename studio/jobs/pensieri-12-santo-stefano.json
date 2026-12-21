@@ -1,0 +1,37 @@
+{
+ "channel": "Pensieri di Massi",
+ "accent": "#ffc27a",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "file": "pensieri-santo-stefano",
+ "title": "Santo Stefano, il giorno del silenzio",
+ "outroText": "Come passi il giorno dopo Natale?",
+ "scenes": [
+  {
+   "say": "Santo Stefano. La casa è più silenziosa, i piatti sono lavati, gli avanzi sono in frigo.",
+   "pan": 1,
+   "file": "Winter sunrise Lower Sapey - geograph.org.uk - 6382318.jpg"
+  },
+  {
+   "say": "È il giorno dopo la festa. Quello in cui nessuno ci chiede niente.",
+   "pan": -1,
+   "file": "Empty Seats by Large Windows (53398497394).jpg"
+  },
+  {
+   "say": "Forse è il momento giusto per fare due passi, senza una meta. Per guardare fuori dalla finestra un po' più a lungo.",
+   "pan": 1,
+   "file": "Bench, Hyde Park in Autumn 5146065000.jpg"
+  },
+  {
+   "say": "Dopo tanto rumore, il silenzio non è vuoto. È spazio per ripensare a quello che di bello è successo.",
+   "pan": -1,
+   "file": "Foggy glass unsplash 4.jpg"
+  },
+  {
+   "say": "Oggi non devi fare niente di speciale. Va bene anche così.",
+   "pan": 1,
+   "file": "Winter sunset - geograph.org.uk - 7397479.jpg"
+  }
+ ]
+}

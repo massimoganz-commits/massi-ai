@@ -1,0 +1,51 @@
+{
+ "channel": "Ottavio e Peppino",
+ "accent": "#8fd18a",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "file": "ottavio-peppino-zucchero-bambini",
+ "title": "Peppino non ci crede: lo zucchero rende i bambini scatenati?",
+ "outroText": "Peppino non ci crede. E tu ci credevi?",
+ "scenes": [
+  {
+   "say": "Dopo il pandoro i bambini corrono dappertutto. È colpa dello zucchero, lo sanno tutti!",
+   "pan": 1,
+   "speaker": "Peppino",
+   "voice": "Fenrir",
+   "q": "sugar cubes"
+  },
+  {
+   "say": "Caro Peppino, gli scienziati l'hanno controllato in tanti studi. Lo zucchero non cambia il comportamento dei bambini.",
+   "pan": -1,
+   "speaker": "Ottavio",
+   "file": "Magnifying glass.jpg"
+  },
+  {
+   "say": "Non ci credo! E allora perché alle feste sono scatenati?",
+   "pan": 1,
+   "speaker": "Peppino",
+   "voice": "Fenrir",
+   "q": "Christmas lights bokeh"
+  },
+  {
+   "say": "Per la festa: tanti amici, giochi, regali e si va a letto tardi. L'eccitazione viene da lì.",
+   "pan": -1,
+   "speaker": "Ottavio",
+   "file": "A Christmas tree with gifts underneath.jpg"
+  },
+  {
+   "say": "E c'è di più: in un esperimento, i genitori convinti che il figlio avesse mangiato zucchero lo vedevano più agitato. Ma era una bevanda senza zucchero.",
+   "pan": 1,
+   "speaker": "Ottavio",
+   "file": "Retro light bulb (Unsplash).jpg"
+  },
+  {
+   "say": "Allora il pandoro lo mangio io. Per la scienza.",
+   "pan": -1,
+   "speaker": "Peppino",
+   "voice": "Fenrir",
+   "file": "The cat Kira warms herself with radiators (53475315464).jpg"
+  }
+ ]
+}

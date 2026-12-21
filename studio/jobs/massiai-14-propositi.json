@@ -1,0 +1,37 @@
+{
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "file": "massi-ai-buoni-propositi",
+ "title": "Buoni propositi 2027: fatti aiutare dall'AI a mantenerli",
+ "outroText": "Qual è il tuo proposito per il 2027?",
+ "scenes": [
+  {
+   "say": "Ogni anno scriviamo i buoni propositi. E a febbraio sono già spariti.",
+   "pan": 1,
+   "local": "mascotte/massi-ai-mascotte-intera.png"
+  },
+  {
+   "say": "Prova così: scrivi il tuo proposito all'AI. Per esempio: voglio camminare di più.",
+   "pan": -1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "Poi chiedi: trasformalo in piccoli passi settimanali, facili da rispettare, per tutto gennaio.",
+   "pan": 1,
+   "file": "Bullet-Journal-by-Matt-Ragland.jpg"
+  },
+  {
+   "say": "L'AI ti prepara un piano un passo alla volta. Tu lo copi nel calendario del telefono.",
+   "pan": -1,
+   "file": "HTC Desire - front with dark screen.jpg"
+  },
+  {
+   "say": "A fine mese torni dall'AI e racconti com'è andata. Ti aiuta a sistemare il piano di febbraio.",
+   "pan": 1,
+   "file": "Rainy cosy night with coffee and acoustics.jpg"
+  }
+ ]
+}

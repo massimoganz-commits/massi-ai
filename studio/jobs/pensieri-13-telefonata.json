@@ -1,0 +1,37 @@
+{
+ "channel": "Pensieri di Massi",
+ "accent": "#ffc27a",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "file": "pensieri-una-telefonata",
+ "title": "La telefonata che rimandi da troppo tempo",
+ "outroText": "Chi chiamerai prima della fine dell'anno?",
+ "scenes": [
+  {
+   "say": "C'è una persona che non senti da tanto. Ci pensi ogni tanto, e ogni volta rimandi.",
+   "pan": 1,
+   "file": "Bus stop on Klarabergsgatan on an October evening.jpg"
+  },
+  {
+   "say": "Non sai cosa dire, è passato troppo tempo, magari si è offesa.",
+   "pan": -1,
+   "file": "Raindrops on a window with vibrant bokeh lights creating an artistic, abstract effect.jpg"
+  },
+  {
+   "say": "Ma quasi sempre, dall'altra parte, c'è qualcuno che pensa la stessa cosa di te.",
+   "pan": 1,
+   "file": "Seats on a Luxembourg train.jpg"
+  },
+  {
+   "say": "Basta poco: ciao, mi sei venuto in mente. Come stai? Il resto viene da sé.",
+   "pan": -1,
+   "file": "Person serving coffee into two cups at a wooden table indoors.jpg"
+  },
+  {
+   "say": "L'anno sta finendo. È un buon momento per non rimandare più.",
+   "pan": 1,
+   "file": "Sunrise in Crete dell'Orcia.jpg"
+  }
+ ]
+}

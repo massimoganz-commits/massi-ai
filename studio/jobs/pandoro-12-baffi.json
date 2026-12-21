@@ -1,0 +1,39 @@
+{
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "words": 5,
+ "outro": 2.5,
+ "file": "pandoro-ultimo-baffi",
+ "title": "Pandoro e Ultimo: a cosa servono i nostri baffi?",
+ "outroText": "Il tuo gatto ha i baffi lunghi o corti?",
+ "hook": "I baffi sono un radar",
+ "scenes": [
+  {
+   "say": "I baffi di un gatto non sono un ornamento. Sono uno strumento di precisione.",
+   "pan": 1,
+   "local": "gatti/g06.jpg"
+  },
+  {
+   "say": "Sono larghi più o meno quanto il mio corpo. Se passano in un buco, passo anch'io.",
+   "pan": -1,
+   "speaker": "Ultimo",
+   "local": "gatti/g11.jpg"
+  },
+  {
+   "say": "Alla radice sono pieni di nervi: sentono anche un piccolo movimento dell'aria. Così il gatto si orienta pure al buio.",
+   "pan": 1,
+   "local": "gatti/g14.jpg"
+  },
+  {
+   "say": "E quando sono rilassato, i baffi stanno morbidi ai lati. Quando sono curioso, li spingo in avanti.",
+   "pan": -1,
+   "speaker": "Pandoro",
+   "local": "gatti/g09.jpg"
+  },
+  {
+   "say": "Un consiglio importante: i baffi del gatto non si tagliano mai.",
+   "pan": 1,
+   "local": "gatti/g15.jpg"
+  }
+ ]
+}

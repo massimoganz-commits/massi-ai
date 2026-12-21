@@ -1,0 +1,37 @@
+{
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "file": "massi-ai-avanzi-feste",
+ "title": "Avanzi delle feste? L'AI ti inventa il pranzo in un minuto",
+ "outroText": "Qual è l'avanzo che ti resta sempre?",
+ "scenes": [
+  {
+   "say": "Dopo le feste il frigo è pieno di avanzi: un po' di arrosto, verdure, formaggi, pandoro. Che ci fai?",
+   "pan": 1,
+   "local": "mascotte/massi-ai-mascotte-intera.png"
+  },
+  {
+   "say": "Apri il frigo e fai una foto. Poi mandala all'AI, con Gemini o ChatGPT.",
+   "pan": -1,
+   "file": "Open refrigerator with food at night.jpg"
+  },
+  {
+   "say": "Scrivi: con questi avanzi proponimi tre piatti semplici per quattro persone, con i passaggi in ordine.",
+   "pan": 1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  },
+  {
+   "say": "Puoi chiedere anche: niente forno, oppure pronto in venti minuti. L'AI adatta la ricetta.",
+   "pan": -1,
+   "file": "Fruits and Vegetables in Refrigerator - 50838357566.jpg"
+  },
+  {
+   "say": "Solo una cosa: se un avanzo è in frigo da troppi giorni, decidi tu, non l'AI. Nel dubbio, si butta.",
+   "pan": 1,
+   "file": "Vegetables in Refrigerator Bin.jpg"
+  }
+ ]
+}

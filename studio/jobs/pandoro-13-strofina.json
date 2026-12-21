@@ -1,0 +1,39 @@
+{
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "words": 5,
+ "outro": 2.5,
+ "file": "pandoro-ultimo-strofina",
+ "title": "Pandoro e Ultimo: perché ci strofiniamo sulle tue gambe?",
+ "outroText": "Il tuo gatto si strofina anche su di te?",
+ "hook": "Sei mio",
+ "scenes": [
+  {
+   "say": "Torni a casa e il gatto ti si strofina sulle gambe, con la testa e con le guance. Non è solo un saluto.",
+   "pan": 1,
+   "local": "gatti/g00.jpg"
+  },
+  {
+   "say": "Sulle guance i gatti hanno delle ghiandole che lasciano un odore. Noi umani non lo sentiamo, loro sì.",
+   "pan": -1,
+   "local": "gatti/g03.jpg"
+  },
+  {
+   "say": "Strofinandomi su di te ti metto il mio odore. Così sei della famiglia.",
+   "pan": 1,
+   "speaker": "Pandoro",
+   "local": "gatti/g07.jpg"
+  },
+  {
+   "say": "Lo facciamo anche sugli spigoli dei mobili e sulla porta. Casa nostra deve profumare di noi.",
+   "pan": -1,
+   "speaker": "Ultimo",
+   "local": "gatti/g10.jpg"
+  },
+  {
+   "say": "Quindi, se il tuo gatto si strofina su di te, è un complimento. Ti ha scelto.",
+   "pan": 1,
+   "local": "gatti/g13.jpg"
+  }
+ ]
+}

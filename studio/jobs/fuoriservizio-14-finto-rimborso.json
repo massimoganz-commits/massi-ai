@@ -1,0 +1,37 @@
+{
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "file": "fuori-servizio-finto-rimborso",
+ "title": "Ti spetta un rimborso? Il messaggio falso dell'Agenzia delle Entrate",
+ "outroText": "I rimborsi veri non passano da un link. Ti è arrivato?",
+ "scenes": [
+  {
+   "say": "Ti arriva un SMS o una email: Agenzia delle Entrate, ti spetta un rimborso. Clicca qui per riceverlo.",
+   "pan": 1,
+   "file": "Reading mail at night (Unsplash).jpg"
+  },
+  {
+   "say": "Il logo sembra vero e la cifra è precisa. Il link apre una pagina che ti chiede i dati della carta.",
+   "pan": -1,
+   "file": "Lenovo G500s laptop-2905.jpg"
+  },
+  {
+   "say": "È una truffa. L'Agenzia delle Entrate e l'INPS non chiedono mai i dati della carta con un messaggio.",
+   "pan": 1,
+   "file": "Notebook with pen, August, 2019.jpg"
+  },
+  {
+   "say": "I rimborsi veri si controllano solo entrando nel sito ufficiale, scritto a mano, con SPID o carta d'identità elettronica.",
+   "pan": -1,
+   "file": "Working Late (Unsplash).jpg"
+  },
+  {
+   "say": "Se hai già inserito la carta, chiama subito la banca per bloccarla. Poi segnala il messaggio.",
+   "pan": 1,
+   "file": "Black smartphone in hand (Unsplash).jpg"
+  }
+ ]
+}
