@@ -654,7 +654,12 @@ fun SchermoAnteprima(vaiAgente: () -> Unit) {
                     settings.javaScriptEnabled = true; settings.domStorageEnabled = true
                     settings.allowFileAccess = true; settings.allowFileAccessFromFileURLs = true
                     settings.cacheMode = WebSettings.LOAD_NO_CACHE
-                    webViewClient = WebViewClient()
+                    webViewClient = object : WebViewClient() {
+                        // il motore web si è chiuso: lo segnalo nella console invece di far chiudere Codice
+                        override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
+                            console.add("⛔ il motore dell'anteprima si è chiuso: tocca Ricarica"); return true
+                        }
+                    }
                     webChromeClient = object : WebChromeClient() {
                         override fun onConsoleMessage(m: ConsoleMessage): Boolean {
                             val e = m.messageLevel() == ConsoleMessage.MessageLevel.ERROR
@@ -747,9 +752,13 @@ fun DialogoImpostazioni(onChiudi: () -> Unit) {
     var nv by remember { mutableStateOf(Modelli.leggi("nvidia")) }
     var ol by remember { mutableStateOf(Modelli.leggi("ollama")) }
     var olm by remember { mutableStateOf(Modelli.leggi("ollama_modello")) }
+    var mk by remember { mutableStateOf(Modelli.leggi("mio_chiave")) }
+    var mu by remember { mutableStateOf(Modelli.leggi("mio_url", Modelli.MIO_URL)) }
+    var mm by remember { mutableStateOf(Modelli.leggi("mio_modello", Modelli.MIO_MODELLO)) }
     fun salvaTutto() {
         Modelli.salva("preferito", pref); Modelli.salva("openrouter", or); Modelli.salva("nvidia", nv)
         Modelli.salva("ollama", ol); Modelli.salva("ollama_modello", olm)
+        Modelli.salva("mio_chiave", mk); Modelli.salva("mio_url", mu); Modelli.salva("mio_modello", mm)
     }
     AlertDialog(
         onDismissRequest = { salvaTutto(); onChiudi() },
@@ -759,13 +768,19 @@ fun DialogoImpostazioni(onChiudi: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Modello AI preferito", color = TESTO, fontWeight = FontWeight.SemiBold)
                 Text("Se non risponde, l'agente passa da solo al successivo.", color = TENUE, fontSize = 12.sp)
-                (listOf(Modelli.Modello("auto", "Automatico", "Gemini, poi gli altri in ordine")) + Modelli.TUTTI).forEach { m ->
+                (listOf(Modelli.Modello("auto", "Automatico", "la tua chiave (se c'è), poi Gemini e gli altri in ordine")) + Modelli.TUTTI).forEach { m ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { pref = m.id }.padding(vertical = 2.dp)
                         .semantics { contentDescription = "Modello ${m.nome}" }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = pref == m.id, onClick = { pref = m.id })
                         Column { Text(m.nome, color = TESTO, fontSize = 15.sp); Text(m.nota, color = TENUE, fontSize = 11.sp) }
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                Text("La tua chiave (la usa per prima, se c'è)", color = TESTO, fontWeight = FontWeight.SemiBold)
+                Text("Gemini: crea la chiave su aistudio.google.com/apikey (comincia con AIza). Va bene anche OpenAI, OpenRouter o altri: cambia indirizzo e modello.", color = TENUE, fontSize = 12.sp)
+                OutlinedTextField(mk, { mk = it }, label = { Text("Chiave") }, singleLine = true, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "La tua chiave" })
+                OutlinedTextField(mu, { mu = it }, label = { Text("Indirizzo base") }, singleLine = true, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Indirizzo base" })
+                OutlinedTextField(mm, { mm = it }, label = { Text("Modello") }, singleLine = true, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Modello della tua chiave" })
                 Spacer(Modifier.height(10.dp))
                 Text("Chiavi gratuite (restano solo su questo telefono)", color = TESTO, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(or, { or = it }, label = { Text("Chiave OpenRouter (Qwen, DeepSeek)") }, singleLine = true, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Chiave OpenRouter" })

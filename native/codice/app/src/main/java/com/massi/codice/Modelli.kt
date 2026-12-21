@@ -17,6 +17,7 @@ object Modelli {
     class Modello(val id: String, val nome: String, val nota: String)
 
     val TUTTI = listOf(
+        Modello("mio", "La tua chiave", "Gemini (AIza…) o qualsiasi servizio compatibile OpenAI: chiave, indirizzo e modello in Impostazioni"),
         Modello("gemini", "Gemini", "server di Massi, senza chiave"),
         Modello("pollinations", "Pollinations", "text.pollinations.ai, senza chiave (1 risposta ogni 45 s)"),
         Modello("qwen", "Qwen Coder", "OpenRouter, modello gratuito: serve la chiave OpenRouter"),
@@ -24,6 +25,8 @@ object Modelli {
         Modello("kimi", "Kimi", "build.nvidia.com: serve la chiave NVIDIA"),
         Modello("ollama", "Ollama sul PC", "quando il PC è acceso e raggiungibile"),
     )
+    const val MIO_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    const val MIO_MODELLO = "gemini-2.5-flash"
     private const val GEMINI = "https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec"
 
     private fun pref() = S.app.getSharedPreferences("modelli", Context.MODE_PRIVATE)
@@ -66,6 +69,14 @@ object Modelli {
 
     /** Un modello solo. "salta" = non configurato (manca chiave o indirizzo). */
     private suspend fun uno(id: String, sistema: String, msgs: JSONArray, json: Boolean): Pair<String?, String> = when (id) {
+        "mio" -> {
+            // presa da Codice AI: qualsiasi servizio compatibile OpenAI con la chiave di Massi (di base Gemini di Google AI Studio)
+            val k = leggi("mio_chiave"); if (k.isBlank()) null to "salta" else {
+                val base = leggi("mio_url", MIO_URL).ifBlank { MIO_URL }.trim()
+                val url = if (base.endsWith("/chat/completions")) base else base.trimEnd('/') + "/chat/completions"
+                openai(url, k, leggi("mio_modello", MIO_MODELLO).ifBlank { MIO_MODELLO }, sistema, msgs, 150_000)
+            }
+        }
         "gemini" -> gemini(sistema, msgs, json)
         "pollinations" -> openai("https://text.pollinations.ai/openai", null, "openai-fast", sistema, msgs, 120_000,
             // seme a caso: Pollinations altrimenti può ridare una risposta vecchia dalla cache

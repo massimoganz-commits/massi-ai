@@ -51,6 +51,10 @@ return JSON.stringify({tasti:bs.length,errori:e});})()"""
             }
             w.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(v: WebView, u: String) { caricata.complete(Unit) }
+                // se il motore web si chiude (memoria) non deve chiudere anche Codice
+                override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
+                    err += "il motore web si è chiuso durante la prova (memoria piena?)"; caricata.complete(Unit); return true
+                }
                 override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
                     if (r.url.scheme == "file") err += "file non trovato: ${r.url.lastPathSegment}"
                 }
