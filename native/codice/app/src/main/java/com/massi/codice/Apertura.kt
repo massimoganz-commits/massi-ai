@@ -32,8 +32,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-private val VERDE = Color(0xFF00FF66)
-private val VERDE_SCURO = Color(0xFF00B347)
+private val MX_VERDE = Color(0xFF00FF66)
+private val MX_SCURO = Color(0xFF00B347)
 private const val SEGNI = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789{}<>/=;+*#$"
 
 /** Apertura stile "pioggia di codice": caratteri verdi che cadono, poi il logo si accende. Dura ~3,5 s, un tocco la salta. */
@@ -78,7 +78,7 @@ fun Apertura(fine: () -> Unit) {
                     val y = testa - k * passo
                     if (y < -passo || y > size.height) continue
                     val ch = car[(k + (t * 12).toInt() * (if (k % 3 == 0) 1 else 0)) % car.size]
-                    val col = if (k == 0) Color(0xFFCCFFDD) else VERDE.copy(alpha = (1f - k / 22f) * 0.85f)
+                    val col = if (k == 0) Color(0xFFCCFFDD) else MX_VERDE.copy(alpha = (1f - k / 22f) * 0.85f)
                     drawText(misura, ch.toString(), Offset(c * passo, y), stile.copy(color = col))
                 }
             }
@@ -87,23 +87,23 @@ fun Apertura(fine: () -> Unit) {
             if (a > 0f) {
                 val centro = Offset(size.width / 2, size.height / 2 - 60.dp.toPx())
                 drawCircle(Color.Black.copy(alpha = 0.75f * a), 150.dp.toPx(), Offset(size.width / 2, size.height / 2))
-                drawCircle(VERDE.copy(alpha = 0.25f * a), 58.dp.toPx() * (0.6f + 0.4f * a), centro, style = Stroke(10.dp.toPx()))
-                drawCircle(VERDE.copy(alpha = 0.9f * a), 58.dp.toPx() * (0.6f + 0.4f * a), centro, style = Stroke(2.dp.toPx()))
-                drawCircle(VERDE_SCURO.copy(alpha = 0.6f * a), 70.dp.toPx() * (0.6f + 0.4f * a), centro, style = Stroke(1.dp.toPx()))
+                drawCircle(MX_VERDE.copy(alpha = 0.25f * a), 58.dp.toPx() * (0.6f + 0.4f * a), centro, style = Stroke(10.dp.toPx()))
+                drawCircle(MX_VERDE.copy(alpha = 0.9f * a), 58.dp.toPx() * (0.6f + 0.4f * a), centro, style = Stroke(2.dp.toPx()))
+                drawCircle(MX_SCURO.copy(alpha = 0.6f * a), 70.dp.toPx() * (0.6f + 0.4f * a), centro, style = Stroke(1.dp.toPx()))
             }
         }
         val a = logo.value
         Column(Modifier.alpha(a).scale(0.9f + 0.1f * a), horizontalAlignment = Alignment.CenterHorizontally) {
-            val bagliore = Shadow(VERDE, Offset.Zero, 24f)
+            val bagliore = Shadow(MX_VERDE, Offset.Zero, 24f)
             Box(Modifier.size(116.dp), contentAlignment = Alignment.Center) {
-                Text("</>", color = VERDE, fontSize = 40.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, style = TextStyle(shadow = bagliore))
+                Text("</>", color = MX_VERDE, fontSize = 40.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, style = TextStyle(shadow = bagliore))
             }
             Spacer(Modifier.height(10.dp))
-            Text("CODICE MASSI", color = VERDE, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 4.sp, style = TextStyle(shadow = bagliore))
+            Text("CODICE MASSI", color = MX_VERDE, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 4.sp, style = TextStyle(shadow = bagliore))
             Spacer(Modifier.height(6.dp))
-            Text("crea app dal telefono", color = VERDE_SCURO, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
+            Text("crea app dal telefono", color = MX_SCURO, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
         }
-        Text("tocca per saltare", color = VERDE_SCURO.copy(alpha = 0.7f), fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+        Text("tocca per saltare", color = MX_SCURO.copy(alpha = 0.7f), fontSize = 12.sp, fontFamily = FontFamily.Monospace,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp))
     }
 }
