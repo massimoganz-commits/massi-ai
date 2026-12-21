@@ -1,0 +1,33 @@
+{
+ "channel": "Pensieri di Massi",
+ "accent": "#ffc27a",
+ "voice": "Algieba",
+ "words": 5,
+ "outro": 2.5,
+ "file": "scorta-20261221-pensieri-1-il-potere-di-un-ascolto-vero-nella-frene",
+ "title": "Il potere di un ascolto vero nella frenesia di tutti i giorni",
+ "hook": "Smetti di pensare",
+ "outroText": "Ti è mai successo di sentirti davvero ascoltato?",
+ "scenes": [
+  {
+   "say": "Spesso, mentre l'altra persona parla, noi stiamo già preparando la nostra risposta nella testa. Non la stiamo ascoltando.",
+   "q": "Person listening thoughtfully silhouette",
+   "pan": 1
+  },
+  {
+   "say": "Un ascolto autentico richiede di svuotare il campo. Spegnere il giudizio e fare spazio all'altro senza fretta.",
+   "q": "Empty wooden chair in soft light",
+   "pan": -1
+  },
+  {
+   "say": "Basta pochissimo: guardare negli occhi, annuire, lasciare che finisca il suo pensiero senza interrompere.",
+   "q": "Open hands close up soft focus",
+   "pan": 1
+  },
+  {
+   "say": "Quando ci fermiamo davvero a sentire, le persone si aprono e la connessione diventa improvvisamente reale.",
+   "q": "Two cups of warm tea on wooden table",
+   "pan": -1
+  }
+ ]
+}

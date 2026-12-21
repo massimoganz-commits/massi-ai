@@ -1,0 +1,32 @@
+{
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "words": 5,
+ "outro": 2.5,
+ "file": "scorta-20261221-pandoro-1-pandoro-e-ultimo-perch-guardiamo-fuori-d",
+ "title": "Pandoro e Ultimo: perché guardiamo fuori dalla finestra?",
+ "hook": "Televisione per gatti",
+ "outroText": "Anche i vostri gatti passano le ore a guardare fuori?",
+ "scenes": [
+  {
+   "say": "Io sono Pandoro e con mio fratello Ultimo oggi vi sveliamo un nostro grande passatempo.",
+   "pan": 1,
+   "local": "gatti/g01.jpg"
+  },
+  {
+   "say": "La finestra di casa. Per noi umani sembra solo un vetro, ma per noi è la televisione.",
+   "pan": -1,
+   "local": "gatti/g05.jpg"
+  },
+  {
+   "say": "Ogni uccellino o foglia che si muove è uno spettacolo imperdibile che ci tiene attivi e curiosi.",
+   "pan": 1,
+   "local": "gatti/g08.jpg"
+  },
+  {
+   "say": "Anche se non possiamo uscire, osservare il mondo fuori ci stimola e ci intriga moltissimo.",
+   "pan": -1,
+   "local": "gatti/g12.jpg"
+  }
+ ]
+}

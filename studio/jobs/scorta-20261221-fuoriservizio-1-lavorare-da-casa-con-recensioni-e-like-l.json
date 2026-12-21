@@ -1,0 +1,33 @@
+{
+ "channel": "Fuori Servizio",
+ "accent": "#ff6b5a",
+ "voice": "Charon",
+ "words": 5,
+ "outro": 5,
+ "file": "scorta-20261221-fuoriservizio-1-lavorare-da-casa-con-recensioni-e-like-l",
+ "title": "Lavorare da casa con recensioni e like? È la truffa delle task",
+ "hook": "Guadagna con i like",
+ "outroText": "Conosci qualcuno che cerca lavoro online?",
+ "scenes": [
+  {
+   "say": "Ricevi un messaggio su WhatsApp o Telegram. Promettono guadagni facili mettendo like a video o recensendo hotel.",
+   "q": "smartphone notification screen",
+   "pan": 1
+  },
+  {
+   "say": "All'inizio ti pagano davvero pochi euro per guadagnare la tua fiducia e spingerti a investire di più.",
+   "q": "Euro banknotes",
+   "pan": -1
+  },
+  {
+   "say": "Poi ti chiedono di versare cifre più alte per sbloccare le commissioni, ma i tuoi soldi spariscono per sempre.",
+   "q": "digital padlock security",
+   "pan": 1
+  },
+  {
+   "say": "Ricorda: nessun lavoro serio chiede denaro in anticipo per poter essere svolto.",
+   "q": "Police badge",
+   "pan": -1
+  }
+ ]
+}

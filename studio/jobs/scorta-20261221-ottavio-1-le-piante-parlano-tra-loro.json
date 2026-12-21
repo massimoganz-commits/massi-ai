@@ -1,0 +1,38 @@
+{
+ "channel": "Ottavio e Peppino",
+ "accent": "#f7a8c8",
+ "voice": "Orus",
+ "words": 5,
+ "outro": 2.5,
+ "file": "scorta-20261221-ottavio-1-le-piante-parlano-tra-loro",
+ "title": "Le piante parlano tra loro?",
+ "hook": "Le piante parlano?",
+ "outroText": "Tu credevi che le piante comunicassero davvero?",
+ "scenes": [
+  {
+   "say": "Peppino, lo sai che gli alberi nel bosco parlano tra loro e si mandano messaggi?",
+   "q": "forest trees sunlight",
+   "pan": 1
+  },
+  {
+   "say": "Ma piantala, Ottavio! Adesso mi racconti che la quercia chiama il pino per bere un caffè?",
+   "q": "oak tree trunk",
+   "pan": -1
+  },
+  {
+   "say": "Non scherzare. Usano una rete sotterranea di funghi, chiamata micorriza, per scambiarsi nutrienti e segnali di pericolo.",
+   "q": "mushroom forest floor",
+   "pan": 1
+  },
+  {
+   "say": "Quindi se un insetto attacca un albero, lui avvisa i vicini?",
+   "q": "pine needles branch",
+   "pan": -1
+  },
+  {
+   "say": "Esatto. Riducono la crescita e producono difese chimiche prima ancora che arrivi l'insetto.",
+   "q": "green leaves macro",
+   "pan": 1
+  }
+ ]
+}

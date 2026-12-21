@@ -1,0 +1,33 @@
+{
+ "channel": "Massi AI",
+ "accent": "#7aa7ff",
+ "voice": "Kore",
+ "words": 5,
+ "outro": 2.5,
+ "file": "scorta-20261221-massiai-1-pulisci-la-casa-in-un-attimo-con-l-ai",
+ "title": "Pulisci la casa in un attimo con l'AI",
+ "hook": "Pulizie di casa",
+ "outroText": "Tu quale stanza odi di più pulire?",
+ "scenes": [
+  {
+   "say": "Casa da pulire e poco tempo? Fatti fare un piano su misura dall'intelligenza artificiale.",
+   "q": "cleaning messy room",
+   "pan": 1
+  },
+  {
+   "say": "Apri ChatGPT o Gemini e scrivi: ho trenta minuti al giorno, aiutami a organizzare le pulizie di casa senza stress.",
+   "q": "smartphone notes app",
+   "pan": -1
+  },
+  {
+   "say": "L'AI dividerà la casa in piccoli compiti giornalieri, così non accumuli tutto nel weekend.",
+   "q": "calendar planning desk",
+   "pan": 1
+  },
+  {
+   "say": "Segui la lista e vedrai che la fatica si riduce drasticamente.",
+   "q": "modern clean living room",
+   "pan": -1
+  }
+ ]
+}

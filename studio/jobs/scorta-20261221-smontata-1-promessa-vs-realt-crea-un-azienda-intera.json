@@ -1,0 +1,33 @@
+{
+ "channel": "AI Smontata",
+ "accent": "#f5a524",
+ "voice": "Puck",
+ "words": 5,
+ "outro": 2.5,
+ "file": "scorta-20261221-smontata-1-promessa-vs-realt-crea-un-azienda-intera",
+ "title": "Promessa vs realtà: crea un'azienda intera con un click grazie all'AI",
+ "hook": "Azienda automatica?",
+ "outroText": "Hai mai provato a delegare un intero progetto a un bot?",
+ "scenes": [
+  {
+   "say": "Promessa: un bottone e l'AI gestisce un'intera azienda al posto tuo, senza errori.",
+   "q": "futuristic office desk",
+   "pan": 1
+  },
+  {
+   "say": "Realtà: i sistemi attuali automatizzano singole mansioni ripetitive, ma richiedono controllo costante.",
+   "q": "person at desk computer",
+   "pan": -1
+  },
+  {
+   "say": "Se elimini la supervisione, le incoerenze e gli errori si accumulano rapidamente nei processi.",
+   "q": "error screen monitor",
+   "pan": 1
+  },
+  {
+   "say": "L'intelligenza artificiale è un ottimo assistente operativo, non un amministratore autonomo.",
+   "q": "modern workspace laptop",
+   "pan": -1
+  }
+ ]
+}

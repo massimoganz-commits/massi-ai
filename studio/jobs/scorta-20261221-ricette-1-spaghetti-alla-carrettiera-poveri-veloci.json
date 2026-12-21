@@ -1,0 +1,50 @@
+{
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "file": "scorta-20261221-ricette-1-spaghetti-alla-carrettiera-poveri-veloci",
+ "title": "Spaghetti alla Carrettiera: poveri, veloci e saporiti con meno di 3 euro",
+ "hook": "Aglio, pomodoro, tonno",
+ "outroText": "Conosci un'altra variante povera della carrettiera?",
+ "scenes": [
+  {
+   "say": "Pochi ingredienti, dieci minuti di tempo, meno di tre euro in totale per quattro persone. Ecco la carrettiera.",
+   "q": "Plate of pasta",
+   "pan": 1
+  },
+  {
+   "say": "Per quattro: trevigiana o spaghetti, duecento grammi di tonno in scatola, pomodori pelati, aglio, pangrattato e olio.",
+   "q": "Canned tuna fish",
+   "pan": -1,
+   "card": [
+    "Spesa per 4",
+    "spaghetti 320 g ~0,60€",
+    "tonno 200 g ~1,60€",
+    "pelati 400 g ~0,60€",
+    "aglio e olio ~0,30€",
+    "Totale: circa 3,10 €"
+   ]
+  },
+  {
+   "say": "Soffriggi l'aglio con l'olio, aggiungi il tonno sbriciolato e i pomodori pelati schiacciati con la forchetta.",
+   "q": "Frying pan garlic",
+   "pan": 1
+  },
+  {
+   "say": "Cuoci il sugo per pochi minuti, intanto lessa la pasta e scolala al dente direttamente nella padella.",
+   "q": "Boiling spaghetti pot",
+   "pan": -1
+  },
+  {
+   "say": "Mantecate unendo un goccio di acqua di cottura e completate con una manciata di pangrattato tostato sopra.",
+   "q": "Toasted breadcrumbs",
+   "pan": 1
+  }
+ ]
+}
