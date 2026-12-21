@@ -23,6 +23,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -140,11 +141,10 @@ fun manda(scope: CoroutineScope, t: String) {
     S.chat.add(Msg("user", t.trim())); S.pensa.value = true
     scope.launch {
         try {
-            val j = Agente.chiedi(S.chat.toList(), S.aperto.value)
+            // scrive i file, prova l'app da solo, la fa ricontrollare e corregge (Agente.lavora)
+            val e = Agente.lavora(S.app, S.chat.toList(), S.aperto.value) ?: return@launch
             if (S.progetto.value != p0) return@launch
-            val (camb, prima) = Agente.applica(j)
-            val testo = j.optString("testo").trim().ifBlank { if (camb.isNotEmpty()) "Fatto." else "Non ho una risposta, prova a dirlo in un altro modo." }
-            S.chat.add(Msg("model", testo, camb, prima))
+            S.chat.add(Msg("model", e.testo, e.file, e.prima))
             Ed.ricarica()
         } catch (e: Exception) {
             Log.w("Codice", "agente: $e")
@@ -160,6 +160,8 @@ private val SCHEDE = listOf("agente" to "Agente", "file" to "File", "editor" to 
 fun App() {
     var scheda by rememberSaveable { mutableStateOf("agente") }
     var apk by rememberSaveable { mutableStateOf(false) }
+    var apkNome by rememberSaveable { mutableStateOf<String?>(null) }   // nome proposto dal tasto "Salva APK" in chat
+    var impostazioni by rememberSaveable { mutableStateOf(false) }
     val p = S.progetto.value
     val v = S.ver.intValue
     if (scheda == "progetti") BackHandler { scheda = "agente" }
@@ -182,7 +184,10 @@ fun App() {
                     }
                 },
                 actions = {
-                    FilledTonalButton(onClick = { Ed.salvaSeServe(); apk = true }, modifier = Modifier.padding(end = 8.dp).semantics { contentDescription = "Crea APK" }) {
+                    IconButton(onClick = { impostazioni = true }, modifier = Modifier.semantics { contentDescription = "Impostazioni" }) {
+                        Icon(Icons.Default.Settings, null, tint = TENUE)
+                    }
+                    FilledTonalButton(onClick = { Ed.salvaSeServe(); apkNome = null; apk = true }, modifier = Modifier.padding(end = 8.dp).semantics { contentDescription = "Crea APK" }) {
                         Icon(Icons.Default.Build, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("APK")
                     }
                 }
@@ -213,7 +218,7 @@ fun App() {
             Crossfade(scheda, label = "schede") { s ->
                 when (s) {
                     "progetti" -> Progetti { scheda = "agente" }
-                    "agente" -> SchermoAgente { f -> Ed.apri(f); scheda = "editor" }
+                    "agente" -> SchermoAgente(apriFile = { f -> Ed.apri(f); scheda = "editor" }, salvaApk = { n -> Ed.salvaSeServe(); apkNome = n; apk = true })
                     "file" -> SchermoFile { f -> Ed.apri(f); scheda = "editor" }
                     "editor" -> SchermoEditor { scheda = "file" }
                     "terminale" -> SchermoTerminale()
@@ -222,7 +227,8 @@ fun App() {
             }
         }
     }
-    if (apk && p != null) DialogoApk(p) { apk = false }
+    if (apk && p != null) DialogoApk(p, apkNome) { apk = false; apkNome = null }
+    if (impostazioni) DialogoImpostazioni { impostazioni = false }
 }
 
 // ---------- pezzi comuni ----------
@@ -346,7 +352,7 @@ fun Progetti(onAperto: () -> Unit) {
 private val IDEE = listOf("Crea una calcolatrice", "Fammi il gioco del tris", "Spiegami cosa fa script.js", "Aggiungi una modalità scura", "Fai una lista della spesa che si salva")
 
 @Composable
-fun SchermoAgente(apriFile: (File) -> Unit) {
+fun SchermoAgente(apriFile: (File) -> Unit, salvaApk: (String) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val v = S.ver.intValue
     var testo by rememberSaveable { mutableStateOf("") }
@@ -373,7 +379,9 @@ fun SchermoAgente(apriFile: (File) -> Unit) {
                         TextButton(onClick = { svuota = true }, enabled = !S.pensa.value) { Icon(Icons.Default.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Nuova chat", fontSize = 13.sp) }
                     }
                 }
-                items(msgs) { m -> S.ver.intValue; Fumetto(m, apriFile) }
+                // il tasto "Salva APK" sta sull'ultima risposta che ha scritto file
+                val ultima = msgs.indexOfLast { it.r == "model" && it.file.isNotEmpty() && !it.annullato }.takeIf { it == msgs.lastIndex }
+                itemsIndexed(msgs) { i, m -> S.ver.intValue; Fumetto(m, apriFile, if (i == ultima && !S.pensa.value) salvaApk else null) }
                 if (S.pensa.value) item { Pensa() }
             }
         }
@@ -397,13 +405,13 @@ fun SchermoAgente(apriFile: (File) -> Unit) {
 fun Pensa() {
     Row(Modifier.clip(RoundedCornerShape(18.dp)).background(SUPERF).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = BLU)
-        Spacer(Modifier.width(10.dp)); Text("L'agente sta scrivendo il codice…", color = TENUE, fontSize = 14.sp)
+        Spacer(Modifier.width(10.dp)); Text(Agente.fase.value.ifBlank { "L'agente sta scrivendo il codice…" }, color = TENUE, fontSize = 14.sp)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Fumetto(m: Msg, apriFile: (File) -> Unit) {
+fun Fumetto(m: Msg, apriFile: (File) -> Unit, salvaApk: ((String) -> Unit)? = null) {
     S.ver.intValue
     val io = m.r == "user"
     val w = (LocalConfiguration.current.screenWidthDp * 0.85f).dp
@@ -427,6 +435,14 @@ fun Fumetto(m: Msg, apriFile: (File) -> Unit) {
                     Spacer(Modifier.height(6.dp))
                     if (m.annullato) Text("Modifiche annullate", color = TENUE, fontSize = 12.sp)
                     else TextButton(onClick = { Agente.annulla(m); Ed.ricarica() }, contentPadding = PaddingValues(0.dp)) { Text("↶ Annulla queste modifiche", fontSize = 13.sp) }
+                }
+                if (salvaApk != null && !m.annullato) {
+                    val nome = remember(S.ver.intValue) { S.nomeApp() }
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { salvaApk(nome) }, colors = ButtonDefaults.buttonColors(containerColor = VERDE, contentColor = SFONDO), shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Salva APK $nome" }) {
+                        Icon(Icons.Default.Build, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Salva APK «$nome»", fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }
@@ -651,10 +667,10 @@ fun SchermoAnteprima(vaiAgente: () -> Unit) {
 
 // ---------- crea APK ----------
 @Composable
-fun DialogoApk(p: File, onChiudi: () -> Unit) {
+fun DialogoApk(p: File, nomeProposto: String? = null, onChiudi: () -> Unit) {
     val c = LocalContext.current
     val scope = rememberCoroutineScope()
-    var nome by rememberSaveable { mutableStateOf(p.name) }
+    var nome by rememberSaveable { mutableStateOf(nomeProposto ?: p.name) }
     // salvati: tornando dalle impostazioni ("Installa app sconosciute") Android può ricreare la schermata
     var stato by rememberSaveable { mutableStateOf("") }      // "", "lavoro", "fatto", "errore"
     var percorso by rememberSaveable { mutableStateOf("") }
@@ -705,5 +721,49 @@ fun DialogoApk(p: File, onChiudi: () -> Unit) {
                 TextButton(onClick = onChiudi) { Text("Chiudi") }
             }
         }
+    )
+}
+
+
+/** Impostazioni: modello AI preferito, chiavi gratuite (restano sul telefono), indirizzo di Ollama sul PC. */
+@Composable
+fun DialogoImpostazioni(onChiudi: () -> Unit) {
+    var pref by remember { mutableStateOf(Modelli.leggi("preferito", "auto")) }
+    var or by remember { mutableStateOf(Modelli.leggi("openrouter")) }
+    var nv by remember { mutableStateOf(Modelli.leggi("nvidia")) }
+    var ol by remember { mutableStateOf(Modelli.leggi("ollama")) }
+    var olm by remember { mutableStateOf(Modelli.leggi("ollama_modello")) }
+    fun salvaTutto() {
+        Modelli.salva("preferito", pref); Modelli.salva("openrouter", or); Modelli.salva("nvidia", nv)
+        Modelli.salva("ollama", ol); Modelli.salva("ollama_modello", olm)
+    }
+    AlertDialog(
+        onDismissRequest = { salvaTutto(); onChiudi() },
+        containerColor = SUPERF,
+        title = { Text("Impostazioni", color = TESTO) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Modello AI preferito", color = TESTO, fontWeight = FontWeight.SemiBold)
+                Text("Se non risponde, l'agente passa da solo al successivo.", color = TENUE, fontSize = 12.sp)
+                (listOf(Modelli.Modello("auto", "Automatico", "Gemini, poi gli altri in ordine")) + Modelli.TUTTI).forEach { m ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { pref = m.id }.padding(vertical = 2.dp)
+                        .semantics { contentDescription = "Modello ${m.nome}" }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = pref == m.id, onClick = { pref = m.id })
+                        Column { Text(m.nome, color = TESTO, fontSize = 15.sp); Text(m.nota, color = TENUE, fontSize = 11.sp) }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("Chiavi gratuite (restano solo su questo telefono)", color = TESTO, fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(or, { or = it }, label = { Text("Chiave OpenRouter (Qwen, DeepSeek)") }, singleLine = true, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Chiave OpenRouter" })
+                OutlinedTextField(nv, { nv = it }, label = { Text("Chiave NVIDIA build.nvidia.com (Kimi)") }, singleLine = true, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Chiave NVIDIA" })
+                Spacer(Modifier.height(10.dp))
+                Text("Ollama sul PC", color = TESTO, fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(ol, { ol = it }, label = { Text("Indirizzo, es. http://192.168.1.10:11434") }, singleLine = true, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Indirizzo Ollama" })
+                OutlinedTextField(olm, { olm = it }, label = { Text("Modello (vuoto = il più grande installato)") }, singleLine = true, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Modello Ollama" })
+                if (Modelli.ultimo.value.isNotBlank()) { Spacer(Modifier.height(8.dp)); Text("Ultima risposta da: ${Modelli.ultimo.value}", color = TENUE, fontSize = 12.sp) }
+            }
+        },
+        confirmButton = { TextButton(onClick = { salvaTutto(); onChiudi() }) { Text("Salva") } },
+        dismissButton = { TextButton(onClick = onChiudi) { Text("Annulla") } }
     )
 }

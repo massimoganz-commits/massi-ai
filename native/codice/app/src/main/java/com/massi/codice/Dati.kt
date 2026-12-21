@@ -30,7 +30,10 @@ object S {
 
     val TESTO = setOf("html", "htm", "css", "js", "mjs", "ts", "json", "md", "txt", "kt", "kts", "java", "py", "sh", "xml", "svg", "c", "cpp", "h", "gradle", "yml", "yaml", "csv", "toml", "ini", "")
 
+    lateinit var app: Context   // per la prova automatica dell'agente (WebView nascosta)
+
     fun avvia(c: Context) {
+        app = c.applicationContext
         radice = File(c.filesDir, "progetti").apply { mkdirs() }
         if (progetti().isEmpty()) nuovo("Benvenuto", true)
         val ultimo = c.getSharedPreferences("s", 0).getString("ultimo", null)
@@ -68,6 +71,11 @@ object S {
     }
 
     fun rel(f: File): String = f.relativeTo(progetto.value!!).path
+
+    /** Nome dell'app: il <title> di index.html, altrimenti il nome del progetto. */
+    fun nomeApp(): String = dentro("index.html")?.takeIf { it.isFile }?.readText()
+        ?.let { Regex("<title>\\s*([^<]{1,40}?)\\s*</title>", RegexOption.IGNORE_CASE).find(it)?.groupValues?.get(1) }
+        ?.takeIf { it.isNotBlank() } ?: progetto.value?.name ?: "App"
 
     fun eTesto(f: File) = f.extension.lowercase() in TESTO && f.length() < 400_000
 
@@ -144,6 +152,9 @@ object S {
     fun ferma() { processo?.destroy() }
 }
 
+/** Risultato di un lavoro dell'agente: testo per la chat, file cambiati, contenuto di prima (per Annulla). */
+data class Esito(val testo: String, val file: List<String>, val prima: Map<String, String?>)
+
 /** L'agente AI: legge i file del progetto e risponde con testo + file da scrivere. */
 object Agente {
     private const val API = "https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec"
@@ -154,65 +165,238 @@ Lavori sui file del progetto aperto (te li mando sotto). Puoi creare, modificare
 I progetti web partono da index.html: l'anteprima e il tasto "Crea APK" usano index.html (diventa un'app Android).
 Rispondi SOLO con JSON: {"testo":"cosa hai fatto o la tua risposta, breve","file":[{"percorso":"percorso/relativo.ext","contenuto":"contenuto COMPLETO del file"}],"elimina":["percorso"]}
 Regole: in "contenuto" scrivi sempre il file intero, mai pezzi né "...". Percorsi relativi alla cartella del progetto.
-Se è solo una domanda, lascia "file" ed "elimina" vuoti. Le pagine devono funzionare senza internet quando possibile e stare bene sullo schermo di un telefono."""
+Se è solo una domanda, lascia "file" ed "elimina" vuoti. Le pagine devono funzionare senza internet quando possibile e stare bene sullo schermo di un telefono.
+REGOLE FISSE per ogni app che ti chiedono (es. "crea un diario personale"):
+- Scrivi TUTTO il codice nei file (in "file"), mai solo nel testo della risposta.
+- Metti ogni tasto, comando e grafica che l'utente chiede, funzionanti davvero: niente segnaposto, niente "da completare".
+- Quando l'utente chiede di aggiungere o modificare, cambia solo quello: non togliere tasti, funzioni, grafica o dati salvati che ci sono già, se non te lo chiede lui.
+- I dati che l'utente inserisce (note, punteggi, liste) si salvano con localStorage, così restano anche chiudendo l'app.
+- Dopo di te l'app viene provata in automatico e ricontrollata: scrivi codice pulito e senza errori."""
 
-    private fun contesto(aperto: File?): String {
+    // il server taglia le risposte JSON a ~2000 token: i file lunghi si scrivono a pezzi
+    // a pezzi si chiede testo semplice: col codice dentro un JSON Gemini si blocca, col testo scrive il file intero in pochi secondi
+    private val SISTEMA_PEZZI = """Sei l'agente di programmazione dentro "Codice Massi". Stai scrivendo UN file di codice, un pezzo alla volta.
+Rispondi SOLO con le prossime righe del file (al massimo 80), senza ``` e senza spiegazioni. Continua esattamente dopo l'ultima riga già scritta, senza ripetere niente.
+Quando il file è completo e funzionante scrivi come ultima riga: $FINE
+Il codice deve andare d'accordo con gli altri file del progetto (stessi id, classi e nomi)."""
+    // primo passo di ogni richiesta: cosa fare e quali file, senza codice (risposta corta: arriva sempre intera)
+    private val SISTEMA_PIANO = SISTEMA.substringBefore("Rispondi SOLO con JSON") +
+        """Adesso decidi solo COSA fare e QUALI file scrivere: il codice dei file lo scriverai dopo, un file alla volta.
+Rispondi SOLO con JSON: {"testo":"cosa hai fatto o la tua risposta, breve","file":[{"percorso":"index.html","cosa":"cosa contiene: id, classi, funzioni e tasti, così gli altri file vanno d'accordo"}],"elimina":["percorso"]}
+Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index.html, style.css, script.js). Se è solo una domanda, rispondi in "testo" e lascia "file" vuoto.
+""" + "REGOLE FISSE" + SISTEMA.substringAfter("REGOLE FISSE")
+
+    /** Cosa sta facendo l'agente (si vede in chat mentre aspetti). */
+    val fase = androidx.compose.runtime.mutableStateOf("")
+    private suspend fun dici(t: String) = withContext(Dispatchers.Main) { fase.value = t }
+
+    private fun contesto(aperto: File?, nuovi: Map<String, String> = emptyMap()): String {
         val sb = StringBuilder("\n\n--- PROGETTO \"${S.progetto.value?.name}\" ---\n")
         var spazio = 60_000
         val tutti = S.tutti()
-        if (tutti.isEmpty()) sb.append("(nessun file)\n")
+        if (tutti.isEmpty() && nuovi.isEmpty()) sb.append("(nessun file)\n")
         // il file aperto nell'editor va per primo, così entra sempre
         for (f in tutti.sortedBy { if (it == aperto) 0 else 1 }) {
             val r = S.rel(f)
+            if (r in nuovi) continue
             if (S.eTesto(f) && f.length() < spazio) {
                 val t = f.readText(); spazio -= t.length
                 sb.append("\n=== $r ===\n").append(t).append('\n')
             } else sb.append("\n=== $r === (${f.length()} byte, contenuto non mostrato)\n")
         }
+        // file appena scritti in questa risposta (non ancora salvati: si salvano tutti insieme alla fine, così Annulla funziona)
+        nuovi.forEach { (r, t) -> sb.append("\n=== $r (nuovo) ===\n").append(t.take(spazio.coerceAtLeast(0))).append('\n'); spazio -= t.length }
         aperto?.let { sb.append("\nFile aperto nell'editor: ${S.rel(it)}\n") }
         return sb.toString()
     }
 
+    /** Una richiesta all'AI: prova i modelli in ordine di riserva (Modelli). Testo della risposta, oppure null + motivo dell'errore. */
+    private suspend fun chiama(sistema: String, msgs: JSONArray, json: Boolean = true): Pair<String?, String> = Modelli.chiedi(sistema, msgs, json) { dici(it) }
+    private const val FINE = "###FINE###"
+
+    private const val ERRORE = "L'AI adesso non risponde"
+
+    private fun un(ruolo: String, t: String) = JSONArray().put(JSONObject().put("role", ruolo).put("text", t))
+
     suspend fun chiedi(storia: List<Msg>, aperto: File?): JSONObject = withContext(Dispatchers.IO) {
+        try { chiediDavvero(storia, aperto) } finally { dici("") }
+    }
+
+    private suspend fun chiediDavvero(storia: List<Msg>, aperto: File?): JSONObject {
         val msgs = JSONArray()
-        val ultimi = storia.takeLast(12)
+        // i tentativi falliti (messaggio d'errore + domanda prima) non vanno all'AI: con quelli nella storia Gemini non risponde più
+        val buoni = storia.filterIndexed { i, m -> !m.t.startsWith(ERRORE) && !(m.r == "user" && storia.getOrNull(i + 1)?.t?.startsWith(ERRORE) == true) }
+        val ultimi = buoni.takeLast(12)
         ultimi.forEachIndexed { i, m ->
             var t = m.t + if (m.file.isNotEmpty()) "\n(file cambiati: ${m.file.joinToString()})" else ""
             if (i == ultimi.lastIndex) t += contesto(aperto)
             msgs.put(JSONObject().put("role", m.r).put("text", t))
         }
-        val body = JSONObject().put("system", SISTEMA).put("messages", msgs).put("json", true).toString()
-        var errore = ""
-        // un secondo tentativo solo se il primo è fallito in fretta (Gemini a volte rifiuta e poi risponde)
-        for (tentativo in 1..2) {
-            val inizio = System.currentTimeMillis()
-            val c = URL(API).openConnection() as HttpURLConnection
-            // scrivere codice è lento: tempo lungo
-            c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 15000; c.readTimeout = 120000
-            c.setRequestProperty("Content-Type", "text/plain;charset=utf-8")
-            try {
-                c.outputStream.use { it.write(body.toByteArray()) }
-                val code = c.responseCode
-                val r = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
-                val j = try { JSONObject(r) } catch (_: Exception) { JSONObject() }
-                val t = j.optString("text")
-                if (t.isNotBlank()) return@withContext leggi(t)
-                Log.w("Codice", "server $code: ${r.take(200)}")
-                errore = j.optString("error").ifBlank { "errore $code" }
-            } finally { c.disconnect() }
-            if (System.currentTimeMillis() - inizio > 20000) break
-            if (tentativo == 1) kotlinx.coroutines.delay(3000)
+        val richiesta = ultimi.lastOrNull()?.t ?: ""
+        // 1) piano corto in JSON (cosa fare, quali file) 2) ogni file scritto come testo semplice: così il codice arriva sempre intero nei file
+        dici("L'agente decide cosa fare…")
+        val (pt, errore) = chiama(SISTEMA_PIANO, msgs)
+        if (pt == null) return JSONObject().put("testo", "$ERRORE ($errore). Riprova tra poco: il tuo messaggio è qui sopra.")
+        val pj = leggiOk(pt) ?: return daBlocchi(pt) ?: leggi(pt)   // non è JSON: risposta a parole (o codice da salvare)
+        val elenco = LinkedHashMap<String, String>()
+        pj.optJSONArray("file")?.let { a ->
+            for (i in 0 until a.length()) {
+                val o = a.optJSONObject(i)
+                val r = (o?.optString("percorso") ?: a.optString(i)).trim().trimStart('/')
+                // se il piano contiene già il codice intero (risposta piccola), si usa quello
+                if (r.isNotBlank()) elenco[r] = o?.optString("contenuto")?.takeIf { it.isNotBlank() }?.let { "\u0000$it" } ?: (o?.optString("cosa") ?: "")
+            }
         }
-        JSONObject().put("testo", "L'AI adesso non risponde ($errore). Riprova tra poco: il tuo messaggio è qui sopra.")
+        var testo = pj.optString("testo").trim()
+        val pronti = LinkedHashMap<String, String>()
+        val nonFiniti = mutableListOf<String>()
+        val piano = elenco.entries.joinToString("\n") { (r, c) -> "- $r: ${c.removePrefix("\u0000").take(300)}" }
+        for ((r, cosa) in elenco) {
+            if (cosa.startsWith("\u0000")) { pronti[r] = cosa.substring(1); continue }
+            val f = aPezzi(r, "", "$richiesta\nPIANO DEI FILE:\n$piano", elenco.keys.toList(), pronti, aperto)
+            if (f != null) pronti[r] = f.first
+            if (f == null || !f.second) nonFiniti += r
+        }
+        val a = JSONArray()
+        pronti.forEach { (r, c) -> a.put(JSONObject().put("percorso", r).put("contenuto", c)) }
+        if (testo.isBlank()) testo = if (pronti.isEmpty()) "Non ho una risposta, prova a dirlo in un altro modo." else "Fatto."
+        if (nonFiniti.isNotEmpty()) testo += "\n\n⚠ Non sono riuscito a finire: ${nonFiniti.joinToString()}. Scrivimi \"continua\" e lo completo."
+        return JSONObject().put("testo", testo).put("file", a).put("elimina", pj.optJSONArray("elimina") ?: JSONArray())
     }
 
-    /** JSON dell'AI, anche se arriva con ```json o con roba in fondo. */
-    fun leggi(t: String): JSONObject {
+    /** Scrive un file a pezzi da 80 righe. (contenuto, finito) oppure null se il server non risponde mai. */
+    private suspend fun aPezzi(r: String, inizio: String, richiesta: String, tutti: List<String>, pronti: Map<String, String>, aperto: File?): Pair<String, Boolean>? {
+        val sb = StringBuilder(inizio)
+        for (pezzo in 1..15) {
+            dici("Scrivo $r, parte $pezzo…")
+            val q = "RICHIESTA: $richiesta\nFile di questa risposta: ${tutti.joinToString()}\n" + contesto(aperto, pronti) +
+                "\n\nFILE DA SCRIVERE ORA: $r\n" +
+                (if (sb.isEmpty()) (if (S.dentro(r)?.isFile == true) "Il file esiste già (è sopra): riscrivilo INTERO con le modifiche richieste, senza togliere niente. Comincia dalla prima riga." else "Non hai ancora scritto niente: comincia dalla prima riga.") else "Hai già scritto questo (continua esattamente dopo l'ultima riga):\n$sb")
+            val (t, _) = chiama(SISTEMA_PEZZI, un("user", q), json = false)
+            if (t == null) return if (sb.isEmpty()) null else sb.toString() to false
+            var righe = t.trim('\n').lines().filterNot { it.trim().startsWith("```") }.joinToString("\n")
+            val finito = FINE in righe
+            righe = righe.substringBefore(FINE).trimEnd()
+            // senza il segno di fine la risposta può essere tagliata a metà riga: l'ultima riga si riscrive al giro dopo
+            if (!finito && righe.contains('\n')) righe = righe.substringBeforeLast('\n')
+            if (righe.isNotBlank()) { if (sb.isNotEmpty() && !sb.endsWith("\n")) sb.append('\n'); sb.append(righe) }
+            if (finito || righe.isBlank()) return sb.toString().trimEnd() + "\n" to true
+        }
+        return sb.toString() to false
+    }
+
+    /** Da un JSON interrotto: file arrivati interi in [pronti], quello tagliato a metà (con l'inizio) in [iniziati]. */
+    fun recupera(t: String, pronti: MutableMap<String, String>, iniziati: MutableMap<String, String>) {
+        val str = "\"((?:\\\\.|[^\"\\\\])*)\""
+        val interi = Regex("\"percorso\"\\s*:\\s*$str\\s*,\\s*\"contenuto\"\\s*:\\s*$str")
+        var fine = 0
+        for (m in interi.findAll(t)) { pronti[senzaEscape(m.groupValues[1])] = senzaEscape(m.groupValues[2]); fine = m.range.last + 1 }
+        Regex("\"percorso\"\\s*:\\s*$str\\s*,\\s*\"contenuto\"\\s*:\\s*\"([\\s\\S]*)$").find(t, fine)?.let { m ->
+            val r = senzaEscape(m.groupValues[1])
+            if (r !in pronti) {
+                // tolgo l'ultima riga (può essere a metà) e un eventuale escape spezzato
+                var c = m.groupValues[2]; val n = c.lastIndexOf("\\n")
+                c = if (n >= 0) c.substring(0, n) else ""
+                iniziati[r] = senzaEscape(c.trimEnd('\\'))
+            }
+        }
+        // percorsi nominati ma senza contenuto
+        Regex("\"percorso\"\\s*:\\s*$str").findAll(t).map { senzaEscape(it.groupValues[1]) }.filter { it !in pronti && it !in iniziati }.forEach { iniziati[it] = "" }
+    }
+
+    private fun senzaEscape(s: String): String = try { JSONObject("{\"x\":\"$s\"}").getString("x") } catch (_: Exception) { s.replace("\\n", "\n").replace("\\\"", "\"").replace("\\\\", "\\") }
+
+    /** Blocchi ```html / ```css / ```js nel testo → file. null se non ci sono blocchi di codice. */
+    fun daBlocchi(t: String): JSONObject? {
+        val blocchi = Regex("```([a-zA-Z0-9]*)[^\\n]*\\n([\\s\\S]*?)```").findAll(t).toList()
+        if (blocchi.isEmpty()) return null
+        val file = LinkedHashMap<String, String>()
+        var finePrima = 0
+        for (b in blocchi) {
+            val lingua = b.groupValues[1].lowercase(); val codice = b.groupValues[2].trimEnd() + "\n"
+            // nome del file scritto poco prima del blocco (es. **script.js**) o nella prima riga del codice
+            // solo il testo tra il blocco precedente e questo: un nome scritto prima appartiene al blocco di prima
+            val prima = t.substring(maxOf(finePrima, b.range.first - 160), b.range.first) + "\n" + codice.lineSequence().first()
+            finePrima = b.range.last + 1
+            val nome = Regex("([\\w-]+(?:/[\\w-]+)*\\.(?:html|htm|css|js|json|txt|md|svg|py))").findAll(prima).lastOrNull()?.value
+                ?: when {
+                    lingua in setOf("html", "htm", "xml") || codice.trimStart().startsWith("<") -> "index.html"
+                    lingua == "css" -> "style.css"
+                    lingua in setOf("js", "javascript") -> "script.js"
+                    else -> continue
+                }
+            file[nome] = if (nome in file) file[nome] + "\n" + codice else codice
+        }
+        if (file.isEmpty()) return null
+        var testo = t
+        blocchi.reversed().forEach { testo = testo.replaceRange(it.range, "") }
+        testo = testo.replace(Regex("\\n{3,}"), "\n\n").trim().ifBlank { "Fatto." }
+        val a = JSONArray(); file.forEach { (r, c) -> a.put(JSONObject().put("percorso", r).put("contenuto", c)) }
+        return JSONObject().put("testo", "$testo\n\n(codice salvato in ${file.keys.joinToString()})").put("file", a)
+    }
+
+    /** JSON dell'AI, anche se arriva con ```json o con roba in fondo; null se non è JSON. */
+    fun leggiOk(t: String): JSONObject? {
         val s = t.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
         try { return JSONObject(s) } catch (_: Exception) {}
         val a = s.indexOf('{'); val b = s.lastIndexOf('}')
         if (a >= 0 && b > a) try { return JSONObject(s.substring(a, b + 1)) } catch (_: Exception) {}
-        return JSONObject().put("testo", s)  // niente JSON: mostro il testo così com'è, nessun file toccato
+        return null
+    }
+
+    /** JSON dell'AI, anche se arriva con ```json o con roba in fondo. */
+    fun leggi(t: String): JSONObject = leggiOk(t) ?: JSONObject().put("testo", t.trim())  // niente JSON: mostro il testo così com'è
+
+    /**
+     * Il lavoro completo: scrive i file, prova l'app da solo (tasti, errori, cose tolte per sbaglio),
+     * fa ricontrollare il codice all'agente e corregge i difetti (al massimo 2 giri).
+     */
+    suspend fun lavora(c: android.content.Context, storia: List<Msg>, aperto: File?): Esito? {
+        val p0 = S.progetto.value ?: return null
+        val j = chiedi(storia, aperto)
+        if (S.progetto.value != p0) return null
+        val (camb, prima) = withContext(Dispatchers.Main) { applica(j) }
+        var testo = j.optString("testo").trim().ifBlank { if (camb.isNotEmpty()) "Fatto." else "Non ho una risposta, prova a dirlo in un altro modo." }
+        if (camb.isEmpty()) return Esito(testo, camb, prima)
+        val tutti = camb.toMutableList(); val primaTot = prima.toMutableMap()
+        val richiesta = storia.lastOrNull { it.r == "user" }?.t ?: ""
+        try {
+            for (giro in 1..2) {
+                dici("Provo l'app e premo i tasti…")
+                val errori = Verifica.prova(c, p0)
+                val mancanti = primaTot.flatMap { (r, vecchio) ->
+                    // la pagina di prova di un progetto nuovo non conta: l'app chiesta la sostituisce
+                    if (vecchio == null || vecchio == MODELLO_CSS || vecchio == MODELLO_JS || vecchio == MODELLO_HTML.replace("TITOLO", p0.name)) emptyList() else {
+                        val ora = S.dentro(r)?.takeIf { it.isFile }?.readText() ?: ""
+                        (Verifica.elementi(vecchio) - Verifica.elementi(ora)).map { "$it (era in $r)" }
+                    }
+                }
+                Log.w("Codice", "ricontrollo $giro: ${errori.size} errori, ${mancanti.size} mancanti ${errori.take(3)}")
+                dici(if (errori.isEmpty() && mancanti.isEmpty()) "Ricontrollo il codice…" else "Correggo i difetti trovati…")
+                val q = "RICONTROLLO AUTOMATICO (giro $giro). Richiesta dell'utente: \"$richiesta\"\n" +
+                    "Rileggi tutti i file e controlla che l'app faccia TUTTO quello che è stato chiesto (ogni tasto, comando e grafica) e che funzioni davvero.\n" +
+                    (if (errori.isNotEmpty()) "Ho aperto l'app e premuto i tasti: ci sono questi errori:\n- ${errori.joinToString("\n- ")}\n" else "Ho aperto l'app e premuto i tasti: nessun errore.\n") +
+                    (if (mancanti.isNotEmpty()) "Rispetto a prima della modifica mancano questi elementi: rimettili (l'utente non ha chiesto di toglierli):\n- ${mancanti.take(20).joinToString("\n- ")}\n" else "") +
+                    "Se c'è un difetto o manca qualcosa, riscrivi i file da correggere COMPLETI, senza togliere niente. Se è tutto a posto lascia \"file\" vuoto e in \"testo\" scrivi: tutto a posto."
+                val rj = chiedi(listOf(Msg("user", q)), aperto)
+                if (S.progetto.value != p0) break
+                val (c2, p2) = withContext(Dispatchers.Main) { applica(rj) }
+                p2.forEach { (r, v) -> if (r !in primaTot) primaTot[r] = v }
+                c2.forEach { if (it !in tutti) tutti += it }
+                if (c2.isEmpty()) {
+                    testo += if (errori.isEmpty() && mancanti.isEmpty()) "\n\n✔ Ho provato l'app premendo i tasti e ricontrollato il codice: funziona."
+                    else "\n\n⚠ Ho trovato questi problemi ma non sono riuscito a correggerli:\n- ${(errori + mancanti).take(5).joinToString("\n- ")}"
+                    break
+                }
+                testo += "\n\n🔧 Ricontrollo: ${rj.optString("testo").trim().take(400)}"
+                if (giro == 2) {
+                    val dopo = Verifica.prova(c, p0)
+                    testo += if (dopo.isEmpty()) "\n✔ Riprovata dopo le correzioni: nessun errore." else "\n⚠ Restano questi errori:\n- ${dopo.take(5).joinToString("\n- ")}"
+                }
+            }
+        } finally { dici("") }
+        if (Modelli.ultimo.value.isNotBlank()) testo += "\n\n(modello: ${Modelli.ultimo.value})"
+        return Esito(testo, tutti, primaTot)
     }
 
     /** Scrive i file della risposta; restituisce i percorsi cambiati e il contenuto di prima (per Annulla). */

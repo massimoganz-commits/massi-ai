@@ -27,7 +27,7 @@ tastiera_via(){ adb shell dumpsys input_method | grep -q mInputShown=true && adb
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-avvio 8
 tap "Crea una calcolatrice" fisso; sleep 3
-finche via "sta scrivendo" 50; shot 01-agente 2
+finche via "sta scrivendo\|decide cosa\|Scrivo \|Provo l\|Correggo\|Ricontrollo\|non risponde:" 100; shot 01-agente 2
 dump; grep -o 'text="✎ [^"]*"' /tmp/u.xml >> $ESITO
 tap "Anteprima" fisso; shot 02-anteprima 5
 tap "Editor" fisso; tap "Apri index.html" fisso; shot 03-editor 3
