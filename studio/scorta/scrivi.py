@@ -51,10 +51,15 @@ def chiedi(prompt):
     if os.environ.get("GITHUB_TOKEN"):
         m = os.environ.get("MODELLO", "openai/gpt-4.1-mini")
         b = {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": 0.9, "response_format": {"type": "json_object"}}
-        h = {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"]}
-        raw = urllib.request.urlopen(urllib.request.Request("https://models.github.ai/inference/chat/completions", json.dumps(b).encode(), h), timeout=120).read()
-        try: r = json.loads(raw)
-        except Exception: raise RuntimeError("risposta non JSON da GitHub Models: " + raw[:300].decode("utf-8", "replace"))
+        h = {"Content-Type": "application/json", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+             "User-Agent": "massi-ai-scorta", "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"]}
+        r, raw = None, b""
+        for url, mod in (("https://models.github.ai/inference/chat/completions", m), ("https://models.inference.ai.azure.com/chat/completions", m.split("/")[-1])):
+            b["model"] = mod
+            raw = urllib.request.urlopen(urllib.request.Request(url, json.dumps(b).encode(), h), timeout=120).read()
+            try: r = json.loads(raw); break
+            except Exception: print("non JSON da", url, raw[:120])
+        if r is None: raise RuntimeError("GitHub Models non risponde: " + raw[:200].decode("utf-8", "replace"))
         return r["choices"][0]["message"]["content"], "GitHub Models " + m
     sys.exit("Nessuna AI disponibile: imposta GEMINI_API_KEY, oppure OLLAMA=1, oppure GITHUB_TOKEN")
 
