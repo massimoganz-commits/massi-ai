@@ -11,7 +11,7 @@ android {
         applicationId = "com.massi.codice"
         minSdk = 26
         targetSdk = 35
-        versionCode = vcode
+        versionCode = vcode + 1000   // sopra le versioni fatte a mano sul PC (1153): così si installa sopra senza disinstallare
         versionName = "1.0.$vcode"
     }
     // password del keystore fuori dal repo: in ~/.gradle/gradle.properties (massiKsPass=...) o nel segreto MASSI_KS_PASS della CI
