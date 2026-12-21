@@ -70,3 +70,11 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - **Overpass**: un server può rispondere 200 con una pagina HTML d'errore o con `"remark"` e 0 elementi: non vale come risposta. mail.ru ci mette 7-11 s con più etichette: tempo massimo ≥ 24 s. Riserva: Nominatim con `q=[amenity=bar]` + `viewbox` + `bounded=1` (1 richiesta al secondo).
 - **OpenTopoMap arriva solo allo zoom 17**: a 17,5-18 osmdroid non scarica niente e la mappa resta una griglia. Dopo `setTileSource` mettere `maxZoomLevel` e riportare lo zoom dentro (`mettiStrato` in nav/Mappa.kt).
 - **Prove: BACK sulla mappa chiude l'app**: per togliere i risultati toccare il tasto "Togli…", non BACK. Non usare `logcat -c` a metà prova (si perdono i crash).
+
+## Aggiunte del 21/12 (Codice Massi)
+- **SwiftKey corregge anche il codice** (`grep -c` → `grep - C`, `index.html` → `index. html`): `autoCorrect = false` non basta. Per editor, terminale e nomi di file usare `keyboardType = KeyboardType.Uri`. NON Password: su Vivo blocca screenshot e registrazione dello schermo.
+- **Tornare da una schermata delle Impostazioni** (es. "Installa app sconosciute") può ricreare l'Activity: lo stato dei dialoghi va in `rememberSaveable`, non `remember`.
+- **Prove sul telefono vero**: mai `keyevent 4` per chiudere la tastiera (se è già chiusa esce dall'app): usare `keyevent 111` (ESC). E `adb shell input text` con `<` o `!` rompe la shell del telefono: nelle prove scrivere solo lettere, numeri e punti.
+- **Notifica "Chiamata in corso" di Claude** può restare anche a chiamata finita: chiedere a Massi prima di aspettare.
+- **APK creati sul telefono (Codice)**: nome e pacchetto si cambiano riscrivendo la tabella delle stringhe del manifest binario (`Manifesto.kt`, provato con `aapt2 dump`). Firma con apksig e una chiave RSA dell'`AndroidKeyStore`: funziona, e nessuna chiave finisce nel repo.
+- **Password nel repo**: per le app nuove la password del keystore si legge da `massiKsPass` (~/.gradle/gradle.properties) o dal segreto GitHub `MASSI_KS_PASS`, mai scritta nel build.gradle.kts.
