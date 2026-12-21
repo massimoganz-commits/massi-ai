@@ -16,8 +16,11 @@ header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justi
 h1{margin:0;font:600 30px/1 Georgia,serif;letter-spacing:.5px}
 .ico{width:46px;height:46px;border-radius:50%;border:0;background:var(--chip);font-size:21px;display:grid;place-items:center;color:var(--ink)}
 #stato{position:fixed;top:44%;left:0;right:0;text-align:center;font-weight:700;padding:0 20px}
-#lato{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 70px);bottom:150px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;z-index:2;padding:2px}
+#lato{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 136px);max-height:min(46vh,330px);display:none;background:#ffffff8c;backdrop-filter:blur(8px);border-radius:22px;box-shadow:0 6px 20px #0003;padding:6px !important;flex-direction:column;gap:6px;overflow-y:auto;z-index:2;padding:2px}
 #lato button{min-height:0;width:58px;height:58px;padding:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1;flex:none}
+#lato.on{display:flex}
+#bMosse{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:3;width:58px;height:58px;padding:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1;min-height:0}
+#bMosse small{font-size:10px;font-weight:700;margin-top:3px}
 #lato button small{font-size:10px;font-weight:700;margin-top:3px}
 h1{font-size:24px!important}
 #sotto{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
@@ -63,6 +66,7 @@ body.attiva #ferma{display:block}
 </style></head><body>
 <div id="scena"></div>
 <header><button class="ico" id="bStorico" aria-label="Conversazione">💬</button><h1>Anima</h1><button class="ico" id="bImp" aria-label="Impostazioni">⚙️</button></header>
+<button class="b2" id="bMosse" aria-label="Mosse">✨<small>Mosse</small></button>
 <div id="lato">
  <button class="b2" data-m="saluta">👋<small>Saluta</small></button>
  <button class="b2" data-m="balla">💃<small>Balla</small></button>
@@ -146,6 +150,8 @@ body.attiva #ferma{display:block}
 const $=id=>document.getElementById(id);
 const A=window.Anima||{haAvatar:()=>true,scegliAvatar(){},invia(t){setTimeout(()=>{risposta('Ciao Massi! Che bello sentirti. Come stai oggi?');stato('parla');finta(true);setTimeout(()=>{finta(false);fine()},3500)},600)},dici(t){stato('parla');finta(true);setTimeout(()=>{finta(false);fine()},2500)},ferma(){fine()},ascolta(){},storico:()=>'[]',cancellaStorico(){},opt:k=>k=='voce'?'gemini':'',setOpt(){},fonte:()=>''};
 const T=THREE,box=$('scena'),fum=$('fumetto'),spia=$('spia');
+$('bMosse').onclick=()=>{const on=$('lato').classList.toggle('on');$('bMosse').innerHTML=on?'✖<small>Chiudi</small>':'✨<small>Mosse</small>'};
+$('lato').addEventListener('click',e=>{if(e.target.closest('button')&&e.target.closest('button').id!=='zoom')setTimeout(()=>{$('lato').classList.remove('on');$('bMosse').innerHTML='✨<small>Mosse</small>'},250)});
 function avviso(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500)}
 function caricamento(t){$('stato').hidden=false;$('stato').textContent=t}
 // ---------- scena 3D ----------
@@ -298,41 +304,62 @@ function mo(n,v){for(const m of morphs){const i=m.morphTargetDictionary[n];if(i!
 const P={},lerp=(a,b,k)=>a+(b-a)*k,set=(k,v,s)=>P[k]=lerp(P[k]??v,v,s);
 let seduta=false,piega=0,sed=0,parla=false,falsa=false,vol=0,mood='idle',moodT=0,blinkT=-1,nextBlink=1.5,vis={j:0,f:0,p:0,s:0},visT=0,gest=0,gestT=0,eyeT=0,eyeX=0,eyeY=0,spin=0,pensa=false;
 // ---- movimenti veri: motion capture (Ready Player Me Animation Library), riportati sullo scheletro di Anima ----
-const MC={ok:false,w:0,kind:'',act:null,mixer:null,src:{},sRest:{},sCur:{},tRest:{},hp:null,clips:{idle:[],parla:[],balla:[]},n:0};
-const MC_SRC=[["Armature",null,[0.0,0.0,0.0,1.0]],["Hips","Armature",[-0.02998,-3e-05,0.0,0.99955]],["Spine","Hips",[-0.01379,3e-05,0.0,0.9999]],["Spine1","Spine",[-0.03636,0.0,0.0,0.99934]],["Spine2","Spine1",[0.06359,-0.0,-0.0,0.99798]],["Neck","Spine2",[0.13965,0.0,-0.0,0.9902]],["Head","Neck",[-0.05336,0.0,0.0,0.99858]],["HeadTop_End","Head",[-0.07447,-0.0,-0.0,0.99722]],["LeftEye","Head",[-0.07016,-0.0,-0.0,0.99754]],["RightEye","Head",[-0.07016,-0.0,-0.0,0.99754]],["LeftShoulder","Spine2",[-0.48169,-0.49277,0.58891,-0.42231]],["LeftArm","LeftShoulder",[-0.05659,-0.19788,0.10362,0.97309]],["LeftForeArm","LeftArm",[0.0,0.0,0.02618,0.99966]],["LeftHand","LeftForeArm",[0.00715,0.27303,-0.02518,0.96165]],["LeftHandThumb1","LeftHand",[0.0,-0.0,0.41,0.91208]],["LeftHandThumb2","LeftHandThumb1",[-0.0,0.0,-0.41,0.91208]],["LeftHandThumb3","LeftHandThumb2",[0.0,-0.0,0.0,1.0]],["LeftHandThumb4","LeftHandThumb3",[0.01298,0.05239,-0.00693,0.99852]],["LeftHandIndex1","LeftHand",[-0.0,-0.0,-0.0,1.0]],["LeftHandIndex2","LeftHandIndex1",[0.0,0.0,0.0,1.0]],["LeftHandIndex3","LeftHandIndex2",[0.0,0.0,0.0,1.0]],["LeftHandIndex4","LeftHandIndex3",[0.04478,0.05675,-0.00713,0.99736]],["LeftHandMiddle1","LeftHand",[-0.0,-0.0,-0.0,1.0]],["LeftHandMiddle2","LeftHandMiddle1",[0.0,0.0,0.0,1.0]],["LeftHandMiddle3","LeftHandMiddle2",[0.0,0.0,0.0,1.0]],["LeftHandMiddle4","LeftHandMiddle3",[0.02381,0.02246,-0.00165,0.99946]],["LeftHandRing1","LeftHand",[-0.0,-0.0,-0.0,1.0]],["LeftHandRing2","LeftHandRing1",[0.0,0.0,0.0,1.0]],["LeftHandRing3","LeftHandRing2",[0.0,0.0,0.0,1.0]],["LeftHandRing4","LeftHandRing3",[0.00665,-0.0069,0.02212,0.99971]],["LeftHandPinky1","LeftHand",[-0.0,-0.0,-0.0,1.0]],["LeftHandPinky2","LeftHandPinky1",[0.0,0.0,0.0,1.0]],["LeftHandPinky3","LeftHandPinky2",[0.0,0.0,0.0,1.0]],["LeftHandPinky4","LeftHandPinky3",[0.1374,0.10453,-0.01238,0.98491]],["RightShoulder","Spine2",[0.48169,-0.49277,0.58891,0.42231]],["RightArm","RightShoulder",[-0.05659,0.19788,-0.10362,0.97309]],["RightForeArm","RightArm",[-0.0,0.0,-0.02618,0.99966]],["RightHand","RightForeArm",[0.00715,-0.27303,0.02518,0.96165]],["RightHandThumb1","RightHand",[0.0,-0.0,-0.41,0.91208]],["RightHandThumb2","RightHandThumb1",[-0.0,-0.0,0.41,0.91208]],["RightHandThumb3","RightHandThumb2",[0.0,-0.0,0.0,1.0]],["RightHandThumb4","RightHandThumb3",[0.01298,-0.05238,0.00693,0.99852]],["RightHandIndex1","RightHand",[0.0,-0.0,0.0,1.0]],["RightHandIndex2","RightHandIndex1",[0.0,-0.0,0.0,1.0]],["RightHandIndex3","RightHandIndex2",[0.0,-0.0,0.0,1.0]],["RightHandIndex4","RightHandIndex3",[0.04479,-0.05674,0.00714,0.99736]],["RightHandMiddle1","RightHand",[0.0,-0.0,0.0,1.0]],["RightHandMiddle2","RightHandMiddle1",[0.0,-0.0,0.0,1.0]],["RightHandMiddle3","RightHandMiddle2",[0.0,-0.0,0.0,1.0]],["RightHandMiddle4","RightHandMiddle3",[0.0238,-0.02247,0.00164,0.99946]],["RightHandRing1","RightHand",[0.0,-0.0,0.0,1.0]],["RightHandRing2","RightHandRing1",[0.0,-0.0,0.0,1.0]],["RightHandRing3","RightHandRing2",[0.03905,-0.0,0.0,0.99924]],["RightHandRing4","RightHandRing3",[0.00666,0.00691,-0.02212,0.99971]],["RightHandPinky1","RightHand",[0.0,-0.0,0.0,1.0]],["RightHandPinky2","RightHandPinky1",[0.0,-0.0,0.0,1.0]],["RightHandPinky3","RightHandPinky2",[0.0,-0.0,0.0,1.0]],["RightHandPinky4","RightHandPinky3",[0.1374,-0.10454,0.01238,0.98491]],["LeftUpLeg","Hips",[0.0,-0.05626,0.99842,-0.0]],["LeftLeg","LeftUpLeg",[-0.03768,0.00034,-0.00098,0.99929]],["LeftFoot","LeftLeg",[0.48481,0.0,0.0,0.87462]],["LeftToeBase","LeftFoot",[0.33071,-0.0103,0.02613,0.94331]],["LeftToe_End","LeftToeBase",[0.01626,0.70883,-0.0244,0.70477]],["RightUpLeg","Hips",[-0.0,-0.05627,0.99842,0.0]],["RightLeg","RightUpLeg",[-0.03768,-0.00034,0.00098,0.99929]],["RightFoot","RightLeg",[0.48481,-0.0,-0.0,0.87462]],["RightToeBase","RightFoot",[0.33072,0.0104,-0.02612,0.94331]],["RightToe_End","RightToeBase",[0.01627,-0.70891,0.02442,0.70469]]];
+// v2: allinea la posa di riposo di qualsiasi avatar (T o A) a quella delle animazioni, niente memoria nuova a ogni fotogramma, caricamento a scaglioni
+const MC={ok:false,off:false,w:0,kind:'',act:null,mixer:null,src:{},sRestI:{},sCur:{},tRest:{},hp:null,clips:{idle:[],parla:[],balla:[]},lista:[],tmp:[]};
+const MC_SRC=[["Armature",null,[0.0,0.0,0.0,1.0],[0.0,0.0,0.0]],["Hips","Armature",[-0.02998,-3e-05,0.0,0.99955],[-0.0,1.03696,0.04043]],["Spine","Hips",[-0.01379,3e-05,0.0,0.9999],[0.0,0.09636,0.0]],["Spine1","Spine",[-0.03636,0.0,0.0,0.99934],[-0.0,0.09147,0.0]],["Spine2","Spine1",[0.06359,-0.0,-0.0,0.99798],[0.0,0.12162,0.0]],["Neck","Spine2",[0.13965,0.0,-0.0,0.9902],[0.0,0.12444,-0.0]],["Head","Neck",[-0.05336,0.0,0.0,0.99858],[-0.0,0.09079,0.0]],["HeadTop_End","Head",[-0.07447,-0.0,-0.0,0.99722],[0.0,0.18132,-0.0]],["LeftEye","Head",[-0.07016,-0.0,-0.0,0.99754],[0.03412,0.08738,0.06595]],["RightEye","Head",[-0.07016,-0.0,-0.0,0.99754],[-0.03412,0.08732,0.06596]],["LeftShoulder","Spine2",[-0.48169,-0.49277,0.58891,-0.42231],[0.06222,0.10491,-0.01249]],["LeftArm","LeftShoulder",[-0.05659,-0.19788,0.10362,0.97309],[-0.0,0.06534,0.0]],["LeftForeArm","LeftArm",[0.0,0.0,0.02618,0.99966],[-0.0,0.26884,-0.0]],["LeftHand","LeftForeArm",[0.00715,0.27303,-0.02518,0.96165],[-0.0,0.25738,0.0]],["LeftHandThumb1","LeftHand",[0.0,-0.0,0.41,0.91208],[-0.0166,0.0143,0.01593]],["LeftHandThumb2","LeftHandThumb1",[-0.0,0.0,-0.41,0.91208],[0.0,0.03408,0.0]],["LeftHandThumb3","LeftHandThumb2",[0.0,-0.0,0.0,1.0],[-0.0,0.03117,0.0]],["LeftHandThumb4","LeftHandThumb3",[0.01298,0.05239,-0.00693,0.99852],[-0.0,0.03378,-0.0]],["LeftHandIndex1","LeftHand",[-0.0,-0.0,-0.0,1.0],[-0.0213,0.08553,0.01461]],["LeftHandIndex2","LeftHandIndex1",[0.0,0.0,0.0,1.0],[0.0,0.03222,0.0]],["LeftHandIndex3","LeftHandIndex2",[0.0,0.0,0.0,1.0],[0.0,0.02832,0.0]],["LeftHandIndex4","LeftHandIndex3",[0.04478,0.05675,-0.00713,0.99736],[-0.0,0.02559,-0.0]],["LeftHandMiddle1","LeftHand",[-0.0,-0.0,-0.0,1.0],[-0.00485,0.08406,0.01073]],["LeftHandMiddle2","LeftHandMiddle1",[0.0,0.0,0.0,1.0],[0.0,0.03819,-0.0]],["LeftHandMiddle3","LeftHandMiddle2",[0.0,0.0,0.0,1.0],[0.0,0.03219,-0.0]],["LeftHandMiddle4","LeftHandMiddle3",[0.02381,0.02246,-0.00165,0.99946],[0.0,0.02459,0.0]],["LeftHandRing1","LeftHand",[-0.0,-0.0,-0.0,1.0],[0.01677,0.08656,0.00876]],["LeftHandRing2","LeftHandRing1",[0.0,0.0,0.0,1.0],[0.0,0.03038,-0.0]],["LeftHandRing3","LeftHandRing2",[0.0,0.0,0.0,1.0],[0.0,0.02832,0.0]],["LeftHandRing4","LeftHandRing3",[0.00665,-0.0069,0.02212,0.99971],[0.0,0.02125,0.0]],["LeftHandPinky1","LeftHand",[-0.0,-0.0,-0.0,1.0],[0.03258,0.07915,0.00549]],["LeftHandPinky2","LeftHandPinky1",[0.0,0.0,0.0,1.0],[-0.0,0.02764,0.0]],["LeftHandPinky3","LeftHandPinky2",[0.0,0.0,0.0,1.0],[0.0,0.01766,0.0]],["LeftHandPinky4","LeftHandPinky3",[0.1374,0.10453,-0.01238,0.98491],[-0.0,0.01338,0.0]],["RightShoulder","Spine2",[0.48169,-0.49277,0.58891,0.42231],[-0.06222,0.10491,-0.01249]],["RightArm","RightShoulder",[-0.05659,0.19788,-0.10362,0.97309],[0.0,0.06534,0.0]],["RightForeArm","RightArm",[-0.0,0.0,-0.02618,0.99966],[-0.0,0.26884,-0.0]],["RightHand","RightForeArm",[0.00715,-0.27303,0.02518,0.96165],[-0.0,0.25737,-0.0]],["RightHandThumb1","RightHand",[0.0,-0.0,-0.41,0.91208],[0.0166,0.0143,0.01593]],["RightHandThumb2","RightHandThumb1",[-0.0,-0.0,0.41,0.91208],[-0.0,0.03408,-0.0]],["RightHandThumb3","RightHandThumb2",[0.0,-0.0,0.0,1.0],[0.0,0.03117,-0.0]],["RightHandThumb4","RightHandThumb3",[0.01298,-0.05238,0.00693,0.99852],[0.0,0.03378,0.0]],["RightHandIndex1","RightHand",[0.0,-0.0,0.0,1.0],[0.0213,0.08553,0.01461]],["RightHandIndex2","RightHandIndex1",[0.0,-0.0,0.0,1.0],[-0.0,0.03222,-0.0]],["RightHandIndex3","RightHandIndex2",[0.0,-0.0,0.0,1.0],[-0.0,0.02832,0.0]],["RightHandIndex4","RightHandIndex3",[0.04479,-0.05674,0.00714,0.99736],[0.0,0.02559,-0.0]],["RightHandMiddle1","RightHand",[0.0,-0.0,0.0,1.0],[0.00485,0.08382,0.01062]],["RightHandMiddle2","RightHandMiddle1",[0.0,-0.0,0.0,1.0],[-0.0,0.03819,-0.0]],["RightHandMiddle3","RightHandMiddle2",[0.0,-0.0,0.0,1.0],[-0.0,0.03219,0.0]],["RightHandMiddle4","RightHandMiddle3",[0.0238,-0.02247,0.00164,0.99946],[-0.0,0.02458,0.0]],["RightHandRing1","RightHand",[0.0,-0.0,0.0,1.0],[-0.01671,0.08635,0.00888]],["RightHandRing2","RightHandRing1",[0.0,-0.0,0.0,1.0],[0.0,0.03038,0.0]],["RightHandRing3","RightHandRing2",[0.03905,-0.0,0.0,0.99924],[-0.0,0.02832,-0.0]],["RightHandRing4","RightHandRing3",[0.00666,0.00691,-0.02212,0.99971],[0.0,0.02125,0.0]],["RightHandPinky1","RightHand",[0.0,-0.0,0.0,1.0],[-0.03261,0.07898,0.00553]],["RightHandPinky2","RightHandPinky1",[0.0,-0.0,0.0,1.0],[-0.0,0.02764,-0.0]],["RightHandPinky3","RightHandPinky2",[0.0,-0.0,0.0,1.0],[0.0,0.01766,0.0]],["RightHandPinky4","RightHandPinky3",[0.1374,-0.10454,0.01238,0.98491],[-0.0,0.01338,0.0]],["LeftUpLeg","Hips",[0.0,-0.05626,0.99842,-0.0],[0.09546,-0.01958,0.00278]],["LeftLeg","LeftUpLeg",[-0.03768,0.00034,-0.00098,0.99929],[-0.0,0.44751,0.0]],["LeftFoot","LeftLeg",[0.48481,0.0,0.0,0.87462],[-0.0,0.44956,0.0]],["LeftToeBase","LeftFoot",[0.33071,-0.0103,0.02613,0.94331],[0.0,0.15657,-0.0]],["LeftToe_End","LeftToeBase",[0.01626,0.70883,-0.0244,0.70477],[-0.0,0.08319,0.0]],["RightUpLeg","Hips",[-0.0,-0.05627,0.99842,0.0],[-0.09546,-0.01958,0.00279]],["RightLeg","RightUpLeg",[-0.03768,-0.00034,0.00098,0.99929],[0.0,0.44751,0.0]],["RightFoot","RightLeg",[0.48481,-0.0,-0.0,0.87462],[-0.0,0.44956,-0.0]],["RightToeBase","RightFoot",[0.33072,0.0104,-0.02612,0.94331],[-0.0,0.15657,0.0]],["RightToe_End","RightToeBase",[0.01627,-0.70891,0.02442,0.70469],[-0.0,0.0832,-0.0]]];
 const MC_FILE={idle:['idle0','idle1','idle2','idle4','idle5','idle7'],parla:['parla1','parla2','parla3','parla4','parla5','parla6'],balla:['balla1','balla4','balla5','balla6','balla7']};
-const _mq=new T.Quaternion(),_mq2=new T.Quaternion(),_mr=new T.Quaternion();
+// coppie osso -> osso figlio per capire dove "punta" ogni osso
+const MC_DIR={Hips:'Spine',Spine:'Spine1',Spine1:'Spine2',Spine2:'Neck',Neck:'Head',Head:'HeadTop_End',
+ LeftShoulder:'LeftArm',LeftArm:'LeftForeArm',LeftForeArm:'LeftHand',LeftHand:'LeftHandMiddle1',RightShoulder:'RightArm',RightArm:'RightForeArm',RightForeArm:'RightHand',RightHand:'RightHandMiddle1',
+ LeftUpLeg:'LeftLeg',LeftLeg:'LeftFoot',LeftFoot:'LeftToeBase',RightUpLeg:'RightLeg',RightLeg:'RightFoot',RightFoot:'RightToeBase'};
+for(const s of['Left','Right'])for(const f of['Thumb','Index','Middle','Ring','Pinky'])for(const i of[1,2,3])MC_DIR[s+'Hand'+f+i]=s+'Hand'+f+(i+1);
+const _mq=new T.Quaternion(),_mq2=new T.Quaternion(),_mv=new T.Vector3(),_mv2=new T.Vector3();
 function mocapInit(){try{
+ if(window.__preRest)window.__preRest();
  const sr=new T.Object3D();
- for(const[n,p,q]of MC_SRC){const o=n==='Armature'?new T.Object3D():new T.Bone();o.name=n;o.quaternion.fromArray(q);MC.src[n]=o;(p?MC.src[p]:sr).add(o)}
- sr.updateMatrixWorld(true);for(const n in MC.src){MC.sRest[n]=MC.src[n].getWorldQuaternion(new T.Quaternion());MC.sCur[n]=new T.Quaternion()}
+ for(const[n,p,q,t]of MC_SRC){const o=n==='Armature'?new T.Object3D():new T.Bone();o.name=n;o.quaternion.fromArray(q);o.position.fromArray(t||[0,0,0]);MC.src[n]=o;(p?MC.src[p]:sr).add(o)}
+ sr.updateMatrixWorld(true);const sPos={};
+ for(const n in MC.src){MC.sRestI[n]=MC.src[n].getWorldQuaternion(new T.Quaternion()).invert();MC.sCur[n]=new T.Quaternion();sPos[n]=MC.src[n].getWorldPosition(new T.Vector3())}
  if(!B.Hips)return;const sr0=root.rotation.y;root.rotation.y=0;S.updateMatrixWorld(true);
- const rq=root.getWorldQuaternion(new T.Quaternion()).invert();
+ const rq=root.getWorldQuaternion(new T.Quaternion()).invert(),rp=new T.Matrix4().copy(root.matrixWorld).invert();
  MC.hp=B.Hips.parent.getWorldQuaternion(new T.Quaternion()).premultiply(rq);
- for(const n in B)if(MC.src[n])MC.tRest[n]=B[n].getWorldQuaternion(new T.Quaternion()).premultiply(rq);
+ for(const n in B)if(MC.src[n]){
+  const q=B[n].getWorldQuaternion(new T.Quaternion()).premultiply(rq);
+  const c=MC_DIR[n];
+  if(c&&B[c]&&MC.src[c]){ // posa diversa (es. braccia in giù): ruoto il riposo dell'avatar come quello delle animazioni
+   const dT=B[c].getWorldPosition(new T.Vector3()).applyMatrix4(rp).sub(B[n].getWorldPosition(new T.Vector3()).applyMatrix4(rp)).normalize();
+   const dS=_mv.copy(sPos[c]).sub(sPos[n]).normalize();
+   if(dT.lengthSq()>.5&&dS.lengthSq()>.5)q.premultiply(new T.Quaternion().setFromUnitVectors(dT,dS))}
+  MC.tRest[n]=q}
  root.rotation.y=sr0;
+ // ordine fisso delle ossa (padre prima dei figli) e un quaternione di appoggio per ognuna
+ const vai=b=>{MC.lista.push(b);MC.tmp.push(new T.Quaternion());for(const c of b.children)if(c.isBone)vai(c)};vai(B.Hips);
+ MC.par=MC.lista.map(b=>MC.lista.indexOf(b.parent));
  MC.mixer=new T.AnimationMixer(sr);MC.mixer.addEventListener('finished',()=>{if(MC.kind==='idle'||MC.kind==='parla')mcPlay(MC.kind,true)});
- const L=new T.GLTFLoader();let att=0,tot=0;
- for(const k in MC_FILE)for(const f of MC_FILE[k]){tot++;L.load('anim/'+f+'.glb',g=>{const c=g.animations[0];if(c){c.tracks=c.tracks.filter(t=>/\.quaternion$/.test(t.name)&&MC.src[t.name.split('.')[0]]);c.name=f;MC.clips[k].push(c)}
-  if(++att===tot){MC.ok=MC.clips.idle.length>0;console.log('MOCAP: pronto',MC.clips.idle.length,MC.clips.parla.length,MC.clips.balla.length)}},undefined,e=>{++att;console.log('MOCAP: errore',f)})}
-}catch(e){console.log('MOCAP init',e)}}
+ const L=new T.GLTFLoader();
+ const carica=(k,f,fatto)=>L.load('anim/'+f+'.glb',g=>{const c=g.animations[0];if(c){c.tracks=c.tracks.filter(t=>/\.quaternion$/.test(t.name)&&MC.src[t.name.split('.')[0]]);c.name=f;MC.clips[k].push(c)}fatto&&fatto()},undefined,()=>{console.log('MOCAP: errore',f);fatto&&fatto()});
+ carica('idle',MC_FILE.idle[0],()=>{MC.ok=true;console.log('MOCAP: pronto');
+  let i=0;const resto=[];for(const k in MC_FILE)for(const f of MC_FILE[k])if(f!==MC_FILE.idle[0])resto.push([k,f]);
+  const passo=()=>{if(i>=resto.length){console.log('MOCAP: tutte',MC.clips.idle.length,MC.clips.parla.length,MC.clips.balla.length);return}const[k,f]=resto[i++];carica(k,f,()=>setTimeout(passo,250))};setTimeout(passo,1500)});
+}catch(e){console.log('MOCAP init',e);MC.off=true}}
 function mcPlay(k,giro){const L=MC.clips[k].length?MC.clips[k]:MC.clips.idle;if(!L.length)return;
  let c=L[Math.floor(Math.random()*L.length)];if(L.length>1&&MC.act&&c===MC.act.getClip())c=L[(L.indexOf(c)+1)%L.length];
  const a=MC.mixer.clipAction(c);a.reset();a.enabled=true;a.setEffectiveWeight(1);a.setEffectiveTimeScale(1);
- if(k==='balla'){a.setLoop(T.LoopRepeat,Infinity)}else{a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}
+ if(k==='balla'&&MC.clips.balla.length){a.setLoop(T.LoopRepeat,Infinity)}else{a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true}
  if(MC.act&&MC.act!==a){a.crossFadeFrom(MC.act,giro?.8:.5,true)}a.play();MC.act=a;MC.kind=k}
-// peso per osso: testa e collo lasciano un po' di posto agli sguardi e ai cenni di Anima
 const MC_PW={Head:.7,Neck:.7};
-function mcWalk(b,pq,w){const n=b.name;
- if(MC.tRest[n]){_mq.copy(MC.sCur[n]).multiply(_mr.copy(MC.sRest[n]).invert()).multiply(MC.tRest[n]);_mq2.copy(pq).invert().multiply(_mq);b.quaternion.slerp(_mq2,w*(MC_PW[n]??1))}
- const q=pq.clone().multiply(b.quaternion);for(const c of b.children)if(c.isBone)mcWalk(c,q,w)}
-function moto(dt){if(!MC.ok)return;
+function moto(dt){if(!MC.ok||MC.off)return;try{
  const vuole=sed<.02&&!seduta&&!pensa&&!ombr&&(mood==='idle'||mood==='balla');
  MC.w=lerp(MC.w,vuole?1:0,1-Math.pow(.02,dt));
  const k=mood==='balla'?'balla':parla?'parla':'idle';if(k!==MC.kind||!MC.act)mcPlay(k);
  if(MC.w<.005)return;
- MC.mixer.update(dt);const sr=MC.src.Armature.parent;sr.updateMatrixWorld(true);for(const n in MC.sCur)MC.src[n].getWorldQuaternion(MC.sCur[n]);
- mcWalk(B.Hips,MC.hp,MC.w)}
+ MC.mixer.update(dt);MC.src.Armature.parent.updateMatrixWorld(true);for(const n in MC.sCur)MC.src[n].getWorldQuaternion(MC.sCur[n]);
+ const Ls=MC.lista,Q=MC.tmp,Pp=MC.par;
+ for(let i=0;i<Ls.length;i++){const b=Ls[i],n=b.name,pq=Pp[i]<0?MC.hp:Q[Pp[i]];
+  if(MC.tRest[n]){_mq.copy(MC.sCur[n]).multiply(MC.sRestI[n]).multiply(MC.tRest[n]);_mq2.copy(pq).invert().multiply(_mq);b.quaternion.slerp(_mq2,MC.w*(MC_PW[n]??1))}
+  Q[i].copy(pq).multiply(b.quaternion)}
+ if(!(B.Hips.quaternion.w===B.Hips.quaternion.w)){MC.off=true;console.log('MOCAP: spento (numeri sbagliati)')}
+}catch(e){MC.off=true;console.log('MOCAP errore',e)}}
 const clock=new T.Clock();let FA=[0,0,1],TA=[0,0,0],elev=0,zoomF=1,yv=0,STA=-1.1,PX=.28,UX=-1.5,LX=-1.5,FX=0,SEDY=.42,XS=.12;
 function frame(){
  requestAnimationFrame(frame);
