@@ -7,8 +7,9 @@ PKG=com.massi.codice
 adb install -r out/Codice.apk >> $ESITO 2>&1
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 adb logcat -c
-shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/c-$1.png"; echo "foto $1" >> $ESITO; }
-dump0(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/c-$1.png"; echo "foto $1" >> $ESITO; dump0; cp /tmp/u.xml "shots/x-$1.txt"; }
+# niente xml vecchio: se il dump fallisce lo scrivo nell'esito invece di toccare punti sbagliati
+dump0(){ rm -f /tmp/u.xml; adb shell rm -f /sdcard/u.xml; r=$(adb shell uiautomator dump /sdcard/u.xml 2>&1); adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; [ -s /tmp/u.xml ] || { echo "DUMP FALLITO: $r" >> $ESITO; : > /tmp/u.xml; }; }
 dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
 trova(){ python3 - "$1" <<'P'
 import re,sys,html
@@ -36,7 +37,15 @@ dump; grep -c 'index.html' /tmp/u.xml >> $ESITO
 tastiera_via
 tap "File" fisso; shot 05-file 2
 tap "Cambia progetto" fisso; shot 06-progetti 2
-tap "Benvenuto" fisso; sleep 1
+# il progetto nella lista (non il titolo in alto, che riapre i progetti)
+dump; b=$(python3 - <<'P'
+import re
+x=open('/tmp/u.xml',encoding='utf-8').read()
+m=list(re.finditer(r'<node [^>]*?text="Benvenuto"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
+if m:
+    a,b,c,d=map(int,m[-1].groups()); print((a+c)//2,(b+d)//2)
+P
+); [ -n "$b" ] && adb shell input tap $b && echo "toccato progetto Benvenuto ($b)" >> $ESITO; sleep 1
 tap "Crea APK" fisso; shot 07-dialogo-apk 2
 dump; grep -o 'Pacchetto: [^"]*' /tmp/u.xml >> $ESITO
 b=$(python3 - <<'P'
