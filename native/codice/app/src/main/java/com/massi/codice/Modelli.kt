@@ -47,6 +47,7 @@ object Modelli {
         var errore = ""
         val errori = mutableListOf<String>()
         for (m in ordine()) {
+            kotlinx.coroutines.currentCoroutineContext().let { if (!it[kotlinx.coroutines.Job]!!.isActive) throw kotlinx.coroutines.CancellationException() }   // dopo "Ferma" non si prova il modello successivo
             if (errori.size > 0) dici("${errori.last()}: provo con ${m.nome}…")
             val (t, e) = try { uno(m.id, sistema, msgs, json) } catch (x: Exception) { null to (x.javaClass.simpleName + " " + (x.message ?: "")).trim() }
             if (!t.isNullOrBlank()) {
@@ -86,7 +87,7 @@ object Modelli {
             val base = leggi("ollama").trimEnd('/'); if (base.isBlank()) null to "salta" else {
                 var r: Pair<String?, String> = null to "nessun modello su Ollama"
                 for (mod in modelliOllama(base)) {
-                    r = openai("$base/v1/chat/completions", null, mod, sistema, msgs, 180_000)   // oltre 3 minuti sul PC lento non vale la pena: si passa al successivo
+                    r = openai("$base/v1/chat/completions", null, mod, sistema, msgs, 120_000)   // oltre 2 minuti sul PC lento non vale la pena
                     if (!r.first.isNullOrBlank()) break
                 }
                 r
@@ -95,9 +96,14 @@ object Modelli {
         else -> null to "salta"
     }
 
+    // la richiesta in corso: "Ferma" la chiude, così l'attesa si interrompe subito
+    @Volatile private var corrente: HttpURLConnection? = null
+    fun ferma() { Thread { try { corrente?.disconnect() } catch (_: Exception) {} }.start() }
+
     private fun connessione(url: String, lettura: Int): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
         connectTimeout = 10_000; readTimeout = lettura; useCaches = false
         setRequestProperty("Cache-Control", "no-cache")
+        corrente = this
     }
 
     private fun leggiRisposta(c: HttpURLConnection): Pair<Int, String> {
@@ -109,7 +115,8 @@ object Modelli {
     private suspend fun gemini(sistema: String, msgs: JSONArray, json: Boolean): Pair<String?, String> {
         val body = JSONObject().put("system", sistema).put("messages", msgs).put("json", json).toString()
         var errore = ""
-        for (tentativo in 1..2) {
+        // il server di Gemini a volte dice "non risponde" e 3 secondi dopo risponde: qualche tentativo veloce costa poco
+        for (tentativo in 1..4) {
             val inizio = System.currentTimeMillis()
             val c = connessione(GEMINI, 120_000); c.requestMethod = "POST"; c.doOutput = true
             c.setRequestProperty("Content-Type", "text/plain;charset=utf-8")
@@ -122,7 +129,7 @@ object Modelli {
                 errore = j.optString("error").ifBlank { "errore $code" }
             } finally { c.disconnect() }
             if (System.currentTimeMillis() - inizio > 20000) break
-            if (tentativo == 1) kotlinx.coroutines.delay(3000)
+            if (tentativo < 4) kotlinx.coroutines.delay(2000)
         }
         return null to errore
     }
@@ -177,6 +184,6 @@ object Modelli {
         val tutti = (0 until a.length()).map { a.getJSONObject(it) }
             .sortedWith(compareBy<JSONObject> { if (":cloud" in it.optString("name")) 1 else 0 }.thenByDescending { it.optLong("size") })
             .map { it.optString("name") }
-        return (listOfNotNull(scelto.ifBlank { null }) + tutti).distinct().take(3)
+        return (listOfNotNull(scelto.ifBlank { null }) + tutti).distinct().take(1)   // un modello solo: sul PC lento provarne tre vuol dire aspettare troppo
     }
 }

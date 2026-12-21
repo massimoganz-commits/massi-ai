@@ -134,18 +134,24 @@ class MainActivity : ComponentActivity() {
 fun avviso(c: Context, t: String) = Toast.makeText(c, t, Toast.LENGTH_SHORT).show()
 
 /** Manda un messaggio all'agente e applica i file che scrive. */
+/** Il lavoro dell'agente in corso: il tasto "Ferma" lo interrompe. */
+var lavoro: kotlinx.coroutines.Job? = null
+fun ferma() { lavoro?.cancel(); Modelli.ferma() }
+
 fun manda(scope: CoroutineScope, t: String) {
     if (t.isBlank() || S.pensa.value) return
     Ed.salvaSeServe()
     val p0 = S.progetto.value
     S.chat.add(Msg("user", t.trim())); S.pensa.value = true
-    scope.launch {
+    lavoro = scope.launch {
         try {
             // scrive i file, prova l'app da solo, la fa ricontrollare e corregge (Agente.lavora)
             val e = Agente.lavora(S.app, S.chat.toList(), S.aperto.value) ?: return@launch
             if (S.progetto.value != p0) return@launch
             S.chat.add(Msg("model", e.testo, e.file, e.prima))
             Ed.ricarica()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            S.chat.add(Msg("model", "Fermato. Le modifiche già fatte restano: scrivimi quando vuoi riprovare."))
         } catch (e: Exception) {
             Log.w("Codice", "agente: $e")
             S.chat.add(Msg("model", "Non riesco a collegarmi all'agente (${e.javaClass.simpleName}). Controlla internet e riprova."))
@@ -405,7 +411,9 @@ fun SchermoAgente(apriFile: (File) -> Unit, salvaApk: (String) -> Unit = {}) {
 fun Pensa() {
     Row(Modifier.clip(RoundedCornerShape(18.dp)).background(SUPERF).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = BLU)
-        Spacer(Modifier.width(10.dp)); Text(Agente.fase.value.ifBlank { "L'agente sta scrivendo il codice…" }, color = TENUE, fontSize = 14.sp)
+        Spacer(Modifier.width(10.dp)); Text(Agente.fase.value.ifBlank { "L'agente sta scrivendo il codice…" }, color = TENUE, fontSize = 14.sp, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.width(8.dp))
+        TextButton(onClick = { ferma() }, modifier = Modifier.semantics { contentDescription = "Ferma l'agente" }) { Text("Ferma", color = ROSSO) }
     }
 }
 
