@@ -10,7 +10,7 @@ adb logcat -c
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/c-$1.png"; echo "foto $1" >> $ESITO; dump0; cp /tmp/u.xml "shots/x-$1.txt"; }
 # niente xml vecchio: se il dump fallisce lo scrivo nell'esito invece di toccare punti sbagliati
 dump0(){ rm -f /tmp/u.xml; adb shell rm -f /sdcard/u.xml; r=$(adb shell uiautomator dump /sdcard/u.xml 2>&1); adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; [ -s /tmp/u.xml ] || { echo "DUMP FALLITO: $r" >> $ESITO; : > /tmp/u.xml; }; }
-dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
+dump(){ dump0; if grep -q 'package="android"' /tmp/u.xml 2>/dev/null && grep -q "isn't responding\|non risponde" /tmp/u.xml; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
 trova(){ python3 - "$1" <<'P'
 import re,sys,html
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
