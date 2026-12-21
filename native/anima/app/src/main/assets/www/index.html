@@ -72,6 +72,10 @@ body.attiva #ferma{display:block}
  <button class="b2" data-m="stira">🙆<small>Stirati</small></button>
  <button class="b2" data-m="ride">😄<small>Ridi</small></button>
  <button class="b2" data-m="pollice">👍<small>Ok</small></button>
+ <button class="b2" data-m="gelato">🍦<small>Gelato</small></button>
+ <button class="b2" data-m="pizza">🍕<small>Pizza</small></button>
+ <button class="b2" data-m="colazione">☕<small>Colazione</small></button>
+ <button class="b2" data-m="giornale">📰<small>Giornale</small></button>
  <button class="b2" id="zoom">🔍<small>Vicino</small></button>
 </div>
 <div id="stato">Sto arrivando…</div>
@@ -307,7 +311,7 @@ function frame(){
  if(mood==='gira')spin+=dt*2.6;else spin=lerp(spin,Math.round(spin/(Math.PI*2))*Math.PI*2,sp*.5);
  if(!drag){yv+=(-9*yawUser-1.6*yv)*dt;yawUser+=yv*dt;if(Math.abs(yawUser)<.002&&Math.abs(yv)<.01){yawUser=0;yv=0}}
  root.rotation.y=spin+yawUser;
- piega=lerp(piega,mood==='inchino'?1:0,sp*.5);sed=lerp(sed,seduta?1:0,sp*.4);
+ piega=lerp(piega,mood==='inchino'?1:0,sp*.5);sed=lerp(sed,(seduta||mood==='giornale'||mood==='colazione')?1:0,sp*.4);
  root.position.y=-bob-sed*SEDY;sgab.visible=sed>.3;
  rot('Hips',0,hx*.5,hz*.5);rot('Spine',br*.012+piega*PX,0,-hz*.4);rot('Spine1',br*.012+piega*PX,0,-hz*.3);rot('Spine2',br*.01+piega*PX+(mood==='ride'?Math.sin(t*12)*.04:0),0,-hz*.2);
  set('hx',talk?Math.sin(t*3)*.06+Math.sin(t*1.2)*.03:pensa?-.06:Math.sin(t*.5)*.03,sp);
@@ -327,7 +331,7 @@ function frame(){
  if(talk&&(falsa||vol>.04)){if(visT<=0){const r=Math.random();vis=r<.5?{f:0,p:0,s:.25}:r<.7?{f:.45,p:.1,s:0}:r<.85?{f:.1,p:.5,s:0}:{f:0,p:0,s:.55};visT=.08+Math.random()*.08}}
  else vis={f:0,p:0,s:0};
  const jaw=falsa?(visT>.06?.5:.15)+Math.random()*.1:Math.min(1,vol*1.15);
- const ks=1-Math.pow(1e-5,dt);set('j',talk?jaw:mood==='ride'?.35+Math.abs(Math.sin(t*14))*.25:0,ks);set('f',vis.f,ks);set('p',vis.p,ks);set('st',vis.s,ks);
+ const ks=1-Math.pow(1e-5,dt);set('j',talk?jaw:(mood==='gelato'||mood==='pizza'||mood==='colazione')?Math.max(0,Math.sin(t*1.6))*.35:mood==='ride'?.35+Math.abs(Math.sin(t*14))*.25:0,ks);set('f',vis.f,ks);set('p',vis.p,ks);set('st',vis.s,ks);
  const smile=mood==='ride'?1:mood==='pollice'||mood==='applauso'?.8:mood==='saluta'?.7:talk?.22:.35+Math.sin(t*.3)*.08;set('sm',smile,sp*.5);
  mo('jawOpen',P.j*.6);mo('mouthFunnel',P.f*Math.min(1,P.j*2));mo('mouthPucker',P.p*Math.min(1,P.j*2));mo('mouthStretchLeft',P.st*.3);mo('mouthStretchRight',P.st*.3);
  mo('mouthSmileLeft',P.sm);mo('mouthSmileRight',P.sm);mo('cheekSquintLeft',P.sm*.3);mo('cheekSquintRight',P.sm*.3);
@@ -344,22 +348,43 @@ function frame(){
  else if(mood==='ride'){rA=1.15;lA=1.15;rFz=-1.2-Math.abs(Math.sin(t*9))*.15;lFz=1.2+Math.abs(Math.sin(t*9))*.15}
  else if(mood==='foto1'){rA=1.55;rFz=-.25;rH=.5}
  else if(mood==='foto2'){rA=.55;rFz=-.35;rH=-.3}
+ else if(mood==='giornale'){rA=1.0;lA=1.0;rFz=-1.45;lFz=1.45;rH=.3;lH=-.3}
+ else if(mood==='pizza'||mood==='colazione'||mood==='gelato'){const m=Math.max(0,Math.sin(t*1.6));rA=.9-m*.15;rFz=-2.0-m*.45;rH=1.5}
  else if(ombr){rA=.95;rFz=-1.95;rH=1.5}
  else if(pensa){rA=1.05;rFz=-1.9;rH=.2}
  else if(talk){if(gest===1||gest===3){rA=1.0+Math.sin(t*2.4)*.08;rFz=-1.15-Math.sin(t*3.1)*.2;rH=Math.sin(t*2.7)*.3}
   if(gest===2||gest===3){lA=1.0+Math.sin(t*2.2+1)*.08;lFz=1.15+Math.sin(t*2.9+1)*.2;lH=Math.sin(t*2.5)*.3}}
  const as=sp*.8;set('rA',rA,as);set('rF',rF,as);set('rFz',rFz,as);set('lA',lA,as);set('lF',lF,as);set('lFz',lFz,as);set('rH',rH,sp);set('lH',lH,sp);
- const pug=mood==='pollice'||(ombr&&!/^(saluta|balla|applauso|stira|ride|foto1|foto2)$/.test(mood))?1:0;set('pug',pug,sp*.8);
+ const pug=mood==='pollice'||mood==='gelato'||mood==='pizza'||mood==='colazione'||(ombr&&!/^(saluta|balla|applauso|stira|ride|foto1|foto2)$/.test(mood))?1:0;set('pug',pug,sp*.8);
  for(const f of['Index','Middle','Ring','Pinky'])for(const i of[1,2,3]){const v=P.pug*(i==1?1.35:1.4);rot('RightHand'+f+i,v*FA[0],v*FA[1],v*FA[2])}
  rot('RightHandThumb1',P.pug*TA[0],P.pug*TA[1],P.pug*TA[2]);
  rot('RightArm',P.rA,0,0);rot('RightForeArm',P.rF,0,P.rFz);rot('RightHand',0,P.rH,0);
  rot('LeftArm',P.lA,0,0);rot('LeftForeArm',P.lF,0,P.lFz);rot('LeftHand',0,P.lH,0);
  const k=mood==='balla'?Math.max(0,Math.sin(t*4.4))*.25:0,k2=mood==='balla'?Math.max(0,-Math.sin(t*4.4))*.25:0;
  rot('LeftUpLeg',-k*.5+sed*UX,0,0);rot('LeftLeg',k+sed*LX,0,0);rot('RightUpLeg',-k2*.5+sed*UX,0,0);rot('RightLeg',k2+sed*LX,0,0);rot('LeftFoot',sed*FX,0,0);rot('RightFoot',sed*FX,0,0);
+ for(const[k,o]of Object.entries(MANO)){o.visible=mood===k;if(o.visible&&B.RightHand){B.RightHand.getWorldPosition(_v);o.position.copy(_v)}}
+ tavolino.visible=mood==='giornale'||mood==='colazione';
+ if(giornale){giornale.visible=mood==='giornale';if(giornale.visible&&B.RightHand&&B.LeftHand){B.RightHand.getWorldPosition(_v);B.LeftHand.getWorldPosition(_o);giornale.position.copy(_v).add(_o).multiplyScalar(.5);giornale.position.y+=.12;giornale.position.z+=.06}}
  if(ACC.ombrello&&ACC.ombrello.visible&&B.RightHand){B.RightHand.getWorldPosition(_v);ACC.ombrello.position.copy(_v).add(_o.set(0,-.02,0))}
  R.render(S,cam);
 }
 const _v=new T.Vector3(),_o=new T.Vector3();let ombr=false;
+const MANO={};const gelato=new T.Group();MANO.gelato=gelato;{const cono=new T.Mesh(new T.ConeGeometry(.028,.11,16),new T.MeshStandardMaterial({color:0xc98a4b,roughness:.8}));cono.rotation.x=Math.PI;cono.position.y=.02;gelato.add(cono);
+ const p1=new T.Mesh(new T.SphereGeometry(.032,16,12),new T.MeshStandardMaterial({color:0xf6c6d4,roughness:.6}));p1.position.y=.09;gelato.add(p1);
+ const p2=new T.Mesh(new T.SphereGeometry(.027,16,12),new T.MeshStandardMaterial({color:0x6b3e26,roughness:.6}));p2.position.y=.135;gelato.add(p2);gelato.visible=false;S.add(gelato)}
+{const g=new T.Group();const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(-.06,.16);sh.quadraticCurveTo(0,.19,.06,.16);sh.lineTo(0,0);
+ const pz=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshStandardMaterial({color:0xf2b84b,roughness:.8,side:T.DoubleSide}));g.add(pz);
+ for(const[x,y]of[[0,.09],[-.025,.13],[.025,.13]]){const s=new T.Mesh(new T.CircleGeometry(.012,12),new T.MeshStandardMaterial({color:0xb3202a}));s.position.set(x,y,.002);g.add(s)}
+ const cr=new T.Mesh(new T.TorusGeometry(.065,.008,6,20,Math.PI*.6),new T.MeshStandardMaterial({color:0xc98a4b}));cr.position.y=.11;cr.rotation.z=Math.PI*.2;g.add(cr);g.visible=false;S.add(g);MANO.pizza=g}
+{const g=new T.Group();const tz=new T.Mesh(new T.CylinderGeometry(.035,.028,.07,20),new T.MeshStandardMaterial({color:0xffffff,roughness:.3}));tz.position.y=.04;g.add(tz);
+ const caf=new T.Mesh(new T.CircleGeometry(.032,20),new T.MeshStandardMaterial({color:0x4a2c1a}));caf.rotation.x=-Math.PI/2;caf.position.y=.074;g.add(caf);
+ const ma=new T.Mesh(new T.TorusGeometry(.018,.005,6,12),new T.MeshStandardMaterial({color:0xffffff}));ma.position.set(.04,.04,0);g.add(ma);g.visible=false;S.add(g);MANO.colazione=g}
+let giornale=null;{const c=document.createElement('canvas');c.width=256;c.height=192;const x=c.getContext('2d');x.fillStyle='#f4f1e8';x.fillRect(0,0,256,192);x.fillStyle='#222';x.font='bold 26px Georgia';x.fillText('IL GIORNALE',40,32);x.fillRect(10,40,236,2);
+ x.font='bold 14px Georgia';x.fillText('Una bella giornata a Casteggio',12,62);for(let i=0;i<9;i++){x.fillStyle='#777';x.fillRect(12,74+i*12,110,4);x.fillRect(134,74+i*12,110,4)}
+ giornale=new T.Mesh(new T.PlaneGeometry(.42,.3),new T.MeshStandardMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide,roughness:.9}));giornale.rotation.x=-.25;giornale.visible=false;S.add(giornale)}
+const tavolino=new T.Group();{const lg=new T.MeshStandardMaterial({color:0x6b4636,roughness:.6});const top=new T.Mesh(new T.CylinderGeometry(.32,.32,.03,32),lg);top.position.set(.55,.7,.25);tavolino.add(top);
+ const gamba=new T.Mesh(new T.CylinderGeometry(.03,.03,.7,12),lg);gamba.position.set(.55,.35,.25);tavolino.add(gamba);
+ const cr=new T.Mesh(new T.TorusGeometry(.05,.02,8,20),new T.MeshStandardMaterial({color:0xd99a4e}));cr.rotation.x=Math.PI/2;cr.position.set(.48,.73,.25);tavolino.add(cr);tavolino.visible=false;S.add(tavolino)}
 frame();carica();
 // ---------- chiamate da Kotlin ----------
 function bocca(v){vol=v}
@@ -377,13 +402,13 @@ function parziale(t){fum.textContent='🎤 '+t+'…'}
 function indietro(){for(const p of document.querySelectorAll('.pan.on')){p.classList.remove('on');return true}return false}
 // ---------- comandi ----------
 function chiedi(t){t=t.trim();if(!t)return;fum.textContent='Tu: '+t;
- const l=t.toLowerCase();if(/\bballa\b|balliamo/.test(l)){mood='balla';moodT=7}else if(/\bsaluta\b/.test(l)){mood='saluta';moodT=3}else if(/\bgir(ati|a)\b/.test(l)){mood='gira';moodT=2.42}else if(/occhiali/.test(l)){setAcc('occhiali',!/togli/.test(l))}else if(/sciarpa/.test(l)){setAcc('sciarpa',!/togli/.test(l))}else if(/cappello/.test(l)){setAcc('cappello',!/togli/.test(l))}else if(/ombrello/.test(l)){setAcc('ombrello',!/togli|chiudi/.test(l))}else if(/cuffie/.test(l)){setAcc('cuffie',!/togli/.test(l))}else if(/berretto/.test(l)){setAcc('berretto',!/togli/.test(l))}else if(/collana/.test(l)){setAcc('collana',!/togli/.test(l))}else if(/(mand|invia|fammi vedere)\w*\b.*\b(foto|selfie|immagine)/.test(l)){mandaFoto(t);return}else if(/inchin/.test(l)){mood='inchino';moodT=3.2}else if(/applaud|applauso/.test(l)){mood='applauso';moodT=3}else if(/stiracchia|stirati/.test(l)){mood='stira';moodT=3.2}else if(/\bridi\b|risata/.test(l)){mood='ride';moodT=2.8}else if(/siediti|siedi|seduta/.test(l)){seduta=true;sTxt()}else if(/alzati|in piedi/.test(l)){seduta=false;sTxt()}
+ const l=t.toLowerCase();if(/\bballa\b|balliamo/.test(l)){mood='balla';moodT=7}else if(/\bsaluta\b/.test(l)){mood='saluta';moodT=3}else if(/\bgir(ati|a)\b/.test(l)){mood='gira';moodT=2.42}else if(/occhiali/.test(l)){setAcc('occhiali',!/togli/.test(l))}else if(/sciarpa/.test(l)){setAcc('sciarpa',!/togli/.test(l))}else if(/cappello/.test(l)){setAcc('cappello',!/togli/.test(l))}else if(/ombrello/.test(l)){setAcc('ombrello',!/togli|chiudi/.test(l))}else if(/cuffie/.test(l)){setAcc('cuffie',!/togli/.test(l))}else if(/berretto/.test(l)){setAcc('berretto',!/togli/.test(l))}else if(/collana/.test(l)){setAcc('collana',!/togli/.test(l))}else if(/(mand|invia|fammi vedere)\w*\b.*\b(foto|selfie|immagine)/.test(l)){mandaFoto(t);return}else if(/gelato/.test(l)){mood='gelato';moodT=8}else if(/pizza/.test(l)){mood='pizza';moodT=8}else if(/colazione|caff[eè]|cappuccino/.test(l)){mood='colazione';moodT=8}else if(/giornale/.test(l)){mood='giornale';moodT=12}else if(/inchin/.test(l)){mood='inchino';moodT=3.2}else if(/applaud|applauso/.test(l)){mood='applauso';moodT=3}else if(/stiracchia|stirati/.test(l)){mood='stira';moodT=3.2}else if(/\bridi\b|risata/.test(l)){mood='ride';moodT=2.8}else if(/siediti|siedi|seduta/.test(l)){seduta=true;sTxt()}else if(/alzati|in piedi/.test(l)){seduta=false;sTxt()}
  A.invia(t)}
 $('f').addEventListener('submit',e=>{e.preventDefault();const v=$('testo').value;$('testo').value='';$('testo').blur();chiedi(v)});
 $('mic').onclick=()=>A.ascolta();
 $('ferma').onclick=()=>{A.ferma();fine()};
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;mood=m;moodT=m==='balla'?6:m==='gira'?2.42:m==='inchino'?3.2:m==='applauso'?3:m==='stira'?3.2:m==='ride'?2.8:m==='pollice'?2.6:2.8;
- if(m==='inchino'){fum.textContent='Grazie!'}else if(m==='applauso'){fum.textContent='Bravo Massi!'}else if(m==='ride'){fum.textContent='Ahahah!';A.dici('Ah ah ah ah!')}else if(m==='pollice'){fum.textContent='Tutto ok!'}else if(m==='stira'){fum.textContent='Aaah, che bello stiracchiarsi!'}else if(m==='saluta'){fum.textContent='Ciao Massi!';A.dici('Ciao Massi!')}else if(m==='balla')fum.textContent='♪ ♪ ♪';else fum.textContent=''});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;mood=m;moodT=m==='balla'?6:m==='gira'?2.42:m==='inchino'?3.2:m==='applauso'?3:m==='stira'?3.2:m==='ride'?2.8:m==='pollice'?2.6:m==='gelato'||m==='pizza'||m==='colazione'?8:m==='giornale'?12:2.8;
+ if(m==='inchino'){fum.textContent='Grazie!'}else if(m==='applauso'){fum.textContent='Bravo Massi!'}else if(m==='ride'){fum.textContent='Ahahah!';A.dici('Ah ah ah ah!')}else if(m==='pollice'){fum.textContent='Tutto ok!'}else if(m==='gelato'){fum.textContent='Mmm, fragola e cioccolato! 🍦'}else if(m==='pizza'){fum.textContent='Che buona questa margherita! 🍕'}else if(m==='colazione'){fum.textContent='Cappuccino e cornetto, buongiorno! ☕'}else if(m==='giornale'){fum.textContent='Vediamo le notizie di oggi… 📰'}else if(m==='stira'){fum.textContent='Aaah, che bello stiracchiarsi!'}else if(m==='saluta'){fum.textContent='Ciao Massi!';A.dici('Ciao Massi!')}else if(m==='balla')fum.textContent='♪ ♪ ♪';else fum.textContent=''});
 function sTxt(){$('siedi').innerHTML=seduta?'🧍<small>Alzati</small>':'🪑<small>Siediti</small>'}
 $('siedi').onclick=()=>{seduta=!seduta;sTxt()};
 const zb=$('zoom');zb.onclick=()=>{vicino=!vicino;zb.innerHTML=vicino?'🧍<small>Intera</small>':'🔍<small>Vicino</small>'};
