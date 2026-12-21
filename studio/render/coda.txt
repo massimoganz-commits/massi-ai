@@ -1,10 +1,1 @@
 studio/jobs/ottavio-pnc-11-zucchero.json
-studio/jobs/ottavio-pnc-12-muraglia.json
-studio/jobs/massiai-13-avanzi.json
-studio/jobs/massiai-14-propositi.json
-studio/jobs/fuoriservizio-13-premio-spedizione.json
-studio/jobs/fuoriservizio-14-finto-rimborso.json
-studio/jobs/pensieri-12-santo-stefano.json
-studio/jobs/pensieri-13-telefonata.json
-studio/jobs/pandoro-12-baffi.json
-studio/jobs/pandoro-13-strofina.json
