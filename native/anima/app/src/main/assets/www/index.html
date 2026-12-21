@@ -54,6 +54,7 @@ body.attiva #ferma{display:block}
 #inizio p{max-width:420px;font-size:17px}
 @keyframes cade{to{background-position:0 100vh,40px 100vh}}
 .pioggia{position:fixed;inset:0;pointer-events:none;z-index:1;background-image:linear-gradient(transparent 85%,#ffffff66 85%),linear-gradient(transparent 88%,#ffffff44 88%);background-size:3px 60px,2px 45px;animation:cade .6s linear infinite;opacity:.6}
+.cuore-volo{position:fixed;left:50%;top:30%;font-size:34px;transform:translate(-50%,-50%) scale(.3);opacity:1;transition:all 1.6s cubic-bezier(.2,.8,.2,1);z-index:8;pointer-events:none}.cuore-volo.vai{top:12%;transform:translate(-50%,-50%) scale(2.4);opacity:0}
 .foto-volo{position:fixed;left:42%;top:55%;width:60px;height:80px;transform:translate(-50%,-50%) rotate(-25deg) scale(.4);transition:all .85s cubic-bezier(.2,.8,.2,1);z-index:8;background:#fff;padding:4px 4px 12px;border-radius:4px;box-shadow:0 8px 30px #0006}
 .foto-volo img{width:100%;height:100%;object-fit:cover}
 .foto-volo.vai{left:50%;top:45%;transform:translate(-50%,-50%) rotate(6deg) scale(3.6)}
@@ -75,6 +76,8 @@ body.attiva #ferma{display:block}
  <button class="b2" data-m="gelato">🍦<small>Gelato</small></button>
  <button class="b2" data-m="pizza">🍕<small>Pizza</small></button>
  <button class="b2" data-m="colazione">☕<small>Colazione</small></button>
+ <button class="b2" data-m="succo">🧃<small>Succo</small></button>
+ <button class="b2" data-m="bacio">💋<small>Bacio</small></button>
  <button class="b2" data-m="giornale">📰<small>Giornale</small></button>
  <button class="b2" id="zoom">🔍<small>Vicino</small></button>
 </div>
@@ -300,7 +303,7 @@ function frame(){
  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,sp=1-Math.pow(.003,dt);
  const port=W/H<.62;
  const alto=W/H<.5;
- set('cy',vicino?1.56:.8,sp*.6);set('cz',vicino?(alto?1.85:1.35):4.3*(alto?1.45:port?1.15:1),sp*.6);set('ly',vicino?1.42:(alto?.88:.72),sp*.6);
+ const hY=testaY();set('cy',vicino?hY+.01:.8,sp*.6);set('cz',vicino?(alto?1.85:1.35):4.3*(alto?1.45:port?1.15:1),sp*.6);set('ly',vicino?hY-.13:(alto?.88:.72),sp*.6);
  set('xs',vicino?.025:XS,sp*.6);set('el',elev,sp*.8);set('zf',zoomF,sp*.8);
  {const d=(P.cz)*P.zf,h=P.cy-P.ly;let y=P.ly+h+d*Math.sin(P.el),z=d*Math.cos(P.el);if(y<.12)y=.12;cam.position.set(P.xs,y,z);cam.lookAt(P.xs,P.ly,0)}
  if(!pronta){R.render(S,cam);return}
@@ -331,7 +334,7 @@ function frame(){
  if(talk&&(falsa||vol>.04)){if(visT<=0){const r=Math.random();vis=r<.5?{f:0,p:0,s:.25}:r<.7?{f:.45,p:.1,s:0}:r<.85?{f:.1,p:.5,s:0}:{f:0,p:0,s:.55};visT=.08+Math.random()*.08}}
  else vis={f:0,p:0,s:0};
  const jaw=falsa?(visT>.06?.5:.15)+Math.random()*.1:Math.min(1,vol*1.15);
- const ks=1-Math.pow(1e-5,dt);set('j',talk?jaw:(mood==='gelato'||mood==='pizza'||mood==='colazione')?Math.max(0,Math.sin(t*1.6))*.35:mood==='ride'?.35+Math.abs(Math.sin(t*14))*.25:0,ks);set('f',vis.f,ks);set('p',vis.p,ks);set('st',vis.s,ks);
+ const ks=1-Math.pow(1e-5,dt);set('j',talk?jaw:(/^(pizza|colazione|gelato|succo)$/.test(mood))?Math.max(0,Math.sin(t*1.6))*.35:mood==='ride'?.35+Math.abs(Math.sin(t*14))*.25:0,ks);set('f',vis.f,ks);set('p',vis.p,ks);set('st',vis.s,ks);
  const smile=mood==='ride'?1:mood==='pollice'||mood==='applauso'?.8:mood==='saluta'?.7:talk?.22:.35+Math.sin(t*.3)*.08;set('sm',smile,sp*.5);
  mo('jawOpen',P.j*.6);mo('mouthFunnel',P.f*Math.min(1,P.j*2));mo('mouthPucker',P.p*Math.min(1,P.j*2));mo('mouthStretchLeft',P.st*.3);mo('mouthStretchRight',P.st*.3);
  mo('mouthSmileLeft',P.sm);mo('mouthSmileRight',P.sm);mo('cheekSquintLeft',P.sm*.3);mo('cheekSquintRight',P.sm*.3);
@@ -348,23 +351,25 @@ function frame(){
  else if(mood==='ride'){rA=1.15;lA=1.15;rFz=-1.2-Math.abs(Math.sin(t*9))*.15;lFz=1.2+Math.abs(Math.sin(t*9))*.15}
  else if(mood==='foto1'){rA=1.55;rFz=-.25;rH=.5}
  else if(mood==='foto2'){rA=.55;rFz=-.35;rH=-.3}
- else if(mood==='giornale'){rA=1.0;lA=1.0;rFz=-1.45;lFz=1.45;rH=.3;lH=-.3}
- else if(mood==='pizza'||mood==='colazione'||mood==='gelato'){const m=Math.max(0,Math.sin(t*1.6));rA=.9-m*.15;rFz=-2.0-m*.45;rH=1.5}
+ else if(mood==='giornale'){rA=.85;lA=.85;rFz=-1.75;lFz=1.75;rH=.9;lH=-.9}
+ else if(/^(pizza|colazione|gelato|succo)$/.test(mood)){const m=Math.max(0,Math.sin(t*1.6));rA=.9-m*.15;rFz=-2.0-m*.45;rH=1.5}
  else if(ombr){rA=.95;rFz=-1.95;rH=1.5}
  else if(pensa){rA=1.05;rFz=-1.9;rH=.2}
  else if(talk){if(gest===1||gest===3){rA=1.0+Math.sin(t*2.4)*.08;rFz=-1.15-Math.sin(t*3.1)*.2;rH=Math.sin(t*2.7)*.3}
   if(gest===2||gest===3){lA=1.0+Math.sin(t*2.2+1)*.08;lFz=1.15+Math.sin(t*2.9+1)*.2;lH=Math.sin(t*2.5)*.3}}
  const as=sp*.8;set('rA',rA,as);set('rF',rF,as);set('rFz',rFz,as);set('lA',lA,as);set('lF',lF,as);set('lFz',lFz,as);set('rH',rH,sp);set('lH',lH,sp);
- const pug=mood==='pollice'||mood==='gelato'||mood==='pizza'||mood==='colazione'||(ombr&&!/^(saluta|balla|applauso|stira|ride|foto1|foto2)$/.test(mood))?1:0;set('pug',pug,sp*.8);
+ const pug=mood==='pollice'||/^(pizza|colazione|gelato|succo)$/.test(mood)||(ombr&&!/^(saluta|balla|applauso|stira|ride|foto1|foto2)$/.test(mood))?1:0;set('pug',pug,sp*.8);
  for(const f of['Index','Middle','Ring','Pinky'])for(const i of[1,2,3]){const v=P.pug*(i==1?1.35:1.4);rot('RightHand'+f+i,v*FA[0],v*FA[1],v*FA[2])}
  rot('RightHandThumb1',P.pug*TA[0],P.pug*TA[1],P.pug*TA[2]);
  rot('RightArm',P.rA,0,0);rot('RightForeArm',P.rF,0,P.rFz);rot('RightHand',0,P.rH,0);
  rot('LeftArm',P.lA,0,0);rot('LeftForeArm',P.lF,0,P.lFz);rot('LeftHand',0,P.lH,0);
+ mangia(t,dt);
  const k=mood==='balla'?Math.max(0,Math.sin(t*4.4))*.25:0,k2=mood==='balla'?Math.max(0,-Math.sin(t*4.4))*.25:0;
  rot('LeftUpLeg',-k*.5+sed*UX,0,0);rot('LeftLeg',k+sed*LX,0,0);rot('RightUpLeg',-k2*.5+sed*UX,0,0);rot('RightLeg',k2+sed*LX,0,0);rot('LeftFoot',sed*FX,0,0);rot('RightFoot',sed*FX,0,0);
- for(const[k,o]of Object.entries(MANO)){o.visible=mood===k;if(o.visible&&B.RightHand){B.RightHand.getWorldPosition(_v);o.position.copy(_v)}}
+ for(const[k,o]of Object.entries(MANO)){o.visible=mood===k;if(o.visible)tieni(o,k)}
+ fotoMano.visible=mood==='foto1'||mood==='foto2';if(fotoMano.visible&&B.RightHand){B.RightHand.getWorldPosition(_v);fotoMano.position.copy(_v);fotoMano.position.y-=.05;fotoMano.position.z+=.03;fotoMano.rotation.set(-.3,root.rotation.y,mood==='foto1'?.4:-.2)}
  tavolino.visible=mood==='giornale'||mood==='colazione';
- if(giornale){giornale.visible=mood==='giornale';if(giornale.visible&&B.RightHand&&B.LeftHand){B.RightHand.getWorldPosition(_v);B.LeftHand.getWorldPosition(_o);giornale.position.copy(_v).add(_o).multiplyScalar(.5);giornale.position.y+=.12;giornale.position.z+=.06}}
+ if(giornale){giornale.visible=mood==='giornale';if(giornale.visible&&B.RightHand&&B.LeftHand){B.RightHand.getWorldPosition(_v);B.LeftHand.getWorldPosition(_o);giornale.position.copy(_v).add(_o).multiplyScalar(.5);giornale.position.y+=.05;giornale.position.z+=.03;giornale.rotation.set(-.55,root.rotation.y,0,'YXZ')}}
  if(ACC.ombrello&&ACC.ombrello.visible&&B.RightHand){B.RightHand.getWorldPosition(_v);ACC.ombrello.position.copy(_v).add(_o.set(0,-.02,0))}
  R.render(S,cam);
 }
@@ -379,9 +384,61 @@ const MANO={};const gelato=new T.Group();MANO.gelato=gelato;{const cono=new T.Me
 {const g=new T.Group();const tz=new T.Mesh(new T.CylinderGeometry(.035,.028,.07,20),new T.MeshStandardMaterial({color:0xffffff,roughness:.3}));tz.position.y=.04;g.add(tz);
  const caf=new T.Mesh(new T.CircleGeometry(.032,20),new T.MeshStandardMaterial({color:0x4a2c1a}));caf.rotation.x=-Math.PI/2;caf.position.y=.074;g.add(caf);
  const ma=new T.Mesh(new T.TorusGeometry(.018,.005,6,12),new T.MeshStandardMaterial({color:0xffffff}));ma.position.set(.04,.04,0);g.add(ma);g.visible=false;S.add(g);MANO.colazione=g}
-let giornale=null;{const c=document.createElement('canvas');c.width=256;c.height=192;const x=c.getContext('2d');x.fillStyle='#f4f1e8';x.fillRect(0,0,256,192);x.fillStyle='#222';x.font='bold 26px Georgia';x.fillText('IL GIORNALE',40,32);x.fillRect(10,40,236,2);
- x.font='bold 14px Georgia';x.fillText('Una bella giornata a Casteggio',12,62);for(let i=0;i<9;i++){x.fillStyle='#777';x.fillRect(12,74+i*12,110,4);x.fillRect(134,74+i*12,110,4)}
- giornale=new T.Mesh(new T.PlaneGeometry(.42,.3),new T.MeshStandardMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide,roughness:.9}));giornale.rotation.x=-.25;giornale.visible=false;S.add(giornale)}
+let giornale=null;{
+ // giornale vero: due pagine aperte a V, prima pagina con testata e foto verso chi guarda, colonne di testo dentro
+ const pag=(testata)=>{const c=document.createElement('canvas');c.width=256;c.height=340;const x=c.getContext('2d');x.fillStyle='#f3efe4';x.fillRect(0,0,256,340);x.fillStyle='#1e1e1e';
+  let y=14;if(testata){x.font='bold 30px Georgia';x.fillText('IL GIORNALE',22,40);x.fillRect(10,50,236,3);x.font='bold 17px Georgia';x.fillText('Bella giornata a Casteggio',12,76);y=86;
+   x.fillStyle='#8c9aa6';x.fillRect(12,y,232,88);x.fillStyle='#5d6d7a';x.beginPath();x.moveTo(12,y+88);x.lineTo(80,y+40);x.lineTo(130,y+70);x.lineTo(190,y+30);x.lineTo(244,y+88);x.fill();y+=98}
+  else{x.font='bold 18px Georgia';x.fillText('Cronaca',12,32);x.fillRect(10,40,236,2);y=52}
+  x.fillStyle='#6f6f6f';for(let i=0;y+i*11<330;i++){x.fillRect(12,y+i*11,108,4);x.fillRect(136,y+i*11,108,4)}
+  return new T.CanvasTexture(c)};
+ const fronte=new T.MeshStandardMaterial({map:pag(true),roughness:.95}),retro=new T.MeshStandardMaterial({map:pag(false),roughness:.95});
+ const dentro=new T.MeshStandardMaterial({map:pag(false),roughness:.95,side:T.BackSide});
+ giornale=new T.Group();const w=.25,h=.34;
+ for(const sx of[-1,1]){const piv=new T.Group();piv.rotation.y=sx*.32;
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),sx<0?fronte:retro);m.position.x=sx*w/2;piv.add(m);
+  const d=new T.Mesh(new T.PlaneGeometry(w,h),dentro);d.position.x=sx*w/2;piv.add(d);giornale.add(piv)}
+ giornale.visible=false;S.add(giornale)}
+// succo d'arancia: bicchiere trasparente, succo arancione, cannuccia
+{const g=new T.Group();const bic=new T.Mesh(new T.CylinderGeometry(.034,.028,.11,24,1,true),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.35,roughness:.1,side:T.DoubleSide}));bic.position.y=.055;g.add(bic);
+ const su=new T.Mesh(new T.CylinderGeometry(.031,.027,.085,24),new T.MeshStandardMaterial({color:0xff9a1a,roughness:.4}));su.position.y=.045;g.add(su);
+ const fe=new T.Mesh(new T.TorusGeometry(.03,.006,8,20,Math.PI),new T.MeshStandardMaterial({color:0xffc240}));fe.position.set(0,.11,.0);g.add(fe);
+ const ca=new T.Mesh(new T.CylinderGeometry(.004,.004,.16,8),new T.MeshStandardMaterial({color:0xe8423a}));ca.position.set(.012,.13,0);ca.rotation.z=-.25;g.add(ca);
+ g.visible=false;S.add(g);MANO.succo=g}
+// foto in mano: la prende dalla tasca (foto1) e la lancia (foto2)
+const fotoMano=new T.Group();{const c=new T.Mesh(new T.PlaneGeometry(.07,.09),new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,roughness:.6}));fotoMano.add(c);
+ const im=new T.Mesh(new T.PlaneGeometry(.058,.06),new T.MeshStandardMaterial({color:0x6f8fb0,side:T.DoubleSide}));im.position.set(0,.008,.001);fotoMano.add(im);fotoMano.visible=false;S.add(fotoMano)}
+// ---- mangiare e bere: la mano va davvero alla bocca ----
+const _h=new T.Vector3(),_m=new T.Vector3(),_d=new T.Vector3(),_up=new T.Vector3(0,1,0),_q=new T.Quaternion();let occhioL=null,boccaL=null,ik=null,mangiaM=0;
+function prepTesta(){if(occhioL||!B.Head||!g0)return;const sr=root.rotation.y,sy=root.position.y;root.rotation.y=0;root.position.y=0;S.updateMatrixWorld(true);
+ let eye=null;const ey=[];g0.traverse(o=>{if(o.isMesh&&/Eyeball/.test(o.name)){const b=new T.Box3().setFromObject(o);ey.push(b.getCenter(new T.Vector3()))}});
+ if(ey.length==2)eye=ey[0].clone().add(ey[1]).multiplyScalar(.5);else{B.Head.getWorldPosition(_h);eye=_h.clone().add(new T.Vector3(0,.1,.08))}
+ occhioL=B.Head.worldToLocal(eye.clone());boccaL=B.Head.worldToLocal(eye.clone().add(new T.Vector3(0,-.08,.05)));root.rotation.y=sr;root.position.y=sy;S.updateMatrixWorld(true)}
+function testaY(){if(!pronta||!B.Head)return 1.56;prepTesta();if(!occhioL)return 1.56;B.Head.updateWorldMatrix(true,false);return B.Head.localToWorld(_h.copy(occhioL)).y}
+function boccaW(v){B.Head.updateWorldMatrix(true,false);return B.Head.localToWorld(v.copy(boccaL))}
+function mangia(t,dt){
+ const on=/^(pizza|colazione|gelato|succo|bacio)$/.test(mood)&&B.RightArm&&B.RightForeArm&&B.RightHand;
+ if(!on){ik=null;return}
+ prepTesta();if(!boccaL)return;
+ const m=window.MM??(mood==='bacio'?(moodT>1.4?1:Math.max(0,moodT/1.4)):Math.max(0,Math.sin(t*1.6)));mangiaM=m;
+ if(mood==='bacio'){mo('mouthPucker',.95*m);mo('mouthFunnel',.25*m);mo('jawOpen',0);mo('mouthSmileLeft',.2*(1-m));mo('mouthSmileRight',.2*(1-m))}
+ const fw=_d.set(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y));
+ const bo=boccaW(_m);
+ // vicino alla bocca (un po' sotto e davanti) quando m=1, all'altezza del petto quando m=0
+ const giu={pizza:.13,gelato:.15,succo:.16,colazione:.1,bacio:.05}[mood]||.1,av=mood==='bacio'?.04:.07;const tx=bo.x+fw.x*(av+(1-m)*.14)-Math.cos(root.rotation.y)*.06*(1-m),ty=bo.y-giu-(1-m)*.18,tz=bo.z+fw.z*(av+(1-m)*.14)+Math.sin(root.rotation.y)*.06*(1-m);
+ if(!ik)ik=[P.rA,0,P.rFz];
+ const prova=q=>{rot('RightArm',q[0],q[1],0);rot('RightForeArm',P.rF,0,q[2]);B.RightHand.getWorldPosition(_h);return(_h.x-tx)**2+(_h.y-ty)**2+(_h.z-tz)**2};
+ let best=prova(ik);
+ for(let it=0;it<4;it++)for(let i=0;i<3;i++)for(const s of[.05,-.05,.015,-.015]){const q=ik.slice();q[i]+=s;if(i==1)q[1]=Math.max(-.9,Math.min(.9,q[1]));const e=prova(q);if(e<best){best=e;ik=q}}
+ prova(ik)}
+function tieni(o,k){
+ if(!B.RightHand)return;B.RightHand.getWorldPosition(_h);
+ if(!boccaL){o.position.copy(_h);return}
+ boccaW(_m);_d.copy(_m).sub(_h);const dist=_d.length();_d.normalize();
+ if(k==='pizza'){o.position.copy(_h).addScaledVector(_d,Math.min(.15,dist*.95));const y=_d.clone().negate(),z=new T.Vector3(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y));z.addScaledVector(y,-z.dot(y)).normalize();const x=new T.Vector3().crossVectors(y,z);o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))}
+ else if(k==='gelato'){o.position.copy(_h).addScaledVector(_d,.02);_q.setFromUnitVectors(_up,_d.clone().lerp(_up,.15).normalize());o.quaternion.copy(_q)}
+ else{o.position.copy(_h).addScaledVector(_d,.04);o.position.y-=.03;_q.setFromUnitVectors(_up,_up.clone().lerp(_d,.15+mangiaM*.35).normalize());o.quaternion.copy(_q)}
+}
 const tavolino=new T.Group();{const lg=new T.MeshStandardMaterial({color:0x6b4636,roughness:.6});const top=new T.Mesh(new T.CylinderGeometry(.32,.32,.03,32),lg);top.position.set(.55,.7,.25);tavolino.add(top);
  const gamba=new T.Mesh(new T.CylinderGeometry(.03,.03,.7,12),lg);gamba.position.set(.55,.35,.25);tavolino.add(gamba);
  const cr=new T.Mesh(new T.TorusGeometry(.05,.02,8,20),new T.MeshStandardMaterial({color:0xd99a4e}));cr.rotation.x=Math.PI/2;cr.position.set(.48,.73,.25);tavolino.add(cr);tavolino.visible=false;S.add(tavolino)}
@@ -402,13 +459,13 @@ function parziale(t){fum.textContent='🎤 '+t+'…'}
 function indietro(){for(const p of document.querySelectorAll('.pan.on')){p.classList.remove('on');return true}return false}
 // ---------- comandi ----------
 function chiedi(t){t=t.trim();if(!t)return;fum.textContent='Tu: '+t;
- const l=t.toLowerCase();if(/\bballa\b|balliamo/.test(l)){mood='balla';moodT=7}else if(/\bsaluta\b/.test(l)){mood='saluta';moodT=3}else if(/\bgir(ati|a)\b/.test(l)){mood='gira';moodT=2.42}else if(/occhiali/.test(l)){setAcc('occhiali',!/togli/.test(l))}else if(/sciarpa/.test(l)){setAcc('sciarpa',!/togli/.test(l))}else if(/cappello/.test(l)){setAcc('cappello',!/togli/.test(l))}else if(/ombrello/.test(l)){setAcc('ombrello',!/togli|chiudi/.test(l))}else if(/cuffie/.test(l)){setAcc('cuffie',!/togli/.test(l))}else if(/berretto/.test(l)){setAcc('berretto',!/togli/.test(l))}else if(/collana/.test(l)){setAcc('collana',!/togli/.test(l))}else if(/(mand|invia|fammi vedere)\w*\b.*\b(foto|selfie|immagine)/.test(l)){mandaFoto(t);return}else if(/gelato/.test(l)){mood='gelato';moodT=8}else if(/pizza/.test(l)){mood='pizza';moodT=8}else if(/colazione|caff[eè]|cappuccino/.test(l)){mood='colazione';moodT=8}else if(/giornale/.test(l)){mood='giornale';moodT=12}else if(/inchin/.test(l)){mood='inchino';moodT=3.2}else if(/applaud|applauso/.test(l)){mood='applauso';moodT=3}else if(/stiracchia|stirati/.test(l)){mood='stira';moodT=3.2}else if(/\bridi\b|risata/.test(l)){mood='ride';moodT=2.8}else if(/siediti|siedi|seduta/.test(l)){seduta=true;sTxt()}else if(/alzati|in piedi/.test(l)){seduta=false;sTxt()}
+ const l=t.toLowerCase();if(/\bballa\b|balliamo/.test(l)){mood='balla';moodT=7}else if(/\bsaluta\b/.test(l)){mood='saluta';moodT=3}else if(/\bgir(ati|a)\b/.test(l)){mood='gira';moodT=2.42}else if(/occhiali/.test(l)){setAcc('occhiali',!/togli/.test(l))}else if(/sciarpa/.test(l)){setAcc('sciarpa',!/togli/.test(l))}else if(/cappello/.test(l)){setAcc('cappello',!/togli/.test(l))}else if(/ombrello/.test(l)){setAcc('ombrello',!/togli|chiudi/.test(l))}else if(/cuffie/.test(l)){setAcc('cuffie',!/togli/.test(l))}else if(/berretto/.test(l)){setAcc('berretto',!/togli/.test(l))}else if(/collana/.test(l)){setAcc('collana',!/togli/.test(l))}else if(/(mand|invia|fammi vedere)\w*\b.*\b(foto|selfie|immagine)/.test(l)){mandaFoto(t);return}else if(/gelato/.test(l)){mood='gelato';moodT=8}else if(/\bbaci|bacino|un bacio/.test(l)&&!/bacio di dama/.test(l)){mandaBacio(true);return}else if(/pizza/.test(l)){mood='pizza';moodT=8}else if(/succo|spremuta|aranciata|bevi/.test(l)){mood='succo';moodT=8}else if(/colazione|caff[eè]|cappuccino/.test(l)){mood='colazione';moodT=8}else if(/giornale/.test(l)){mood='giornale';moodT=12}else if(/inchin/.test(l)){mood='inchino';moodT=3.2}else if(/applaud|applauso/.test(l)){mood='applauso';moodT=3}else if(/stiracchia|stirati/.test(l)){mood='stira';moodT=3.2}else if(/\bridi\b|risata/.test(l)){mood='ride';moodT=2.8}else if(/siediti|siedi|seduta/.test(l)){seduta=true;sTxt()}else if(/alzati|in piedi/.test(l)){seduta=false;sTxt()}
  A.invia(t)}
 $('f').addEventListener('submit',e=>{e.preventDefault();const v=$('testo').value;$('testo').value='';$('testo').blur();chiedi(v)});
 $('mic').onclick=()=>A.ascolta();
 $('ferma').onclick=()=>{A.ferma();fine()};
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;mood=m;moodT=m==='balla'?6:m==='gira'?2.42:m==='inchino'?3.2:m==='applauso'?3:m==='stira'?3.2:m==='ride'?2.8:m==='pollice'?2.6:m==='gelato'||m==='pizza'||m==='colazione'?8:m==='giornale'?12:2.8;
- if(m==='inchino'){fum.textContent='Grazie!'}else if(m==='applauso'){fum.textContent='Bravo Massi!'}else if(m==='ride'){fum.textContent='Ahahah!';A.dici('Ah ah ah ah!')}else if(m==='pollice'){fum.textContent='Tutto ok!'}else if(m==='gelato'){fum.textContent='Mmm, fragola e cioccolato! 🍦'}else if(m==='pizza'){fum.textContent='Che buona questa margherita! 🍕'}else if(m==='colazione'){fum.textContent='Cappuccino e cornetto, buongiorno! ☕'}else if(m==='giornale'){fum.textContent='Vediamo le notizie di oggi… 📰'}else if(m==='stira'){fum.textContent='Aaah, che bello stiracchiarsi!'}else if(m==='saluta'){fum.textContent='Ciao Massi!';A.dici('Ciao Massi!')}else if(m==='balla')fum.textContent='♪ ♪ ♪';else fum.textContent=''});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;mood=m;moodT=m==='balla'?6:m==='gira'?2.42:m==='inchino'?3.2:m==='applauso'?3:m==='stira'?3.2:m==='ride'?2.8:m==='pollice'?2.6:m==='gelato'||m==='pizza'||m==='colazione'||m==='succo'?8:m==='bacio'?2.6:m==='giornale'?12:2.8;
+ if(m==='inchino'){fum.textContent='Grazie!'}else if(m==='applauso'){fum.textContent='Bravo Massi!'}else if(m==='ride'){fum.textContent='Ahahah!';A.dici('Ah ah ah ah!')}else if(m==='pollice'){fum.textContent='Tutto ok!'}else if(m==='gelato'){fum.textContent='Mmm, fragola e cioccolato! 🍦'}else if(m==='pizza'){fum.textContent='Che buona questa margherita! 🍕'}else if(m==='bacio'){mandaBacio(false)}else if(m==='succo'){fum.textContent='Che fresco questo succo d\'arancia! 🧃'}else if(m==='colazione'){fum.textContent='Cappuccino e cornetto, buongiorno! ☕'}else if(m==='giornale'){fum.textContent='Vediamo le notizie di oggi… 📰'}else if(m==='stira'){fum.textContent='Aaah, che bello stiracchiarsi!'}else if(m==='saluta'){fum.textContent='Ciao Massi!';A.dici('Ciao Massi!')}else if(m==='balla')fum.textContent='♪ ♪ ♪';else fum.textContent=''});
 function sTxt(){$('siedi').innerHTML=seduta?'🧍<small>Alzati</small>':'🪑<small>Siediti</small>'}
 $('siedi').onclick=()=>{seduta=!seduta;sTxt()};
 const zb=$('zoom');zb.onclick=()=>{vicino=!vicino;zb.innerHTML=vicino?'🧍<small>Intera</small>':'🔍<small>Vicino</small>'};
@@ -459,6 +516,8 @@ function mandaFoto(testo){const l=testo.toLowerCase();
  fum.textContent='Aspetta, la cerco…';mood='foto1';moodT=99;spia.textContent='Sta cercando la foto…';
  const im=new Image();im.onload=()=>lancia(url);im.onerror=()=>{mood='idle';spia.textContent='';fum.textContent='Uffa, la foto non si carica: riprova tra poco.'};im.src=url;
  setTimeout(()=>{if(mood==='foto1'&&!im.complete){}},40000)}
+function mandaBacio(dalTesto){mood='bacio';moodT=2.6;fum.textContent='Mwah! 💋';if(dalTesto)A.dici('Un bacio grande, Massi!');
+ setTimeout(()=>{const c=document.createElement('div');c.className='cuore-volo';c.textContent='❤️';document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('vai')));setTimeout(()=>c.remove(),1800)},1150)}
 function lancia(url){mood='foto2';moodT=1.2;spia.textContent='';
  const c=document.createElement('div');c.className='foto-volo';c.innerHTML=`<img src="${url}" alt="Foto di Anima">`;document.body.appendChild(c);
  requestAnimationFrame(()=>c.classList.add('vai'));
