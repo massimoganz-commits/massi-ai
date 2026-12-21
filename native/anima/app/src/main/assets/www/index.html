@@ -3,10 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Anima</title>
 <style>
-:root{--bg1:#f3d6c6;--bg2:#7a4a3d;--ink:#3a2018;--acc:#b8432f;--chip:#ffffffb8;--pan:#fff8f3}
+:root{--bg1:#f3d6c6;--bg2:#7a4a3d;--ink:#3a2018;--acc:#b8432f;--chip:#ffffffb8;--pan:#fff8f3;--sfondo:radial-gradient(110% 75% at 50% 35%,var(--bg1),var(--bg2))}
+:root[data-theme=dark]{--bg1:#3a2a2a;--bg2:#0d0a0f;--ink:#f6e8e0;--chip:#2a2230d0;--pan:#1d1822}
+:root[data-theme=dark] input,:root[data-theme=dark] textarea,:root[data-theme=dark] select{background:#2a2230;color:#f6e8e0}
+:root[data-theme=dark] .msg.a{background:#2a2230}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(110% 75% at 50% 35%,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif;overflow:hidden;user-select:none}
+body{background:var(--sfondo);background-size:cover;background-position:center;color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif;overflow:hidden;user-select:none}
 #scena{position:fixed;inset:0;touch-action:none}
 canvas{display:block}
 header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0}
@@ -81,6 +84,19 @@ body.attiva #ferma{display:block}
  <select id="voci" aria-label="Scegli la voce"><option value="gemini">✨ Aoede (Gemini, la più bella)</option><option value="g:Kore">✨ Kore sicura</option><option value="g:Leda">✨ Leda giovane</option><option value="g:Despina">✨ Despina vellutata</option><option value="g:Sulafat">✨ Sulafat calda</option><option value="g:Achernar">✨ Achernar morbida</option><option value="g:Vindemiatrix">✨ Vindemiatrix gentile</option><option value="g:Zephyr">✨ Zephyr luminosa</option><option value="g:Callirrhoe">✨ Callirrhoe rilassata</option><option value="g:Autonoe">✨ Autonoe chiara</option><option value="g:Erinome">✨ Erinome limpida</option><option value="g:Laomedeia">✨ Laomedeia vivace</option><option value="g:Pulcherrima">✨ Pulcherrima decisa</option><option value="g:Gacrux">✨ Gacrux matura</option><option value="isabella">⚡ Isabella</option><option value="elsa">⚡ Elsa</option><option value="ava">⚡ Ava realistica</option><option value="emma">⚡ Emma calda</option><option value="vivienne">⚡ Vivienne</option><option value="seraphina">⚡ Seraphina</option></select>
  <div style="font-size:13px;opacity:.7">✨ = voci Gemini (le più naturali). ⚡ = voci Microsoft (veloci, sempre disponibili). Apri il menu, scegli una voce e poi "Prova la voce".</div>
  <button class="b2" id="provaVoce">▶ Prova la voce</button>
+ <label>Tema</label>
+ <div class="op" id="tema"><button class="b2" data-t="light">☀️ Chiaro</button><button class="b2" data-t="dark">🌙 Scuro</button></div>
+ <label>Sfondo</label>
+ <select id="sfondo"><option value="rosa">Rosa (classico)</option><option value="stanza">🏠 Stanza con scrivania</option><option value="spiaggia">🏖️ Spiaggia</option><option value="tramonto">🌇 Tramonto</option><option value="notte">🌃 Città di notte</option><option value="neve">❄️ Neve</option><option value="cielo">☁️ Cielo</option><option value="foto">🖼️ Una mia foto…</option></select>
+ <input type="file" id="fotoSf" accept="image/*" hidden>
+ <label>Maglietta</label>
+ <select id="maglia"><option value="">Bianca (originale)</option><option value="111111">Nera</option><option value="b3202a">Rossa</option><option value="e98ab0">Rosa</option><option value="7fb4e8">Azzurra</option><option value="2f6b45">Verde</option><option value="e8c23a">Gialla</option><option value="6b3fa0">Viola</option><option value="c8b49a">Beige</option></select>
+ <label>Pantaloni</label>
+ <select id="pant"><option value="">Jeans (originale)</option><option value="1a1a1a">Neri</option><option value="eeeeee">Bianchi</option><option value="c8b08a">Beige</option><option value="8a1f2b">Bordeaux</option><option value="3a4a2a">Verde militare</option><option value="5a5a62">Grigi</option></select>
+ <label>Capelli</label>
+ <select id="capelli"><option value="">Neri (originali)</option><option value="6b3a1e">Castani</option><option value="a0522d">Ramati</option><option value="d9b36a">Biondi</option><option value="b22222">Rossi</option><option value="c0c0c8">Argento</option><option value="8a4fb0">Viola</option></select>
+ <label>Accessori</label>
+ <div class="op" id="acc"><button class="b2" data-a="occhiali">🕶️ Occhiali da sole</button><button class="b2" data-a="sciarpa">🧣 Sciarpa</button><button class="b2" data-a="cappello">👒 Cappello</button></div>
  <label>Conversazione a mani libere</label>
  <div class="op" id="mani"><button class="b2" data-x="1">Sì: dopo aver parlato ti ascolta</button><button class="b2" data-x="0">No</button></div>
  <label>Cose che Anima deve sapere di te</label>
@@ -118,8 +134,75 @@ const fill=new T.DirectionalLight(0xffffff,.35);fill.position.set(-1.5,1,2);S.ad
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(40,15,8,.45)');gr.addColorStop(1,'rgba(40,15,8,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
 const o=new T.Mesh(new T.PlaneGeometry(1,.6),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.y=.003;S.add(o)}
 const root=new T.Group();S.add(root);
-const sgab=new T.Mesh(new T.CylinderGeometry(.2,.17,.44,32),new T.MeshStandardMaterial({color:0x6b4636,roughness:.6}));sgab.position.set(0,.22,-.08);sgab.visible=false;S.add(sgab);
-const B={},rest={},morphs=[];let pronta=false;
+const legno=new T.MeshStandardMaterial({color:0x7a4e36,roughness:.55});
+const cubo=(w,h,d,m,x,y,z,g)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+// sedia (si siede qui)
+const sgab=new T.Group();S.add(sgab);sgab.visible=false;
+cubo(.46,.05,.44,legno,0,.44,-.1,sgab);cubo(.46,.5,.04,legno,0,.72,-.31,sgab);
+for(const[x,z]of[[-.2,.08],[.2,.08],[-.2,-.28],[.2,-.28]])cubo(.04,.44,.04,legno,x,.22,z,sgab);
+// stanza con scrivania
+const stanza=new T.Group();S.add(stanza);stanza.visible=false;
+{const pav=new T.Mesh(new T.PlaneGeometry(8,6),new T.MeshStandardMaterial({color:0x9a6b4c,roughness:.8}));pav.rotation.x=-Math.PI/2;pav.position.set(0,0,0);stanza.add(pav);
+ const muro=new T.MeshStandardMaterial({color:0xefe2d3,roughness:.95});
+ const m1=new T.Mesh(new T.PlaneGeometry(8,4),muro);m1.position.set(0,2,-1.6);stanza.add(m1);
+ const m2=new T.Mesh(new T.PlaneGeometry(6,4),muro);m2.rotation.y=Math.PI/2;m2.position.set(-2.2,2,1.4);stanza.add(m2);
+ const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#7fb8f0');gr.addColorStop(1,'#fde3b8');g.fillStyle=gr;g.fillRect(0,0,64,128);
+ const fin=new T.Mesh(new T.PlaneGeometry(1.1,1.3),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));fin.position.set(.95,1.75,-1.59);stanza.add(fin);
+ const cornice=new T.MeshStandardMaterial({color:0xffffff});cubo(1.2,.06,.05,cornice,.95,2.42,-1.58,stanza);cubo(1.2,.06,.05,cornice,.95,1.08,-1.58,stanza);cubo(.06,1.4,.05,cornice,.37,1.75,-1.58,stanza);cubo(.06,1.4,.05,cornice,1.53,1.75,-1.58,stanza);cubo(.04,1.3,.04,cornice,.95,1.75,-1.57,stanza);
+ // scrivania con lampada, pianta e computer
+ cubo(1.3,.05,.65,legno,-1.05,.76,-.9,stanza);for(const[x,z]of[[-1.65,-.62],[-.45,-.62],[-1.65,-1.18],[-.45,-1.18]])cubo(.05,.74,.05,legno,x,.37,z,stanza);
+ cubo(.5,.32,.03,new T.MeshStandardMaterial({color:0x222226}),-1.05,1.0,-1.05,stanza);cubo(.06,.12,.06,new T.MeshStandardMaterial({color:0x555560}),-1.05,.84,-1.05,stanza);
+ const vaso=new T.Mesh(new T.CylinderGeometry(.07,.06,.14,16),new T.MeshStandardMaterial({color:0xd9a066}));vaso.position.set(-1.55,.86,-.95);stanza.add(vaso);
+ const foglie=new T.Mesh(new T.SphereGeometry(.13,16,12),new T.MeshStandardMaterial({color:0x3f8a4a,roughness:.9}));foglie.position.set(-1.55,1.02,-.95);stanza.add(foglie);
+ const quadro=new T.Mesh(new T.PlaneGeometry(.7,.5),new T.MeshStandardMaterial({color:0xc9744d}));quadro.position.set(-1.0,1.85,-1.59);stanza.add(quadro);
+ const lampL=new T.PointLight(0xffd9a0,.4,4);lampL.position.set(-.6,1.6,-.6);stanza.add(lampL);}
+// accessori
+const ACC={},accOn={};
+function creaAccessori(){
+ const H=B['Head'],N=B['Neck']||B['Neck1'];if(!H)return;
+ S.updateMatrixWorld(true);
+ let eye=new T.Vector3(0,1.55,.08);const ey=[];g0.traverse(o=>{if(o.isMesh&&/Eyeball/.test(o.name)){const b=new T.Box3().setFromObject(o);ey.push(b.getCenter(new T.Vector3()))}});
+ if(ey.length==2)eye=ey[0].clone().add(ey[1]).multiplyScalar(.5);
+ const hb=new T.Box3();g0.traverse(o=>{if(o.isMesh&&o.name==='AvatarHead')hb.setFromObject(o)});
+ const attacca=(grp,bone,pos)=>{bone.updateMatrixWorld(true);const q=new T.Quaternion();bone.getWorldQuaternion(q);grp.quaternion.copy(q.invert());grp.position.copy(bone.worldToLocal(pos.clone()));
+  const s=new T.Vector3();bone.getWorldScale(s);grp.scale.set(1/s.x,1/s.y,1/s.z);bone.add(grp);grp.visible=false};
+ // occhiali da sole
+ {const g=new T.Group(),nero=new T.MeshStandardMaterial({color:0x111111,roughness:.3,metalness:.4}),lente=new T.MeshStandardMaterial({color:0x1a1a22,roughness:.05,metalness:.6,transparent:true,opacity:.92});
+  for(const sx of[-1,1]){const l=new T.Mesh(new T.CylinderGeometry(.024,.024,.003,28),lente);l.rotation.x=Math.PI/2;l.scale.set(1.2,1,.95);l.position.set(sx*.032,0,0);g.add(l);const rim=new T.Mesh(new T.TorusGeometry(.025,.0025,8,28),nero);rim.scale.set(1.2,.95,1);rim.position.set(sx*.032,0,.001);g.add(rim);
+   const st=new T.Mesh(new T.BoxGeometry(.004,.006,.11),nero);st.position.set(sx*.07,.004,-.055);g.add(st)}
+  const p=new T.Mesh(new T.BoxGeometry(.02,.004,.004),nero);g.add(p);
+  g.scale.multiplyScalar(1);attacca(g,H,eye.clone().add(new T.Vector3(0,.004,.03)));g.scale.multiplyScalar(.8);ACC.occhiali=g}
+ // sciarpa
+ if(N){const g=new T.Group(),m=new T.MeshStandardMaterial({color:0xb3202a,roughness:.9});
+  const nb=new T.Vector3();N.getWorldPosition(nb);
+  const tor=new T.Mesh(new T.TorusGeometry(.075,.032,12,28),m);tor.rotation.x=Math.PI/2;tor.scale.set(1,1.15,1);g.add(tor);
+  const coda=new T.Mesh(new T.BoxGeometry(.07,.28,.03),m);coda.position.set(.05,-.15,.08);coda.rotation.z=.12;g.add(coda);
+  attacca(g,N,nb.clone().add(new T.Vector3(0,-.02,.005)));g.scale.multiplyScalar(.72);ACC.sciarpa=g}
+ // cappello di paglia
+ {const g=new T.Group(),m=new T.MeshStandardMaterial({color:0xe3c88f,roughness:.9}),fa=new T.MeshStandardMaterial({color:0x7a2a2a});
+  const top=hb.isEmpty()?eye.y+.11:hb.max.y;
+  const tesa=new T.Mesh(new T.CylinderGeometry(.21,.21,.008,40),m);g.add(tesa);
+  const cal=new T.Mesh(new T.CylinderGeometry(.095,.105,.1,32),m);cal.position.y=.05;g.add(cal);
+  const nas=new T.Mesh(new T.CylinderGeometry(.106,.106,.025,32),fa);nas.position.y=.015;g.add(nas);
+  attacca(g,H,new T.Vector3(eye.x,top-.045,eye.z-.075));ACC.cappello=g}
+ for(const k in ACC)ACC[k].visible=!!accOn[k];
+}
+// colori di maglietta, pantaloni e capelli
+const U={ca:{value:new T.Color(1,1,1)},caOn:{value:0},sh:{value:new T.Color(1,1,1)},shOn:{value:0},pa:{value:new T.Color(1,1,1)},paOn:{value:0}};let matCap=null;
+function preparaOutfit(m){m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uSh:U.sh,uShOn:U.shOn,uPa:U.pa,uPaOn:U.paOn});
+ s.vertexShader='varying float vY;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvY=transformed.y;');
+ s.fragmentShader='uniform vec3 uSh;uniform float uShOn;uniform vec3 uPa;uniform float uPaOn;varying float vY;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float sat=(mx-mn)/(mx+1e-4);float lum=dot(c,vec3(.299,.587,.114));
+  float band=step(.97,vY)*(1.-step(1.08,vY));float blu=step(c.r+.015,c.b);float alto=step(1.08,vY)+band*(1.-blu);float sh=alto;float pa=(1.-step(.97,vY))*step(.12,vY)+band*blu;
+  diffuseColor.rgb=mix(diffuseColor.rgb,uSh*clamp(lum/.85,0.,1.1),sh*uShOn);
+  diffuseColor.rgb=mix(diffuseColor.rgb,uPa*clamp(lum/.42,0.,1.4),pa*uPaOn);}`)};m.needsUpdate=true}
+function setColore(k,hex){try{localStorage.setItem('anima_'+k,hex)}catch(e){}
+ if(k==='maglia'){U.shOn.value=hex?1:0;if(hex)U.sh.value.set('#'+hex)}
+ else if(k==='pant'){U.paOn.value=hex?1:0;if(hex)U.pa.value.set('#'+hex)}
+ else if(k==='capelli'){U.caOn.value=hex?1:0;if(hex)U.ca.value.set('#'+hex)}}
+function preparaCapelli(m){m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uCa:U.ca,uCaOn:U.caOn});s.fragmentShader='uniform vec3 uCa;uniform float uCaOn;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ {float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));diffuseColor.rgb=mix(diffuseColor.rgb,uCa*(.25+l*3.),uCaOn);}`)};m.needsUpdate=true}
+const B={},rest={},morphs=[];let g0=null;let pronta=false;
 let W=1,H=1,vicino=false,drag=null,yawUser=0;
 function size(){W=innerWidth;H=innerHeight;R.setSize(W,H);cam.aspect=W/H;cam.fov=W/H<.62?32:26;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
@@ -127,9 +210,9 @@ function carica(){
  if(!A.haAvatar()){$('stato').hidden=true;$('inizio').classList.add('on');return}
  new T.GLTFLoader().load('https://anima.app/model.glb'+(window.Anima?'':'?'),g=>{
   root.add(g.scene);
-  g.scene.traverse(o=>{if(o.isBone){B[o.name]=o;rest[o.name]=o.rotation.clone()}
+  g0=g.scene;g.scene.traverse(o=>{if(o.isMesh&&o.name==='outfit')preparaOutfit(o.material);if(o.isMesh&&o.name==='haircut')preparaCapelli(o.material);if(o.isBone){B[o.name]=o;rest[o.name]=o.rotation.clone()}
    if(o.isMesh){o.frustumCulled=false;if(o.morphTargetDictionary)morphs.push(o)}});
-  pronta=true;$('stato').hidden=true;mood='saluta';moodT=2.6;
+  pronta=true;$('stato').hidden=true;try{creaAccessori()}catch(e){console.log('acc',e)}caricaLook();mood='saluta';moodT=2.6;
   const h=new Date().getHours();fum.textContent=(h<12?'Buongiorno':h<18?'Ciao':'Buonasera')+' Massi! Sono qui con te.';
  },undefined,e=>{$('stato').textContent='Non riesco a caricare Anima';$('inizio').classList.add('on')});
 }
@@ -154,7 +237,7 @@ function frame(){
  if(!drag)yawUser=lerp(yawUser,0,sp*.15);
  root.rotation.y=spin+yawUser;
  piega=lerp(piega,mood==='inchino'?1:0,sp*.5);sed=lerp(sed,seduta?1:0,sp*.4);
- root.position.y=-bob-sed*SEDY;sgab.visible=sed>.6;
+ root.position.y=-bob-sed*SEDY;sgab.visible=sed>.3;
  rot('Hips',0,hx*.5,hz*.5);rot('Spine',br*.012+piega*PX,0,-hz*.4);rot('Spine1',br*.012+piega*PX,0,-hz*.3);rot('Spine2',br*.01+piega*PX,0,-hz*.2);
  set('hx',talk?Math.sin(t*3)*.06+Math.sin(t*1.2)*.03:pensa?-.06:Math.sin(t*.5)*.03,sp);
  set('hy',talk?Math.sin(t*1.1)*.12:pensa?.18:Math.sin(t*.33)*.14,sp);
@@ -215,7 +298,7 @@ function parziale(t){fum.textContent='🎤 '+t+'…'}
 function indietro(){for(const p of document.querySelectorAll('.pan.on')){p.classList.remove('on');return true}return false}
 // ---------- comandi ----------
 function chiedi(t){t=t.trim();if(!t)return;fum.textContent='Tu: '+t;
- const l=t.toLowerCase();if(/\bballa\b|balliamo/.test(l)){mood='balla';moodT=7}else if(/\bsaluta\b/.test(l)){mood='saluta';moodT=3}else if(/\bgir(ati|a)\b/.test(l)){mood='gira';moodT=2.42}else if(/inchin/.test(l)){mood='inchino';moodT=3.2}else if(/applaud|applauso/.test(l)){mood='applauso';moodT=3}else if(/stiracchia|stirati/.test(l)){mood='stira';moodT=3.2}else if(/\bridi\b|risata/.test(l)){mood='ride';moodT=2.8}else if(/siediti|siedi|seduta/.test(l)){seduta=true;sTxt()}else if(/alzati|in piedi/.test(l)){seduta=false;sTxt()}
+ const l=t.toLowerCase();if(/\bballa\b|balliamo/.test(l)){mood='balla';moodT=7}else if(/\bsaluta\b/.test(l)){mood='saluta';moodT=3}else if(/\bgir(ati|a)\b/.test(l)){mood='gira';moodT=2.42}else if(/occhiali/.test(l)){setAcc('occhiali',!/togli/.test(l))}else if(/sciarpa/.test(l)){setAcc('sciarpa',!/togli/.test(l))}else if(/cappello/.test(l)){setAcc('cappello',!/togli/.test(l))}else if(/inchin/.test(l)){mood='inchino';moodT=3.2}else if(/applaud|applauso/.test(l)){mood='applauso';moodT=3}else if(/stiracchia|stirati/.test(l)){mood='stira';moodT=3.2}else if(/\bridi\b|risata/.test(l)){mood='ride';moodT=2.8}else if(/siediti|siedi|seduta/.test(l)){seduta=true;sTxt()}else if(/alzati|in piedi/.test(l)){seduta=false;sTxt()}
  A.invia(t)}
 $('f').addEventListener('submit',e=>{e.preventDefault();const v=$('testo').value;$('testo').value='';$('testo').blur();chiedi(v)});
 $('mic').onclick=()=>A.ascolta();
@@ -239,6 +322,24 @@ document.querySelectorAll('#mani button').forEach(b=>b.onclick=()=>{A.setOpt('ma
 $('provaVoce').onclick=()=>{$('pImp').classList.remove('on');const t='Ciao Massi, questa è la mia voce. Ti piace?';fum.textContent=t;A.dici(t)};
 $('salva').onclick=()=>{A.setOpt('memoria',$('memoria').value.trim());A.setOpt('gkey',$('gkey').value.replace(/\s+/g,''));$('pImp').classList.remove('on');avviso('Salvato')};
 $('cambiaAv').onclick=()=>A.scegliAvatar();
+const SF={rosa:'',spiaggia:'linear-gradient(#7cc6f2 0%,#bfe6fb 45%,#2fa8c9 52%,#5ec3d6 60%,#f2dcae 64%,#e8c98f 100%)',tramonto:'linear-gradient(#2b1d4a 0%,#b8436b 40%,#f59b54 62%,#fcd38a 75%,#6b4a3d 76%,#3b2a24 100%)',notte:'radial-gradient(60% 40% at 50% 100%,#f7b35b55,transparent),linear-gradient(#070b1f 0%,#18224a 55%,#2b2f45 75%,#151521 100%)',neve:'linear-gradient(#b9cfe3 0%,#e3edf6 55%,#ffffff 70%,#eef3f8 100%)',cielo:'linear-gradient(#5aa3e6 0%,#a9d3f5 55%,#e6f2fb 100%)',stanza:'linear-gradient(#efe2d3,#d8c3ad)'};
+function setSfondo(v){try{localStorage.setItem('anima_sfondo',v)}catch(e){}
+ stanza.visible=v==='stanza';
+ let bg=SF[v]||'';if(v==='foto'){let f='';try{f=localStorage.getItem('anima_foto')||''}catch(e){}bg=f?`url(${f})`:''}
+ document.documentElement.style.setProperty('--sfondo',bg||'radial-gradient(110% 75% at 50% 35%,var(--bg1),var(--bg2))');$('sfondo').value=v}
+function setTema(v){document.documentElement.dataset.theme=v;try{localStorage.setItem('anima_tema',v)}catch(e){}segna('tema','t',v)}
+function setAcc(k,on){accOn[k]=on;if(ACC[k])ACC[k].visible=on;try{localStorage.setItem('anima_acc',JSON.stringify(accOn))}catch(e){}segnaAcc()}
+function segnaAcc(){document.querySelectorAll('#acc button').forEach(b=>b.classList.toggle('sel',!!accOn[b.dataset.a]))}
+function caricaLook(){let g=k=>{try{return localStorage.getItem('anima_'+k)||''}catch(e){return ''}};
+ for(const k of['maglia','pant','capelli']){const v=g(k);$(k).value=v;setColore(k,v)}
+ try{Object.assign(accOn,JSON.parse(g('acc')||'{}'))}catch(e){}for(const k in ACC)ACC[k].visible=!!accOn[k];segnaAcc()}
+document.querySelectorAll('#tema button').forEach(b=>b.onclick=()=>setTema(b.dataset.t));
+document.querySelectorAll('#acc button').forEach(b=>b.onclick=()=>setAcc(b.dataset.a,!accOn[b.dataset.a]));
+for(const k of['maglia','pant','capelli'])$(k).onchange=()=>setColore(k,$(k).value);
+$('sfondo').onchange=()=>{const v=$('sfondo').value;if(v==='foto'){$('fotoSf').click()}else setSfondo(v)};
+$('fotoSf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1280/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ const d=c.toDataURL('image/jpeg',.82);try{localStorage.setItem('anima_foto',d)}catch(e){avviso('Foto troppo grande')}document.documentElement.style.setProperty('--sfondo',`url(${d})`);try{localStorage.setItem('anima_sfondo','foto')}catch(e){}};im.src=URL.createObjectURL(f)};
+(()=>{let v='rosa',th='light';try{v=localStorage.getItem('anima_sfondo')||'rosa';th=localStorage.getItem('anima_tema')||'light'}catch(e){}setTema(th);setSfondo(v)})();
 $('cancella').onclick=()=>{A.cancellaStorico();avviso('Conversazione cancellata');$('pImp').classList.remove('on')};
 $('bStorico').onclick=()=>{const l=$('lista');l.innerHTML='';let a=[];try{a=JSON.parse(A.storico())}catch(e){}
  if(!a.length)l.innerHTML='<p>Ancora nessun messaggio. Scrivi o parla con Anima!</p>';

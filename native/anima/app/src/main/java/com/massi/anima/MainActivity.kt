@@ -35,6 +35,7 @@ class MainActivity : Activity() {
     private var rec: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private val modello get() = File(filesDir, "model.glb")
+    private var sceltaFile: android.webkit.ValueCallback<Array<Uri>>? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(b: Bundle?) {
@@ -47,7 +48,12 @@ class MainActivity : Activity() {
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
         web.setBackgroundColor(0xFF2A1A17.toInt())
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(v: WebView, cb: android.webkit.ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                sceltaFile?.onReceiveValue(null); sceltaFile = cb
+                return try { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "image/*" }, 8); true } catch (e: Exception) { sceltaFile = null; false }
+            }
+        }
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
                 val u = r.url; if (u.host != "anima.app") return null
@@ -189,6 +195,7 @@ class MainActivity : Activity() {
 
     @Deprecated("") override fun onActivityResult(c: Int, res: Int, d: Intent?) {
         super.onActivityResult(c, res, d)
+        if (c == 8) { sceltaFile?.onReceiveValue(if (res == RESULT_OK && d?.data != null) arrayOf(d.data!!) else null); sceltaFile = null; return }
         val u: Uri = d?.data ?: return
         if (c != 7 || res != RESULT_OK) return
         js("caricamento('Preparo Anima…')")
