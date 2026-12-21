@@ -71,6 +71,7 @@ adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 09-riaperta 5
 adb logcat -d -s Codice >> $ESITO
+adb logcat -d > shots/logcat-codice.txt   # tutto il registro: per capire perché a volte l'app si chiude dopo l'agente
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO
