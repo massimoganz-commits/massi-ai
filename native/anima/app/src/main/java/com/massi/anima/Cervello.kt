@@ -3,6 +3,8 @@ package com.massi.anima
 import android.content.Context
 import android.util.Base64
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -83,6 +85,7 @@ object Cervello {
     }
 
     /* ---- voce: UNA sola richiesta Gemini (attesa breve), se no subito Microsoft. Mai la voce del telefono se c'è internet. ---- */
+    private val fuori = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     @Volatile var gemFermoFino = 0L
     @Volatile var ultimaFonte = ""
     fun pulito(t: String) = t.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").trim().take(2500)
@@ -93,7 +96,24 @@ object Cervello {
         val cache = File(app.cacheDir, "voce").apply { mkdirs() }
         val f = File(cache, ("a1|$scelta|$clean").hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000) { ultimaFonte = "cache"; return@withContext f }
+        val ms = if (scelta == "elsa") "it-IT-ElsaNeural" else "it-IT-IsabellaNeural"
+        val fm = File(cache, "m" + f.name)
+        /* Microsoft parte SUBITO in parallelo: se Gemini non arriva entro 7 s parla Microsoft, senza altra attesa */
+        val riserva = if (scelta == "gemini") async { VoceEdge.parla(clean, fm, "it-IT-IsabellaNeural", "+0%", "+0Hz") } else null
         if (scelta == "gemini" && System.currentTimeMillis() >= gemFermoFino) {
+            val gd = fuori.async { gemini(clean, f) }   // fuori: la richiesta lenta non blocca l'attesa
+            val g = withTimeoutOrNull(7000) { gd.await() }
+            if (g != null) { riserva?.cancel(); ultimaFonte = "Gemini"; pulisci(cache); return@withContext g }
+            if (System.currentTimeMillis() >= gemFermoFino) gemFermoFino = System.currentTimeMillis() + 60000
+        }
+        if (riserva != null) { val r = riserva.await(); if (r != null) { ultimaFonte = "Microsoft"; pulisci(cache); return@withContext r } }
+        val e = VoceEdge.parla(clean, f, ms, "+0%", "+0Hz")
+        if (e != null) { ultimaFonte = "Microsoft"; pulisci(cache) } else ultimaFonte = ""
+        e
+    }
+
+    private suspend fun gemini(clean: String, f: File): File? = withContext(Dispatchers.IO) {
+        run {
             val txt = "### NOTE DI REGIA\nStile: voce femminile giovane, calda, dolce e sorridente, naturale come una persona vera, ritmo vivace.\nLingua: solo italiano. Pronuncia SOLO le parole della trascrizione.\n\n#### TRASCRIZIONE\n$clean"
             var audio: String? = null; var mime = ""
             val k = opt("gkey")
@@ -114,14 +134,10 @@ object Cervello {
             if (!audio.isNullOrBlank()) try {
                 val by = Base64.decode(audio, Base64.DEFAULT)
                 val w = if (Regex("wav").containsMatchIn(mime)) by else wav(by, Regex("rate=(\\d+)").find(mime)?.groupValues?.get(1)?.toIntOrNull() ?: 24000)
-                if (durata(w) <= clean.length / 9.0 + 3) { f.writeBytes(w); ultimaFonte = "Gemini"; pulisci(cache); return@withContext f }
+                if (durata(w) <= clean.length / 9.0 + 3) { f.writeBytes(w); return@withContext f }
             } catch (_: Exception) {}
-            if (System.currentTimeMillis() >= gemFermoFino) gemFermoFino = System.currentTimeMillis() + 60000
         }
-        val ms = if (scelta == "elsa") "it-IT-ElsaNeural" else "it-IT-IsabellaNeural"
-        val e = VoceEdge.parla(clean, f, ms, "+0%", "+0Hz")
-        if (e != null) { ultimaFonte = "Microsoft"; pulisci(cache) } else ultimaFonte = ""
-        e
+        null
     }
 
     private fun pulisci(cache: File) { try { cache.listFiles()?.sortedBy { it.lastModified() }?.dropLast(60)?.forEach { it.delete() } } catch (_: Exception) {} }
