@@ -14,10 +14,17 @@ dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/nul
 trova(){ python3 - "$1" <<'P'
 import re,sys,html
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
-ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
-hit=[m for m in ms if html.unescape(m.group(1)).strip()==t] or [m for m in ms if t in html.unescape(m.group(1))]
+# guardo sia text sia content-desc (prima trovava solo il text, e i tasti con descrizione non li vedeva mai)
+ms=[]
+for n in re.finditer(r'<node [^>]*>',x):
+    a=n.group(0); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',a)
+    if not b: continue
+    for k in ('text','content-desc'):
+        v=re.search(k+r'="([^"]*)"',a)
+        if v and v.group(1): ms.append((html.unescape(v.group(1)).strip(),b))
+hit=[b for v,b in ms if v==t] or [b for v,b in ms if t in v]
 if hit:
-    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+    a,b,c,d=map(int,hit[0].groups());print((a+c)//2,(b+d)//2)
 P
 }
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
@@ -32,7 +39,7 @@ finche via "sta scrivendo\|decide cosa\|Scrivo \|Provo l\|Correggo\|Ricontrollo\
 dump; grep -o 'text="✎ [^"]*"' /tmp/u.xml >> $ESITO
 tap "Anteprima" fisso; shot 02-anteprima 5
 tap "Editor" fisso; tap "Apri index.html" fisso; shot 03-editor 3
-tap "Terminale" fisso; tap "Comando" fisso; adb shell input text "ls%s-la"; adb shell input keyevent 66; shot 04-terminale 3
+tastiera_via; tap "Terminale" fisso; tap "Comando" fisso; adb shell input text "ls%s-la"; adb shell input keyevent 66; shot 04-terminale 3
 dump; grep -c 'index.html' /tmp/u.xml >> $ESITO
 tastiera_via
 tap "File" fisso; shot 05-file 2
