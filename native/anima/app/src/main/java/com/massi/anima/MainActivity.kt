@@ -47,8 +47,13 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
+        web.settings.setGeolocationEnabled(true)
         web.setBackgroundColor(0xFF2A1A17.toInt())
         web.webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(origin: String, cb: android.webkit.GeolocationPermissions.Callback) {
+                if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), 4)
+                cb.invoke(origin, true, true)
+            }
             override fun onShowFileChooser(v: WebView, cb: android.webkit.ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
                 sceltaFile?.onReceiveValue(null); sceltaFile = cb
                 return try { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "image/*" }, 8); true } catch (e: Exception) { sceltaFile = null; false }
@@ -91,7 +96,19 @@ class MainActivity : Activity() {
         @JavascriptInterface fun opt(k: String) = Cervello.opt(k, if (k == "voce") "gemini" else "")
         @JavascriptInterface fun setOpt(k: String, v: String) = Cervello.setOpt(k, v)
         @JavascriptInterface fun fonte() = Cervello.ultimaFonte
+        @JavascriptInterface fun salvaFoto(url: String) { main.launch { val ok = withContext(Dispatchers.IO) { salva(url) }; js("avviso(" + q(if (ok) "Foto salvata nella Galleria, cartella Anima" else "Non riesco a salvare la foto") + ")") } }
     }
+
+    private fun salva(url: String): Boolean = try {
+        val by = java.net.URL(url).openStream().use { it.readBytes() }
+        val v = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "anima_" + System.currentTimeMillis() + ".jpg")
+            put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            if (android.os.Build.VERSION.SDK_INT >= 29) put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Anima")
+        }
+        val u = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v)!!
+        contentResolver.openOutputStream(u)!!.use { it.write(by) }; true
+    } catch (e: Exception) { android.util.Log.w("Anima", "salva foto: $e"); false }
 
     private fun domanda(t: String) {
         val testo = t.trim(); if (testo.isBlank()) return
@@ -191,6 +208,7 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(c: Int, p: Array<out String>, r: IntArray) {
         super.onRequestPermissionsResult(c, p, r)
         if (c == 3 && r.firstOrNull() == PackageManager.PERMISSION_GRANTED) microfono()
+        if (c == 4 && r.firstOrNull() == PackageManager.PERMISSION_GRANTED) js("meteo()")
     }
 
     @Deprecated("") override fun onActivityResult(c: Int, res: Int, d: Intent?) {

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Anima</title>
+<style>
+:root{--bg1:#f3d6c6;--bg2:#7a4a3d;--ink:#3a2018;--acc:#b8432f;--chip:#ffffffb8;--pan:#fff8f3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(110% 75% at 50% 35%,var(--bg1),var(--bg2));color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif;overflow:hidden;user-select:none}
+#scena{position:fixed;inset:0;touch-action:none}
+canvas{display:block}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0}
+h1{margin:0;font:600 30px/1 Georgia,serif;letter-spacing:.5px}
+.ico{width:46px;height:46px;border-radius:50%;border:0;background:var(--chip);font-size:21px;display:grid;place-items:center;color:var(--ink)}
+#stato{position:fixed;top:44%;left:0;right:0;text-align:center;font-weight:700;padding:0 20px}
+#sotto{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+#fumetto{align-self:center;background:var(--chip);padding:9px 15px;border-radius:18px;max-width:100%;max-height:30vh;overflow:auto;font-size:17px;user-select:text}
+#fumetto:empty{display:none}
+#spia{align-self:center;font-size:14px;font-weight:700;background:#0000002a;color:#fff;padding:3px 12px;border-radius:12px}
+#spia:empty{display:none}
+.riga{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+form.riga{flex-wrap:nowrap}
+input,textarea,select{font:16px system-ui,sans-serif;padding:12px 15px;border-radius:24px;border:0;background:#fffe;color:#3a2018;width:100%}
+textarea{border-radius:14px;min-height:90px;resize:vertical}
+button{font:700 15px system-ui,sans-serif;min-height:46px;padding:0 16px;border-radius:24px;border:0;background:var(--acc);color:#fff}
+button.b2{background:var(--chip);color:var(--ink)}
+#mic{width:52px;min-width:52px;padding:0;font-size:22px}
+#mic.on{background:#2f8f5b;animation:pulsa 1s infinite}
+@keyframes pulsa{50%{transform:scale(1.1)}}
+#ferma{display:none}
+body.attiva #ferma{display:block}
+.pan{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;justify-content:center;z-index:5}
+.pan.on{display:flex}
+.box{background:var(--pan);width:100%;max-width:640px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.box h2{margin:0;font:600 24px Georgia,serif;display:flex;justify-content:space-between;align-items:center}
+.box label{font-weight:700;font-size:14px}
+.op{display:flex;gap:8px;flex-wrap:wrap}
+.op button{flex:1}
+.op button.sel{outline:3px solid var(--ink)}
+.msg{padding:8px 12px;border-radius:14px;max-width:85%;user-select:text}
+.msg.u{align-self:flex-end;background:var(--acc);color:#fff}
+.msg.a{align-self:flex-start;background:#fff}
+.msg small{display:block;opacity:.6;font-size:11px}
+#inizio{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center;background:radial-gradient(110% 75% at 50% 35%,var(--bg1),var(--bg2));z-index:4}
+#inizio.on{display:flex}
+#inizio p{max-width:420px;font-size:17px}
+#toast{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 16px;border-radius:14px;display:none;z-index:9;text-align:center;max-width:90%}
+</style></head><body>
+<div id="scena"></div>
+<header><button class="ico" id="bStorico" aria-label="Conversazione">💬</button><h1>Anima</h1><button class="ico" id="bImp" aria-label="Impostazioni">⚙️</button></header>
+<div id="stato">Sto arrivando…</div>
+<div id="sotto">
+ <div id="spia"></div>
+ <div id="fumetto"></div>
+ <div class="riga"><button class="b2" data-m="saluta">👋 Saluta</button><button class="b2" data-m="balla">💃 Balla</button><button class="b2" data-m="gira">🔄 Girati</button><button class="b2" id="zoom">🔍 Primo piano</button></div>
+ <form class="riga" id="f"><input id="testo" placeholder="Scrivi ad Anima…" aria-label="Scrivi ad Anima" autocomplete="off"><button id="invia" aria-label="Invia">Invia</button><button type="button" id="mic" aria-label="Parla con Anima">🎤</button></form>
+ <button id="ferma" class="b2">■ Ferma</button>
+</div>
+
+<div id="inizio"><h1>Anima</h1><p>Per vedere Anima scegli il file del suo avatar: <b>model.glb</b> oppure <b>avatar.zip</b> (lo trovi in Download).</p><button id="bScegli">Scegli il file di Anima</button><button class="b2" id="bDopo">Più tardi</button></div>
+
+<div class="pan" id="pImp"><div class="box">
+ <h2>Impostazioni <button class="ico" data-chiudi aria-label="Chiudi">✕</button></h2>
+ <label>Voce di Anima</label>
+ <div class="op" id="voci"><button class="b2" data-v="gemini">✨ Gemini (la più bella)</button><button class="b2" data-v="isabella">Isabella</button><button class="b2" data-v="elsa">Elsa</button></div>
+ <button class="b2" id="provaVoce">▶ Prova la voce</button>
+ <label>Conversazione a mani libere</label>
+ <div class="op" id="mani"><button class="b2" data-x="1">Sì: dopo aver parlato ti ascolta</button><button class="b2" data-x="0">No</button></div>
+ <label>Cose che Anima deve sapere di te</label>
+ <textarea id="memoria" placeholder="Es. mi chiamo Massi, ho due gatti, Pandoro e Ultimo…"></textarea>
+ <label>Chiave Gemini personale (facoltativa)</label>
+ <input id="gkey" placeholder="Senza chiave usa il server di Massi" autocomplete="off">
+ <button id="salva">Salva</button>
+ <button class="b2" id="cambiaAv">Cambia l'avatar</button>
+ <button class="b2" id="cancella">Cancella la conversazione</button>
+</div></div>
+
+<div class="pan" id="pSto"><div class="box" id="stoBox">
+ <h2>Conversazione <button class="ico" data-chiudi aria-label="Chiudi">✕</button></h2>
+ <div id="lista" style="display:flex;flex-direction:column;gap:8px"></div>
+</div></div>
+<div id="toast"></div>
+
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const A=window.Anima||{haAvatar:()=>true,scegliAvatar(){},invia(t){setTimeout(()=>{risposta('Ciao Massi! Che bello sentirti. Come stai oggi?');stato('parla');finta(true);setTimeout(()=>{finta(false);fine()},3500)},600)},dici(t){stato('parla');finta(true);setTimeout(()=>{finta(false);fine()},2500)},ferma(){fine()},ascolta(){},storico:()=>'[]',cancellaStorico(){},opt:k=>k=='voce'?'gemini':'',setOpt(){},fonte:()=>''};
+const T=THREE,box=$('scena'),fum=$('fumetto'),spia=$('spia');
+function avviso(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500)}
+function caricamento(t){$('stato').hidden=false;$('stato').textContent=t}
+// ---------- scena 3D ----------
+const R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.78;
+box.appendChild(R.domElement);
+const S=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.05,50);
+S.add(new T.HemisphereLight(0xfff3ea,0x6b4a3e,.55));
+const key=new T.DirectionalLight(0xfff0e4,.85);key.position.set(1.2,2.4,2.6);S.add(key);
+const rim=new T.DirectionalLight(0xffc6a8,.8);rim.position.set(-2,2,-2);S.add(rim);
+const fill=new T.DirectionalLight(0xffffff,.35);fill.position.set(-1.5,1,2);S.add(fill);
+{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(40,15,8,.45)');gr.addColorStop(1,'rgba(40,15,8,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+const o=new T.Mesh(new T.PlaneGeometry(1,.6),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.y=.003;S.add(o)}
+const root=new T.Group();S.add(root);
+const B={},rest={},morphs=[];let pronta=false;
+let W=1,H=1,vicino=false,drag=null,yawUser=0;
+function size(){W=innerWidth;H=innerHeight;R.setSize(W,H);cam.aspect=W/H;cam.fov=W/H<.62?32:26;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+function carica(){
+ if(!A.haAvatar()){$('stato').hidden=true;$('inizio').classList.add('on');return}
+ new T.GLTFLoader().load('https://anima.app/model.glb'+(window.Anima?'':'?'),g=>{
+  root.add(g.scene);
+  g.scene.traverse(o=>{if(o.isBone){B[o.name]=o;rest[o.name]=o.rotation.clone()}
+   if(o.isMesh){o.frustumCulled=false;if(o.morphTargetDictionary)morphs.push(o)}});
+  pronta=true;$('stato').hidden=true;mood='saluta';moodT=2.6;
+  const h=new Date().getHours();fum.textContent=(h<12?'Buongiorno':h<18?'Ciao':'Buonasera')+' Massi! Sono qui con te.';
+ },undefined,e=>{$('stato').textContent='Non riesco a caricare Anima';$('inizio').classList.add('on')});
+}
+function rot(n,x,y,z){const b=B[n];if(!b)return;const r=rest[n];b.rotation.set(r.x+x,r.y+y,r.z+z,r.order)}
+function mo(n,v){for(const m of morphs){const i=m.morphTargetDictionary[n];if(i!==undefined)m.morphTargetInfluences[i]=v}}
+const P={},lerp=(a,b,k)=>a+(b-a)*k,set=(k,v,s)=>P[k]=lerp(P[k]??v,v,s);
+let parla=false,falsa=false,vol=0,mood='idle',moodT=0,blinkT=-1,nextBlink=1.5,vis={j:0,f:0,p:0,s:0},visT=0,gest=0,gestT=0,eyeT=0,eyeX=0,eyeY=0,spin=0,pensa=false;
+const clock=new T.Clock();
+function frame(){
+ requestAnimationFrame(frame);
+ const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,sp=1-Math.pow(.003,dt);
+ const port=W/H<.62;
+ set('cy',vicino?1.58:.75,sp*.6);set('cz',vicino?1.1:4.3*(port?1.08:1),sp*.6);set('ly',vicino?1.5:.62,sp*.6);
+ cam.position.set(0,P.cy,P.cz);cam.lookAt(0,P.ly,0);
+ if(!pronta){R.render(S,cam);return}
+ moodT-=dt;if(moodT<=0&&mood!=='idle')mood='idle';
+ const talk=parla;
+ const br=Math.sin(t*1.8);let hz=Math.sin(t*.6)*.03,hx=0,bob=0;
+ if(mood==='balla'){hz=Math.sin(t*4.4)*.12;hx=Math.sin(t*2.2)*.05;bob=Math.abs(Math.sin(t*4.4))*.03}
+ if(mood==='gira')spin+=dt*2.6;else spin=lerp(spin,Math.round(spin/(Math.PI*2))*Math.PI*2,sp*.5);
+ if(!drag)yawUser=lerp(yawUser,0,sp*.15);
+ root.rotation.y=spin+yawUser;root.position.y=-bob;
+ rot('Hips',0,hx*.5,hz*.5);rot('Spine',br*.012,0,-hz*.4);rot('Spine1',br*.012,0,-hz*.3);rot('Spine2',br*.01,0,-hz*.2);
+ set('hx',talk?Math.sin(t*3)*.06+Math.sin(t*1.2)*.03:pensa?-.06:Math.sin(t*.5)*.03,sp);
+ set('hy',talk?Math.sin(t*1.1)*.12:pensa?.18:Math.sin(t*.33)*.14,sp);
+ set('hz',talk?Math.sin(t*1.6)*.05:pensa?.1:.04+Math.sin(t*.4)*.03,sp);
+ rot('Neck',P.hx*.5,P.hy*.5,P.hz*.5);rot('Head',P.hx*.6,P.hy*.6,P.hz*.6);
+ nextBlink-=dt;if(nextBlink<=0){blinkT=0;nextBlink=2+Math.random()*3.5}
+ let bl=0;if(blinkT>=0){blinkT+=dt;bl=Math.sin(Math.min(blinkT/.18,1)*Math.PI);if(blinkT>.18)blinkT=-1}
+ mo('eyeBlinkLeft',bl);mo('eyeBlinkRight',bl);
+ eyeT-=dt;if(eyeT<=0){eyeX=(Math.random()-.5)*.5;eyeY=pensa?.35:(Math.random()-.5)*.3;eyeT=.8+Math.random()*2.5}
+ set('ex',eyeX,sp);set('ey',eyeY,sp);
+ mo('eyeLookOutLeft',Math.max(0,P.ex));mo('eyeLookInRight',Math.max(0,P.ex));mo('eyeLookInLeft',Math.max(0,-P.ex));mo('eyeLookOutRight',Math.max(0,-P.ex));
+ mo('eyeLookUpLeft',Math.max(0,P.ey));mo('eyeLookUpRight',Math.max(0,P.ey));mo('eyeLookDownLeft',Math.max(0,-P.ey));mo('eyeLookDownRight',Math.max(0,-P.ey));
+ // bocca: col volume vero della voce (labbra sincronizzate), forma che cambia a ogni sillaba
+ visT-=dt;
+ if(talk&&(falsa||vol>.04)){if(visT<=0){const r=Math.random();vis=r<.5?{f:0,p:0,s:.25}:r<.7?{f:.45,p:.1,s:0}:r<.85?{f:.1,p:.5,s:0}:{f:0,p:0,s:.55};visT=.08+Math.random()*.08}}
+ else vis={f:0,p:0,s:0};
+ const jaw=falsa?(visT>.06?.5:.15)+Math.random()*.1:Math.min(1,vol*1.15);
+ const ks=1-Math.pow(1e-5,dt);set('j',talk?jaw:0,ks);set('f',vis.f,ks);set('p',vis.p,ks);set('st',vis.s,ks);
+ const smile=mood==='saluta'?.7:talk?.22:.35+Math.sin(t*.3)*.08;set('sm',smile,sp*.5);
+ mo('jawOpen',P.j*.6);mo('mouthFunnel',P.f*Math.min(1,P.j*2));mo('mouthPucker',P.p*Math.min(1,P.j*2));mo('mouthStretchLeft',P.st*.3);mo('mouthStretchRight',P.st*.3);
+ mo('mouthSmileLeft',P.sm);mo('mouthSmileRight',P.sm);mo('cheekSquintLeft',P.sm*.3);mo('cheekSquintRight',P.sm*.3);
+ mo('browInnerUp',talk?Math.max(0,Math.sin(t*2.1))*.35:pensa?.3:.05);
+ // braccia e gesti
+ gestT-=dt;if(talk&&gestT<=0){gest=(gest+1+Math.floor(Math.random()*3))%4;gestT=1.1+Math.random()*1.3}
+ let rA=1.42,rF=0,rFz=0,lA=1.42,lF=0,lFz=0,rH=0,lH=0;
+ const ss=Math.sin(t*.7)*.02;rA+=ss;lA-=ss;rFz=-.12;lFz=.12;
+ if(mood==='saluta'){rA=.25;rF=-1.55+Math.sin(t*9)*.25;rFz=0;rH=Math.sin(t*9)*.3}
+ else if(mood==='balla'){rA=.9+Math.sin(t*4.4)*.2;lA=.9-Math.sin(t*4.4)*.2;rFz=-1.4;lFz=1.4}
+ else if(pensa){rA=1.05;rFz=-1.9;rH=.2}
+ else if(talk){if(gest===1||gest===3){rA=1.0+Math.sin(t*2.4)*.08;rFz=-1.15-Math.sin(t*3.1)*.2;rH=Math.sin(t*2.7)*.3}
+  if(gest===2||gest===3){lA=1.0+Math.sin(t*2.2+1)*.08;lFz=1.15+Math.sin(t*2.9+1)*.2;lH=Math.sin(t*2.5)*.3}}
+ const as=sp*.8;set('rA',rA,as);set('rF',rF,as);set('rFz',rFz,as);set('lA',lA,as);set('lF',lF,as);set('lFz',lFz,as);set('rH',rH,sp);set('lH',lH,sp);
+ rot('RightArm',P.rA,0,0);rot('RightForeArm',P.rF,0,P.rFz);rot('RightHand',0,P.rH,0);
+ rot('LeftArm',P.lA,0,0);rot('LeftForeArm',P.lF,0,P.lFz);rot('LeftHand',0,P.lH,0);
+ const k=mood==='balla'?Math.max(0,Math.sin(t*4.4))*.25:0,k2=mood==='balla'?Math.max(0,-Math.sin(t*4.4))*.25:0;
+ rot('LeftUpLeg',-k*.5,0,0);rot('LeftLeg',k,0,0);rot('RightUpLeg',-k2*.5,0,0);rot('RightLeg',k2,0,0);
+ R.render(S,cam);
+}
+frame();carica();
+// ---------- chiamate da Kotlin ----------
+function bocca(v){vol=v}
+function finta(b){falsa=b}
+function stato(s){
+ pensa=s==='pensa';parla=s==='parla';document.body.classList.add('attiva');
+ spia.textContent=s==='pensa'?'Sta pensando…':s==='voce'?'Sta preparando la voce…':s==='ascolta'?'Ti ascolto…':'';
+ $('mic').classList.toggle('on',s==='ascolta');
+}
+function fine(){pensa=false;parla=false;vol=0;spia.textContent='';$('mic').classList.remove('on');document.body.classList.remove('attiva')}
+function risposta(t){fum.textContent=t;const l=t.toLowerCase();
+ if(/\bball(o|iamo|are)\b|\bballo\b/.test(l)){mood='balla';moodT=6}else if(/\bciao\b|\bsaluto\b/.test(l)&&Math.random()<.5){mood='saluta';moodT=2.5}}
+function sentito(t){fum.textContent='🎤 '+t}
+function parziale(t){fum.textContent='🎤 '+t+'…'}
+function indietro(){for(const p of document.querySelectorAll('.pan.on')){p.classList.remove('on');return true}return false}
+// ---------- comandi ----------
+function chiedi(t){t=t.trim();if(!t)return;fum.textContent='Tu: '+t;
+ const l=t.toLowerCase();if(/\bballa\b|balliamo/.test(l)){mood='balla';moodT=7}else if(/\bsaluta\b/.test(l)){mood='saluta';moodT=3}else if(/\bgir(ati|a)\b/.test(l)){mood='gira';moodT=2.42}
+ A.invia(t)}
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=$('testo').value;$('testo').value='';$('testo').blur();chiedi(v)});
+$('mic').onclick=()=>A.ascolta();
+$('ferma').onclick=()=>{A.ferma();fine()};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;mood=m;moodT=m==='balla'?6:m==='gira'?2.42:2.8;
+ if(m==='saluta'){fum.textContent='Ciao Massi!';A.dici('Ciao Massi!')}else if(m==='balla')fum.textContent='♪ ♪ ♪';else fum.textContent=''});
+const zb=$('zoom');zb.onclick=()=>{vicino=!vicino;zb.textContent=vicino?'🧍 Figura intera':'🔍 Primo piano'};
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:yawUser};box.setPointerCapture(e.pointerId)});
+box.addEventListener('pointermove',e=>{if(drag)yawUser=drag.y+(e.clientX-drag.x)/120});
+box.addEventListener('pointerup',()=>{drag=null});
+$('bScegli').onclick=()=>A.scegliAvatar();
+$('bDopo').onclick=()=>$('inizio').classList.remove('on');
+document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('.pan').classList.remove('on'));
+document.querySelectorAll('.pan').forEach(p=>p.addEventListener('click',e=>{if(e.target===p)p.classList.remove('on')}));
+function segna(gr,attr,val){document.querySelectorAll('#'+gr+' button').forEach(b=>b.classList.toggle('sel',b.dataset[attr]===val))}
+$('bImp').onclick=()=>{segna('voci','v',A.opt('voce')||'gemini');segna('mani','x',A.opt('maniLibere')==='1'?'1':'0');$('memoria').value=A.opt('memoria');$('gkey').value=A.opt('gkey');$('pImp').classList.add('on')};
+document.querySelectorAll('#voci button').forEach(b=>b.onclick=()=>{A.setOpt('voce',b.dataset.v);segna('voci','v',b.dataset.v)});
+document.querySelectorAll('#mani button').forEach(b=>b.onclick=()=>{A.setOpt('maniLibere',b.dataset.x);segna('mani','x',b.dataset.x)});
+$('provaVoce').onclick=()=>{$('pImp').classList.remove('on');const t='Ciao Massi, questa è la mia voce. Ti piace?';fum.textContent=t;A.dici(t)};
+$('salva').onclick=()=>{A.setOpt('memoria',$('memoria').value.trim());A.setOpt('gkey',$('gkey').value.replace(/\s+/g,''));$('pImp').classList.remove('on');avviso('Salvato')};
+$('cambiaAv').onclick=()=>A.scegliAvatar();
+$('cancella').onclick=()=>{A.cancellaStorico();avviso('Conversazione cancellata');$('pImp').classList.remove('on')};
+$('bStorico').onclick=()=>{const l=$('lista');l.innerHTML='';let a=[];try{a=JSON.parse(A.storico())}catch(e){}
+ if(!a.length)l.innerHTML='<p>Ancora nessun messaggio. Scrivi o parla con Anima!</p>';
+ for(const m of a){const d=document.createElement('div');d.className='msg '+(m.r==='u'?'u':'a');const s=document.createElement('small');s.textContent=new Date(m.d||0).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});d.append(s,document.createTextNode(m.t));
+  if(m.r!=='u'){d.onclick=()=>{$('pSto').classList.remove('on');fum.textContent=m.t;A.dici(m.t)}}l.appendChild(d)}
+ $('pSto').classList.add('on');setTimeout(()=>$('stoBox').scrollTop=1e9,30)};
+</script>
+</body></html>

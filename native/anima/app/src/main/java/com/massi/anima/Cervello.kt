@@ -89,7 +89,8 @@ object Cervello {
     @Volatile var gemFermoFino = 0L
     /* voci Microsoft (Ava ed Emma sono multilingue: con testo italiano parlano italiano) */
     private val MS = mapOf("isabella" to "it-IT-IsabellaNeural", "elsa" to "it-IT-ElsaNeural",
-        "ava" to "en-US-AvaMultilingualNeural", "emma" to "en-US-EmmaMultilingualNeural", "vivienne" to "fr-FR-VivienneMultilingualNeural", "seraphina" to "de-DE-SeraphinaMultilingualNeural")
+        "ava" to "en-US-AvaMultilingualNeural", "emma" to "en-US-EmmaMultilingualNeural", "vivienne" to "fr-FR-VivienneMultilingualNeural", "seraphina" to "de-DE-SeraphinaMultilingualNeural",
+        "thalita" to "pt-BR-ThalitaMultilingualNeural", "diego" to "it-IT-DiegoNeural", "giuseppe" to "it-IT-GiuseppeMultilingualNeural", "andrew" to "en-US-AndrewMultilingualNeural", "brian" to "en-US-BrianMultilingualNeural", "william" to "en-AU-WilliamMultilingualNeural")
     @Volatile var ultimaFonte = ""
     fun pulito(t: String) = t.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").trim().take(2500)
 
