@@ -80,13 +80,15 @@ def main():
             prompt = f"{REGOLE}\n\nCANALE: {canale}\nSTILE: {stile}\n\nGIÀ FATTI:\n- " + "\n- ".join(fatti[-40:]) + \
                      "\n\nESEMPIO DI SCENE DEL CANALE (stesso formato):\n" + json.dumps(base["scenes"][:2], ensure_ascii=False)
             for tentativo in range(3):
+                testo = ""
                 try:
                     testo, ai = chiedi(prompt); j = pulito(testo)
                     sc = [s for s in j.get("scenes", []) if s.get("say")]
                     assert 4 <= len(sc) <= 7 and j.get("title")
                     break
                 except Exception as e:
-                    print("riprovo", canale, e); j = None
+                    print("riprovo", canale, repr(e)[:300], "| risposta:", str(testo)[:300]); j = None
+                    if hasattr(e, "read"): print("HTTP:", e.read()[:500])
             if not j:
                 print("NON FATTO", canale); continue
             for i, s in enumerate(sc):
