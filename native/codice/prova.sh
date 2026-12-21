@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Prova automatica di Codice Massi sul telefono virtuale.
+set -u
+mkdir -p shots
+ESITO=shots/esito-codice.txt; : > $ESITO
+PKG=com.massi.codice
+adb install -r out/Codice.apk >> $ESITO 2>&1
+read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
+adb logcat -c
+shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/c-$1.png"; echo "foto $1" >> $ESITO; }
+dump0(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
+trova(){ python3 - "$1" <<'P'
+import re,sys,html
+t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
+ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
+hit=[m for m in ms if html.unescape(m.group(1)).strip()==t] or [m for m in ms if t in html.unescape(m.group(1))]
+if hit:
+    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+P
+}
+giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
+tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
+# aspetta che una scritta sparisca (o compaia), con un tempo massimo
+finche(){ for i in $(seq 1 $3); do dump; if [ "$1" = via ]; then grep -q "$2" /tmp/u.xml || return 0; else grep -q "$2" /tmp/u.xml && return 0; fi; sleep 3; done; echo "TEMPO SCADUTO: $1 $2" >> $ESITO; }
+tastiera_via(){ adb shell dumpsys input_method | grep -q mInputShown=true && adb shell input keyevent 111; sleep 1; }
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+shot 00-avvio 8
+tap "Crea una calcolatrice" fisso; sleep 3
+finche via "sta scrivendo" 50; shot 01-agente 2
+dump; grep -o 'text="✎ [^"]*"' /tmp/u.xml >> $ESITO
+tap "Anteprima" fisso; shot 02-anteprima 5
+tap "Editor" fisso; tap "Apri index.html" fisso; shot 03-editor 3
+tap "Terminale" fisso; tap "Comando" fisso; adb shell input text "ls%s-la"; adb shell input keyevent 66; shot 04-terminale 3
+dump; grep -c 'index.html' /tmp/u.xml >> $ESITO
+tastiera_via
+tap "File" fisso; shot 05-file 2
+tap "Cambia progetto" fisso; shot 06-progetti 2
+tap "Benvenuto" fisso; sleep 1
+tap "Crea APK" fisso; shot 07-dialogo-apk 2
+dump; grep -o 'Pacchetto: [^"]*' /tmp/u.xml >> $ESITO
+b=$(python3 - <<'P'
+import re
+x=open('/tmp/u.xml',encoding='utf-8').read()
+m=[g for g in re.finditer(r'<node [^>]*?text="Crea APK"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)]
+if m:
+    a,b,c,d=map(int,m[-1].groups()); print((a+c)//2,(b+d)//2)
+P
+)
+[ -n "$b" ] && adb shell input tap $b
+finche su "App pronta" 20; shot 08-apk-pronto 1
+dump; grep -o 'App pronta[^"]*\|Non è riuscito[^"]*' /tmp/u.xml >> $ESITO
+tap "Chiudi" fisso
+adb shell am force-stop $PKG; sleep 1
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+shot 09-riaperta 5
+adb logcat -d -s Codice >> $ESITO
+if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
+adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
+cat $ESITO
