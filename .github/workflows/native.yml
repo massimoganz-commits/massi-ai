@@ -47,7 +47,10 @@ jobs:
             n=$(basename "$d")
             if [ -n "$SOLO" ] && ! echo " $SOLO " | grep -q " $n "; then continue; fi
             (cd "$d" && gradle assembleRelease --no-daemon --stacktrace)
-            if [ -f "$d/app/build/outputs/apk/release/app-release.apk" ]; then
+            if [ -f "$d/.privata" ] && [ -f "$d/app/build/outputs/apk/release/app-release.apk" ]; then
+              # app privata (es. Anima): mai sulla pagina fissa, solo nella release del numero
+              mkdir -p priv; cp "$d/app/build/outputs/apk/release/app-release.apk" "priv/${n^}.apk"
+            elif [ -f "$d/app/build/outputs/apk/release/app-release.apk" ]; then
               cp "$d/app/build/outputs/apk/release/app-release.apk" "out/${n^}.apk"
             else
               for f in "$d"/app/build/outputs/apk/*/release/*-release.apk; do
@@ -55,18 +58,25 @@ jobs:
               done
             fi
           done
-          ls -la out
+          ls -la out priv 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: apk
           path: out/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-priv
+          path: priv/*.apk
+          if-no-files-found: ignore
       - name: Pubblica
         uses: softprops/action-gh-release@v2
         with:
           tag_name: native-${{ github.run_number }}
           name: App native n. ${{ github.run_number }}
           make_latest: false
-          files: out/*.apk
+          files: |
+            out/*.apk
+            priv/*.apk
       - name: Pagina fissa con le ultime app
         uses: softprops/action-gh-release@v2
         with:
@@ -90,8 +100,14 @@ jobs:
           if [ -z "$c" ]; then c=$(ls native | tr '\n' ' '); fi
           echo "PROVA=$c" >> $GITHUB_ENV; echo "Provo: $c"
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: apk
+          path: out
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: apk-priv
           path: out
       - name: KVM
         run: |
