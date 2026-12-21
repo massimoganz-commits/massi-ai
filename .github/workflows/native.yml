@@ -29,6 +29,8 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - name: Costruisci le app native
+        env:
+          MASSI_KS_PASS: ${{ secrets.MASSI_KS_PASS }}
         run: |
           export VCODE=$((1000 + ${{ github.run_number }}))
           mkdir -p out
