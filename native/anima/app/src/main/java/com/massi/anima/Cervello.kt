@@ -87,6 +87,9 @@ object Cervello {
     /* ---- voce: UNA sola richiesta Gemini (attesa breve), se no subito Microsoft. Mai la voce del telefono se c'è internet. ---- */
     private val fuori = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     @Volatile var gemFermoFino = 0L
+    /* voci Microsoft (Ava ed Emma sono multilingue: con testo italiano parlano italiano) */
+    private val MS = mapOf("isabella" to "it-IT-IsabellaNeural", "elsa" to "it-IT-ElsaNeural",
+        "ava" to "en-US-AvaMultilingualNeural", "emma" to "en-US-EmmaMultilingualNeural", "vivienne" to "fr-FR-VivienneMultilingualNeural", "seraphina" to "de-DE-SeraphinaMultilingualNeural")
     @Volatile var ultimaFonte = ""
     fun pulito(t: String) = t.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").trim().take(2500)
 
@@ -96,12 +99,14 @@ object Cervello {
         val cache = File(app.cacheDir, "voce").apply { mkdirs() }
         val f = File(cache, ("a1|$scelta|$clean").hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000) { ultimaFonte = "cache"; return@withContext f }
-        val ms = if (scelta == "elsa") "it-IT-ElsaNeural" else "it-IT-IsabellaNeural"
+        val isGem = scelta == "gemini" || scelta.startsWith("g:")
+        val gnome = if (scelta.startsWith("g:")) scelta.substring(2) else "Aoede"
+        val ms = MS[scelta] ?: "it-IT-IsabellaNeural"
         val fm = File(cache, "m" + f.name)
         /* Microsoft parte SUBITO in parallelo: se Gemini non arriva entro 7 s parla Microsoft, senza altra attesa */
-        val riserva = if (scelta == "gemini") async { VoceEdge.parla(clean, fm, "it-IT-IsabellaNeural", "+0%", "+0Hz") } else null
-        if (scelta == "gemini" && System.currentTimeMillis() >= gemFermoFino) {
-            val gd = fuori.async { gemini(clean, f) }   // fuori: la richiesta lenta non blocca l'attesa
+        val riserva = if (isGem) async { VoceEdge.parla(clean, fm, "it-IT-IsabellaNeural", "+0%", "+0Hz") } else null
+        if (isGem && System.currentTimeMillis() >= gemFermoFino) {
+            val gd = fuori.async { gemini(clean, f, gnome) }   // fuori: la richiesta lenta non blocca l'attesa
             val g = withTimeoutOrNull(7000) { gd.await() }
             if (g != null) { riserva?.cancel(); ultimaFonte = "Gemini"; pulisci(cache); return@withContext g }
             if (System.currentTimeMillis() >= gemFermoFino) gemFermoFino = System.currentTimeMillis() + 60000
@@ -112,7 +117,7 @@ object Cervello {
         e
     }
 
-    private suspend fun gemini(clean: String, f: File): File? = withContext(Dispatchers.IO) {
+    private suspend fun gemini(clean: String, f: File, nome: String): File? = withContext(Dispatchers.IO) {
         run {
             val txt = "### NOTE DI REGIA\nStile: voce femminile giovane, calda, dolce e sorridente, naturale come una persona vera, ritmo vivace.\nLingua: solo italiano. Pronuncia SOLO le parole della trascrizione.\n\n#### TRASCRIZIONE\n$clean"
             var audio: String? = null; var mime = ""
@@ -121,12 +126,12 @@ object Cervello {
                 if (k.isNotBlank()) {
                     val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", txt)))))
                         .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
-                            .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", "Aoede")))))
+                            .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", nome)))))
                     val j = post(GEM + "gemini-2.5-flash-preview-tts:generateContent", body.toString(), 12000, k)
                     val p = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")?.optJSONObject(0)?.optJSONObject("inlineData")
                     if (p != null) { audio = p.optString("data"); mime = p.optString("mimeType") } else if (j.optInt("_err") == 429) gemFermoFino = System.currentTimeMillis() + 600000
                 } else {
-                    val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", "Aoede").toString(), 12000)
+                    val j = post(API, JSONObject().put("action", "tts").put("text", txt).put("voice", nome).toString(), 12000)
                     audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
                     if (audio == null && Regex("429|quota|RESOURCE_EXHAUSTED", RegexOption.IGNORE_CASE).containsMatchIn(j.optString("error"))) gemFermoFino = System.currentTimeMillis() + 600000
                 }

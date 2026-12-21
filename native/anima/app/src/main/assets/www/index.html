@@ -20,7 +20,7 @@ h1{margin:0;font:600 30px/1 Georgia,serif;letter-spacing:.5px}
 #spia:empty{display:none}
 .riga{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 form.riga{flex-wrap:nowrap}
-input,textarea,select{font:16px system-ui,sans-serif;padding:12px 15px;border-radius:24px;border:0;background:#fffe;color:#3a2018;width:100%}
+input,textarea,select{appearance:auto;font:16px system-ui,sans-serif;padding:12px 15px;border-radius:24px;border:0;background:#fffe;color:#3a2018;width:100%}
 textarea{border-radius:14px;min-height:90px;resize:vertical}
 button{font:700 15px system-ui,sans-serif;min-height:46px;padding:0 16px;border-radius:24px;border:0;background:var(--acc);color:#fff}
 button.b2{background:var(--chip);color:var(--ink)}
@@ -35,7 +35,7 @@ body.attiva #ferma{display:block}
 .box h2{margin:0;font:600 24px Georgia,serif;display:flex;justify-content:space-between;align-items:center}
 .box label{font-weight:700;font-size:14px}
 .op{display:flex;gap:8px;flex-wrap:wrap}
-.op button{flex:1}
+.op button{flex:1 1 45%;font-size:14px}
 .op button.sel{outline:3px solid var(--ink)}
 .msg{padding:8px 12px;border-radius:14px;max-width:85%;user-select:text}
 .msg.u{align-self:flex-end;background:var(--acc);color:#fff}
@@ -62,7 +62,8 @@ body.attiva #ferma{display:block}
 <div class="pan" id="pImp"><div class="box">
  <h2>Impostazioni <button class="ico" data-chiudi aria-label="Chiudi">✕</button></h2>
  <label>Voce di Anima</label>
- <div class="op" id="voci"><button class="b2" data-v="gemini">✨ Gemini (la più bella)</button><button class="b2" data-v="isabella">Isabella</button><button class="b2" data-v="elsa">Elsa</button></div>
+ <select id="voci" aria-label="Scegli la voce"><option value="gemini">✨ Aoede (Gemini, la più bella)</option><option value="g:Kore">✨ Kore sicura</option><option value="g:Leda">✨ Leda giovane</option><option value="g:Despina">✨ Despina vellutata</option><option value="g:Sulafat">✨ Sulafat calda</option><option value="g:Achernar">✨ Achernar morbida</option><option value="g:Vindemiatrix">✨ Vindemiatrix gentile</option><option value="g:Zephyr">✨ Zephyr luminosa</option><option value="g:Callirrhoe">✨ Callirrhoe rilassata</option><option value="g:Autonoe">✨ Autonoe chiara</option><option value="g:Erinome">✨ Erinome limpida</option><option value="g:Laomedeia">✨ Laomedeia vivace</option><option value="g:Pulcherrima">✨ Pulcherrima decisa</option><option value="g:Gacrux">✨ Gacrux matura</option><option value="isabella">⚡ Isabella</option><option value="elsa">⚡ Elsa</option><option value="ava">⚡ Ava realistica</option><option value="emma">⚡ Emma calda</option><option value="vivienne">⚡ Vivienne</option><option value="seraphina">⚡ Seraphina</option></select>
+ <div style="font-size:13px;opacity:.7">✨ = voci Gemini (le più naturali). ⚡ = voci Microsoft (veloci, sempre disponibili). Apri il menu, scegli una voce e poi "Prova la voce".</div>
  <button class="b2" id="provaVoce">▶ Prova la voce</button>
  <label>Conversazione a mani libere</label>
  <div class="op" id="mani"><button class="b2" data-x="1">Sì: dopo aver parlato ti ascolta</button><button class="b2" data-x="0">No</button></div>
@@ -205,8 +206,8 @@ $('bDopo').onclick=()=>$('inizio').classList.remove('on');
 document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('.pan').classList.remove('on'));
 document.querySelectorAll('.pan').forEach(p=>p.addEventListener('click',e=>{if(e.target===p)p.classList.remove('on')}));
 function segna(gr,attr,val){document.querySelectorAll('#'+gr+' button').forEach(b=>b.classList.toggle('sel',b.dataset[attr]===val))}
-$('bImp').onclick=()=>{segna('voci','v',A.opt('voce')||'gemini');segna('mani','x',A.opt('maniLibere')==='1'?'1':'0');$('memoria').value=A.opt('memoria');$('gkey').value=A.opt('gkey');$('pImp').classList.add('on')};
-document.querySelectorAll('#voci button').forEach(b=>b.onclick=()=>{A.setOpt('voce',b.dataset.v);segna('voci','v',b.dataset.v)});
+$('bImp').onclick=()=>{$('voci').value=A.opt('voce')||'gemini';segna('mani','x',A.opt('maniLibere')==='1'?'1':'0');$('memoria').value=A.opt('memoria');$('gkey').value=A.opt('gkey');$('pImp').classList.add('on')};
+$('voci').onchange=()=>A.setOpt('voce',$('voci').value);
 document.querySelectorAll('#mani button').forEach(b=>b.onclick=()=>{A.setOpt('maniLibere',b.dataset.x);segna('mani','x',b.dataset.x)});
 $('provaVoce').onclick=()=>{$('pImp').classList.remove('on');const t='Ciao Massi, questa è la mia voce. Ti piace?';fum.textContent=t;A.dici(t)};
 $('salva').onclick=()=>{A.setOpt('memoria',$('memoria').value.trim());A.setOpt('gkey',$('gkey').value.replace(/\s+/g,''));$('pImp').classList.remove('on');avviso('Salvato')};
