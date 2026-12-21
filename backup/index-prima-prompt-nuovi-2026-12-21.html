@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Massi AI</title>
+<meta name="description" content="Sito del canale YouTube Massi AI: guide passo passo in italiano per iniziare con l'intelligenza artificiale e Claude Code, anche dal telefono Android. Prompt gratuiti da copiare.">
+<meta name="theme-color" content="#0b1433">
+<link rel="canonical" href="https://massimoganz-commits.github.io/massi-ai/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Massi AI · l'intelligenza artificiale spiegata a chi parte da zero">
+<meta property="og:description" content="Guide passo passo in italiano, prompt gratis da copiare e video su Claude e Claude Code, anche dal telefono Android.">
+<meta property="og:url" content="https://massimoganz-commits.github.io/massi-ai/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%233b4fd8' stroke='%234fc1c6' stroke-width='2'/%3E%3Ctext x='20' y='26' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='15' fill='%23fff'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/red-hat-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/red-hat-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Red Hat Display';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/red-hat-display-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Display';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/red-hat-display-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Text';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/red-hat-text-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Text';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/red-hat-text-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Text';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/red-hat-text-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/red-hat-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Red Hat Mono';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/red-hat-mono-latin-500-normal.woff2) format('woff2')}
+</style>
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#101c45;--card:#16245a;--line:#26357a;--ink:#eef1ff;--mute:#aab4e0;--blu:#3b4fd8;--teal:#4fc1c6;--sun:#f7e463;--red:#e8452c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,44px);margin-bottom:12px}
+a{color:var(--teal)}
+code,pre{font-family:"Red Hat Mono",ui-monospace,monospace}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 28px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(11,20,51,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px "Red Hat Display",sans-serif;color:var(--ink);text-decoration:none}
+.logo svg{width:36px;height:36px}
+nav .links{display:flex;gap:18px;margin-left:auto;overflow-x:auto}
+nav .links a{color:var(--mute);text-decoration:none;font-weight:500;white-space:nowrap;padding:8px 0}
+nav .links a:hover{color:var(--ink)}
+@media(max-width:600px){nav .wrap{flex-wrap:nowrap;gap:12px}.logo{font-size:0;gap:0}.logo svg,.logo img{width:32px!important;height:32px!important;flex:none}nav .links{gap:14px}nav .links a{font-size:15px}}
+nav .links a{flex:none}
+.logo{flex:none}nav .links{scrollbar-width:none}nav .links::-webkit-scrollbar{display:none}
+</style>
+<nav><div class="wrap">
+<a class="logo" href="#top" data-bot title="Chiedi a Massi AI" aria-label="Apri la chat con Massi AI"><img src="mascotte.png" alt="Mascotte Massi AI" width="36" height="36" style="width:36px;height:36px;border-radius:50%;border:2px solid #4fc1c6;object-fit:cover">Massi AI</a>
+<div class="links"><a href="#guide">Guide</a><a href="#prompt">Prompt gratis</a><a href="servizi/">Per le attività</a><a href="kit/">Kit gratis</a><a href="#pc">Che PC serve</a><a href="#video">Video</a><a href="#app">App gratis</a><a href="#faq">Domande</a><a href="#contatti">Contatti</a><a href="#canali">Canali</a></div>
+</div></nav>
+
+<style>
+.hero{background:radial-gradient(120% 90% at 85% 20%,#1d2f7d 0,var(--bg) 60%);padding-top:clamp(40px,6vw,90px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.4vw,58px);margin-bottom:18px}
+.hero p{font-size:18px;color:var(--mute);max-width:46ch;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:0}
+.btn.p{background:var(--sun);color:#0b1433}
+.btn.s{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.stats{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
+.stats b{display:block;font:800 30px "Red Hat Display",sans-serif;color:var(--teal)}
+.stats span{color:var(--mute);font-size:14px}
+.art svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero band" id="top"><div class="wrap">
+<div>
+<h1>L'intelligenza artificiale spiegata a chi parte da zero</h1>
+<p>Guide passo passo in italiano, prompt pronti da copiare e video pratici su Claude, Claude Code e gli strumenti AI che si usano davvero, anche dal telefono.</p>
+<div class="cta"><a class="btn p" href="#prompt">Prendi i prompt gratis</a><a class="btn s" href="https://www.youtube.com/@MassiAI-l2w">Guarda il canale</a></div>
+<div class="stats"><div><b id="nP">0</b><span>prompt da copiare</span></div><div><b>4</b><span>guide per iniziare</span></div><div><b>0 €</b><span>guide e prompt</span></div></div>
+</div>
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 560 420">
+<defs>
+<linearGradient id="sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16245a"/><stop offset="1" stop-color="#0d1840"/></linearGradient>
+<linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3c8f"/><stop offset="1" stop-color="#1a2766"/></linearGradient>
+<radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc1c6" stop-opacity=".35"/><stop offset="1" stop-color="#4fc1c6" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="300" cy="200" r="210" fill="url(#gl)"/>
+<ellipse cx="270" cy="392" rx="230" ry="16" fill="#060c22" opacity=".7"/>
+<rect x="40" y="40" width="420" height="300" rx="18" fill="#26357a"/>
+<rect x="40" y="40" width="420" height="44" rx="18" fill="#2f4196"/>
+<rect x="40" y="66" width="420" height="18" fill="#2f4196"/>
+<circle cx="70" cy="62" r="7" fill="#e8452c"/><circle cx="92" cy="62" r="7" fill="#f7e463"/><circle cx="114" cy="62" r="7" fill="#4fc1c6"/>
+<text x="250" y="67" fill="#aab4e0" font-family="Red Hat Mono" font-size="13" text-anchor="middle">terminale</text>
+<rect x="52" y="90" width="396" height="238" rx="8" fill="url(#sc)"/>
+<g font-family="Red Hat Mono" font-size="15">
+<text x="70" y="122" fill="#4fc1c6">$ <tspan fill="#eef1ff">claude --version</tspan></text>
+<text x="70" y="148" fill="#aab4e0">2.x (Claude Code)</text>
+<text x="70" y="182" fill="#4fc1c6">$ <tspan fill="#eef1ff">claude</tspan></text>
+<text x="70" y="214" fill="#f7e463">› crea una pagina web con</text>
+<text x="70" y="236" fill="#f7e463">  il menu del mio ristorante</text>
+<text x="70" y="270" fill="#aab4e0">● Leggo il progetto…</text>
+<text x="70" y="294" fill="#aab4e0">● Scrivo index.html <tspan fill="#4fc1c6">✓</tspan></text>
+</g>
+<rect x="70" y="304" width="10" height="16" fill="#eef1ff" opacity=".8"/>
+<g transform="translate(380 150)">
+<rect x="0" y="0" width="150" height="250" rx="22" fill="#0a1230"/>
+<rect x="4" y="4" width="142" height="242" rx="19" fill="url(#ph)"/>
+<rect x="12" y="24" width="126" height="206" rx="8" fill="#0b1433"/>
+<rect x="55" y="11" width="40" height="6" rx="3" fill="#0a1230"/>
+<g font-family="Red Hat Mono" font-size="10">
+<text x="20" y="46" fill="#aab4e0">Termux</text>
+<text x="20" y="70" fill="#4fc1c6">$ <tspan fill="#eef1ff">proot-distro</tspan></text>
+<text x="20" y="84" fill="#eef1ff">  login ubuntu</text>
+<text x="20" y="108" fill="#4fc1c6"># <tspan fill="#eef1ff">claude</tspan></text>
+<text x="20" y="132" fill="#f7e463">› sistemami</text>
+<text x="20" y="146" fill="#f7e463">  questo errore</text>
+<text x="20" y="172" fill="#aab4e0">● Fatto <tspan fill="#4fc1c6">✓</tspan></text>
+</g>
+<rect x="20" y="196" width="110" height="22" rx="11" fill="#3b4fd8"/>
+<text x="75" y="211" fill="#fff" font-family="Red Hat Text" font-weight="700" font-size="10" text-anchor="middle">anche dal telefono</text>
+</g>
+</svg>
+</div>
+</div></header>
+
+<style>
+.guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+details.g{background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+details.g summary{list-style:none;cursor:pointer;padding:20px 22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;min-height:44px}
+details.g summary::-webkit-details-marker{display:none}
+.ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font:800 18px "Red Hat Display";color:#0b1433}
+details.g h3{font-size:20px;line-height:1.2}
+details.g small{color:var(--mute);display:block;margin-top:4px;font-size:14px}
+.chev{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:transform .2s;color:var(--mute)}
+details[open] .chev{transform:rotate(180deg)}
+.steps{padding:0 22px 22px;margin:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 46px;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:14px;width:30px;height:30px;border-radius:50%;background:var(--card);border:2px solid var(--teal);display:grid;place-items:center;font:700 14px "Red Hat Display";color:var(--teal)}
+.cmd{display:flex;align-items:stretch;gap:0;margin-top:8px;background:#060c22;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmd code{flex:1;padding:12px 14px;color:var(--sun);font-size:14px;overflow-x:auto;white-space:nowrap}
+.cp{background:var(--card);color:var(--ink);border:0;border-left:1px solid var(--line);padding:0 16px;min-width:84px;min-height:44px;font-weight:700;font-size:14px}
+.cp.ok{background:var(--teal);color:#0b1433}
+.tip{margin-top:8px;color:var(--mute);font-size:15px}
+</style>
+<section class="band" id="guide"><div class="wrap">
+<h2>Da dove parto?</h2>
+<p class="lead">Guide brevi, un passaggio alla volta. Tocca una guida per aprirla e copia i comandi con il pulsante accanto.</p>
+<div class="guides" id="gList"></div>
+<p class="tip">Comandi verificati sulla documentazione ufficiale di Claude Code (code.claude.com/docs), dicembre 2026. Guide scritte da Massi AI con parole sue.</p>
+<div class="cta" style="margin-top:22px"><a class="btn p" href="kit/">⬇ Scarica il kit gratis: le 10 skill per partire</a></div>
+</div></section>
+
+
+<style>
+#pc{background:var(--bg2);border-block:1px solid var(--line)}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.tier{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.tier h3{font-size:19px;margin:0 0 4px}
+.tier small{color:var(--teal);font-weight:700}
+.tier ul{margin:10px 0 0;padding-left:20px;color:var(--mute);font-size:15px}
+.tier li{margin:4px 0}
+</style>
+<section class="band" id="pc"><div class="wrap">
+<h2>Che computer mi serve?</h2>
+<p class="lead">Consigli onesti, senza marche. Dipende da cosa vuoi fare: l'AI "in cloud" lavora su internet, l'AI "locale" lavora tutta sul tuo computer e chiede molto di più.</p>
+<div class="tiers">
+<div class="tier"><h3>Per iniziare</h3><small>Claude, Claude Code, siti e app</small><ul>
+<li>RAM: 8 GB vanno, 16 GB molto meglio</li>
+<li>Disco SSD (non quello vecchio a dischi): almeno 256 GB</li>
+<li>Processore degli ultimi 5-6 anni</li>
+<li>Scheda video: non serve</li>
+<li>Una buona connessione internet conta più del PC</li></ul></div>
+<div class="tier"><h3>Per video e montaggio</h3><small>DaVinci, Short, foto</small><ul>
+<li>RAM: 16 GB, meglio 32 GB</li>
+<li>SSD da 512 GB o più, i video riempiono in fretta</li>
+<li>Scheda video dedicata con almeno 6-8 GB di memoria</li>
+<li>Schermo Full HD o meglio</li></ul></div>
+<div class="tier"><h3>Per l'AI sul tuo PC</h3><small>Ollama, modelli locali, upscaling</small><ul>
+<li>RAM: almeno 16 GB, ideale 32 GB</li>
+<li>Scheda video con 8 GB o più di memoria: senza, tutto è lentissimo</li>
+<li>In alternativa un Mac con chip Apple e 16 GB o più</li>
+<li>SSD da 1 TB: ogni modello pesa diversi GB</li></ul></div>
+</div>
+<p class="tip">Esperienza vera: su un portatile vecchio con meno di 8 GB e senza scheda video, Claude Code funziona, ma l'AI locale ci mette più di un minuto a rispondere e i programmi di upscaling non partono. Se il PC è lento, un Linux leggero (per esempio Mint XFCE) lo fa rinascere.</p>
+</div></section>
+
+<style>
+#prompt{background:var(--bg2);border-block:1px solid var(--line)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;align-items:center}
+.bar input{flex:1 1 240px;min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Red Hat Text"}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--mute);font-weight:700}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#0b1433}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.pc{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.pc .tag{align-self:flex-start;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;color:#0b1433}
+.pc h3{font-size:18px;line-height:1.25}
+.pc p{margin:0;color:var(--mute);font-size:15px}
+.pc pre{margin:0;white-space:pre-wrap;background:#060c22;border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink);flex:1}
+.pc .cp{border:0;border-radius:10px;min-height:44px}
+.empty{color:var(--mute);padding:24px 0}
+</style>
+<section class="band" id="prompt"><div class="wrap">
+<h2>Prompt gratis, pronti da copiare</h2>
+<p class="lead">Sostituisci le parti in MAIUSCOLO con le tue cose e incolla in Claude, Claude Code o un altro assistente. Funzionano meglio se aggiungi dettagli.</p>
+<div class="bar"><input id="q" type="search" placeholder="Cerca un prompt (es. errore, video, email)" aria-label="Cerca un prompt"><div id="chips" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
+<div class="grid" id="pList"></div>
+</div></section>
+
+<style>
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.v{display:block;text-decoration:none;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.v .th{aspect-ratio:16/9;display:flex;align-items:flex-end;padding:16px;font:800 clamp(20px,2.4vw,26px)/1.05 "Red Hat Display";position:relative}
+.v .th em{position:absolute;top:12px;right:12px;font:700 13px "Red Hat Text";background:rgba(0,0,0,.45);padding:3px 9px;border-radius:999px;font-style:normal}
+.v .tx{padding:14px 16px 18px}
+.v .tx b{display:block;font-size:16px;line-height:1.3;margin-bottom:6px}
+.v .tx span{color:var(--mute);font-size:14px}
+</style>
+<section class="band" id="video"><div class="wrap">
+<h2>I video del canale</h2>
+<p class="lead">Ogni settimana un tutorial lungo e due Short. Iscriviti per non perderli.</p>
+<div class="vids">
+<a class="v" href="https://www.youtube.com/@MassiAI-l2w/videos"><div class="th" style="background:linear-gradient(135deg,#e8452c,#f7a13a)">Claude Code da zero<em>5:12</em></div><div class="tx"><b>Claude Code tutorial italiano: installazione e primi comandi</b><span>Esce il 14 dicembre</span></div></a>
+<a class="v" href="https://www.youtube.com/@MassiAI-l2w/shorts"><div class="th" style="background:linear-gradient(135deg,#3b4fd8,#4fc1c6)">Il tuo comando su misura<em>0:54</em></div><div class="tx"><b>Crea il TUO comando per Claude Code in un minuto</b><span>Short · esce il 16 dicembre</span></div></a>
+<a class="v" href="https://www.youtube.com/@MassiAI-l2w/shorts"><div class="th" style="background:linear-gradient(135deg,#2a3c8f,#e8452c)">Non funziona? /doctor<em>0:41</em></div><div class="tx"><b>Claude Code non funziona? Prova /doctor</b><span>Short · esce il 18 dicembre</span></div></a>
+<a class="v" href="https://www.youtube.com/@MassiAI-l2w/videos"><div class="th" style="background:linear-gradient(135deg,#1d2f7d,#4fc1c6)">L'AI sul tuo computer<em>1:44</em></div><div class="tx"><b>Intelligenza artificiale su un computer normale</b><span>Pubblicato il 4 dicembre</span></div></a>
+</div>
+<div class="cta" style="margin-top:26px"><a class="btn p" href="https://www.youtube.com/@MassiAI-l2w?sub_confirmation=1">Iscriviti a Massi AI</a></div>
+</div></section>
+
+<style>
+.faq{display:grid;gap:12px;max-width:860px}
+.faq details{background:var(--bg2);border:1px solid var(--line);border-radius:14px}
+.faq summary{cursor:pointer;padding:18px 20px;font-weight:700;font-size:17px;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--teal);font:800 22px/1 "Red Hat Display"}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0;padding:0 20px 18px;color:var(--mute)}
+</style>
+<style>
+#canali{background:#081030}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.c{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);padding:20px;border-radius:16px;min-height:150px}
+.c b{font:800 22px/1.1 "Red Hat Display"}
+.c span{font-size:15px;opacity:.85}
+.c i{margin-top:auto;font-style:normal;font-weight:700;font-size:14px}
+</style>
+<section class="band" id="app"><div class="wrap">
+<h2>App gratis, da usare subito</h2>
+<p class="lead">Funzionano dal browser e si installano sul telefono come app vere: niente Play Store, niente costi. Apri e scegli <b>Installa app</b> dal menu.</p>
+<div class="ch">
+<a class="c" style="background:#3b4fd8" href="soraya/"><b>Soraya</b><span>Assistente AI che risponde, scrive e ti aiuta in italiano.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#2f8f5b" href="scanner/"><b>Etichetta Chiara</b><span>Inquadra il codice a barre: ti dice se ci sono insetti, conservanti o additivi.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#b4533a" href="scatto/"><b>Scatto</b><span>L'AI valuta le tue foto e ti dice come migliorarle.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#5a2a82" href="melodia/"><b>Melodia</b><span>Crea canzoni e basi musicali con l'intelligenza artificiale.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#c4121b" href="moviola/"><b>Moviola</b><span>Editor video semplice, direttamente dal browser.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#e07a1f" href="scadenze/"><b>Scadenze</b><span>Bollette, rate e appuntamenti: ti ricorda tutto in tempo.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#0f6f78" href="ristorante/"><b>Tavola</b><span>Gestione ristorante: tavoli, comande, conto diviso.</span><i>Apri e installa →</i></a>
+<a class="c" style="background:#ffc400;color:#111" href="kit/"><b>Kit Claude Code</b><span>Le skill più utili per chi parte da zero.</span><i>Apri e installa →</i></a>
+</div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+<h2>Domande frequenti</h2>
+<p class="lead">Le domande che arrivano più spesso nei commenti.</p>
+<div class="faq">
+<details><summary>Claude Code è gratis?</summary><p>No. Le guide e i prompt di questo sito sono gratis, ma per usare Claude Code serve un account Claude a pagamento oppure un account API di Anthropic. Al primo avvio ti chiede di accedere.</p></details>
+<details><summary>Devo saper programmare?</summary><p>No. Gli scrivi cosa vuoi in italiano e lui scrive il codice. Però conviene chiedergli sempre di spiegarti cosa fa e di provare il risultato prima di dirti che funziona: trovi il prompt giusto nella sezione "Prompt gratis".</p></details>
+<details><summary>Funziona davvero sul telefono?</summary><p>Sì, su Android con Termux e Ubuntu, come nella seconda guida. È più lento che sul computer e la tastiera è scomoda, ma per correggere un errore o lanciare un lavoro quando sei fuori casa va benissimo.</p></details>
+<details><summary>Che differenza c'è tra Claude e Claude Code?</summary><p>Claude è l'assistente con cui chatti nel browser o nell'app. Claude Code lavora nel terminale, dentro la cartella del tuo progetto: legge i file, li modifica e lancia i comandi da solo.</p></details>
+<details><summary>Ma l'intelligenza artificiale funziona davvero?</summary><p>Diciamolo onestamente: funzionicchia, come direbbe un politico italiano. Ti costruisce un'app in un pomeriggio, ti scrive i testi, ti prepara i video. Poi magari si blocca su una sciocchezza, tipo collegare il computer all'hotspot del telefono. Oppure fa una cosa giusta e una sbagliata, e devi rifargliela. È uno strumento potente, non una bacchetta magica: va controllato, provato e corretto. E i piani a pagamento costano, quindi usali per costruire, non solo per chiacchierare. Chi ti dice che fa tutto da sola e senza errori ti sta vendendo fumo.</p></details>
+<details><summary>Ho un errore che non capisco, cosa faccio?</summary><p>Apri la guida "Quando qualcosa non funziona": prima riavvia il terminale, poi prova /doctor. Se non basta, copia l'errore intero e usa il prompt "Correggi questo errore".</p></details>
+</div>
+</div></section>
+
+<style>
+#contatti{background:var(--bg2);border-block:1px solid var(--line)}
+.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.ctc{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.ctc h3{font-size:20px}.ctc p{margin:0;color:var(--mute)}
+.ctc .btn{align-self:flex-start;margin-top:auto}
+.cf{grid-column:1/-1;display:grid;gap:12px}
+.cf label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.cf input,.cf textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);font:16px "Red Hat Text"}
+.cf textarea{min-height:130px;resize:vertical}
+.cf .hp{position:absolute;left:-9999px}
+.cf .st{margin:0;font-weight:700}
+.cf .st.ok{color:var(--teal)}.cf .st.ko{color:#ff8a75}
+</style>
+<section class="band" id="contatti"><div class="wrap">
+<h2>Scrivi a Massi</h2>
+<p class="lead">Hai una domanda? L'assistente automatico risponde subito, a qualsiasi ora. Per tutto il resto scrivi a Massi con il modulo qui sotto.</p>
+<div class="ct">
+<div class="ctc"><h3>Assistente automatico</h3><p>Risponde in automatico su installazione, telefono, errori, prompt e video.</p><button class="btn p" type="button" data-bot>Apri la chat</button></div>
+<form class="ctc cf" id="cf" method="POST" action="https://formsubmit.co/d390c3135fa1e8b48659df37ad3d1357">
+<input type="hidden" name="_subject" value="Nuovo messaggio dal sito Massi AI"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_next" value="https://massimoganz-commits.github.io/massi-ai/?inviato=1#contatti"><h3>Manda un messaggio a Massi</h3><p>Arriva direttamente a Massi, che ti risponde all'email che lasci qui.</p>
+<label>Il tuo nome<input name="nome" required maxlength="80" autocomplete="name"></label>
+<label>La tua email<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+<label>Messaggio<textarea name="messaggio" required maxlength="3000"></textarea></label>
+<input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn p" type="submit">Invia messaggio</button><p class="st" id="cfS" aria-live="polite"></p></form>
+<div class="ctc"><h3>Commenta sul canale</h3><p>Lascia un commento sotto un video: Massi legge e risponde, e la tua domanda può diventare un nuovo video.</p><a class="btn s" href="https://www.youtube.com/@MassiAI-l2w/videos">Vai ai video</a></div>
+</div>
+</div></section>
+
+<style>
+#canali{background:#081030}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.c{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);padding:20px;border-radius:16px;min-height:150px}
+.c b{font:800 22px/1.1 "Red Hat Display"}
+.c span{font-size:15px;opacity:.85}
+.c i{margin-top:auto;font-style:normal;font-weight:700;font-size:14px}
+</style>
+<section class="band" id="canali"><div class="wrap">
+<h2>Gli altri canali</h2>
+<p class="lead">Stesso autore, temi diversi.</p>
+<div class="ch">
+<a class="c" style="background:#2f8f5b" href="https://www.youtube.com/@OttavioePeppino"><b>Ottavio e Peppino</b><span>Il gufo professore e il gatto brontolone spiegano la scienza.</span><i>@OttavioePeppino</i></a>
+<a class="c" style="background:#b4533a" href="https://www.youtube.com/@PensieridiMassi"><b>Pensieri di Massi</b><span>Brevi riflessioni su vita e amore.</span><i>@PensieridiMassi</i></a>
+<a class="c" style="background:#c4121b" href="https://www.youtube.com/@AISmontataIT"><b>AI Smontata</b><span>Le promesse esagerate sull'AI, prese e smontate.</span><i>@AISmontataIT</i></a>
+<a class="c" style="background:#ffc400;color:#111" href="https://www.youtube.com/@FuoriServizioIT"><b>Fuori Servizio</b><span>La tecnologia che non funziona per tutti, e come cavarsela.</span><i>@FuoriServizioIT</i></a>
+<a class="c" style="background:#e07a1f" href="https://www.youtube.com/@Ricettea5Euro"><b>Ricette a 5 Euro</b><span>Piatti buoni che costano poco, dalle cucine di tutta Italia.</span><i>@Ricettea5Euro</i></a>
+<div class="c" style="background:#5a2a82"><b>Il Signore dei Draghi</b><span>Storie di draghi e maghi, film fantasy a puntate.</span><i>In lavorazione · arriva presto</i></div>
+<div class="c" style="background:#c98a4b;color:#111"><b>Pandoro e Ultimo</b><span>Due gatti, un capo e un forte gentile. Vita di casa a quattro zampe.</span><i>In lavorazione · arriva presto</i></div>
+</div>
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-bottom:96px!important}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+</style>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+<span>Massi AI · tutorial di intelligenza artificiale in italiano</span>
+<span>Parte dei contenuti è realizzata con l'aiuto dell'intelligenza artificiale.</span>
+</div></footer>
+
+<style>
+.fab{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 20px 0 16px;border-radius:999px;border:0;background:var(--sun);color:#0b1433;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.fab svg{width:24px;height:24px}
+@media(max-width:600px){.fab{width:56px;height:56px;min-height:0;padding:0;justify-content:center}.fab span{display:none}}
+.chat{position:fixed;right:16px;bottom:16px;z-index:21;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100dvh - 32px));background:var(--bg2);border:1px solid var(--line);border-radius:18px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.6)}
+.chat.on{display:flex}
+.chat header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.chat header b{flex:1;font:800 17px "Red Hat Display"}
+.chat header small{display:block;font:500 12px "Red Hat Text";color:var(--teal)}
+.chat header button{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ink);font-size:22px}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45;white-space:pre-line}
+.m.b{background:var(--card);align-self:flex-start;border-bottom-left-radius:4px}
+.m.u{background:var(--blu);align-self:flex-end;border-bottom-right-radius:4px}
+.m a{color:var(--sun);font-weight:700}
+.qr{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.qr button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--teal);background:transparent;color:var(--teal);font-size:14px;font-weight:700}
+.chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat input{flex:1;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Red Hat Text"}
+.chat form button{min-width:64px;border-radius:12px;border:0;background:var(--teal);color:#0b1433;font-weight:800}
+.chat .lvb{width:auto!important;border-radius:999px!important;padding:0 12px;font:700 13px "Red Hat Text"!important;background:var(--teal)!important;color:#0b1433!important;height:34px!important;display:flex;align-items:center;gap:6px}
+.chat .lv{position:absolute;inset:66px 0 0;background:var(--bg2);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;z-index:2}
+.chat.live .lv{display:flex}
+.lv .orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6f86ff,#3b4fd8 55%,#1b2675);box-shadow:0 0 0 0 rgba(79,193,198,.5);transition:transform .2s}
+.lv.ls .orb{animation:orb 1.3s infinite;background:radial-gradient(circle at 35% 30%,#8ff0f2,#4fc1c6 55%,#1f6e73)}
+.lv.sp .orb{animation:orb .6s infinite}
+@keyframes orb{50%{transform:scale(1.07);box-shadow:0 0 0 16px rgba(79,193,198,0)}}
+.lv p{margin:0;color:var(--ink);font:600 16px "Red Hat Text";min-height:2.6em;max-width:300px}
+.lv small{color:var(--teal);font:600 14px "Red Hat Text"}
+.lv .row2{display:flex;gap:10px}
+.lv .row2 button{border:0;border-radius:999px;padding:12px 20px;font:700 15px "Red Hat Text";background:var(--card);color:var(--ink)}
+.lv .row2 .end{background:#e0626a;color:#fff}
+.chat form .mic{min-width:46px;width:46px;background:var(--card);color:var(--ink);border:2px solid var(--line);display:grid;place-items:center}
+.chat form .mic svg{width:22px;height:22px}
+.chat form .mic.rec{background:var(--red);border-color:var(--red);animation:pu 1.2s infinite}
+@keyframes pu{50%{opacity:.6}}
+</style>
+<button class="fab" type="button" data-bot aria-label="Apri la chat con l'assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Chiedi a Massi AI</span></button>
+<div class="chat" id="chat" role="dialog" aria-label="Chat con l'assistente Massi AI">
+<header><img src="mascotte.png" alt="Mascotte Massi AI" width="34" height="34" style="border-radius:50%;border:2px solid #4fc1c6;object-fit:cover;flex:none"><b>Assistente Massi AI<small>Risponde in automatico con Gemini</small></b><button type="button" class="lvb" id="lvB" aria-label="Chiama in Live, parla a voce con l'assistente" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>Live</button><button type="button" id="chatX" aria-label="Chiudi la chat">×</button></header>
+<div class="lv" id="lv"><small id="lvS">Chiamata Live</small><div class="orb"></div><p id="lvT">Parla pure, ti ascolto.</p><div class="row2"><button type="button" id="lvTap">Parla</button><button type="button" class="end" id="lvEnd">Chiudi</button></div></div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<div class="qr" id="qr"></div>
+<form id="chatF"><button type="button" class="mic" id="mic" aria-label="Parla con l'assistente" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="chatI" autocomplete="off" placeholder="Scrivi una domanda…" aria-label="Scrivi una domanda"><button>Invia</button></form>
+</div>
+
+<script>
+{
+const G=[
+{c:'#2fbf71',i:'WIFI',t:'Il PC Linux non si collega da solo al wifi',s:'Linux con NetworkManager (KDE, Mint, Ubuntu…) · 5 minuti',st:[
+['Il motivo più comune: la password del wifi è chiusa nel portachiavi dell\'utente, e il PC non la legge finché non entri. Si risolve salvandola nel sistema.',''],
+['Apri il terminale e guarda l\'elenco delle reti salvate. Copia l\'UUID (il codice lungo) della tua rete. Se la stessa rete compare due volte, il doppione confonde il PC.','nmcli connection show'],
+['Cancella il doppione, quello non connesso. Al posto di UUID metti il suo codice.','nmcli connection delete UUID'],
+['Di\' alla rete giusta di collegarsi da sola, per tutti gli utenti. Ti chiede la password del computer: mentre la scrivi non si vede niente, è normale.','sudo nmcli connection modify UUID connection.autoconnect yes connection.permissions ""'],
+['Salva la password del wifi nel sistema. Al posto di PASSWORD metti quella del wifi (non quella del computer), lasciando le virgolette. Deve avere almeno 8 caratteri, se no esce un errore.','sudo nmcli connection modify UUID 802-11-wireless-security.psk-flags 0 802-11-wireless-security.psk "PASSWORD"'],
+['Se non risponde niente, è andato tutto bene. Riavvia il PC con il wifi acceso: si deve collegare da solo, ancora prima di entrare.','']]},
+{c:'#4fc1c6',i:'PC',t:'Installa Claude Code sul computer',s:'Linux, Mac o Windows · 5 minuti',st:[
+['Apri il terminale. Su Windows usa PowerShell: la riga inizia con PS C:\\.',''],
+['Su Linux o Mac incolla questo comando e premi Invio. Non mostra avanzamento: aspetta che finisca.','curl -fsSL https://claude.ai/install.sh | bash'],
+['Su Windows (PowerShell) usa invece questo.','irm https://claude.ai/install.ps1 | iex'],
+['Chiudi e riapri il terminale, poi controlla che sia installato: deve uscire un numero di versione.','claude --version'],
+['Entra nella cartella del tuo progetto e avvia Claude Code. Al primo avvio ti chiede di accedere con il tuo account Claude a pagamento.','claude']]},
+{c:'#f7e463',i:'TEL',t:'Claude Code sul telefono Android',s:'Con Termux e Ubuntu · 15 minuti',st:[
+['Installa Termux da F-Droid (la versione del Play Store è vecchia) e aprilo.',''],
+['Installa lo strumento per avere Ubuntu dentro Termux.','pkg install proot-distro'],
+['Scarica Ubuntu. Ci vuole qualche minuto.','proot-distro install ubuntu'],
+['Entra in Ubuntu. Questo comando lo userai ogni volta.','proot-distro login ubuntu'],
+['Dentro Ubuntu installa curl.','apt update && apt install -y curl'],
+['Installa Claude Code con l\'installer ufficiale per Linux.','curl -fsSL https://claude.ai/install.sh | bash'],
+['Avvia Claude Code e accedi.','claude']]},
+{c:'#e8452c',i:'MD',t:'Insegna a Claude come lavori: CLAUDE.md',s:'Un file di istruzioni che legge sempre',st:[
+['Nella cartella del progetto avvia Claude Code.','claude'],
+['Fagli creare il file di partenza: analizza il progetto e scrive un CLAUDE.md.','/init'],
+['Apri CLAUDE.md e aggiungi le tue regole in italiano, per esempio: rispondi in italiano, un passaggio alla volta, prova sempre il codice prima di dire che funziona.',''],
+['Da ora Claude Code legge queste regole all\'inizio di ogni sessione in quella cartella.','']]},
+{"c": "#ff7a3d", "i": "TEAM", "t": "La squadra di Claude Code: un capo e tre aiutanti", "s": "Opus decide, Haiku lavora, un controllore verifica · 10 minuti", "st": [["L'idea: la chat principale fa il capo (il modello più bravo) e pensa solo alle decisioni. Le cose ripetitive, come cercare nei file, leggere lunghi log o lanciare le prove, le passa ad aiutanti con il modello Haiku, molto più leggero. Ogni aiutante lavora in una stanza sua e al capo torna solo il riassunto: la chat resta corta e il limite del piano dura di più.", ""], ["Crea la cartella degli aiutanti. Quelli messi qui valgono per tutti i tuoi progetti.", "mkdir -p ~/.claude/agents"], ["Avvia Claude Code e scegli il modello del capo.", "claude"], ["Dentro Claude Code imposta il capo su Opus.", "/model opus"], ["Incolla questa richiesta: Claude Code crea da solo i tre aiutanti e la regola per usarli.", "Crea in ~/.claude/agents tre aiutanti (subagent) per tutti i miei progetti, in italiano. 1) cercatore: model haiku, tools Read, Glob, Grep; trova file e funzioni e mi restituisce solo i percorsi e le righe utili, mai file interi. 2) operaio: model haiku; esegue compiti semplici e già spiegati (rinominare, sistemare testi, lanciare build e test, leggere log) e restituisce un riassunto di massimo 10 righe con gli errori trovati. 3) controllore: model sonnet, tools Read, Glob, Grep, Bash; rilegge il lavoro finito, lo prova e dice cosa non va, senza modificare niente. Aggiungi al mio CLAUDE.md globale (~/.claude/CLAUDE.md) questa regola: tu sei il capo, pensi e decidi; le ricerche e i lavori ripetitivi li dai a cercatore e operaio; prima di dirmi che un lavoro è finito lo fai controllare al controllore. Alla fine mostrami l'elenco dei file creati."], ["Esci da Claude Code con /exit e controlla che i tre file ci siano: devono comparire cercatore.md, operaio.md e controllore.md.", "ls ~/.claude/agents"], ["Riapri Claude Code. Da ora puoi anche chiamarli per nome, per esempio: Usa il cercatore per trovare dove si apre la mappa. Oppure scrivi @ e scegli l'aiutante dall'elenco.", ""], ["Consiglio onesto: Haiku è veloce e consuma poco, ma sui lavori difficili sbaglia di più. Dagli solo compiti chiari e già spiegati; il ragionamento lascialo al capo, il controllo finale al controllore.", ""], ["Sul telefono (Termux con Ubuntu) è identico: entra con proot-distro login ubuntu e ripeti dal passaggio 2. Gli aiutanti stanno nella cartella di Ubuntu, separati da quelli del PC.", ""]]},
+{c:'#3b4fd8',i:'SOS',t:'Quando qualcosa non funziona',s:'I controlli da fare prima di disperarsi',st:[
+['Se il terminale dice che "claude" non esiste, chiudi e riapri il terminale: spesso basta.',''],
+['Dentro Claude Code lancia il controllo automatico: trova i problemi di installazione e impostazioni e ti propone le correzioni, che applica solo dopo il tuo ok.','/doctor'],
+['Se Claude Code non parte nemmeno, fai il controllo direttamente dal terminale, senza aprire una sessione.','claude doctor'],
+['Se la conversazione è diventata lunga e confusa, ripulisci e riparti.','/clear'],
+['Incolla l\'errore esatto, intero, e chiedi di spiegartelo in parole semplici prima di correggerlo.','']]}];
+const P=[
+{k:'Iniziare',c:'#4fc1c6',t:'Spiegamelo come a un principiante',d:'Per capire qualsiasi cosa tecnica senza giri di parole.',p:'Spiegami ARGOMENTO come se non avessi mai usato un computer per programmare. Usa un esempio della vita di tutti i giorni, niente termini inglesi senza spiegarli, e chiudi con 3 cose che posso provare subito.'},
+{k:'Iniziare',c:'#4fc1c6',t:'Un passo alla volta',d:'Quando le istruzioni lunghe ti mandano in confusione.',p:'Voglio fare QUESTA COSA sul mio COMPUTER/TELEFONO. Dammi solo il primo passaggio, con il comando esatto da copiare. Aspetta che ti scriva "fatto" prima di darmi il passaggio successivo.'},
+{k:'Codice',c:'#e8452c',t:'Correggi questo errore',d:'Incolla l\'errore intero, non un pezzo.',p:'Ho questo errore:\n\nINCOLLA QUI L\'ERRORE\n\nPrima spiegami in due righe cosa significa. Poi dimmi la causa più probabile e la correzione, e come verifico che sia sistemato.'},
+{k:'Codice',c:'#e8452c',t:'Crea un\'app e provala',d:'Per Claude Code: chiedi il test, non solo il codice.',p:'Crea APP DESCRITTA IN UNA FRASE. Requisiti: FUNZIONE 1, FUNZIONE 2, FUNZIONE 3. Prima scrivi un piano breve e aspetta il mio ok. Poi scrivi il codice, eseguilo e provalo tu stesso, e dimmi solo quando funziona davvero, con le prove che hai fatto.'},
+{k:'Codice',c:'#e8452c',t:'Rivedi il mio codice',d:'Un secondo parere prima di pubblicare.',p:'Rivedi questo codice come un programmatore esperto ma gentile. Elenca prima i problemi gravi (bug, sicurezza), poi quelli minori. Per ognuno dimmi riga, problema e correzione.\n\nINCOLLA IL CODICE'},
+{k:'Video',c:'#f7e463',t:'Copione per uno Short',d:'40 secondi, gancio forte all\'inizio.',p:'Scrivi il copione di uno Short YouTube di 40 secondi su ARGOMENTO, in italiano. Struttura: gancio nei primi 2 secondi, 3 punti veloci, chiusura che invita a iscriversi. Dividilo in 6 schermate con il testo a video e la voce fuori campo.'},
+{k:'Video',c:'#f7e463',t:'Titolo e descrizione YouTube',d:'Con le parole che la gente cerca davvero.',p:'Ho un video su ARGOMENTO. Proponi 5 titoli sotto i 60 caratteri, onesti e senza clickbait falso. Poi scrivi una descrizione con un riassunto di 2 righe, capitoli con i minuti (il video dura DURATA) e 5 hashtag.'},
+{k:'Video',c:'#f7e463',t:'Idee per il canale',d:'Quando non sai cosa pubblicare.',p:'Ho un canale YouTube su TEMA, pubblico GIORNI. Proponimi 10 idee di video per le prossime settimane, ognuna con titolo, perché la gente la cercherebbe e formato (Short o video lungo).'},
+{k:'Lavoro',c:'#3b4fd8',t:'Email chiara e cortese',d:'Per richieste, reclami o risposte difficili.',p:'Scrivi un\'email a DESTINATARIO per CHIEDERE/SEGNALARE QUESTA COSA. Tono cortese ma deciso, massimo 8 righe, con oggetto. Fammi due versioni: una più formale e una più diretta.'},
+{k:'Lavoro',c:'#3b4fd8',t:'Riassunto di un documento',d:'Incolla un testo lungo e prendi l\'essenziale.',p:'Riassumi questo testo in 5 punti, poi dimmi le 3 cose che devo fare io e le scadenze, se ci sono. Se qualcosa non è chiaro, segnalamelo invece di inventare.\n\nINCOLLA IL TESTO'},
+{k:'Lavoro',c:'#3b4fd8',t:'Organizza la settimana',d:'Con i turni e gli impegni veri.',p:'Lavoro con questi turni: TURNI. Questa settimana devo fare: ELENCO COSE. Organizzami la settimana giorno per giorno, lasciando spazio per riposare, e dimmi cosa conviene fare prima.'},
+{k:'Iniziare',c:'#4fc1c6',t:'Migliora il mio prompt',d:'Quando le risposte escono generiche.',p:'Voglio ottenere QUESTO RISULTATO. Prima di rispondere, fammi 3 domande per capire meglio cosa mi serve. Poi riscrivi la mia richiesta come un prompt chiaro e completo, e solo dopo eseguilo.'},
+{k:'Codice',c:'#e8452c',t:'Il comando giusto per il terminale',d:'Per Linux, Mac o Termux sul telefono.',p:'Uso SISTEMA (es. Linux, Mac, Termux su Android). Voglio FARE QUESTA COSA dal terminale. Dammi il comando esatto, spiegami in una riga cosa fa ogni parte e dimmi se può cancellare o modificare qualcosa prima che lo lanci.'},
+{k:'Iniziare',c:'#4fc1c6',t:'Controlla se è vero',d:'Prima di fidarti di un video o di una notizia.',p:'Ho sentito questa affermazione: AFFERMAZIONE. Dimmi cosa è vero, cosa è esagerato e cosa non si può sapere. Indica su quali fonti affidabili posso verificarlo.'},
+{k:'Iniziare',c:'#4fc1c6',t:'Quale AI mi conviene?',d:'ChatGPT, Gemini, Claude: scegli in base a cosa devi fare.',p:'Devo fare QUESTA COSA (es. studiare, scrivere email, creare immagini, programmare). Uso un TELEFONO/COMPUTER e posso spendere BUDGET al mese. Confronta gli assistenti AI più diffusi per questo compito: cosa fa bene ognuno, cosa è gratis e cosa a pagamento. Consigliamene uno solo per iniziare e dimmi il primo passo per provarlo. Se un dato può essere cambiato di recente, dimmelo.'},
+{k:'Lavoro',c:'#3b4fd8',t:'Affida un compito a un agente AI',d:'Per gli assistenti che agiscono da soli: email, prenotazioni, file.',p:'Devo farti fare questo compito: COMPITO (es. rispondere alle email, prenotare, sistemare dei file). Prima di iniziare scrivimi il piano passo per passo. Fermati e chiedimi conferma prima di inviare messaggi, pagare, cancellare o condividere qualcosa. Alla fine dimmi cosa hai fatto e cosa è rimasto da fare.'}
+,{k:'Codice',c:'#e8452c',t:'App Android vera, provata da sola',d:'Per Claude Code: l\'APK si costruisce e si prova sul telefono virtuale di GitHub.',p:'Crea un\'app Android NATIVA in Kotlin con Jetpack Compose che fa QUESTA COSA. Mettila nella cartella CARTELLA del mio repository GitHub. Aggiungi un workflow GitHub Actions che costruisce l\'APK, lo installa su un telefono virtuale (android-emulator-runner), tocca i pulsanti principali con adb, salva le schermate e controlla nel logcat che non ci siano crash. Pubblica l\'APK nelle Release. Non dirmi che è pronta finché la prova non è passata.'}
+,{k:'Codice',c:'#e8452c',t:'Sistema l\'app senza rifarla',d:'Quando una cosa non va e vuoi solo quella corretta.',p:'Nella mia app NOME c\'è questo problema: COSA SUCCEDE (cosa tocco, cosa mi aspettavo, cosa vedo invece). Trova la causa nel codice, correggi solo quella senza cambiare il resto, prova che adesso funziona e dimmi in due righe cosa hai cambiato.'}
+,{k:'Iniziare',c:'#4fc1c6',t:'Proteggi i tuoi dati con l\'AI',d:'Prima di incollare documenti, foto o dati personali in una chat.',p:'Sto per usare un assistente AI per QUESTA COSA e vorrei incollare QUESTI DATI (es. una busta paga, un referto, un contratto, foto di famiglia). Dimmi cosa è meglio togliere o oscurare prima, come lo faccio in pratica e quali impostazioni della privacy conviene controllare. Rispondi con una lista breve, in parole semplici.'}
+,{k:'Iniziare',c:'#4fc1c6',t:'Studia con l\'AI, senza farti fare i compiti',d:'Per capire davvero un argomento e ripassarlo.',p:'Sto studiando ARGOMENTO per ESAME/VERIFICA/LAVORO. Non darmi il riassunto già fatto: spiegami i concetti chiave uno alla volta, poi fammi 5 domande per vedere se ho capito, una per volta, e correggimi spiegando dove sbaglio. Alla fine dimmi cosa devo ripassare.'}
+,{k:'Lavoro',c:'#3b4fd8',t:'Preparati a un colloquio di lavoro',d:'Simula il colloquio prima di quello vero.',p:'Ho un colloquio per il ruolo di RUOLO presso TIPO DI AZIENDA. Ecco l\'annuncio: INCOLLA L\'ANNUNCIO. Fammi le domande che farebbe un selezionatore, una alla volta, e aspetta la mia risposta. Dopo ogni risposta dimmi cosa va bene e come migliorarla. Alla fine suggeriscimi 3 domande da fare io all\'azienda.'}
+,{k:'Lavoro',c:'#3b4fd8',t:'Prepara un colloquio o una riunione',d:'Fai le prove con l\'AI prima di quella vera.',p:'Domani ho UN COLLOQUIO/UNA RIUNIONE per RUOLO O ARGOMENTO. Fammi da intervistatore: fammi una domanda alla volta, aspetta la mia risposta e dimmi con sincerità cosa migliorare. Dopo 5 domande dammi un riepilogo dei miei punti forti e delle 3 cose da sistemare.'}
+,{k:'Iniziare',c:'#4fc1c6',t:'È una truffa fatta con l\'AI?',d:'Voce clonata, video falso o messaggio urgente: controlla prima di agire.',p:'Ho ricevuto QUESTO MESSAGGIO/CHIAMATA/VIDEO (descrivilo o incollalo): CONTENUTO. Dimmi quali segnali fanno pensare a una truffa o a un contenuto creato con l\'AI (voce clonata, deepfake, fretta, richiesta di soldi o codici). Poi dammi 3 controlli semplici da fare prima di rispondere, per esempio richiamare la persona al suo numero solito, e a chi posso segnalarlo in Italia. Non dirmi che è sicuro se non puoi saperlo.'}
+,{k:'Lavoro',c:'#3b4fd8',t:'Dagli appunti al piano d\'azione',d:'Incolla appunti disordinati o la trascrizione di un vocale o di una riunione.',p:'Ecco i miei appunti (o la trascrizione di una riunione): INCOLLA QUI. Riordinali così: 1) le decisioni prese, 2) le cose da fare, ognuna con chi la fa e la scadenza se c\'è, 3) le domande rimaste aperte. Non aggiungere niente che non sia scritto: se manca un nome o una data, scrivi "da chiarire".'}
+,{k:'Casa',c:'#2fbf71',t:'Cosa cucino con quello che ho',d:'Svuota il frigo prima che scada tutto.',p:'In casa ho: ELENCO (scrivi accanto le date di scadenza). Proponimi 3 ricette semplici che usano prima le cose che scadono prima. Per ognuna: ingredienti, tempo e 4 passaggi brevi. Niente ingredienti strani da comprare.'}
+,{k:'Casa',c:'#2fbf71',t:'Leggi questa etichetta',d:'Fotografa gli ingredienti e chiedi.',p:'Ti mando la foto degli ingredienti di un prodotto. Dimmi in parole semplici: ci sono additivi a rischio (secondo EFSA e IARC), conservanti, olio di palma, insetti o farine di insetti, e gli allergeni. Alla fine un giudizio da 1 a 10 e un\'alternativa più sana dello stesso tipo.'}
+,{k:'Casa',c:'#2fbf71',t:'Capire una bolletta',d:'Luce, gas o telefono: dove finiscono i soldi.',p:'Ti incollo (o fotografo) la mia bolletta di TIPO. Dimmi: quanto pago di consumo e quanto di costi fissi, il prezzo per kWh o Smc, la scadenza, e se ci sono voci strane. Poi dimmi come confrontarla con le offerte sul Portale Offerte di ARERA.'}
+,{k:'Lavoro',c:'#3b4fd8',t:'Segnalazione formale',d:'Per scrivere a un ufficio, un ente o un sindacato senza esporti.',p:'Devo segnalare QUESTO PROBLEMA a DESTINATARIO. Scrivi una lettera formale che: separa i fatti che posso provare (con date) da quelli che chiedo di verificare; indica dove si possono trovare i documenti; cita le regole pertinenti solo se sei sicuro che esistano; chiede una risposta entro un termine. Tono fermo e rispettoso, niente accuse senza prove. Ricordami se mi serve un avvocato o il sindacato.'}
+,{k:'Video',c:'#f7e463',t:'Short con domanda finale',d:'Al posto del solito "metti mi piace".',p:'Scrivi il copione di uno Short di 45 secondi su ARGOMENTO. Inizia con un fatto sorprendente e vero (dimmi la fonte), spiega una cosa nuova che pochi sanno, e chiudi con una domanda sincera che faccia rispondere nei commenti. Per ogni frase suggerisci un\'immagine libera da usare (es. Wikimedia Commons).'}
+,{k:'Foto',c:'#ff8fab',t:'Valuta la mia foto',d:'Come un fotografo esigente ma gentile.',p:'Ti mando una mia foto. Valutala da 1 a 10 su composizione, luce, nitidezza, colori e storia. Poi dimmi le 3 correzioni più utili da fare in modifica (con valori indicativi: esposizione, contrasto, temperatura) e come ritagliarla per Instagram (4:5) e per le Storie (9:16).'}
+,{k:'Foto',c:'#ff8fab',t:'Foto profilo realistica con l\'AI',d:'Per Gemini o un altro generatore di immagini.',p:'Crea una foto ritratto realistica di una persona di ETÀ anni, STILE (es. sorridente, elegante), luce naturale da finestra, sfondo sfocato di LUOGO, inquadratura dalle spalle in su, obiettivo 85 mm, colori naturali, niente testo né filigrane. Deve sembrare uno scatto vero, non un disegno.'},
+{k:'Video e DaVinci',c:'#9b5de5',t:'Collega Claude Code a DaVinci',d:'Su Mac o PC con DaVinci Resolve Studio aperto (Preferenze › Sistema › Generale › Uso script esterni: Locale).',p:'Installa e configura il server MCP per DaVinci Resolve Studio, così puoi controllarlo tu. Alla fine verifica che il collegamento funzioni e dimmi solo se è tutto ok.'},
+{k:'Video e DaVinci',c:'#9b5de5',t:'Prima prova con DaVinci',d:'Per vedere in 1 minuto se il collegamento funziona.',p:'Crea in DaVinci Resolve un progetto chiamato Prova, con una timeline e un titolo "Ciao NOME". Dimmi quando l\'hai fatto, così controllo che sia comparso.'},
+{k:'Video e DaVinci',c:'#9b5de5',t:'Video dalle tue foto, senza rischi',d:'Fa prima il backup: gli originali restano intatti.',p:"Nel progetto aperto NOME PROGETTO, prima fai un backup del progetto così com'è adesso. Le foto originali non toccarle. Poi crea una timeline nuova e montaci un video con quelle foto: 3 secondi a foto, transizioni morbide, musica e un titolo all'inizio. Le foto verticali riempile con lo sfondo sfocato invece delle bande nere. Quando hai finito, dimmelo."},
+{k:'Video e DaVinci',c:'#9b5de5',t:'Un video nello stile di un altro',d:'Prendi lo stile, poi aggiungi qualcosa di tuo.',p:'Guarda questo video: LINK YOUTUBE. Scarica il parlato e alcuni fotogrammi, e descrivimi stile, ritmo del montaggio, musica e scritte. Poi fammene uno simile in DaVinci con LE MIE FOTO/I MIEI VIDEO, senza copiarlo: cambia colori, testi e finale e aggiungi un tocco originale.'},
+{k:'Video e DaVinci',c:'#9b5de5',t:'Regola fissa: backup prima di tutto',d:"Da dare una volta all'inizio del lavoro.",p:"Da ora in poi, prima di modificare qualsiasi progetto o file, fai una copia di backup dell'originale con la data nel nome. Se il risultato non mi piace torniamo alla copia, se mi piace andiamo avanti. Ricordamelo quando la copia è fatta."},
+{k:'Video e DaVinci',c:'#9b5de5',t:'Il comando claude non si trova (Mac)',d:'Dopo l\'installazione il Terminale dice "command not found".',p:'Aggiungi ~/.local/bin al PATH nel file .zshrc, poi dimmi di chiudere e riaprire il Terminale e verifica che il comando claude funzioni.'},{k:'Claude Code',c:'#ff7a3d',t:"Prima di iniziare: leggi il progetto",d:"Così Claude Code non tira a indovinare.",p:"Prima di toccare qualsiasi file, leggi la struttura di questo progetto e il file CLAUDE.md se c'è. Poi spiegami in 5 righe cosa fa il progetto, come si avvia e come si prova. Non modificare niente finché non ti do l'ok."},{k:'Claude Code',c:'#ff7a3d',t:"Crea il file CLAUDE.md",d:"Le regole del progetto scritte una volta, valide sempre.",p:"Crea un file CLAUDE.md per questo progetto con: a cosa serve, come si avvia, come si prova, le cartelle principali e queste regole fisse: fai sempre un backup prima di modificare, un passaggio alla volta, rispondi in italiano, non dire che è finito finché non l'hai provato. Tienilo corto, massimo 40 righe."},{k:'Claude Code',c:'#ff7a3d',t:"Piano prima, codice dopo",d:"Per i lavori grandi: niente sorprese.",p:"Voglio QUESTA MODIFICA. Non scrivere ancora codice: fammi un piano con i file che toccherai, cosa cambi in ognuno e come lo proverai. Aspetta il mio ok. Poi procedi un pezzo alla volta e dopo ogni pezzo prova che funziona."},{k:'Claude Code',c:'#ff7a3d',t:"Salva il lavoro su GitHub",d:"Commit chiaro, così si torna indietro quando serve.",p:"Controlla cosa è cambiato con git status e git diff. Se è tutto a posto, fai un commit con un messaggio in italiano che dice cosa è cambiato e perché, poi fai il push sul branch BRANCH. Non includere file con password o chiavi: se ne trovi, fermati e dimmelo."},{k:'Claude Code',c:'#ff7a3d',t:"Torna alla versione che funzionava",d:"Quando una modifica ha rotto tutto.",p:"L'app funzionava fino a QUANDO/QUALE MODIFICA, adesso c'è QUESTO PROBLEMA. Guarda la cronologia git, trova il commit che ha rotto la cosa e spiegamelo. Prima di annullare qualsiasi cosa fai un backup dello stato attuale, poi riporta solo la parte rotta alla versione buona e prova che adesso funziona."},{k:'Claude Code',c:'#ff7a3d',t:"Risparmia i consumi del piano",d:"Per far durare il piano Claude fino alla ricarica.",p:"Per questo lavoro risparmia: leggi solo i file che servono, niente anteprime o screenshot se non te li chiedo, risposte brevi, e se il lavoro è grande dividilo in parti e dimmi quante sono prima di iniziare. Se una parte si può fare con uno strumento gratuito, dimmelo."},{k:'Claude Code',c:'#ff7a3d',t:"Trova e installa uno strumento utile",d:"Plugin, skill o server MCP senza fare danni.",p:"Cerco uno strumento per Claude Code che faccia QUESTA COSA. Cerca le opzioni più usate e aggiornate, dimmi le prime 2 con pregi, difetti e se sono gratis. Installa solo quella che scelgo io, poi prova che funziona e dimmi come si toglie se non mi piace."},{k:'Claude Code',c:'#ff7a3d',t:"Claude Code anche dal telefono",d:"Android con Termux, passo per passo.",p:"Voglio usare Claude Code sul mio telefono Android con Termux. Guidami un passaggio alla volta: installazione di Termux (da F-Droid), poi Ubuntu con proot-distro, poi Node.js e Claude Code. Dammi un comando alla volta e aspetta che ti scriva \"fatto\" prima del successivo."},{k:'Iniziare',c:'#4fc1c6',t:'Cosa posso dire all\'AI?',d:'Privacy: cosa scrivere e cosa tenere per te.',p:'Voglio usare un assistente AI per QUESTA COSA. Dimmi quali dati è meglio non scrivere mai in chat (password, documenti, dati di altre persone…) e come posso riformulare la mia richiesta senza perdere informazioni utili. Poi spiegami in 3 righe dove si trovano le impostazioni per non far usare le mie chat all\'addestramento, avvisandomi che i menu possono cambiare.'},{k:'Lavoro',c:'#3b4fd8',t:'La formula Excel che ti serve',d:'Descrivi cosa vuoi, l\'AI scrive la formula.',p:'Uso EXCEL/GOOGLE FOGLI. Nella colonna A ho QUESTI DATI e nella colonna B QUESTI ALTRI. Voglio ottenere QUESTO RISULTATO nella colonna C. Scrivimi la formula da copiare nella cella C2, spiegami in parole semplici cosa fa ogni pezzo e dimmi come trascinarla sulle altre righe. Se ci sono celle vuote o errori, fai in modo che la formula non si rompa.'}
+];
+const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const store=[];
+const cp=(txt,lab)=>{store.push(txt);return `<button class="cp" data-i="${store.length-1}" aria-label="Copia ${esc(lab)}">Copia</button>`};
+document.getElementById('gList').innerHTML=G.map((g,n)=>`<details class="g"${n?'':' open'}><summary><span class="ic" style="background:${g.c}">${g.i}</span><span><h3>${esc(g.t)}</h3><small>${esc(g.s)}</small></span><span class="chev">▾</span></summary><ol class="steps">${g.st.map(s=>`<li>${esc(s[0])}${s[1]?`<div class="cmd"><code>${esc(s[1])}</code>${cp(s[1],'comando')}</div>`:''}</li>`).join('')}</ol></details>`).join('');
+const cats=['Tutti',...new Set(P.map(x=>x.k))];let cat='Tutti';
+const chips=document.getElementById('chips'),list=document.getElementById('pList'),q=document.getElementById('q');
+document.getElementById('nP').textContent=P.length;
+const draw=()=>{
+chips.innerHTML=cats.map(c=>`<button class="chip${c===cat?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+store.length=nG;
+const t=q.value.trim().toLowerCase();
+const f=P.filter(x=>(cat==='Tutti'||x.k===cat)&&(!t||(x.t+x.d+x.p).toLowerCase().includes(t)));
+list.innerHTML=f.length?f.map(x=>`<article class="pc"><span class="tag" style="background:${x.c}">${esc(x.k)}</span><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><pre>${esc(x.p)}</pre>${cp(x.p,x.t)}</article>`).join(''):'<p class="empty">Nessun prompt trovato. Prova un\'altra parola.</p>';
+};
+const nG=store.length;
+draw();
+q.addEventListener('input',draw);
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;draw()}});
+document.querySelectorAll('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;
+const txt=store[+b.dataset.i];
+try{await navigator.clipboard.writeText(txt);b.textContent='Copiato';}catch(err){
+const r=document.createRange();const el=b.previousElementSibling;r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selezionato';}
+b.classList.add('ok');setTimeout(()=>{b.textContent='Copia';b.classList.remove('ok')},1600);});
+// --- assistente automatico ---
+const YT='https://www.youtube.com/@MassiAI-l2w';
+const KB=[
+{k:['ciao','salve','buongiorno','buonasera','hey','ehi'],a:'Ciao! Sono l\'assistente di Massi AI. Chiedimi quello che vuoi: intelligenza artificiale, Claude Code, app, video o qualsiasi altra curiosità. Cosa ti serve? Puoi scrivere oppure toccare il microfono e parlare.'},
+{k:['telefono','android','termux','cellulare','smartphone','ubuntu','proot'],a:'Sì, Claude Code funziona anche su Android: si usa Termux con Ubuntu dentro. Ci vogliono circa 15 minuti. Ti ho aperto la guida passo passo con i comandi da copiare.',go:1},
+{k:['install','scaric','computer','windows','linux','mac','pc','portatile','powershell'],a:'Per installarlo sul computer bastano 5 minuti: un comando per Linux o Mac, uno per Windows. Ti ho aperto la guida con i comandi da copiare.',go:0},
+{k:['gratis','costa','prezzo','pagare','pago','abbonamento','soldi','euro','gratuito'],a:'Le guide e i prompt di questo sito sono gratis. Claude Code invece richiede un account Claude a pagamento oppure un account API di Anthropic: al primo avvio ti chiede di accedere.'},
+{k:['errore','non funziona','problema','bloccat','doctor','non parte','command not found','non trovato','crash'],a:'Prima prova a chiudere e riaprire il terminale. Poi dentro Claude Code lancia /doctor, che controlla cosa non va. Se non basta, copia l\'errore intero e usa il prompt "Correggi questo errore". Ti ho aperto la guida.',go:3},
+{k:['claude.md','istruzioni','regole','init','memoria'],a:'Con il file CLAUDE.md insegni a Claude Code come vuoi lavorare: lo crei con /init e ci scrivi le tue regole in italiano. Lo legge all\'inizio di ogni sessione. Ti ho aperto la guida.',go:2},
+{k:['differenza','cos\'è','cosa è','che cos','che cosa'],a:'Claude è l\'assistente con cui chatti nel browser o nell\'app. Claude Code lavora nel terminale, dentro la cartella del tuo progetto: legge i file, li modifica e lancia i comandi da solo.'},
+{k:['programmar','principiante','non so','zero','imparare','difficile'],a:'Non serve saper programmare: gli scrivi cosa vuoi in italiano. Il consiglio è chiedergli sempre di spiegarti cosa fa e di provare il risultato. Parti dalla guida "Installa Claude Code sul computer".'},
+{k:['prompt','copiare','esempi','frase'],a:'Ci sono oltre 35 prompt gratis da copiare, divisi per categoria: Iniziare, Codice, Video, Lavoro, Casa, Foto e Video e DaVinci. Ti porto alla sezione.',to:'#prompt'},
+{k:['app','applicazion','apk','sito','pagina web'],a:'Per creare un\'app usa il prompt "Crea un\'app e provala": chiede a Claude Code di fare prima un piano, poi scrivere il codice e provarlo da solo. Ti porto ai prompt.',to:'#prompt'},
+{k:['video','youtube','canale','iscriv','short','tutorial'],a:'Ogni settimana esce un tutorial lungo e due Short sul canale Massi AI.',link:[YT+'?sub_confirmation=1','Iscriviti al canale']},
+{k:['ottavio','peppino','pensieri','altri canali','scienza'],a:'Massi ha anche altri canali: Ottavio e Peppino (scienza a cartoni), Pensieri di Massi, AI Smontata, Fuori Servizio, Ricette a 5 Euro e, in arrivo, Il Signore dei Draghi e il canale dei gatti Pandoro e Ultimo. Li trovi in fondo alla pagina.',to:'#canali'},
+{k:['contatt','scrivere a massi','parlare con massi','email','mail','messaggio','collabora','lavoro con','persona','umano'],a:'Puoi scrivere direttamente a Massi con il modulo "Manda un messaggio": ti risponde via email. Ti ci porto.',to:'#cf'},
+{k:['grazie','gentile','perfetto','ottimo'],a:'Di niente! Se ti è stato utile, iscriviti al canale: ogni settimana ci sono guide nuove.'},
+{k:['installare questa app','scaricare il sito','app del sito','schermata home'],a:'Puoi mettere Massi AI sulla schermata Home: in Chrome apri il menu ⋮ e tocca "Installa app" o "Aggiungi a schermata Home".'}];
+const QR=['Come lo installo?','Sul telefono?','È gratis?','Ho un errore','Scrivere a Massi'];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const answer=t=>{const n=norm(t);let best=null,sc=0;
+for(const it of KB){let x=0;for(const k of it.k)if(n.includes(norm(k)))x+=k.length;if(x>sc){sc=x;best=it}}
+return best||{a:'Non sono sicuro di aver capito. Prova a chiedere in un altro modo, per esempio "come installo Claude Code" o "ho un errore". Se vuoi una risposta da Massi in persona, scrivigli con il modulo dei contatti.',to:'#cf'}};
+const chat=document.getElementById('chat'),msgs=document.getElementById('msgs'),qr=document.getElementById('qr'),ci=document.getElementById('chatI'),fab=document.querySelector('.fab');
+const add=(txt,who,link)=>{const d=document.createElement('div');d.className='m '+who;d.textContent=txt;
+if(link){const a=document.createElement('a');a.href=link[0];a.target='_blank';a.rel='noopener';a.textContent=link[1]+' →';d.append('\n',a)}
+msgs.append(d);msgs.scrollTop=msgs.scrollHeight};
+let voice=false;
+let liveOn=false;
+const say=(t,done)=>{if((!voice&&!liveOn)||!('speechSynthesis' in window)){done&&done();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*#_`]/g,'').replace(/\/(\w)/g,'slash $1'));u.lang='it-IT';const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('it'));if(v)u.voice=v;u.onstart=()=>{if(liveOn){lvSet('sp','Sta rispondendo…');document.getElementById('lvT').textContent=t.length>160?t.slice(0,157)+'…':t}};u.onend=u.onerror=()=>{done&&done()};speechSynthesis.speak(u)};
+const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+const hist=[];
+const local=r=>{add(r.a,'b',r.link);say(r.a,liveNext);
+if(r.go!=null){const g=document.querySelectorAll('details.g')[r.go];if(g){g.open=true;setTimeout(()=>g.scrollIntoView({behavior:'smooth'}),300)}}
+if(r.to)setTimeout(()=>document.querySelector(r.to).scrollIntoView({behavior:'smooth'}),300);return r.a};
+const ask=async(t,byVoice)=>{t=t.trim();if(!t)return;voice=!!byVoice;add(t,'u');hist.push({role:'user',text:t});
+const wait=document.createElement('div');wait.className='m b';wait.textContent='Sto pensando…';msgs.append(wait);msgs.scrollTop=msgs.scrollHeight;
+let reply=null;
+try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),20000);
+const res=await fetch(API,{method:'POST',body:JSON.stringify({messages:hist.slice(-10)}),signal:ctl.signal});clearTimeout(tm);
+const j=await res.json();if(j&&j.text)reply=j.text}catch(_){}
+wait.remove();
+if(reply){add(reply,'b');say(reply,liveNext)}else{reply=local(answer(t))}
+hist.push({role:'model',text:reply})};
+qr.innerHTML=QR.map(x=>`<button type="button">${esc(x)}</button>`).join('');
+qr.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+const open=()=>{chat.classList.add('on');fab.style.display='none';if(!msgs.children.length)add(KB[0].a,'b');ci.focus()};
+document.querySelectorAll('[data-bot]').forEach(b=>b.addEventListener('click',open));
+document.getElementById('chatX').addEventListener('click',()=>{chat.classList.remove('on');fab.style.display=''});
+document.getElementById('chatF').addEventListener('submit',e=>{e.preventDefault();ask(ci.value);ci.value=''});
+const cf=document.getElementById('cf'),cfS=document.getElementById('cfS');
+if(new URLSearchParams(location.search).has('inviato')){cfS.className='st ok';cfS.textContent='Messaggio inviato! Massi ti risponderà via email.';history.replaceState(null,'',location.pathname+'#contatti')}
+cf.addEventListener('submit',e=>{if(cf._honey&&cf._honey.value){e.preventDefault();return}const bt=cf.querySelector('button[type=submit]');bt.disabled=true;cfS.className='st';cfS.textContent='Invio in corso…'});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic');
+if(SR){mic.hidden=false;let rec=null;
+mic.addEventListener('click',()=>{if(rec){rec.stop();return}
+if('speechSynthesis' in window)speechSynthesis.cancel();
+rec=new SR();rec.lang='it-IT';rec.interimResults=false;rec.maxAlternatives=1;
+mic.classList.add('rec');ci.placeholder='Ti ascolto…';
+rec.onresult=e=>{const t=e.results[0][0].transcript;ask(t,true)};
+rec.onerror=e=>{if(e.error==='not-allowed')add('Per parlare devi permettere al browser di usare il microfono.','b')};
+rec.onend=()=>{rec=null;mic.classList.remove('rec');ci.placeholder='Scrivi una domanda…'};
+try{rec.start()}catch(_){rec=null;mic.classList.remove('rec')}});}
+/* chiamata Live */
+const lv=document.getElementById('lv');
+function lvSet(c,txt){lv.className='lv'+(c?' '+c:'');document.getElementById('lvS').textContent=txt}
+let lvRec=null;
+function liveListen(){if(!liveOn||lvRec||!SR)return;if('speechSynthesis' in window)speechSynthesis.cancel();
+lvRec=new SR();lvRec.lang='it-IT';lvRec.interimResults=true;let fin='';lvSet('ls','Ti ascolto…');
+lvRec.onresult=e=>{let it='';for(const r of e.results){if(r.isFinal)fin=r[0].transcript;else it+=r[0].transcript}document.getElementById('lvT').textContent=fin||it};
+lvRec.onerror=e=>{if(e.error==='not-allowed'){document.getElementById('lvT').textContent='Per la chiamata devi permettere l\'uso del microfono.';liveOn=false}};
+lvRec.onend=()=>{lvRec=null;if(!liveOn)return;if(fin.trim()){lvSet('','Sto pensando…');ask(fin,true)}else lvSet('','Tocca "Parla" quando vuoi')};
+try{lvRec.start()}catch(_){lvRec=null}}
+function liveNext(){if(liveOn)setTimeout(liveListen,250)}
+function liveStart(){liveOn=true;chat.classList.add('live');document.getElementById('lvT').textContent='Ciao! Sono l\'assistente di Massi AI. Dimmi pure.';lvSet('sp','Chiamata Live');voice=true;say('Ciao! Sono l\'assistente di Massi AI. Dimmi pure.',liveNext)}
+function liveEnd(){liveOn=false;if(lvRec)lvRec.abort();lvRec=null;if('speechSynthesis' in window)speechSynthesis.cancel();chat.classList.remove('live');voice=false}
+if(SR){const b=document.getElementById('lvB');b.hidden=false;b.addEventListener('click',()=>liveOn?liveEnd():liveStart())}
+document.getElementById('lvEnd').addEventListener('click',liveEnd);
+document.getElementById('lvTap').addEventListener('click',()=>{if(lvRec)lvRec.stop();else liveListen()});
+document.getElementById('chatX').addEventListener('click',liveEnd);
+if(location.pathname.endsWith('/'))history.replaceState(null,'',location.pathname+'index.html'+location.search+location.hash);
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(new URL(r.scope).pathname.endsWith('/massi-ai/')||new URL(r.scope).pathname==='/')r.unregister()})).catch(()=>{});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./index.html'}).catch(()=>{}));}
+}
+</script>
+</body>
+</html>
