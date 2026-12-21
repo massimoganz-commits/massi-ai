@@ -52,7 +52,9 @@ def chiedi(prompt):
         m = os.environ.get("MODELLO", "openai/gpt-4.1-mini")
         b = {"model": m, "messages": [{"role": "user", "content": prompt}], "temperature": 0.9, "response_format": {"type": "json_object"}}
         h = {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"]}
-        r = json.loads(urllib.request.urlopen(urllib.request.Request("https://models.github.ai/inference/chat/completions", json.dumps(b).encode(), h), timeout=120).read())
+        raw = urllib.request.urlopen(urllib.request.Request("https://models.github.ai/inference/chat/completions", json.dumps(b).encode(), h), timeout=120).read()
+        try: r = json.loads(raw)
+        except Exception: raise RuntimeError("risposta non JSON da GitHub Models: " + raw[:300].decode("utf-8", "replace"))
         return r["choices"][0]["message"]["content"], "GitHub Models " + m
     sys.exit("Nessuna AI disponibile: imposta GEMINI_API_KEY, oppure OLLAMA=1, oppure GITHUB_TOKEN")
 
