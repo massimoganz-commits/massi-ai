@@ -25,11 +25,6 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-color-emoji >/dev/null
           pip install -q edge-tts pillow
-      - name: Prova GitHub Models
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          curl -sS -i -X POST https://models.github.ai/inference/chat/completions -H "Authorization: Bearer $GITHUB_TOKEN" -H "Content-Type: application/json" -H "Accept: application/vnd.github+json" -d '{"model":"openai/gpt-4.1-mini","messages":[{"role":"user","content":"Di ciao"}]}' | head -c 1500 || true
       - name: L'altra AI scrive i testi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
