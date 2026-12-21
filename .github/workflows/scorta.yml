@@ -1,0 +1,45 @@
+name: Scorta canali (altra AI)
+
+# Una volta a settimana (domenica mattina) un'altra AI scrive e monta 1 Short per canale.
+# Gira su GitHub: non consuma niente del piano Claude.
+on:
+  schedule:
+    - cron: '17 6 * * 0'
+  workflow_dispatch:
+    inputs:
+      quanti:
+        description: "Quanti video per canale"
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+  models: read
+
+jobs:
+  scorta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-color-emoji >/dev/null
+          pip install -q edge-tts pillow
+      - name: L'altra AI scrive i testi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 studio/scorta/scrivi.py "${{ github.event.inputs.quanti || '1' }}"
+      - name: Monta i video
+        run: python3 studio/render/render.py $(cat studio/render/coda-scorta.txt)
+      - name: Salva i testi nel repo
+        run: |
+          git config user.name "Scorta canali" && git config user.email "actions@github.com"
+          git add studio/jobs/scorta-* && git commit -qm "Scorta: nuovi testi scritti dall'altra AI" && git push -q || echo "niente da salvare"
+      - name: Pubblica
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: scorta-${{ github.run_number }}
+          name: Scorta canali n. ${{ github.run_number }}
+          make_latest: false
+          files: out/*
