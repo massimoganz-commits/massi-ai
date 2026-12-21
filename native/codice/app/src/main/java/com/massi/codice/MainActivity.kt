@@ -126,7 +126,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(s)
         enableEdgeToEdge()
         S.avvia(this)
-        setContent { MaterialTheme(colorScheme = schema) { App() } }
+        setContent {
+            MaterialTheme(colorScheme = schema) {
+                // apertura stile pioggia di codice, una volta sola per avvio (non a ogni rotazione)
+                var intro by rememberSaveable { mutableStateOf(true) }
+                if (intro) Apertura { intro = false } else App()
+            }
+        }
     }
     override fun onPause() { super.onPause(); Ed.salvaSeServe() }
 }
