@@ -25,6 +25,7 @@ import java.util.zip.ZipOutputStream
  * Crea un APK vero, sul telefono: prende il "guscio" (app WebView già compilata),
  * ci mette dentro i file del progetto in assets/www e lo firma con apksig.
  * Ogni app ha il suo nome sotto l'icona e il suo pacchetto (com.massi.<nome>), scritti nel manifest binario:
+ * e la sua icona (Icona.kt), al posto dell'unica immagine del guscio:
  * app con nomi diversi convivono, la stessa app ricreata si aggiorna.
  */
 object Apk {
@@ -60,6 +61,7 @@ object Apk {
     fun crea(c: Context, p: File, nome: String): File {
         val dir = File(c.cacheDir, "apk").apply { mkdirs() }
         val grezzo = File(dir, "grezzo.apk")
+        val icona = Icona.png(p, nome); var icone = 0
         ZipOutputStream(grezzo.outputStream()).use { zo ->
             ZipInputStream(c.assets.open("guscio.apk")).use { zi ->
                 while (true) {
@@ -70,6 +72,7 @@ object Apk {
                         dati = Manifesto.sostituisci(dati, mapOf(PACCHETTO_GUSCIO to pacchetto(nome), NOME_GUSCIO to nome.trim()))
                         check(Manifesto.stringhe(dati).contains(pacchetto(nome))) { "manifest non aggiornato" }
                     }
+                    if (e.name.startsWith("res/") && e.name.endsWith(".png")) { dati = icona; icone++ }
                     val n = ZipEntry(e.name)
                     if (e.method == ZipEntry.STORED) {   // resources.arsc deve restare non compresso
                         n.method = ZipEntry.STORED; n.size = dati.size.toLong(); n.compressedSize = dati.size.toLong()
@@ -78,6 +81,7 @@ object Apk {
                     zo.putNextEntry(n); zo.write(dati); zo.closeEntry()
                 }
             }
+            check(icone == 1) { "icona non inserita ($icone)" }
             p.walkTopDown().filter { it.isFile && !it.name.startsWith(".") }.forEach { f ->
                 zo.putNextEntry(ZipEntry("assets/www/" + f.relativeTo(p).path.replace('\\', '/')))
                 f.inputStream().use { it.copyTo(zo) }; zo.closeEntry()

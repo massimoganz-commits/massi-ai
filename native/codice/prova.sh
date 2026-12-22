@@ -82,6 +82,14 @@ P
 finche su "App pronta" 20; shot 08-apk-pronto 1
 dump; grep -o 'App pronta[^"]*\|Non è riuscito[^"]*' /tmp/u.xml >> $ESITO
 tap "Chiudi" fisso
+# l'app creata: si installa davvero, si apre e ha la sua icona tra le app del telefono
+adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+A=$(adb shell ls /data/data/$PKG/cache/apk/ | tr -d '\r' | grep '\.apk$' | head -1); adb pull "/data/data/$PKG/cache/apk/$A" /tmp/creata.apk >/dev/null 2>&1
+N=$(unzip -Z1 /tmp/creata.apk | grep '^res/.*png$'); unzip -p /tmp/creata.apk "$N" > shots/c-08b-icona.png
+echo "app creata: $A, icona $N, installazione: $(adb install -r /tmp/creata.apk 2>&1 | tail -1)" >> $ESITO
+adb shell am force-stop com.google.android.apps.nexuslauncher; adb shell input keyevent 3; sleep 4
+adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*20/100)) 300; shot 08c-tra-le-app 4
+adb shell monkey -p com.massi.benvenuto -c android.intent.category.LAUNCHER 1 >/dev/null; shot 08d-app-creata 5
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 09-riaperta 5

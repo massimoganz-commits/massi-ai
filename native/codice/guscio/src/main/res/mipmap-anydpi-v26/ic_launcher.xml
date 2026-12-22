@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- icona_app.png viene sostituita da Codice quando crea l'APK (Icona.kt) -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/icona_app" />
+    <foreground android:drawable="@android:color/transparent" />
+</adaptive-icon>

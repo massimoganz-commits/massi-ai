@@ -182,7 +182,7 @@ Il codice deve andare d'accordo con gli altri file del progetto (stessi id, clas
     // primo passo di ogni richiesta: cosa fare e quali file, senza codice (risposta corta: arriva sempre intera)
     private val SISTEMA_PIANO = SISTEMA.substringBefore("Rispondi SOLO con JSON") +
         """Adesso decidi solo COSA fare e QUALI file scrivere: il codice dei file lo scriverai dopo, un file alla volta.
-Rispondi SOLO con JSON: {"testo":"cosa hai fatto o la tua risposta, breve","file":[{"percorso":"index.html","cosa":"cosa contiene: id, classi, funzioni e tasti, così gli altri file vanno d'accordo"}],"elimina":["percorso"]}
+Rispondi SOLO con JSON: {"testo":"cosa hai fatto o la tua risposta, breve","file":[{"percorso":"index.html","cosa":"cosa contiene: id, classi, funzioni e tasti, così gli altri file vanno d'accordo"}],"elimina":["percorso"],"icona":"una sola emoji che rappresenta l'app"}
 Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index.html, style.css, script.js). Se è solo una domanda, rispondi in "testo" e lascia "file" vuoto.
 """ + "REGOLE FISSE" + SISTEMA.substringAfter("REGOLE FISSE")
 
@@ -267,7 +267,7 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
         pronti.forEach { (r, c) -> a.put(JSONObject().put("percorso", r).put("contenuto", c)) }
         if (testo.isBlank()) testo = if (pronti.isEmpty()) "Non ho una risposta, prova a dirlo in un altro modo." else "Fatto."
         if (nonFiniti.isNotEmpty()) testo += "\n\n⚠ Non sono riuscito a finire: ${nonFiniti.joinToString()}. Scrivimi \"continua\" e lo completo."
-        return JSONObject().put("testo", testo).put("file", a).put("elimina", pj.optJSONArray("elimina") ?: JSONArray())
+        return JSONObject().put("testo", testo).put("file", a).put("elimina", pj.optJSONArray("elimina") ?: JSONArray()).put("icona", pj.optString("icona"))
     }
 
     /** Scrive un file a pezzi da 80 righe. (contenuto, finito) oppure null se il server non risponde mai. */
@@ -365,6 +365,7 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
         var testo = j.optString("testo").trim().ifBlank { if (camb.isNotEmpty()) "Fatto." else "Non ho una risposta, prova a dirlo in un altro modo." }
         val rifiutati = scartati.map { "file arrivato rotto e non salvato, va riscritto intero: $it" }
         if (camb.isEmpty() && rifiutati.isEmpty()) return Esito(testo, camb, prima)
+        withContext(Dispatchers.IO) { runCatching { Icona.proponi(p0, j.optString("icona")) } }   // l'icona dell'APK (si può cambiare in "Crea APK")
         val tutti = camb.toMutableList(); val primaTot = prima.toMutableMap()
         val richiesta = storia.lastOrNull { it.r == "user" }?.t ?: ""
         try {

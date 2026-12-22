@@ -12,10 +12,13 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -697,11 +701,22 @@ fun DialogoApk(p: File, nomeProposto: String? = null, onChiudi: () -> Unit) {
     LaunchedEffect(Unit) { if (stato == "lavoro") stato = "" }   // lavoro interrotto da una schermata ricreata
     var errore by remember { mutableStateOf("") }
     val idx = File(p, "index.html").exists()
+    // icona dell'app: simbolo e colore (o una foto), salvati nel progetto
+    var giroIcona by remember { mutableIntStateOf(0) }
+    val scelta = remember(nome, giroIcona) { Icona.leggi(p, nome) }
+    val vista = remember(scelta, giroIcona) { Icona.anteprima(p, scelta).asImageBitmap() }
+    fun cambia(s: Icona.Scelta) { Icona.salva(p, s); giroIcona++ }
+    val prendiFoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u ->
+        if (u != null) scope.launch {
+            val ok = withContext(Dispatchers.IO) { runCatching { Icona.salvaFoto(c, p, u) }.getOrDefault(false) }
+            if (ok) cambia(scelta.copy(foto = true)) else avviso(c, "Non riesco ad aprire questa foto")
+        }
+    }
     AlertDialog(
         onDismissRequest = { if (stato != "lavoro") onChiudi() }, containerColor = SUPERF,
         title = { Text("Crea APK", color = TESTO) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 when (stato) {
                     "lavoro" -> Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(22.dp), color = BLU); Spacer(Modifier.width(12.dp)); Text("Sto costruendo e firmando l'app…", color = TESTO) }
                     "fatto" -> {
@@ -717,6 +732,27 @@ fun DialogoApk(p: File, nomeProposto: String? = null, onChiudi: () -> Unit) {
                         Spacer(Modifier.height(8.dp))
                         Text("Ti propongo questo nome: cambialo se vuoi. Sarà il nome sotto l'icona.", color = TENUE, fontSize = 13.sp)
                         Text("Pacchetto: ${Apk.pacchetto(nome)}", color = BLU, fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(top = 4.dp))
+                        Spacer(Modifier.height(12.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Image(vista, "Icona dell'app", Modifier.size(72.dp).clip(RoundedCornerShape(20.dp)))
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text("Icona dell'app", color = TESTO, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                TextButton(onClick = { prendiFoto.launch("image/*") }, contentPadding = PaddingValues(0.dp)) { Text("Usa una foto") }
+                            }
+                        }
+                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp)) {
+                            Icona.SIMBOLI.forEach { s ->
+                                Text(s, fontSize = 26.sp, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (!scelta.foto && s == scelta.simbolo) BORDO else Color.Transparent)
+                                    .clickable { cambia(scelta.copy(simbolo = s, foto = false)) }.padding(6.dp).semantics { contentDescription = "Simbolo $s" })
+                            }
+                        }
+                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icona.COLORI.forEachIndexed { i, (su, _) ->
+                                Box(Modifier.size(34.dp).clip(CircleShape).background(Color(su)).border(if (i == scelta.colore) 3.dp else 0.dp, if (i == scelta.colore) Color.White else Color.Transparent, CircleShape)
+                                    .clickable { cambia(scelta.copy(colore = i, foto = false)) }.semantics { contentDescription = "Colore ${i + 1}" })
+                            }
+                        }
                     }
                 }
             }
