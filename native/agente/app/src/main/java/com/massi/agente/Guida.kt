@@ -85,7 +85,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
             Log.i(TAG, "ESITO: $r")
             Velo.via(); Parla.di(r); Avvisi.guida(m, obiettivo, r); Store.ver.intValue++
         }
-        return if (Nascosto.voluto(c) && Nascosto.guarda(c) == 3) "Ci penso io di nascosto: tu continua pure a usare il telefono." else "Ci penso io: guarda lo schermo. Per fermarmi tocca Ferma in alto."
+        return if (!Nascosto.cieco && Nascosto.voluto(c) && Nascosto.guarda(c) == 3) "Ci penso io di nascosto: tu continua pure a usare il telefono." else "Ci penso io: guarda lo schermo. Per fermarmi tocca Ferma in alto."
     }
     /** Quando chiede di vedere qualcosa, alla fine l'app gli viene messa davanti. */
     private val VEDERE = Regex("\\b(apri|aprimi|cerca|cercami|trova|trovami|mostra|mostrami|vedere|guarda|guardare|metti la musica|riproduci|ascoltare|naviga|portami|strada)\\b", RegexOption.IGNORE_CASE)
@@ -286,7 +286,13 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     /** vero quando il telefono ha impedito di aprire un'app: la scheda Agente mostra il permesso da dare */
     val bloccoVisto = mutableStateOf(false)
     private suspend fun apriApp(m: Mani, pkg: String, nome: String, i: Intent): Boolean {
-        if (Nascosto.id != 0) { bloccata = false; val c = i.component ?: return false; return Nascosto.apri(pkg, c, i.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK != 0) && aspettaApp(m, pkg, 9000) }
+        if (Nascosto.id != 0) { bloccata = false; val c = i.component ?: return false; 
+            if (Nascosto.apri(pkg, c, i.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK != 0) && (aspettaApp(m, pkg, 5000) || Nascosto.sposta(pkg) && aspettaApp(m, pkg, 4000))) return true
+            // si vede un'altra pagina: l'app c'è, ci pensa chi legge lo schermo
+            if (radice(m) != null) return false
+            Log.i(TAG, "nascosto: non riesco a leggere lo schermo ${Nascosto.id}, finestre " + (if (Build.VERSION.SDK_INT >= 30) m.windowsOnAllDisplays.let { w -> (0 until w.size()).joinToString { k -> "${w.keyAt(k)}:${w.valueAt(k).size}" } } else "") + ", foto ${Nascosto.foto() != null}: passo allo schermo vero")
+            Nascosto.cieco = true; Nascosto.spegni(); delay(600)
+        }
         bloccata = false; val prima = m.rootInActiveWindow?.packageName?.toString()
         val soloAvviso = android.provider.Settings.Global.getInt(m.contentResolver, "agente_prova_blocco", 0) == 1   // serve alla prova automatica
         if (!soloAvviso) {
