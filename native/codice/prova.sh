@@ -7,6 +7,7 @@ PKG=com.massi.codice
 adb install -r out/Codice.apk >> $ESITO 2>&1
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 adb logcat -c
+adb shell settings put global hide_error_dialogs 1   # avvisi di altre app (es. Pixel Launcher) non coprono i tasti
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/c-$1.png"; echo "foto $1" >> $ESITO; dump0; cp /tmp/u.xml "shots/x-$1.txt"; }
 # niente xml vecchio: se il dump fallisce lo scrivo nell'esito invece di toccare punti sbagliati
 dump0(){ rm -f /tmp/u.xml; adb shell rm -f /sdcard/u.xml; r=$(adb shell uiautomator dump /sdcard/u.xml 2>&1); adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; [ -s /tmp/u.xml ] || { echo "DUMP FALLITO: $r" >> $ESITO; : > /tmp/u.xml; }; }
@@ -48,7 +49,7 @@ for n in re.finditer(r'<node [^>]*>',x):
         p,q,r,s=map(int,b.groups()); print((p+r)//2,(q+s)//2); break
 P
 }
-for n in 7 + 8 =; do dump; case $n in +) b=$(esatto + ＋ Più);; =) b=$(esatto = Uguale);; *) b=$(esatto $n);; esac
+for n in 7 + 8 =; do for z in 1 2 3 4; do dump; [ -n "$(esatto $n)" ] && break; sleep 2; done; case $n in +) b=$(esatto + ＋ Più);; =) b=$(esatto = Uguale);; *) b=$(esatto $n);; esac
   if [ -n "$b" ]; then adb shell input tap $b; else echo "CALCOLATRICE: tasto $n non trovato" >> $ESITO; fi; sleep 1; done
 shot 02b-conto 1
 if grep -oE '(text|content-desc)="15"' /tmp/u.xml >/dev/null; then echo "CALCOLATRICE OK: 7+8=15" >> $ESITO; else echo "CALCOLATRICE NON FUNZIONA" >> $ESITO; fi
