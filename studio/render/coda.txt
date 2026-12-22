@@ -1,1 +1,1 @@
-studio/render/scorta22.cerca
+studio/jobs/massiai-pulizie-casa.json
