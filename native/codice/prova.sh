@@ -33,7 +33,7 @@ giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; 
 tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; if [ "${2:-}" = fisso ]; then [ $i -ge 3 ] && break; sleep 2; else giu; fi; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 # aspetta che una scritta sparisca (o compaia), con un tempo massimo
 finche(){ for i in $(seq 1 $3); do dump; if [ "$1" = via ]; then grep -q "$2" /tmp/u.xml || return 0; else grep -q "$2" /tmp/u.xml && return 0; fi; sleep 3; done; echo "TEMPO SCADUTO: $1 $2" >> $ESITO; }
-tastiera_via(){ adb shell dumpsys input_method | grep -q mInputShown=true && adb shell input keyevent 111; sleep 1; }
+tastiera_via(){ for k in 111 4; do adb shell dumpsys input_method | grep -q mInputShown=true && { adb shell input keyevent $k; sleep 1; }; done; }
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-avvio 8
 tap "Crea una calcolatrice" fisso; sleep 3
@@ -143,7 +143,8 @@ chiedi_app(){ # nome del progetto, richiesta, foto
   tap "Agente" fisso; tap "Scrivi all'agente" fisso; sleep 1; for w in $2; do adb shell input text "$w%s"; done; sleep 1; tap "Invia" fisso; sleep 5
   finche via "sta scrivendo\|decide cosa\|Scrivo \|Provo l\|Correggo\|Ricontrollo il\|Riprovo l\|non risponde:" 130; tastiera_via; shot "$3-agente" 1
   dump; echo "--- $2" >> $ESITO; grep -oE 'text="[^"]{30,}"' /tmp/u.xml | tail -2 | cut -c1-900 >> $ESITO
-  tap "Anteprima" fisso; shot "$3-anteprima" 5; dump; grep -oE '(text|content-desc)="[^"]{2,}"' /tmp/u.xml | sort -u | head -30 | tr '\n' ' ' >> $ESITO; echo >> $ESITO; }
+  grep -q "Non sono riuscito" /tmp/u.xml && echo "NON FINITA: $1" >> $ESITO
+  tap "Anteprima" fisso; shot "$3-anteprima" 5; grep -q "Toccami" /tmp/u.xml && echo "NON FUNZIONA: $1 è rimasta la pagina di esempio" >> $ESITO || echo "OK $1 creata" >> $ESITO; dump; grep -oE '(text|content-desc)="[^"]{2,}"' /tmp/u.xml | sort -u | head -30 | tr '\n' ' ' >> $ESITO; echo >> $ESITO; }
 # tocca il primo elemento DENTRO l'anteprima che corrisponde (tipo di nodo, parole)
 cerca(){ python3 - "$1" "$2" <<'P'
 import re,sys,html
@@ -159,7 +160,7 @@ premi(){ for i in 1 2 3; do dump; b=$(cerca "$1" "$2"); if [ -n "$b" ]; then adb
 aperta_in_codice
 chiedi_app Scatti "Crea una app per scattare foto con la fotocamera e salvarle nella galleria" 22-foto
 premi Button "fotocamera|avvia|accendi|apri|attiva|inizia"; sleep 3; dump; [ -n "$(trova "While using the app")" ] && consenti; shot 23-foto-accesa 3
-premi Button "scatta|cattura|foto$"; sleep 3; shot 23b-scattata 1; giu; shot 23c-galleria 1
+premi Button "scatta|cattura|foto$|📸|📷"; sleep 3; shot 23b-scattata 1; giu; shot 23c-galleria 1
 premi "Button|View" "salva|scarica"; sleep 2; echo "foto salvate dall'app dell'agente:" >> $ESITO; adb shell 'find /sdcard/Pictures /sdcard/Download -newer /sdcard/Download/prova-massi.txt -type f | grep -iE "jpg|png|webp"' >> $ESITO 2>&1
 chiedi_app Spese "Crea una app per le spese di casa con importo, categoria, totale del mese, grafico per categoria e salvataggio" 24-spese
 premi EditText "importo|€|euro|0[.,]00" && adb shell input text "12.50"; tastiera_via

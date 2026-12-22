@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TITOLO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>TITOLO</h1>
+    <p id="stato" role="status">Tocca uno strumento per cominciare.</p>
+  </header>
+  <main>
+    <section id="s-foto">
+      <div class="mirino">
+        <video id="video" autoplay playsinline muted hidden></video>
+        <p id="spenta">La fotocamera è spenta</p>
+      </div>
+      <button id="accendi" class="grande">Accendi la fotocamera</button>
+      <div class="riga" id="comandi" hidden>
+        <button id="gira">Gira</button>
+        <button id="scatta" class="scatto" aria-label="Scatta"></button>
+        <button id="spegni">Spegni</button>
+      </div>
+      <div id="foto" class="griglia"></div>
+    </section>
+
+    <section id="s-voce" hidden>
+      <p id="tempo" class="tempo">00:00</p>
+      <button id="registra" class="grande">Registra</button>
+      <div id="voci" class="elenco"></div>
+    </section>
+
+    <section id="s-luogo" hidden>
+      <button id="trova" class="grande">Trova dove sono</button>
+      <dl id="luogo" hidden>
+        <div><dt>Latitudine</dt><dd id="lat"></dd></div>
+        <div><dt>Longitudine</dt><dd id="lon"></dd></div>
+        <div><dt>Precisione</dt><dd id="prec"></dd></div>
+      </dl>
+      <a id="mappa" class="tasto" hidden>Apri la mappa</a>
+    </section>
+
+    <section id="s-file" hidden>
+      <label class="tasto principale">Scegli dei file<input id="scegli" type="file" multiple></label>
+      <div id="file" class="elenco"></div>
+      <textarea id="nota" rows="4" placeholder="Scrivi una nota da salvare come file…" aria-label="La tua nota"></textarea>
+      <button id="salvanota">Salva la nota</button>
+    </section>
+  </main>
+  <nav>
+    <button data-vai="foto" class="attivo">Foto</button>
+    <button data-vai="voce">Voce</button>
+    <button data-vai="luogo">Luogo</button>
+    <button data-vai="file">File</button>
+  </nav>
+  <script src="script.js"></script>
+</body>
+</html>

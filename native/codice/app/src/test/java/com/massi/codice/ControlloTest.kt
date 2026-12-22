@@ -33,4 +33,13 @@ class ControlloTest {
         assertEquals("$a\nlet x = 1;", Controllo.attacca(a, "let x = 1;"))
         assertEquals("<html>nuovo", Controllo.attacca("vecchio", "<html>nuovo"))
     }
+    @Test fun testataRicopiata() {
+        assertEquals("const a = 1", Controllo.senzaTestata("=== script.js (nuovo) ===\nconst a = 1", "script.js"))
+        assertEquals("const a = 1", Controllo.senzaTestata("\nscript.js\n===\nconst a = 1\n===", "script.js"))
+        assertEquals("if (a === b) {}", Controllo.senzaTestata("if (a === b) {}", "script.js"))
+    }
+    @Test fun riprendeDaDoveSiFerma() {
+        val mezzo = "<!DOCTYPE html>\n<html><head><title>x</title></head>\n<body>\n" + "<p>riga di prova abbastanza lunga</p>\n".repeat(10)
+        assertTrue(Controllo.troncato("index.html", mezzo)); assertFalse(Controllo.troncato("index.html", mezzo + "</body></html>")); assertFalse(Controllo.troncato("index.html", "ciao"))
+    }
 }

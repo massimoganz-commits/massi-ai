@@ -45,6 +45,16 @@ object Controllo {
     }
 
     /** Perché il file è rotto (manca l'inizio, la fine, parentesi…), oppure null se è intero. */
+    /** L'AI a volte ricopia in cima al pezzo la riga "=== script.js ===" del contesto: nel file sarebbe un errore. */
+    fun senzaTestata(t: String, percorso: String): String {
+        val l = t.lines().toMutableList(); val nome = percorso.substringAfterLast('/')
+        while (l.isNotEmpty()) { val x = l[0].trim(); if (x.isEmpty() || Regex("={3,}.*").matches(x) || x == nome || x == percorso || x.equals("FILE DA SCRIVERE ORA: $percorso", true)) l.removeAt(0) else break }
+        while (l.isNotEmpty() && Regex("={3,}(.*={3,})?").matches(l.last().trim())) l.removeAt(l.lastIndex)
+        return l.joinToString("\n")
+    }
+    /** true se il file comincia bene ma è interrotto: si può continuare da lì. */
+    fun troncato(percorso: String, testo: String): Boolean { if (testo.length < 200) return false; val m = rotto(percorso, testo) ?: return false; return "fine" in m || "chius" in m }
+
     fun rotto(percorso: String, testo: String): String? {
         val t = testo.trim().removePrefix("\uFEFF"); val b = t.lowercase()
         if (t.isEmpty()) return "è vuoto"

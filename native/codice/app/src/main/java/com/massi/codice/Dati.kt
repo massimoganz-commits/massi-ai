@@ -233,6 +233,16 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
 
     /** Una richiesta all'AI: prova i modelli in ordine di riserva (Modelli). Testo della risposta, oppure null + motivo dell'errore. */
     private suspend fun chiama(sistema: String, msgs: JSONArray, json: Boolean = true): Pair<String?, String> = Modelli.chiedi(sistema, msgs, json) { dici(it) }
+    /** Come chiama, ma non si arrende: se tutti i modelli sono occupati aspetta e riprova da solo, invece di lasciare l'app a metà. */
+    private suspend fun insisti(sistema: String, msgs: JSONArray, json: Boolean = true): Pair<String?, String> {
+        var r = chiama(sistema, msgs, json)
+        for (s in intArrayOf(8, 20, 40)) {
+            if (r.first != null) return r
+            for (k in s downTo 1) { dici("L'AI è occupata: riprovo da solo tra $k secondi…"); kotlinx.coroutines.delay(1000) }
+            r = chiama(sistema, msgs, json)
+        }
+        return r
+    }
     private const val FINE = "###FINE###"
 
     private const val ERRORE = "L'AI adesso non risponde"
@@ -256,7 +266,7 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
         val richiesta = ultimi.lastOrNull()?.t ?: ""
         // 1) piano corto in JSON (cosa fare, quali file) 2) ogni file scritto come testo semplice: così il codice arriva sempre intero nei file
         dici("L'agente decide cosa fare…")
-        val (pt, errore) = chiama(SISTEMA_PIANO, msgs)
+        val (pt, errore) = insisti(SISTEMA_PIANO, msgs)
         if (pt == null) return JSONObject().put("testo", "$ERRORE ($errore). Riprova tra poco: il tuo messaggio è qui sopra.")
         val pj = leggiOk(pt) ?: return daBlocchi(pt) ?: leggi(pt)   // non è JSON: risposta a parole (o codice da salvare)
         val elenco = LinkedHashMap<String, String>()
@@ -284,6 +294,14 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
             if (g != null) pronti[r] = g.first
             if (g == null || !g.second || Controllo.rotto(r, g.first) != null) nonFiniti += r
         }
+        // quello che manca si finisce adesso, senza chiedere all'utente di scrivere "continua"
+        for (giro in 1..2) for (r in nonFiniti.toList()) {
+            val mezzo = pronti[r] ?: ""; val da = if (Controllo.troncato(r, mezzo)) mezzo else ""
+            Log.w("Codice", "finisco $r (giro $giro, ripreso da ${da.length} caratteri)")
+            val f = aPezzi(r, da, "$richiesta\nPIANO DEI FILE:\n$piano", elenco.keys.toList(), pronti - r, aperto) ?: continue
+            if (Controllo.rotto(r, f.first) == null || Controllo.rotto(r, mezzo) != null) pronti[r] = f.first
+            if (f.second && Controllo.rotto(r, f.first) == null) nonFiniti -= r
+        }
         val a = JSONArray()
         pronti.forEach { (r, c) -> a.put(JSONObject().put("percorso", r).put("contenuto", c)) }
         if (testo.isBlank()) testo = if (pronti.isEmpty()) "Non ho una risposta, prova a dirlo in un altro modo." else "Fatto."
@@ -299,9 +317,9 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
             val q = "RICHIESTA: $richiesta\nFile di questa risposta: ${tutti.joinToString()}\n" + contesto(aperto, pronti) +
                 "\n\nFILE DA SCRIVERE ORA: $r\n" +
                 (if (sb.isEmpty()) (if (S.dentro(r)?.isFile == true) "Il file esiste già (è sopra): riscrivilo INTERO con le modifiche richieste, senza togliere niente. Comincia dalla prima riga." else "Non hai ancora scritto niente: comincia dalla prima riga.") else "Hai già scritto questo (continua esattamente dopo l'ultima riga):\n$sb")
-            val (t, _) = chiama(SISTEMA_PEZZI, un("user", q), json = false)
+            val (t, _) = insisti(SISTEMA_PEZZI, un("user", q), json = false)
             if (t == null) return if (sb.isEmpty()) null else sb.toString() to false
-            var righe = t.trim('\n').lines().filterNot { it.trim().startsWith("```") }.joinToString("\n")
+            var righe = Controllo.senzaTestata(t.trim('\n').lines().filterNot { it.trim().startsWith("```") }.joinToString("\n"), r)
             val finito = FINE in righe
             righe = righe.substringBefore(FINE).trimEnd()
             // senza il segno di fine la risposta può essere tagliata a metà riga: l'ultima riga si riscrive al giro dopo
@@ -410,6 +428,8 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
                 val rj = chiedi(listOf(Msg("user", q)), aperto)
                 if (S.progetto.value != p0) break
                 val (c2, p2) = withContext(Dispatchers.Main) { applica(rj) }
+                // errori ancora aperti e nessun file corretto: si riprova al giro dopo invece di arrendersi
+                if (c2.isEmpty() && (errori.isNotEmpty() || mancanti.isNotEmpty()) && giro < 3) continue
                 if (c2.isEmpty()) {
                     testo += if (errori.isEmpty() && mancanti.isEmpty()) "\n\n✔ Ho provato l'app premendo i tasti e ricontrollato il codice: funziona."
                     else "\n\n⚠ Ho trovato questi problemi ma non sono riuscito a correggerli:\n- ${(errori + mancanti).take(5).joinToString("\n- ")}"

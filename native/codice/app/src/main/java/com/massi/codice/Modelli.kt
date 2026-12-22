@@ -78,9 +78,19 @@ object Modelli {
             }
         }
         "gemini" -> gemini(sistema, msgs, json)
-        "pollinations" -> openai("https://text.pollinations.ai/openai", null, "openai-fast", sistema, msgs, 120_000,
-            // seme a caso: Pollinations altrimenti può ridare una risposta vecchia dalla cache
-            extra = { it.put("seed", (1..2_000_000_000).random()) })
+        "pollinations" -> {
+            // i nomi dei modelli gratis cambiano spesso: si usa il primo che il server accetta e lo si ricorda
+            var r: Pair<String?, String> = null to "nessun modello"
+            for (mod in (listOf(leggi("pollinations_ok")) + listOf("openai-fast", "openai", "mistral", "qwen-coder", "gemini-fast", "deepseek")).filter { it.isNotBlank() }.distinct()) {
+                // seme a caso: Pollinations altrimenti può ridare una risposta vecchia dalla cache
+                r = openai("https://text.pollinations.ai/openai", null, mod, sistema, msgs, 120_000, extra = { it.put("seed", (1..2_000_000_000).random()) })
+                val attesa = Regex("[Rr]etry after (\\d+)").find(r.second)?.groupValues?.get(1)?.toIntOrNull()
+                if (r.first == null && attesa != null && attesa <= 50) { kotlinx.coroutines.delay((attesa + 1) * 1000L); r = openai("https://text.pollinations.ai/openai", null, mod, sistema, msgs, 120_000, extra = { it.put("seed", (1..2_000_000_000).random()) }) }
+                if (r.first != null) { salva("pollinations_ok", mod); break }
+                if ("model" !in r.second.lowercase() && "400" !in r.second && "404" !in r.second) break
+            }
+            r
+        }
         "qwen", "deepseek" -> {
             val k = leggi("openrouter"); if (k.isBlank()) null to "salta" else {
                 val mod = gratisOpenRouter(if (id == "qwen") "qwen" else "deepseek")
