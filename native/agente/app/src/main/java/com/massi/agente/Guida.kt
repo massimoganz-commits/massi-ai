@@ -78,7 +78,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         if (lavora.value) return "Sto già facendo un lavoro: fermalo prima di darmene un altro."
         passi.clear(); esito.value = ""; lavora.value = true
         lavoro = scope.launch {
-            val r = try { delay(attesa); Nascosto.accendi(m); giro(m, obiettivo.trim()).also { r -> if (Nascosto.id != 0 && (VEDERE.containsMatchIn(obiettivo) || "schermata aperta" in r || "Continua tu" in r || "questo lo decidi tu" in r)) Nascosto.mostra() } } catch (e: CancellationException) { "Mi sono fermato." }
+            val r = try { delay(attesa); Nascosto.accendi(m); giro(m, obiettivo.trim()).also { r -> if (Nascosto.id != 0 && (VEDERE.containsMatchIn(obiettivo) && !DIRE.containsMatchIn(obiettivo) || "schermata aperta" in r || "Continua tu" in r || "questo lo decidi tu" in r)) Nascosto.mostra() } } catch (e: CancellationException) { "Mi sono fermato." }
                 catch (e: Exception) { Log.w(TAG, "errore: $e", e); "Qualcosa è andato storto (${e.javaClass.simpleName}): mi sono fermato." }
             Nascosto.spegni()
             esito.value = r; lavora.value = false
@@ -89,6 +89,8 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     }
     /** Quando chiede di vedere qualcosa, alla fine l'app gli viene messa davanti. */
     private val VEDERE = Regex("\\b(apri|aprimi|cerca|cercami|trova|trovami|mostra|mostrami|vedere|guarda|guardare|metti la musica|riproduci|ascoltare|naviga|portami|strada)\\b", RegexOption.IGNORE_CASE)
+    /** Quando vuole solo una risposta a voce l'app resta nascosta. */
+    private val DIRE = Regex("\\b(dimmi|dimmela|dimmelo|dirmi|leggimi|controlla|quanto|quanta|quanti|quale)\\b", RegexOption.IGNORE_CASE)
     // le finestre dello schermo su cui sto lavorando: quello vero o quello nascosto
     private fun finestre(m: Mani): List<AccessibilityWindowInfo> = if (Nascosto.id == 0) m.windows else if (Build.VERSION.SDK_INT >= 30) m.windowsOnAllDisplays.get(Nascosto.id) ?: emptyList() else emptyList()
     private fun radice(m: Mani): AccessibilityNodeInfo? = if (Nascosto.id == 0) m.rootInActiveWindow else finestre(m).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstNotNullOfOrNull { it.root }
