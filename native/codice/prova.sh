@@ -69,7 +69,7 @@ if m:
 P
 ); [ -n "$b" ] && adb shell input tap $b && echo "toccato progetto Benvenuto ($b)" >> $ESITO; sleep 1
 tap "Crea APK" fisso; shot 07-dialogo-apk 2
-dump; grep -o 'Pacchetto: [^"]*' /tmp/u.xml >> $ESITO
+dump; grep -o 'Pacchetto: [^"]*' /tmp/u.xml >> $ESITO; grep -oE '(Fotocamera|Microfono|Posizione): (accesa|spenta)' /tmp/u.xml | sort -u >> $ESITO
 b=$(python3 - <<'P'
 import re
 x=open('/tmp/u.xml',encoding='utf-8').read()
@@ -93,6 +93,42 @@ adb shell monkey -p com.massi.benvenuto -c android.intent.category.LAUNCHER 1 >/
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 09-riaperta 5
+
+# ---------- fotocamera, microfono, posizione e file: progetto "Strumenti del telefono", prima in anteprima e poi come app vera ----------
+esito(){ if finche su "$1" "${3:-8}" && dump && grep -q "$1" /tmp/u.xml; then echo "OK $2" >> $ESITO; else echo "NON FUNZIONA: $2" >> $ESITO; fi; }
+consenti(){ for i in 1 2 3 4 5; do dump; b=$(trova "While using the app"); if [ -n "$b" ]; then adb shell input tap $b; echo "permesso dato" >> $ESITO; sleep 1; return 0; fi; sleep 1; done; echo "nessuna domanda di permesso" >> $ESITO; }
+( while true; do adb emu geo fix 9.13 45.01 >/dev/null 2>&1; sleep 2; done ) & GPS=$!
+adb shell settings put secure location_mode 3
+echo "ciao Massi" > /tmp/prova-massi.txt; adb push /tmp/prova-massi.txt /sdcard/Download/ >/dev/null 2>&1
+adb shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1
+tap "Cambia progetto" fisso; tap "Nuovo progetto" fisso; sleep 1; tap "Nome del progetto" fisso; adb shell input text "Attrezzi"; sleep 1
+tap "Strumenti del telefono" fisso; shot 10-nuovo 1; tap "OK" fisso; sleep 1
+tap "Anteprima" fisso; sleep 4; tap "Accendi la fotocamera" fisso; sleep 2; shot 11-permesso 1; consenti
+esito "Fotocamera accesa" "anteprima: fotocamera"; sleep 2; tap "Scatta" fisso; esito "Foto scattata" "anteprima: scatto"; shot 12-anteprima-foto 1
+tap "Crea APK" fisso; sleep 1; shot 13-dialogo 1; dump; grep -oE '(Fotocamera|Microfono|Posizione): (accesa|spenta)' /tmp/u.xml | sort -u >> $ESITO
+b=$(python3 - <<'P'
+import re
+x=open('/tmp/u.xml',encoding='utf-8').read()
+m=[g for g in re.finditer(r'<node [^>]*?text="Crea APK"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)]
+if m:
+    a,b,c,d=map(int,m[-1].groups()); print((a+c)//2,(b+d)//2)
+P
+); [ -n "$b" ] && adb shell input tap $b
+finche su "App pronta" 20; tap "Chiudi" fisso
+adb pull /data/data/$PKG/cache/apk/Attrezzi.apk /tmp/attrezzi.apk >/dev/null 2>&1; cp /tmp/attrezzi.apk shots/attrezzi-apk.txt 2>/dev/null
+echo "Attrezzi: $(adb install -r /tmp/attrezzi.apk 2>&1 | tail -1)" >> $ESITO
+for q in benvenuto attrezzi; do echo "permessi di $q: $(adb shell dumpsys package com.massi.$q | sed -n '/requested permissions/,/install permissions/p' | grep -oE '[a-zA-Z.]+\.[A-Z_]{4,}' | sort -u | tr '\n' ' ')" >> $ESITO; done
+adb shell am force-stop $PKG   # libera la fotocamera
+adb shell monkey -p com.massi.attrezzi -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 5
+tap "Accendi la fotocamera" fisso; sleep 1; consenti; esito "Fotocamera accesa" "app: fotocamera"; sleep 2; tap "Scatta" fisso; esito "Foto scattata" "app: scatto"; shot 14-app-foto 1
+giu; giu; tap "Salva" fisso; sleep 1; shot 15-app-foto-salvata 1
+tap "Voce" fisso; tap "Registra" fisso; sleep 1; consenti; sleep 4; shot 16-app-registra 0; tap "Ferma" fisso; esito "Registrazione pronta" "app: microfono"; tap "Salva" fisso; sleep 2; shot 17-app-voce 1
+tap "Luogo" fisso; tap "Trova dove sono" fisso; sleep 1; shot 18-permesso-posizione 0; consenti; esito "Posizione trovata" "app: posizione" 12; shot 19-app-luogo 1
+tap "File" fisso; tap "Scegli dei file" fisso; sleep 4; shot 20-scelta 0; tap "prova-massi.txt"; sleep 1; dump; b=$(trova "Open"); [ -z "$b" ] && b=$(trova "SELECT"); [ -n "$b" ] && ! grep -q "Scegli dei file" /tmp/u.xml && adb shell input tap $b
+esito "ciao Massi" "app: file aperto"; tap "Nota"; adb shell input text "notadiprova"; tastiera_via; tap "Salva la nota"; esito "Nota salvata" "app: nota salvata"; shot 21-app-file 1
+sleep 2; echo "file sul telefono:" >> $ESITO; adb shell 'find /sdcard/Pictures /sdcard/Download /sdcard/Movies -type f | xargs ls -la' >> $ESITO 2>&1
+kill $GPS
+adb logcat -d -s Ponte >> $ESITO
 adb logcat -d -s Codice >> $ESITO
 adb logcat -d > shots/logcat-codice.txt   # tutto il registro: per capire perché a volte l'app si chiude dopo l'agente
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi

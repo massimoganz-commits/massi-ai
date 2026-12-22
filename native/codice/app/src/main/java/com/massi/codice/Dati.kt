@@ -56,6 +56,15 @@ object S {
         return d
     }
 
+    /** Progetto già pronto con fotocamera, registratore, posizione e file: funziona da solo e l'agente può partire da lì. */
+    fun nuovoStrumenti(nome: String): File? {
+        val d = nuovo(nome, false) ?: return null
+        for (n in listOf("index.html", "style.css", "script.js"))
+            File(d, n).writeText(app.assets.open("strumenti/$n").bufferedReader().use { it.readText() }.replace("TITOLO", d.name))
+        ver.intValue++
+        return d
+    }
+
     fun apri(c: Context, p: File) {
         progetto.value = p; aperto.value = null; cartellaTerm.value = p
         c.getSharedPreferences("s", 0).edit().putString("ultimo", p.name).apply()
@@ -173,18 +182,30 @@ REGOLE FISSE per ogni app che ti chiedono (es. "crea un diario personale"):
 - I dati che l'utente inserisce (note, punteggi, liste) si salvano con localStorage, così restano anche chiudendo l'app.
 - Dopo di te l'app viene provata in automatico e ricontrollata: scrivi codice pulito e senza errori."""
 
+    /** Cosa sanno fare le app sul telefono (Ponte.kt): senza queste righe l'AI inventa cose che nel WebView non esistono. */
+    private const val TELEFONO = """
+TELEFONO (usa queste cose SOLO se l'app chiesta ne ha bisogno; funzionano nell'anteprima e nell'APK, i permessi li chiede il telefono da solo):
+- Fotocamera dal vivo: navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}) dentro <video autoplay playsinline muted>; "user" = davanti. Scatto: canvas.drawImage(video) e toBlob. Quando si chiude: stream.getTracks().forEach(t=>t.stop()).
+- Foto veloce: <input type="file" accept="image/*" capture="environment"> apre l'app Fotocamera.
+- Microfono: getUserMedia({audio:true}) + MediaRecorder; crea il Blob con recorder.mimeType e ascoltalo in <audio controls>.
+- Posizione: navigator.geolocation.getCurrentPosition(ok, errore, {enableHighAccuracy:true, timeout:20000}). Mappa: link "geo:LAT,LON?q=LAT,LON".
+- Scegliere file: <input type="file"> (anche multiple e accept). Salvare un file: <a download="nome.ext"> con URL.createObjectURL(blob): foto e video vanno in Galleria, il resto in Download.
+- Accendi fotocamera, microfono e posizione solo quando l'utente tocca un tasto, mai all'avvio. In catch mostra nella pagina un messaggio semplice in italiano.
+- Foto e audio da conservare: IndexedDB (localStorage è troppo piccolo).
+- NON esistono: riconoscimento vocale (SpeechRecognition), speechSynthesis, navigator.share, notifiche, bluetooth."""
+
     // il server taglia le risposte JSON a ~2000 token: i file lunghi si scrivono a pezzi
     // a pezzi si chiede testo semplice: col codice dentro un JSON Gemini si blocca, col testo scrive il file intero in pochi secondi
     private val SISTEMA_PEZZI = """Sei l'agente di programmazione dentro "Codice Massi". Stai scrivendo UN file di codice, un pezzo alla volta.
 Rispondi SOLO con le prossime righe del file (al massimo 80), senza ``` e senza spiegazioni. Continua esattamente dopo l'ultima riga già scritta, senza ripetere niente.
 Quando il file è completo e funzionante scrivi come ultima riga: $FINE
-Il codice deve andare d'accordo con gli altri file del progetto (stessi id, classi e nomi)."""
+Il codice deve andare d'accordo con gli altri file del progetto (stessi id, classi e nomi).""" + TELEFONO
     // primo passo di ogni richiesta: cosa fare e quali file, senza codice (risposta corta: arriva sempre intera)
     private val SISTEMA_PIANO = SISTEMA.substringBefore("Rispondi SOLO con JSON") +
         """Adesso decidi solo COSA fare e QUALI file scrivere: il codice dei file lo scriverai dopo, un file alla volta.
 Rispondi SOLO con JSON: {"testo":"cosa hai fatto o la tua risposta, breve","file":[{"percorso":"index.html","cosa":"cosa contiene: id, classi, funzioni e tasti, così gli altri file vanno d'accordo"}],"elimina":["percorso"],"icona":"una sola emoji che rappresenta l'app"}
 Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index.html, style.css, script.js). Se è solo una domanda, rispondi in "testo" e lascia "file" vuoto.
-""" + "REGOLE FISSE" + SISTEMA.substringAfter("REGOLE FISSE")
+""" + "REGOLE FISSE" + SISTEMA.substringAfter("REGOLE FISSE") + TELEFONO
 
     /** Cosa sta facendo l'agente (si vede in chat mentre aspetti). */
     val fase = androidx.compose.runtime.mutableStateOf("")
@@ -412,6 +433,8 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
                 if (giro == 3) testo += "\n⚠ Restano questi errori:\n- ${dopo.take(5).joinToString("\n- ")}"
             }
         } finally { dici("") }
+        val usa = withContext(Dispatchers.IO) { runCatching { Permessi.leggi(p0) }.getOrDefault(emptySet()) }
+        if (usa.isNotEmpty()) testo += "\n\n📱 Quest'app usa ${Permessi.elenco(usa)}: la prima volta il telefono ti chiede il permesso. Provala in Anteprima."
         if (Modelli.ultimo.value.isNotBlank()) testo += "\n\n(modello: ${Modelli.ultimo.value})"
         return Esito(testo, tutti, primaTot)
     }

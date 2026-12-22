@@ -31,6 +31,19 @@ for(var i=0;i<bs.length&&i<40;i++){try{bs[i].click()}catch(x){e.push('tasto "'+(
 setTimeout(function(){try{localStorage.clear();for(var k in ls)localStorage.setItem(k,ls[k]);}catch(x){}},1200);
 return JSON.stringify({tasti:bs.length,errori:e});})()"""
 
+    /** Nella prova nascosta fotocamera, microfono e posizione sono finti: i tasti si provano lo stesso, senza chiedere permessi. */
+    private const val FINTI = """(function(){if(window.__finti)return;window.__finti=1;
+var md=navigator.mediaDevices;if(!md){md={};try{Object.defineProperty(navigator,'mediaDevices',{value:md})}catch(x){}}
+md.getUserMedia=async function(q){var t=[];q=q||{};
+if(q.video){var c=document.createElement('canvas');c.width=640;c.height=480;var g=c.getContext('2d'),n=0;var f=function(){g.fillStyle='hsl('+(n++*9%360)+',60%,50%)';g.fillRect(0,0,640,480)};f();setInterval(f,200);t=t.concat(c.captureStream(5).getTracks())}
+if(q.audio){var a=new AudioContext(),d=a.createMediaStreamDestination(),o=a.createOscillator();o.connect(d);o.start();t=t.concat(d.stream.getTracks())}
+return new MediaStream(t)};
+var p=function(){return{coords:{latitude:41.8902,longitude:12.4922,accuracy:12,altitude:null,altitudeAccuracy:null,heading:null,speed:null},timestamp:Date.now()}};
+if(navigator.geolocation){navigator.geolocation.getCurrentPosition=function(s){setTimeout(function(){s(p())},50)};navigator.geolocation.watchPosition=function(s){setTimeout(function(){s(p())},50);return 1};navigator.geolocation.clearWatch=function(){}}
+})()"""
+    // errori che dipendono dalla prova (permesso negato, niente fotocamera), non dal codice dell'app
+    private val DELLA_PROVA = Regex("NotAllowedError|PermissionDenied|Permission denied|NotFoundError: Requested device|NotReadableError|AudioContext was not allowed", RegexOption.IGNORE_CASE)
+
     @SuppressLint("SetJavaScriptEnabled")
     @Suppress("DEPRECATION")
     suspend fun prova(c: Context, p: File): List<String> = withContext(Dispatchers.Main) {
@@ -57,7 +70,8 @@ return JSON.stringify({tasti:bs.length,errori:e});})()"""
                 }
             }
             w.webViewClient = object : WebViewClient() {
-                override fun onPageFinished(v: WebView, u: String) { caricata.complete(Unit) }
+                override fun onPageStarted(v: WebView, u: String?, f: android.graphics.Bitmap?) { v.evaluateJavascript(FINTI, null) }
+                override fun onPageFinished(v: WebView, u: String) { v.evaluateJavascript(FINTI, null); caricata.complete(Unit) }
                 // se il motore web si chiude (memoria) non deve chiudere anche Codice
                 override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
                     err += "il motore web si è chiuso durante la prova (memoria piena?)"; caricata.complete(Unit); return true
@@ -91,7 +105,7 @@ return JSON.stringify({tasti:bs.length,errori:e});})()"""
             } catch (_: Exception) {}
             delay(1500)   // errori che arrivano dopo un tocco (timer, animazioni)
         } finally { w.destroy() }
-        err.distinct().take(15)
+        err.filterNot { DELLA_PROVA.containsMatchIn(it) }.distinct().take(15)
     }
 
     /** Tasti, id e funzioni di un file: servono a vedere se una modifica ha tolto qualcosa. */

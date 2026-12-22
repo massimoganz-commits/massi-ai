@@ -69,7 +69,7 @@ object Apk {
                     if (e.name.startsWith("META-INF/")) continue   // vecchia firma: si rifà
                     var dati = zi.readBytes()
                     if (e.name == "AndroidManifest.xml") {
-                        dati = Manifesto.sostituisci(dati, mapOf(PACCHETTO_GUSCIO to pacchetto(nome), NOME_GUSCIO to nome.trim()))
+                        dati = Manifesto.sostituisci(dati, mapOf(PACCHETTO_GUSCIO to pacchetto(nome), NOME_GUSCIO to nome.trim()) + Permessi.cambi(Permessi.leggi(p)))
                         check(Manifesto.stringhe(dati).contains(pacchetto(nome))) { "manifest non aggiornato" }
                     }
                     if (e.name.startsWith("res/") && e.name.endsWith(".png")) { dati = icona; icone++ }

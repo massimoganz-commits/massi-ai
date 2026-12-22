@@ -30,6 +30,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     packaging { resources { excludes += setOf("META-INF/*.kotlin_module", "META-INF/versions/**") } }
+    sourceSets["main"].java.srcDir("../comune")   // Ponte.kt, lo stesso delle app create
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("guscio"))
 }
 // l'APK del guscio finisce negli assets: da lì "Crea APK" costruisce le app sul telefono

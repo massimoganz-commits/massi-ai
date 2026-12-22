@@ -7,4 +7,5 @@ android {
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
+    sourceSets["main"].java.srcDir("../comune")   // Ponte.kt: fotocamera, microfono, posizione, file (lo stesso dell'anteprima)
 }

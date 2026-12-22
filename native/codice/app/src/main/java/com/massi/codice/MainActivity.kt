@@ -5,7 +5,6 @@ import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.webkit.ConsoleMessage
-import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -63,6 +62,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.massi.codice.ponte.Ponte
+import com.massi.codice.ponte.PonteChrome
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -128,7 +129,9 @@ object Ed {
 class MainActivity : ComponentActivity() {
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
-        enableEdgeToEdge()
+        // Codice è sempre scuro: l'orologio e la batteria devono restare chiari, anche col telefono in tema chiaro
+        val barre = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(barre, barre)
         S.avvia(this)
         setContent {
             MaterialTheme(colorScheme = schema) {
@@ -139,6 +142,12 @@ class MainActivity : ComponentActivity() {
         }
     }
     override fun onPause() { super.onPause(); Ed.salvaSeServe() }
+    // risposte per l'anteprima (Ponte): permessi, foto e file scelti
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(n: Int, p: Array<String>, g: IntArray) { if (!Ponte.suPermessi(n)) @Suppress("DEPRECATION") super.onRequestPermissionsResult(n, p, g) }
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(n: Int, esito: Int, dati: android.content.Intent?) { if (!Ponte.suRisultato(n, esito, dati)) @Suppress("DEPRECATION") super.onActivityResult(n, esito, dati) }
+    override fun onDestroy() { Ponte.dimentica(this); super.onDestroy() }
 }
 
 fun avviso(c: Context, t: String) = Toast.makeText(c, t, Toast.LENGTH_SHORT).show()
@@ -339,16 +348,16 @@ fun Progetti(onAperto: () -> Unit) {
         }
     }
     if (nuovo) {
-        var web by remember { mutableStateOf(true) }
+        var tipo by remember { mutableStateOf("web") }
         DialogoNome("Nuovo progetto", etichetta = "Nome del progetto", extra = {
             Spacer(Modifier.height(12.dp))
-            listOf(true to "Pagina web (index.html, style.css, script.js)", false to "Vuoto").forEach { (w, t) ->
-                Row(Modifier.fillMaxWidth().clickable { web = w }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(web == w, { web = w }); Text(t, color = TESTO, fontSize = 14.sp)
+            listOf("web" to "Pagina web (index.html, style.css, script.js)", "strumenti" to "Strumenti del telefono già pronti (foto, registratore, posizione, file)", "vuoto" to "Vuoto").forEach { (w, t) ->
+                Row(Modifier.fillMaxWidth().clickable { tipo = w }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(tipo == w, { tipo = w }); Text(t, color = TESTO, fontSize = 14.sp)
                 }
             }
         }, onChiudi = { nuovo = false }) { n ->
-            val d = S.nuovo(n, web)
+            val d = if (tipo == "strumenti") S.nuovoStrumenti(n) else S.nuovo(n, tipo == "web")
             if (d == null) avviso(c, "Nome non valido o già usato") else { nuovo = false; Ed.salvaSeServe(); S.apri(c, d); onAperto() }
         }
     }
@@ -365,7 +374,8 @@ fun Progetti(onAperto: () -> Unit) {
 }
 
 // ---------- agente ----------
-private val IDEE = listOf("Crea una calcolatrice", "Fammi il gioco del tris", "Spiegami cosa fa script.js", "Aggiungi una modalità scura", "Fai una lista della spesa che si salva")
+private val IDEE = listOf("Crea una calcolatrice", "Fammi il gioco del tris", "Spiegami cosa fa script.js", "Aggiungi una modalità scura", "Fai una lista della spesa che si salva",
+    "Crea un'app per scattare foto e salvarle", "Crea un registratore vocale", "Mostrami dove sono e apri la mappa")
 
 @Composable
 fun SchermoAgente(apriFile: (File) -> Unit, salvaApk: (String) -> Unit = {}) {
@@ -628,6 +638,8 @@ fun SchermoTerminale() {
 }
 
 // ---------- anteprima ----------
+private fun attivita(c: Context): android.app.Activity { var x = c; while (x !is android.app.Activity) x = (x as android.content.ContextWrapper).baseContext; return x }
+
 @SuppressLint("SetJavaScriptEnabled")
 @Suppress("DEPRECATION")
 @Composable
@@ -642,6 +654,7 @@ fun SchermoAnteprima(vaiAgente: () -> Unit) {
     val console = remember { mutableStateListOf<String>() }
     var mostra by remember { mutableStateOf(false) }
     var web by remember { mutableStateOf<WebView?>(null) }
+    var ponte by remember { mutableStateOf<Ponte?>(null) }
     fun ricarica() { console.clear(); web?.clearCache(true); web?.loadUrl("file://" + idx.path) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -655,16 +668,22 @@ fun SchermoAnteprima(vaiAgente: () -> Unit) {
         AndroidView(
             factory = { c ->
                 WebView(c).apply {
+                    // senza misure piene la pagina crede di essere alta zero (100vh) e l'app si vede tagliata in alto
+                    layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+                    val po = Ponte(attivita(c), this); ponte = po
                     settings.javaScriptEnabled = true; settings.domStorageEnabled = true
                     settings.allowFileAccess = true; settings.allowFileAccessFromFileURLs = true
                     settings.cacheMode = WebSettings.LOAD_NO_CACHE
                     webViewClient = object : WebViewClient() {
+                        override fun onPageStarted(v: WebView, u: String?, f: android.graphics.Bitmap?) = po.pagina(u)
+                        override fun onPageFinished(v: WebView, u: String?) = po.pagina(u)
+                        override fun shouldOverrideUrlLoading(v: WebView, r: android.webkit.WebResourceRequest) = po.link(r.url)
                         // il motore web si è chiuso: lo segnalo nella console invece di far chiudere Codice
                         override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
                             console.add("⛔ il motore dell'anteprima si è chiuso: tocca Ricarica"); return true
                         }
                     }
-                    webChromeClient = object : WebChromeClient() {
+                    webChromeClient = object : PonteChrome(po) {
                         override fun onConsoleMessage(m: ConsoleMessage): Boolean {
                             val e = m.messageLevel() == ConsoleMessage.MessageLevel.ERROR
                             console.add((if (e) "⛔ " else "• ") + "${m.sourceId().substringAfterLast('/')}:${m.lineNumber()} ${m.message()}")
@@ -675,7 +694,8 @@ fun SchermoAnteprima(vaiAgente: () -> Unit) {
                     web = this; loadUrl("file://" + idx.path)
                 }
             },
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(8.dp).clip(RoundedCornerShape(14.dp)).semantics { contentDescription = "Anteprima" }
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(8.dp).clip(RoundedCornerShape(14.dp)).semantics { contentDescription = "Anteprima" },
+            onRelease = { ponte?.chiudi(); it.destroy() }   // uscendo dall'anteprima fotocamera e microfono si spengono
         )
         if (mostra) {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 180.dp).background(Color(0xFF0B0E14)).padding(8.dp)) {
@@ -689,6 +709,7 @@ fun SchermoAnteprima(vaiAgente: () -> Unit) {
 }
 
 // ---------- crea APK ----------
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DialogoApk(p: File, nomeProposto: String? = null, onChiudi: () -> Unit) {
     val c = LocalContext.current
@@ -706,6 +727,8 @@ fun DialogoApk(p: File, nomeProposto: String? = null, onChiudi: () -> Unit) {
     val scelta = remember(nome, giroIcona) { Icona.leggi(p, nome) }
     val vista = remember(scelta, giroIcona) { Icona.anteprima(p, scelta).asImageBitmap() }
     fun cambia(s: Icona.Scelta) { Icona.salva(p, s); giroIcona++ }
+    var giroUsa by remember { mutableIntStateOf(0) }
+    val usa = remember(giroUsa) { Permessi.leggi(p) }
     val prendiFoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u ->
         if (u != null) scope.launch {
             val ok = withContext(Dispatchers.IO) { runCatching { Icona.salvaFoto(c, p, u) }.getOrDefault(false) }
@@ -751,6 +774,16 @@ fun DialogoApk(p: File, nomeProposto: String? = null, onChiudi: () -> Unit) {
                             Icona.COLORI.forEachIndexed { i, (su, _) ->
                                 Box(Modifier.size(34.dp).clip(CircleShape).background(Color(su)).border(if (i == scelta.colore) 3.dp else 0.dp, if (i == scelta.colore) Color.White else Color.Transparent, CircleShape)
                                     .clickable { cambia(scelta.copy(colore = i, foto = false)) }.semantics { contentDescription = "Colore ${i + 1}" })
+                            }
+                        }
+                        // cosa può usare l'app: trovato da solo nel codice, si cambia con un tocco
+                        Spacer(Modifier.height(14.dp))
+                        Text("Cosa può usare l'app", color = TESTO, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text("L'ho letto nel codice. Il telefono chiede il permesso solo quando serve; scegliere e salvare i file va sempre.", color = TENUE, fontSize = 12.sp)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Permessi.Cosa.entries.forEach { k ->
+                                FilterChip(selected = k in usa, onClick = { Permessi.imposta(p, k, k !in usa); giroUsa++ }, label = { Text("${k.simbolo} ${k.nome}") },
+                                    modifier = Modifier.semantics { contentDescription = "${k.nome}: ${if (k in usa) "accesa" else "spenta"}" })
                             }
                         }
                     }
