@@ -1,1 +1,2 @@
-studio/render/correzione22b.cerca
+studio/jobs/ricette-carrettiera-tonno.json
+studio/jobs/massiai-pulizie-casa.json

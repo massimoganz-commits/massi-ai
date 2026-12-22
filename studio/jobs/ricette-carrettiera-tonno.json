@@ -1,0 +1,50 @@
+{
+ "channel": "Ricette a 5 Euro",
+ "accent": "#ffd27a",
+ "tts": [
+  "it-IT-ElsaNeural",
+  "+5%",
+  "+0Hz"
+ ],
+ "words": 5,
+ "outro": 2.5,
+ "file": "ricette-carrettiera-tonno",
+ "title": "Carrettiera veloce al tonno: 4 persone con circa 3 euro",
+ "hook": "Aglio, pomodoro, tonno",
+ "outroText": "Conosci un'altra variante povera della carrettiera?",
+ "scenes": [
+  {
+   "say": "Pochi ingredienti, un quarto d'ora, circa tre euro in tutto per quattro persone. Ecco la carrettiera veloce, col tonno.",
+   "pan": 1,
+   "file": "Linguine al pomodoro.jpg"
+  },
+  {
+   "say": "Per quattro: spaghetti, duecento grammi di tonno in scatola, pomodori pelati, aglio, olio e un po' di pangrattato.",
+   "pan": -1,
+   "card": [
+    "Spesa per 4",
+    "spaghetti 320 g ~0,60€",
+    "tonno 200 g ~1,60€",
+    "pelati 400 g ~0,60€",
+    "aglio e olio ~0,30€",
+    "Totale: circa 3,10 €"
+   ],
+   "file": "Bonito del Norte en aceite de oliva.jpg"
+  },
+  {
+   "say": "Soffriggi l'aglio con l'olio, aggiungi il tonno sbriciolato e i pomodori pelati schiacciati con la forchetta.",
+   "pan": 1,
+   "file": "05Cuisine food of Bulacan Baliuag 20.jpg"
+  },
+  {
+   "say": "Cuoci il sugo per pochi minuti, intanto lessa la pasta e scolala al dente direttamente nella padella.",
+   "pan": -1,
+   "file": "2008-07-05 Water boiling in cooking pot.jpg"
+  },
+  {
+   "say": "Mantecate unendo un goccio di acqua di cottura e completate con una manciata di pangrattato tostato sopra.",
+   "pan": 1,
+   "file": "011221-Spicy-IMG 3990.jpg"
+  }
+ ]
+}
