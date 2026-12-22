@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     companion object { /** l'app quando è davanti: da qui il telefono lascia sempre aprire le altre app */ var davanti: MainActivity? = null }
     val scheda = mutableIntStateOf(0)
-    val risposta = mutableStateOf("Tocca il microfono e parla, oppure scrivi un comando.")
+    val risposta = mutableStateOf(if (BuildConfig.PROFILO == "francy") "Tocca il microfono e parla, oppure scrivi un comando." else "Toccami e parla, oppure scrivi un comando.")
     val sentito = mutableStateOf("")
     val pensa = mutableStateOf(false)
 
