@@ -69,7 +69,7 @@ if m:
 P
 ); [ -n "$b" ] && adb shell input tap $b && echo "toccato progetto Benvenuto ($b)" >> $ESITO; sleep 1
 tap "Crea APK" fisso; shot 07-dialogo-apk 2
-dump; grep -o 'Pacchetto: [^"]*' /tmp/u.xml >> $ESITO; grep -oE '(Fotocamera|Microfono|Posizione): (accesa|spenta)' /tmp/u.xml | sort -u >> $ESITO
+dump; grep -o 'Pacchetto: [^"]*' /tmp/u.xml >> $ESITO; grep -oE '(Fotocamera|Microfono|Posizione): (sì|no)' /tmp/u.xml | sort -u >> $ESITO
 b=$(python3 - <<'P'
 import re
 x=open('/tmp/u.xml',encoding='utf-8').read()
@@ -105,7 +105,7 @@ tap "Cambia progetto" fisso; tap "Nuovo progetto" fisso; sleep 1; tap "Nome del 
 tap "Strumenti del telefono" fisso; shot 10-nuovo 1; tap "OK" fisso; sleep 1
 tap "Anteprima" fisso; sleep 4; tap "Accendi la fotocamera" fisso; sleep 2; shot 11-permesso 1; consenti
 esito "Fotocamera accesa" "anteprima: fotocamera"; sleep 2; tap "Scatta" fisso; esito "Foto scattata" "anteprima: scatto"; shot 12-anteprima-foto 1
-tap "Crea APK" fisso; sleep 1; shot 13-dialogo 1; dump; grep -oE '(Fotocamera|Microfono|Posizione): (accesa|spenta)' /tmp/u.xml | sort -u >> $ESITO
+tap "Crea APK" fisso; sleep 1; shot 13-dialogo 1; dump; grep -oE '(Fotocamera|Microfono|Posizione): (sì|no)' /tmp/u.xml | sort -u >> $ESITO
 b=$(python3 - <<'P'
 import re
 x=open('/tmp/u.xml',encoding='utf-8').read()
@@ -115,7 +115,7 @@ if m:
 P
 ); [ -n "$b" ] && adb shell input tap $b
 finche su "App pronta" 20; tap "Chiudi" fisso
-adb pull /data/data/$PKG/cache/apk/Attrezzi.apk /tmp/attrezzi.apk >/dev/null 2>&1; cp /tmp/attrezzi.apk shots/attrezzi-apk.txt 2>/dev/null
+adb pull /data/data/$PKG/cache/apk/Attrezzi.apk /tmp/attrezzi.apk >/dev/null 2>&1; true
 echo "Attrezzi: $(adb install -r /tmp/attrezzi.apk 2>&1 | tail -1)" >> $ESITO
 for q in benvenuto attrezzi; do echo "permessi di $q: $(adb shell dumpsys package com.massi.$q | sed -n '/requested permissions/,/install permissions/p' | grep -oE '[a-zA-Z.]+\.[A-Z_]{4,}' | sort -u | tr '\n' ' ')" >> $ESITO; done
 adb shell am force-stop $PKG   # libera la fotocamera
@@ -125,9 +125,36 @@ giu; giu; tap "Salva" fisso; sleep 1; shot 15-app-foto-salvata 1
 tap "Voce" fisso; tap "Registra" fisso; sleep 1; consenti; sleep 4; shot 16-app-registra 0; tap "Ferma" fisso; esito "Registrazione pronta" "app: microfono"; tap "Salva" fisso; sleep 2; shot 17-app-voce 1
 tap "Luogo" fisso; tap "Trova dove sono" fisso; sleep 1; shot 18-permesso-posizione 0; consenti; esito "Posizione trovata" "app: posizione" 12; shot 19-app-luogo 1
 tap "File" fisso; tap "Scegli dei file" fisso; sleep 4; shot 20-scelta 0; tap "prova-massi.txt"; sleep 1; dump; b=$(trova "Open"); [ -z "$b" ] && b=$(trova "SELECT"); [ -n "$b" ] && ! grep -q "Scegli dei file" /tmp/u.xml && adb shell input tap $b
-esito "ciao Massi" "app: file aperto"; tap "Nota"; adb shell input text "notadiprova"; tastiera_via; tap "Salva la nota"; esito "Nota salvata" "app: nota salvata"; shot 21-app-file 1
+esito "ciao Massi" "app: file aperto"
+dump; b=$(python3 - <<'P'
+import re
+m=re.search(r'<node [^>]*class="android.widget.EditText"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',open('/tmp/u.xml',encoding='utf-8').read())
+if m: a,b,c,d=map(int,m.groups()); print((a+c)//2,(b+d)//2)
+P
+); adb shell input tap $b; sleep 1; adb shell input text "notadiprova"; tastiera_via; tap "Salva la nota"; esito "Nota salvata" "app: nota salvata"; shot 21-app-file 1
 sleep 2; echo "file sul telefono:" >> $ESITO; adb shell 'find /sdcard/Pictures /sdcard/Download /sdcard/Movies -type f | xargs ls -la' >> $ESITO 2>&1
 kill $GPS
+
+# ---------- richieste vere all'agente: deve uscire un'app che funziona ----------
+aperta_in_codice(){ adb shell am force-stop com.massi.attrezzi; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
+chiedi_app(){ # nome del progetto, richiesta, foto
+  tap "Cambia progetto" fisso; tap "Nuovo progetto" fisso; sleep 1; tap "Nome del progetto" fisso; adb shell input text "$1"; sleep 1; tap "OK" fisso; sleep 1
+  tap "Agente" fisso; tap "Scrivi all'agente" fisso; sleep 1; adb shell input text "$(echo "$2" | sed "s/ /%s/g")"; sleep 1; tap "Invia" fisso; sleep 5
+  finche via "sta scrivendo\|decide cosa\|Scrivo \|Provo l\|Correggo\|Ricontrollo il\|Riprovo l\|non risponde:" 130; tastiera_via; shot "$3-agente" 1
+  dump; echo "--- $2" >> $ESITO; grep -oE 'text="[^"]{30,}"' /tmp/u.xml | tail -2 | cut -c1-900 >> $ESITO
+  tap "Anteprima" fisso; shot "$3-anteprima" 5; dump; grep -oE '(text|content-desc)="[^"]{2,}"' /tmp/u.xml | sort -u | head -30 | tr '\n' ' ' >> $ESITO; echo >> $ESITO; }
+aperta_in_codice
+chiedi_app Scatti "Crea una app per scattare foto con la fotocamera e salvarle nella galleria" 22-foto
+b=$(python3 - <<'P'
+import re,html
+x=open('/tmp/u.xml',encoding='utf-8').read()
+for n in re.finditer(r'<node [^>]*>',x):
+    a=n.group(0); t=' '.join(html.unescape(v) for v in re.findall(r'(?:text|content-desc)="([^"]*)"',a)); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',a)
+    if 'Button' in a and re.search(r'fotocamera|avvia|accendi|apri|attiva|inizia',t,re.I): p,q,r,s=map(int,b.groups()); print((p+r)//2,(q+s)//2); break
+P
+); [ -n "$b" ] && adb shell input tap $b && echo "toccato il tasto della fotocamera ($b)" >> $ESITO; sleep 3; dump; [ -n "$(trova "While using the app")" ] && consenti; shot 23-foto-accesa 3
+chiedi_app Spese "Crea una app per le spese di casa con importo, categoria, totale del mese, grafico per categoria e salvataggio" 24-spese
+chiedi_app Diario "Crea un diario vocale: registro la voce, vedo la lista delle registrazioni con data e le riascolto" 25-voce
 adb logcat -d -s Ponte >> $ESITO
 adb logcat -d -s Codice >> $ESITO
 adb logcat -d > shots/logcat-codice.txt   # tutto il registro: per capire perché a volte l'app si chiude dopo l'agente

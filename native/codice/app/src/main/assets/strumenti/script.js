@@ -75,6 +75,7 @@ async function accendi() {
   try {
     flusso = await navigator.mediaDevices.getUserMedia({ video: { facingMode: davanti ? "user" : "environment", width: { ideal: 1920 } } });
     $("video").srcObject = flusso;
+    $("video").hidden = false;
     $("accendi").hidden = true;
     $("comandi").hidden = false;
     stato("Fotocamera accesa.");
@@ -84,6 +85,7 @@ function spegni() {
   flusso?.getTracks().forEach(t => t.stop());
   flusso = null;
   $("video").srcObject = null;
+  $("video").hidden = true;
   $("accendi").hidden = false;
   $("comandi").hidden = true;
 }

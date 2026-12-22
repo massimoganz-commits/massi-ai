@@ -783,7 +783,7 @@ fun DialogoApk(p: File, nomeProposto: String? = null, onChiudi: () -> Unit) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Permessi.Cosa.entries.forEach { k ->
                                 FilterChip(selected = k in usa, onClick = { Permessi.imposta(p, k, k !in usa); giroUsa++ }, label = { Text("${k.simbolo} ${k.nome}") },
-                                    modifier = Modifier.semantics { contentDescription = "${k.nome}: ${if (k in usa) "accesa" else "spenta"}" })
+                                    modifier = Modifier.semantics { contentDescription = "${k.nome}: ${if (k in usa) "sì" else "no"}" })
                             }
                         }
                     }

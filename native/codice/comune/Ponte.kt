@@ -299,6 +299,8 @@ HTMLAnchorElement.prototype.click=function(){if(serve(this)&&!this.isConnected)_
 
 /** Il WebChromeClient con tutto collegato (alert e confirm compresi). */
 open class PonteChrome(private val p: Ponte) : WebChromeClient() {
+    // senza questo un <video> spento mostra un grosso simbolo grigio
+    override fun getDefaultVideoPoster(): Bitmap? = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     override fun onPermissionRequest(r: PermissionRequest) = p.permesso(r)
     override fun onGeolocationPermissionsShowPrompt(origine: String, cb: GeolocationPermissions.Callback) = p.posizione(origine, cb)
     override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams) = p.scegli(cb, params)
