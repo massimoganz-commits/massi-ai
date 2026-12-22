@@ -86,6 +86,42 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         }
         return "Ci penso io: guarda lo schermo. Per fermarmi tocca Ferma in alto."
     }
+    /** "Scatta una foto": apre la fotocamera e preme il tasto di scatto, senza passare dall'AI (più veloce). */
+    fun scatto(c: Context, selfie: Boolean, video: Boolean): String {
+        val i = Intent(if (video) android.provider.MediaStore.INTENT_ACTION_VIDEO_CAMERA else android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (selfie) i.putExtra("android.intent.extras.CAMERA_FACING", 1).putExtra("android.intent.extras.LENS_FACING_FRONT", 1).putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
+        try { c.startActivity(i) } catch (_: Exception) { return "Non riesco ad aprire la fotocamera." }
+        val m = Mani.istanza ?: return "Ho aperto la fotocamera. Per scattare da solo accendimi in Accessibilità."
+        if (lavora.value) return "Sto già facendo un lavoro: fermalo prima di darmene un altro."
+        passi.clear(); esito.value = ""; lavora.value = true
+        lavoro = scope.launch {
+            val cosa = if (video) "far partire il video" else "scattare la foto"
+            val r = try {
+                Velo.mostra(m, if (video) "Faccio partire il video…" else "Scatto la foto…"); delay(2500)
+                val ok = withTimeoutOrNull(9000) { while (!premiScatto(m)) delay(400); true } ?: false
+                if (ok) { Log.i(TAG, "SCATTO premuto"); delay(1200); if (video) "Il video è partito: fermalo tu quando vuoi." else "Fatto, ho scattato la foto." }
+                else giro(m, "La fotocamera è già aperta: tocca il tasto per $cosa e finisci.")
+            } catch (e: CancellationException) { "Mi sono fermato." } catch (e: Exception) { "Non sono riuscito a $cosa." }
+            esito.value = r; lavora.value = false; Log.i(TAG, "ESITO: $r"); Velo.via(); Parla.di(r); Store.ver.intValue++
+        }
+        return if (video) "Apro la fotocamera e faccio partire il video." else "Apro la fotocamera e scatto."
+    }
+    private val SCATTO = Regex("scatta|otturatore|shutter|take photo|take picture|acquisisci|cattura|registra video|avvia registrazione|start video|record video", RegexOption.IGNORE_CASE)
+    private suspend fun premiScatto(m: Mani): Boolean {
+        val root = m.rootInActiveWindow ?: return false
+        if (root.packageName?.toString() == m.packageName) return false
+        fun cerca(n: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+            if (n.isVisibleToUser && n.isEnabled) {
+                val id = n.viewIdResourceName?.substringAfterLast('/')?.lowercase() ?: ""; val d = n.contentDescription?.toString() ?: ""
+                if (id.matches(Regex(".*(shutter_?(button|btn|icon|view)?|capture_?(button|btn)|take_?(photo|picture)).*")) && "speed" !in id && n.isClickable || d.length < 40 && SCATTO.containsMatchIn(d) && !d.contains("veloc", true) && !d.contains("speed", true)) return n
+            }
+            for (k in 0 until n.childCount) n.getChild(k)?.let { x -> cerca(x)?.let { return it } }
+            return null
+        }
+        val n = cerca(root) ?: return false
+        if (n.isClickable && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+        val a = Rect(); n.getBoundsInScreen(a); return gesto(m, a.exactCenterX(), a.exactCenterY(), 60)
+    }
     fun ferma() { Log.i(TAG, "fermato"); Velo.rispondi(null); lavoro?.cancel() }
 
     private suspend fun giro(m: Mani, obiettivo: String): String {

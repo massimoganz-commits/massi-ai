@@ -71,6 +71,11 @@ manda(){ sed 's/x/x/' /dev/null; aspetta(){ return 0; }; dai "$1"; eval "$ASP"; 
 ASP=$(declare -f aspetta)
 manda "Dammi la ricetta della pasta e patate per 4 persone"; sleep 25; adb shell uiautomator dump /sdcard/r.xml >/dev/null 2>&1; adb shell cat /sdcard/r.xml | tr '>' '\n' | grep -oE 'text="[^"]{120,}"' | head -2 | cut -c1-900 >> $E; adb shell cat /sdcard/r.xml | grep -qi "patate" && [ "$(adb shell cat /sdcard/r.xml | grep -oE 'text="[^"]{300,}"' | wc -l)" -ge 1 ] && echo "OK ricetta" >> $E || echo "RICETTA NON TROVATA" >> $E; foto 14-ricetta
 manda "Chiama Peppe"; sleep 14; adb shell dumpsys telecom | grep -qE "state: (DIALING|ACTIVE|CONNECTING)|State: (DIALING|ACTIVE|CONNECTING)|mCalls:.*TC@|\[Call id=TC" && echo "OK chiamata partita" >> $E || echo "CHIAMATA NON VISTA" >> $E; foto 15-chiama; adb shell input keyevent KEYCODE_ENDCALL; sleep 3
+for p in com.android.camera2 com.google.android.GoogleCamera; do for q in CAMERA RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_MEDIA_IMAGES READ_MEDIA_VIDEO; do adb shell pm grant $p android.permission.$q 2>/dev/null; done; done
+nf(){ adb shell "ls -R /sdcard/DCIM 2>/dev/null" | grep -ciE "jpg|jpeg"; }
+F0=$(nf); manda "Scatta una foto"; sleep 25; foto 18-foto; echo "foto prima $F0 dopo $(nf)" >> $E; [ "$(nf)" -gt "$F0" ] && echo "OK foto scattata" >> $E || { echo "FOTO NON SCATTATA" >> $E; registro >> $E; adb logcat -d -s Guida:I | tail -8 >> $E; }
+manda "Apri il registratore"; sleep 14; foto 19-registra; manda "Ferma la registrazione"; sleep 12; foto 20-registrato
+adb shell ls -l /sdcard/Music/Registrazioni 2>/dev/null | tee -a $E | grep -q m4a && echo "OK registrazione salvata" >> $E || echo "REGISTRAZIONE NON SALVATA" >> $E
 if adb shell pm list packages | grep -q com.google.android.apps.maps; then dai "Trovami un parrucchiere qui vicino"; sleep 12; foto 16-vicino; si 240; chiudi 60; foto 17-vicino-fine; else echo "Maps non c'è su questo telefono virtuale" >> $E; fi
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; foto 08-home
 adb logcat -d -b crash | head -40 >> $E; [ -z "$(adb logcat -d -b crash | grep FATAL)" ] && echo "NESSUN CRASH" >> $E

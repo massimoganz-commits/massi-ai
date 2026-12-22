@@ -103,6 +103,7 @@ object Azioni {
                 .putExtra(Intent.EXTRA_SUBJECT, j.optString("oggetto")).putExtra(Intent.EXTRA_TEXT, testo))
             "apri" -> {
                 val nome = j.optString("app").ifBlank { testo }.lowercase()
+                if (Regex("fotocamera|camera").containsMatchIn(nome) && avvia(c, Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))) return "Apro la fotocamera."
                 val l = app(c)
                 val hit = l.firstOrNull { it.first.lowercase() == nome } ?: l.firstOrNull { it.first.lowercase().contains(nome) } ?: l.firstOrNull { nome.contains(it.first.lowercase()) }
                     ?: return "Non trovo l'app $nome."
@@ -147,6 +148,13 @@ object Azioni {
                 android.util.Log.i("Guida", "PDF $u aperto=$aperto")
                 return "Fatto: ho creato il PDF «$titolo», lo trovi nei Download." + if (manda != null && aperto) " Scegli tu a chi mandarlo." else ""
             }
+            "foto" -> return Guida.scatto(c, "selfie" in testo.lowercase() || "front" in testo.lowercase(), "video" in testo.lowercase())
+            "registra" -> return if (Regex("ferm|stop|basta|salva").containsMatchIn(testo.lowercase())) Registratore.ferma(c) else Registratore.parti(c)
+            "torcia" -> return try {
+                val cm = c.getSystemService(android.hardware.camera2.CameraManager::class.java); val su = !testo.lowercase().contains("sp")
+                val id = cm.cameraIdList.first { cm.getCameraCharacteristics(it).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
+                cm.setTorchMode(id, su); if (su) "Torcia accesa." else "Torcia spenta."
+            } catch (_: Exception) { "Non riesco a usare la torcia." }
             "rispondi" -> return testo.takeIf { it.length > dire.length }?.replace("**", "")?.replace("\\n", "\n") ?: dire.ifBlank { "Non ho capito, me lo ridici?" }
             "vicino" -> {
                 val cosa = testo.ifBlank { chi }; if (cosa.isBlank()) return "Cosa cerco qui in zona?"

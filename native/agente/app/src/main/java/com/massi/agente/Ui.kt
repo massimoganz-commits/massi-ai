@@ -128,10 +128,14 @@ fun Home(a: MainActivity) {
             Spacer(Modifier.width(8.dp))
             Button(onClick = { a.comando(cmd); cmd = "" }, shape = RoundedCornerShape(16.dp)) { Text("Vai") }
         }
+        if (Registratore.attivo.value || Registratore.ultimo.value.isNotBlank()) Riquadro {
+            Text(if (Registratore.attivo.value) "🔴 Sto registrando" else Registratore.ultimo.value, color = Color.White, fontSize = 16.sp)
+            if (Registratore.attivo.value) Button(onClick = { a.risposta.value = Registratore.ferma(a) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 8.dp)) { Text("Ferma e salva") }
+        }
         if (Guida.attiva) SchedaGuida(a)
         Riquadro {
             Text("Prova a dire", color = Grigio, fontSize = 13.sp); Spacer(Modifier.height(6.dp))
-            val es = listOf("Manda un WhatsApp a Francesco: arrivo alle 8", "Crea un PDF con la lista della spesa per il cenone", "Trovami un parrucchiere qui vicino", "Dammi la ricetta della pasta e patate", "Cosa ho in agenda domani?", "Sveglia alle 3 e 40",
+            val es = listOf("Manda un WhatsApp a Francesco: arrivo alle 8", "Crea un PDF con la lista della spesa per il cenone", "Trovami un parrucchiere qui vicino", "Dammi la ricetta della pasta e patate", "Scatta una foto", "Apri il registratore", "Cosa ho in agenda domani?", "Sveglia alle 3 e 40",
                 "Apri OsmAnd", "Leggimi gli ultimi messaggi", "Metti in calendario cena venerdì alle 20", "Rispondi da solo ai messaggi")
             (d.comandi.take(4) + es).distinct().take(9).forEach { e ->
                 Text("› $e", color = Color(0xFFCFD3F5), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { a.comando(e) }.padding(vertical = 6.dp))
