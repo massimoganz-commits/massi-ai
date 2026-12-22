@@ -253,9 +253,15 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
         val piano = elenco.entries.joinToString("\n") { (r, c) -> "- $r: ${c.removePrefix("\u0000").take(300)}" }
         for ((r, cosa) in elenco) {
             if (cosa.startsWith("\u0000")) { pronti[r] = cosa.substring(1); continue }
-            val f = aPezzi(r, "", "$richiesta\nPIANO DEI FILE:\n$piano", elenco.keys.toList(), pronti, aperto)
-            if (f != null) pronti[r] = f.first
-            if (f == null || !f.second) nonFiniti += r
+            var f = aPezzi(r, "", "$richiesta\nPIANO DEI FILE:\n$piano", elenco.keys.toList(), pronti, aperto)
+            // file arrivato rotto (senza inizio o senza fine): si riscrive da capo una volta
+            if (f != null && Controllo.rotto(r, f.first) != null) {
+                Log.w("Codice", "$r rotto: ${Controllo.rotto(r, f.first)}, lo riscrivo")
+                aPezzi(r, "", "$richiesta\nPIANO DEI FILE:\n$piano", elenco.keys.toList(), pronti, aperto)?.let { g -> if (Controllo.rotto(r, g.first) == null) f = g }
+            }
+            val g = f
+            if (g != null) pronti[r] = g.first
+            if (g == null || !g.second || Controllo.rotto(r, g.first) != null) nonFiniti += r
         }
         val a = JSONArray()
         pronti.forEach { (r, c) -> a.put(JSONObject().put("percorso", r).put("contenuto", c)) }
@@ -279,7 +285,7 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
             righe = righe.substringBefore(FINE).trimEnd()
             // senza il segno di fine la risposta può essere tagliata a metà riga: l'ultima riga si riscrive al giro dopo
             if (!finito && righe.contains('\n')) righe = righe.substringBeforeLast('\n')
-            if (righe.isNotBlank()) { if (sb.isNotEmpty() && !sb.endsWith("\n")) sb.append('\n'); sb.append(righe) }
+            if (righe.isNotBlank()) { val unito = Controllo.attacca(sb.toString(), righe); sb.setLength(0); sb.append(unito) }
             if (finito || righe.isBlank()) return sb.toString().trimEnd() + "\n" to true
         }
         return sb.toString() to false
@@ -349,7 +355,7 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
 
     /**
      * Il lavoro completo: scrive i file, prova l'app da solo (tasti, errori, cose tolte per sbaglio),
-     * fa ricontrollare il codice all'agente e corregge i difetti (al massimo 2 giri).
+     * fa ricontrollare il codice all'agente e corregge i difetti (al massimo 3 giri); una correzione che peggiora l'app viene annullata.
      */
     suspend fun lavora(c: android.content.Context, storia: List<Msg>, aperto: File?): Esito? {
         val p0 = S.progetto.value ?: return null
@@ -357,13 +363,14 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
         if (S.progetto.value != p0) return null
         val (camb, prima) = withContext(Dispatchers.Main) { applica(j) }
         var testo = j.optString("testo").trim().ifBlank { if (camb.isNotEmpty()) "Fatto." else "Non ho una risposta, prova a dirlo in un altro modo." }
-        if (camb.isEmpty()) return Esito(testo, camb, prima)
+        val rifiutati = scartati.map { "file arrivato rotto e non salvato, va riscritto intero: $it" }
+        if (camb.isEmpty() && rifiutati.isEmpty()) return Esito(testo, camb, prima)
         val tutti = camb.toMutableList(); val primaTot = prima.toMutableMap()
         val richiesta = storia.lastOrNull { it.r == "user" }?.t ?: ""
         try {
-            for (giro in 1..2) {
-                dici("Provo l'app e premo i tasti…")
-                val errori = Verifica.prova(c, p0)
+            dici("Provo l'app e premo i tasti…")
+            var errori = Verifica.prova(c, p0) + rifiutati
+            for (giro in 1..3) {
                 val mancanti = primaTot.flatMap { (r, vecchio) ->
                     // la pagina di prova di un progetto nuovo non conta: l'app chiesta la sostituisce
                     if (vecchio == null || vecchio == MODELLO_CSS || vecchio == MODELLO_JS || vecchio == MODELLO_HTML.replace("TITOLO", p0.name)) emptyList() else {
@@ -381,33 +388,49 @@ Metti in "file" ogni file da creare o cambiare (per un'app nuova di solito index
                 val rj = chiedi(listOf(Msg("user", q)), aperto)
                 if (S.progetto.value != p0) break
                 val (c2, p2) = withContext(Dispatchers.Main) { applica(rj) }
-                p2.forEach { (r, v) -> if (r !in primaTot) primaTot[r] = v }
-                c2.forEach { if (it !in tutti) tutti += it }
                 if (c2.isEmpty()) {
                     testo += if (errori.isEmpty() && mancanti.isEmpty()) "\n\n✔ Ho provato l'app premendo i tasti e ricontrollato il codice: funziona."
                     else "\n\n⚠ Ho trovato questi problemi ma non sono riuscito a correggerli:\n- ${(errori + mancanti).take(5).joinToString("\n- ")}"
                     break
                 }
-                testo += "\n\n🔧 Ricontrollo: ${rj.optString("testo").trim().take(400)}"
-                if (giro == 2) {
-                    val dopo = Verifica.prova(c, p0)
-                    testo += if (dopo.isEmpty()) "\n✔ Riprovata dopo le correzioni: nessun errore." else "\n⚠ Restano questi errori:\n- ${dopo.take(5).joinToString("\n- ")}"
+                dici("Riprovo l'app dopo le correzioni…")
+                val dopo = Verifica.prova(c, p0)
+                Log.w("Codice", "dopo la correzione $giro: ${dopo.size} errori ${dopo.take(3)}")
+                if (dopo.size > errori.size) {
+                    // la correzione ha peggiorato l'app: rimetto i file com'erano
+                    withContext(Dispatchers.Main) { p2.forEach { (r, v) -> S.dentro(r)?.let { f -> if (v == null) S.elimina(f) else S.scrivi(f, v) } } }
+                    if (errori.isEmpty() && mancanti.isEmpty()) { testo += "\n\n✔ Ho provato l'app premendo i tasti: nessun errore."; break }
+                    if (giro == 3) testo += "\n\n⚠ Restano questi problemi:\n- ${(errori + mancanti).take(5).joinToString("\n- ")}"
+                    continue
                 }
+                p2.forEach { (r, v) -> if (r !in primaTot) primaTot[r] = v }
+                c2.forEach { if (it !in tutti) tutti += it }
+                errori = dopo
+                testo += "\n\n🔧 Ricontrollo: ${rj.optString("testo").trim().take(400)}"
+                if (dopo.isEmpty() && (mancanti.isEmpty() || giro == 3)) { testo += "\n✔ Riprovata dopo le correzioni: nessun errore."; break }
+                if (giro == 3) testo += "\n⚠ Restano questi errori:\n- ${dopo.take(5).joinToString("\n- ")}"
             }
         } finally { dici("") }
         if (Modelli.ultimo.value.isNotBlank()) testo += "\n\n(modello: ${Modelli.ultimo.value})"
         return Esito(testo, tutti, primaTot)
     }
 
+    /** File rotti dell'ultima risposta, non salvati. */
+    private val scartati = mutableListOf<String>()
+
     /** Scrive i file della risposta; restituisce i percorsi cambiati e il contenuto di prima (per Annulla). */
     fun applica(j: JSONObject): Pair<List<String>, Map<String, String?>> {
-        val cambiati = mutableListOf<String>(); val prima = mutableMapOf<String, String?>()
+        val cambiati = mutableListOf<String>(); val prima = mutableMapOf<String, String?>(); scartati.clear()
         j.optJSONArray("file")?.let { a ->
             for (i in 0 until a.length()) {
                 val o = a.optJSONObject(i) ?: continue
                 val r = o.optString("percorso"); if (r.isBlank()) continue
                 val f = S.dentro(r) ?: continue
                 if (f.isDirectory) continue
+                val c = o.optString("contenuto")
+                // un file rotto non prende mai il posto di uno buono
+                val rotto = Controllo.rotto(r, c)
+                if (rotto != null && f.isFile && Controllo.rotto(r, f.readText()) == null) { scartati += "$r: $rotto"; Log.w("Codice", "scartato $r: $rotto"); continue }
                 prima[r] = if (f.exists()) f.readText() else null
                 S.scrivi(f, o.optString("contenuto")); cambiati += r
             }

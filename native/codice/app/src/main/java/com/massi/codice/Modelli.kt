@@ -124,7 +124,7 @@ object Modelli {
 
     /** Il server di Massi (Gemini): stesso formato di prima, un secondo tentativo solo se il primo fallisce in fretta. */
     private suspend fun gemini(sistema: String, msgs: JSONArray, json: Boolean): Pair<String?, String> {
-        val body = JSONObject().put("system", sistema).put("messages", msgs).put("json", json).toString()
+        val body = JSONObject().put("system", sistema).put("messages", Controllo.spezza(msgs)).put("json", json).toString()
         var errore = ""
         // il server di Gemini a volte dice "non risponde" e 3 secondi dopo risponde: qualche tentativo veloce costa poco
         for (tentativo in 1..4) {

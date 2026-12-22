@@ -37,6 +37,13 @@ return JSON.stringify({tasti:bs.length,errori:e});})()"""
         val idx = File(p, "index.html")
         if (!idx.exists()) return@withContext listOf("manca il file index.html (l'anteprima e l'APK partono da lì)")
         val err = mutableListOf<String>()
+        val file = p.walkTopDown().onEnter { !it.name.startsWith(".") || it == p }.filter { it.isFile && !it.name.startsWith(".") && it.length() < 400_000 }.toList()
+        file.filter { it.extension.lowercase() in setOf("html", "htm", "css", "js", "mjs", "json") }.forEach { f ->
+            Controllo.rotto(f.name, f.readText())?.let { err += "${f.name}: $it" }
+        }
+        // file scritti ma mai collegati alla pagina: i tasti non farebbero niente
+        val pagina = idx.readText()
+        for (n in listOf("script.js", "style.css")) if (File(p, n).isFile && n !in pagina && file.none { it.extension == "js" && n in it.readText() }) err += "index.html non usa $n: va collegato"
         val caricata = CompletableDeferred<Unit>()
         val w = WebView(c)
         try {
@@ -62,6 +69,18 @@ return JSON.stringify({tasti:bs.length,errori:e});})()"""
             w.loadUrl("file://" + idx.path)
             withTimeoutOrNull(10000) { caricata.await() } ?: err.add("la pagina non finisce di caricarsi")
             delay(1500)
+            // sintassi di ogni file JavaScript (anche se la pagina non lo carica)
+            for (f in file.filter { it.extension.lowercase() == "js" }) {
+                val t = f.readText()
+                if (Regex("(?m)^\\s*(import|export)\\b").containsMatchIn(t) || "await" in t) continue
+                val s = CompletableDeferred<String>()
+                w.evaluateJavascript("(function(){try{new Function(" + org.json.JSONObject.quote(t) + ");return ''}catch(e){return e instanceof SyntaxError?e.message:''}})()") { s.complete(it ?: "") }
+                val m = withTimeoutOrNull(4000) { s.await() }?.trim('"') ?: ""
+                if (m.isNotBlank() && m != "null" && err.none { f.name in it && "SyntaxError" in it }) err += "${f.name}: errore di sintassi: $m"
+            }
+            val vuota = CompletableDeferred<String>()
+            w.evaluateJavascript("(function(){var b=document.body;return !b||(!b.innerText.trim()&&!b.querySelector('canvas,svg,img,video,button,input,textarea,select'))})()") { vuota.complete(it ?: "") }
+            if (withTimeoutOrNull(4000) { vuota.await() } == "true") err += "la pagina è vuota: non si vede niente"
             val esito = CompletableDeferred<String>()
             w.evaluateJavascript(PROVA_TASTI) { esito.complete(it ?: "") }
             val r = withTimeoutOrNull(6000) { esito.await() }

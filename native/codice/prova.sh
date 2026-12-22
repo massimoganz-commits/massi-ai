@@ -38,6 +38,20 @@ tap "Crea una calcolatrice" fisso; sleep 3
 finche via "sta scrivendo\|decide cosa\|Scrivo \|Provo l\|Correggo\|Ricontrollo\|non risponde:" 100; shot 01-agente 2
 dump; grep -o 'text="✎ [^"]*"' /tmp/u.xml >> $ESITO
 tap "Anteprima" fisso; shot 02-anteprima 5
+# la calcolatrice creata deve funzionare davvero: 7 + 8 = 15, premendo i suoi tasti nell'anteprima
+esatto(){ python3 - "$@" <<'P'
+import re,sys,html
+x=open('/tmp/u.xml',encoding='utf-8').read()
+for n in re.finditer(r'<node [^>]*>',x):
+    a=n.group(0); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',a); v=re.search(r' text="([^"]*)"',a); k=re.search(r'content-desc="([^"]*)"',a)
+    if b and 'Button' in a and any(html.unescape(m.group(1)).strip() in sys.argv[1:] for m in (v,k) if m):
+        p,q,r,s=map(int,b.groups()); print((p+r)//2,(q+s)//2); break
+P
+}
+for n in 7 + 8 =; do dump; case $n in +) b=$(esatto + ＋ Più);; =) b=$(esatto = Uguale);; *) b=$(esatto $n);; esac
+  if [ -n "$b" ]; then adb shell input tap $b; else echo "CALCOLATRICE: tasto $n non trovato" >> $ESITO; fi; sleep 1; done
+shot 02b-conto 1
+if grep -oE '(text|content-desc)="15"' /tmp/u.xml >/dev/null; then echo "CALCOLATRICE OK: 7+8=15" >> $ESITO; else echo "CALCOLATRICE NON FUNZIONA" >> $ESITO; fi
 tap "Editor" fisso; tap "Apri index.html" fisso; shot 03-editor 3
 tastiera_via; tap "Terminale" fisso; tap "Comando" fisso; adb shell input text "ls%s-la"; adb shell input keyevent 66; shot 04-terminale 3
 dump; grep -c 'index.html' /tmp/u.xml >> $ESITO

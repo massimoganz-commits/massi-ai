@@ -52,3 +52,5 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")   // org.json vero: quello di android.jar nei test non funziona
 }
+// prima di consegnare l'APK i test devono passare
+tasks.matching { it.name == "assembleRelease" }.configureEach { dependsOn("testReleaseUnitTest") }
