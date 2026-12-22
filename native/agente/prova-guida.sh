@@ -8,11 +8,13 @@ P=com.massi.agente
 adb install -r out/AgenteMassi.apk >> $E 2>&1
 for p in RECORD_AUDIO READ_CONTACTS WRITE_CONTACTS CALL_PHONE SEND_SMS READ_CALENDAR WRITE_CALENDAR POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$p 2>/dev/null; done
 adb shell settings put global hide_error_dialogs 1
+# "Pixel Launcher isn't responding" rimasto aperto dalla prova di prima: copre l'app e falsa tutto
+via(){ for z in 1 2 3; do adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1; w=$(adb shell cat /sdcard/w.xml | tr '>' '\n' | grep -E 'text="(Wait|Attendi)"' | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ' | awk 'NF{print int(($1+$3)/2), int(($2+$4)/2)}'); [ -z "$w" ] && return; adb shell input tap $w; echo "chiuso avviso di sistema" >> $E; sleep 3; done; }
 # il permesso acceso mentre l'app è già aperta: "Accendi in Accessibilità" deve sparire da solo, senza riaprirla
 vede(){ adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb shell cat /sdcard/v.xml | grep -c "$1"; }
 adb shell settings delete secure enabled_accessibility_services >/dev/null
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 6; adb shell input swipe 500 1700 500 900 300; sleep 2
-A=$(vede "Accendi in Accessibilit"); adb exec-out screencap -p > shots/h-00a-spento.png
+via; A=$(vede "Accendi in Accessibilit"); adb exec-out screencap -p > shots/h-00a-spento.png
 adb shell settings put secure enabled_accessibility_services $P/$P.Mani; adb shell settings put secure accessibility_enabled 1
 sleep 5; B=$(vede "Accendi in Accessibilit"); adb exec-out screencap -p > shots/h-00b-acceso.png
 [ "$A" -ge 1 ] && [ "$B" = 0 ] && echo "OK permesso: la scritta sparisce da sola" >> $E || echo "PERMESSO NON AGGIORNATO: prima $A dopo $B" >> $E
@@ -82,6 +84,7 @@ fi
 U=$(curl -fsSL https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -oE 'https://[^"]*release\.apk' | head -1); curl -fsSL -o /tmp/shizuku.apk "$U"; adb install -r -g /tmp/shizuku.apk >> $E 2>&1
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; adb shell input swipe 500 1700 500 500 300; sleep 2; foto n-1-spento
 D=$(adb shell pm path moe.shizuku.privileged.api | head -1 | sed 's/package://;s/base.apk//' | tr -d '\r'); adb shell "ls $D/lib/*" >> $E 2>&1; adb shell "$D/lib/x86_64/libshizuku.so" 2>&1 | tail -3 >> $E; sleep 4; foto n-2-permesso
+via
 tocca(){ adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/v.xml | python3 -c "
 import re,sys
 for n in re.findall(r'<node [^>]*>',sys.stdin.read()):
@@ -92,7 +95,7 @@ chiudi 200; foto n-6-fine; adb logcat -d -s Guida:I | grep -q "NASCOSTO acceso" 
 # "Apri la calcolatrice e fai 6 per 8" (22/12): deve aprirla e fare il conto lì, non rispondere e basta
 CU=$(curl -fsSL https://api.github.com/repos/Darkempire78/OpenCalc/releases/latest | grep -oE 'https://[^"]*\.apk' | head -1); echo "calcolatrice: $CU" >> $E; curl -fsSL -o /tmp/calc.apk "$CU" && adb install -r -g /tmp/calc.apk >> $E 2>&1
 K=$(adb shell pm list packages | grep -oiE '[a-z0-9.]*opencalc[a-z0-9.]*' | head -1); echo "pacchetto: $K" >> $E
-if [ -n "$K" ]; then dai "Apri OpenCalc e fai 6 per 8"; chiudi 200; sleep 4; foto n-7-calcolatrice; adb logcat -d -s Guida:I | grep -E "COMANDO|NASCOSTO|RISPOSTA" | cut -c1-200 >> $E; adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb shell cat /sdcard/v.xml | grep -q "$K" && adb shell cat /sdcard/v.xml | grep -qE 'text="=? ?48"' && echo "OK calcolatrice aperta con 48" >> $E || echo "NON FUNZIONA calcolatrice" >> $E; adb shell am force-stop $K; fi
+if [ -n "$K" ]; then dai "Apri Calculator e fai 6 per 8"; chiudi 200; sleep 4; foto n-7-calcolatrice; adb logcat -d -s Guida:I | grep -E "COMANDO|NASCOSTO|RISPOSTA" | cut -c1-200 >> $E; adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb shell cat /sdcard/v.xml | grep -q "$K" && adb shell cat /sdcard/v.xml | grep -qE 'text="=? ?48"' && echo "OK calcolatrice aperta con 48" >> $E || echo "NON FUNZIONA calcolatrice" >> $E; adb shell am force-stop $K; fi
 adb logcat -d | grep -iE "Guscio|nascosto|shizuku" | tail -25 | cut -c1-240 >> $E; adb shell am force-stop com.android.settings
 # comandi senza schermo: aspetto la RISPOSTA scritta nel registro
 sveglia(){ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 1; }
