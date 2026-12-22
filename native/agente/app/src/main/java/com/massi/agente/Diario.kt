@@ -13,4 +13,5 @@ object Diario {
         try { if (f.length() > 200_000) f.writeText(f.readText().takeLast(60_000)); f.appendText("${LocalTime.now().toString().take(8)} Guida: $t\n") } catch (_: Exception) {} }
     fun i(tag: String, t: String): Int { segna(t); return Log.i(tag, t) }
     fun w(tag: String, t: String): Int { segna(t); return Log.w(tag, t) }
+    fun w(tag: String, t: String, e: Throwable): Int { segna(t); return Log.w(tag, t, e) }
 }
