@@ -128,6 +128,7 @@ fun Home(a: MainActivity) {
             Spacer(Modifier.width(8.dp))
             Button(onClick = { a.comando(cmd); cmd = "" }, shape = RoundedCornerShape(16.dp)) { Text("Vai") }
         }
+        if (Guida.attiva) SchedaGuida(a)
         Riquadro {
             Text("Prova a dire", color = Grigio, fontSize = 13.sp); Spacer(Modifier.height(6.dp))
             val es = listOf("Manda un WhatsApp a Francesco: arrivo alle 8", "Cosa ho in agenda domani?", "Sveglia alle 3 e 40",
@@ -141,13 +142,35 @@ fun Home(a: MainActivity) {
     }
 }
 
+/* ---------------- Usa il telefono: apre le app, legge, tocca e scrive al posto di Massi ---------------- */
+@Composable
+fun SchedaGuida(a: MainActivity) {
+    val lavora = Guida.lavora.value; val esito = Guida.esito.value; val passi = Guida.passi.toList()
+    Riquadro {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("🖐 Uso il telefono al posto tuo", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
+            if (lavora) TextButton({ Guida.ferma() }) { Text("Ferma", color = Rosso, fontWeight = FontWeight.Bold) }
+        }
+        Text("Dimmi cosa fare dentro le app: apro, cerco, leggo, tocco e scrivo. Prima di mandare, pubblicare, cancellare o chiamare ti chiedo conferma. In banca, pagamenti e password non entro mai.",
+            color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+        if (!a.maniAttive()) Button(onClick = { a.apri("mani") }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 10.dp)) { Text("Accendi in Accessibilità") }
+        else if (!lavora) Column(Modifier.padding(top = 6.dp)) {
+            listOf("Dimmi quanta memoria libera ha il telefono", "Cerca su YouTube i video di Massi AI", "Apri le impostazioni e metti il tema scuro").forEach { e ->
+                Text("› $e", color = Color(0xFFCFD3F5), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { a.usaTelefono(e) }.padding(vertical = 8.dp))
+            }
+        }
+        if (passi.isNotEmpty()) Column(Modifier.padding(top = 8.dp)) { passi.takeLast(6).forEach { Text("✓ $it", color = Grigio, fontSize = 13.sp) } }
+        if (esito.isNotBlank()) Text(esito, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
 @Composable
 fun Preparazione(a: MainActivity) {
     val voci = listOf(
         Triple("Lettura messaggi", a.leggeNotifiche(), "notifiche"),
         Triple("Permessi (microfono, rubrica, SMS, calendario)", a.permessiOk(), "permessi"),
         Triple("Sempre acceso (batteria)", a.batteriaLibera(), "batteria"),
-        Triple("Preme Invia su WhatsApp (facoltativo)", a.maniAttive(), "mani"))
+        Triple(if (Guida.attiva) "Usa le app al posto tuo (tocca e scrive)" else "Preme Invia su WhatsApp (facoltativo)", a.maniAttive(), "mani"))
     if (voci.all { it.second }) return
     Riquadro {
         Text("Da sistemare una volta sola", fontWeight = FontWeight.Bold, color = Color.White)
@@ -340,6 +363,13 @@ fun Impostazioni(a: MainActivity) {
         Riquadro {
             Campo("Persone a cui non rispondere mai (nomi separati da virgola)", esclusi, 2) { esclusi = it }
             Button(onClick = { d.esclusi = esclusi; Store.salva() }) { Text("Salva") }
+        }
+        if (Guida.attiva) Riquadro {
+            var vietate by remember { mutableStateOf(d.vietate) }
+            Text("🖐 Usa il telefono", fontWeight = FontWeight.Bold, color = Color.White)
+            Text("Banche, pagamenti e password sono già esclusi. Qui aggiungi altre app in cui non deve mai entrare.", color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Campo("App vietate (nomi separati da virgola)", vietate, 1) { vietate = it }
+            Button(onClick = { d.vietate = vietate; Store.salva() }) { Text("Salva app vietate") }
         }
         Riquadro {
             Text("Intelligenza artificiale", fontWeight = FontWeight.Bold, color = Color.White)

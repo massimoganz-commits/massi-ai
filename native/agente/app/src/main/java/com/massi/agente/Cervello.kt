@@ -54,6 +54,41 @@ object Cervello {
         return null
     }
 
+    /** Il prossimo passo di "Usa il telefono". Il server di Massi tiene 4000 caratteri a messaggio e 10 messaggi: lo schermo lungo si manda a pezzi. */
+    suspend fun passo(system: String, domanda: String, foto: String?): JSONObject? = withContext(Dispatchers.IO) {
+        try {
+            val k = Store.d.chiave.trim()
+            val t = if (k.isBlank()) {
+                val msgs = JSONArray(); var r = domanda
+                while (r.isNotEmpty() && msgs.length() < 9) {
+                    val n = if (r.length <= 3800) r.length else r.lastIndexOf('\n', 3799).let { if (it < 1500) 3799 else it + 1 }
+                    msgs.put(JSONObject().put("role", "user").put("text", r.substring(0, n))); r = r.substring(n)
+                }
+                if (foto != null) msgs.getJSONObject(msgs.length() - 1).put("img", foto)
+                val (code, x) = http(API, JSONObject().put("system", system).put("messages", msgs).put("json", true).toString(), 40000)
+                val o = try { JSONObject(x) } catch (_: Exception) { JSONObject() }
+                o.optString("text").ifBlank { ultimoErrore = o.optString("error").ifBlank { "server $code" }.take(120); null }
+            } else {
+                val parti = JSONArray().put(JSONObject().put("text", domanda))
+                if (foto != null) parti.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg").put("data", foto)))
+                val body = JSONObject().put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+                    .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parti)))
+                    .put("generationConfig", JSONObject().put("responseMimeType", "application/json").put("temperature", 0.2)).toString()
+                var out: String? = null
+                for (mod in listOf("gemini-2.5-flash", "gemini-flash-lite-latest")) {
+                    val (code, r) = http(gm(mod), body, 40000, k)
+                    if (code >= 400) { ultimoErrore = "Gemini $code"; if (code != 429 && code < 500) break else continue }
+                    val p = JSONObject(r).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts") ?: continue
+                    out = (0 until p.length()).map { p.getJSONObject(it) }.filter { !it.optBoolean("thought") }.joinToString("") { it.optString("text") }.takeIf { it.isNotBlank() }
+                    if (out != null) break
+                }
+                out
+            } ?: return@withContext null
+            val a = t.indexOf('{'); val b = t.lastIndexOf('}')
+            if (a < 0 || b < a) { ultimoErrore = "risposta non valida"; null } else JSONObject(t.substring(a, b + 1)).takeIf { it.optString("azione").isNotBlank() }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { ultimoErrore = e.message ?: e.javaClass.simpleName; null }
+    }
+
     private fun json(system: String, domanda: String): JSONObject? = try {
         testo(system, domanda)?.let { JSONObject(it.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()) }
     } catch (e: Exception) { ultimoErrore = e.message ?: "risposta non valida"; null }
@@ -98,6 +133,8 @@ object Cervello {
             "agenda (legge gli impegni; inizio = giorno richiesto), sveglia (inizio = orario), timer (minuti), naviga (dove), cerca (testo = cosa cercare sul web), youtube (testo), " +
             "modo (testo = auto|chiedi|spento: come risponde l'agente ai messaggi), profilo (testo = massi|francy|massiai), leggi (legge gli ultimi messaggi arrivati), " +
             "rispondi (solo una risposta a voce: domande, conti, consigli). " +
+            (if (Guida.attiva) "guida (usi TU il telefono toccando lo schermo: quando bisogna fare qualcosa DENTRO un'app, cercare o leggere in un'app, cambiare un'impostazione, o più passaggi che le altre azioni non coprono; testo = la richiesta completa e chiara). " +
+                "Preferisci sempre un'azione diretta se basta: per aprire soltanto un'app usa apri, per un WhatsApp a un contatto usa whatsapp. " else "") +
             "Se l'utente detta il messaggio, scrivilo bene in italiano corretto come lo scriverebbe lui, senza firma. " +
             "Contatti in rubrica (alcuni): ${contatti.take(150).joinToString(", ")}. App installate: ${app.take(120).joinToString(", ")}."
         json(sys, frase)

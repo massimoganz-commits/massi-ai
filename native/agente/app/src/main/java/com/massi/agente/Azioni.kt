@@ -135,6 +135,7 @@ object Azioni {
             "youtube" -> avvia(c, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(testo)}")))
             "modo" -> { val m = testo.lowercase(); if (m in listOf("auto", "chiedi", "spento")) { Store.d.modo = m; Store.salva() } }
             "profilo" -> { Store.d.profili.firstOrNull { it.id == testo.lowercase() || it.nome.equals(testo, true) }?.let { Store.d.attivo = it.id; Store.salva(); dire = dire.ifBlank { "Profilo ${it.nome}." } } }
+            "guida" -> return Guida.avvia(c, testo.ifBlank { j.optString("oggetto") })
             "leggi" -> {
                 val l = Store.d.registro.filter { it.pkg != "tel" }.takeLast(5).reversed()
                 return if (l.isEmpty()) "Non è arrivato niente." else l.joinToString(". ") { "${it.chi} su ${it.app}: ${it.testo.take(120)}" }
@@ -188,15 +189,19 @@ object Parla {
     fun zitto() { tts?.stop() }
 }
 
-/** preme "Invia" su WhatsApp solo subito dopo un comando vocale */
+/** preme "Invia" su WhatsApp solo subito dopo un comando vocale; in Agente Massi è anche le mani di Guida (usa le app al posto suo) */
 class Mani : AccessibilityService() {
-    override fun onServiceConnected() { acceso = true }
-    override fun onDestroy() { acceso = false; super.onDestroy() }
+    override fun onServiceConnected() { acceso = true; istanza = this; Store.init(this); Parla.init(this); Avvisi.canali(this); Store.ver.intValue++ }
+    override fun onUnbind(i: Intent?): Boolean { spegni(); return super.onUnbind(i) }
+    override fun onDestroy() { spegni(); super.onDestroy() }
+    private fun spegni() { if (istanza === this) { if (Guida.lavora.value) Guida.ferma(); istanza = null; acceso = false } }
     override fun onInterrupt() {}
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {
+        ultimoEvento = System.currentTimeMillis()
         if (System.currentTimeMillis() > premiInvio) return
         val root = rootInActiveWindow ?: return
         val pkg = root.packageName?.toString() ?: return
+        if (pkg !in MESSAGGI) return
         val btn = root.findAccessibilityNodeInfosByViewId("$pkg:id/send").firstOrNull()
             ?: trova(root) { n -> val d = n.contentDescription?.toString()?.lowercase() ?: ""; n.isClickable && (d == "invia" || d == "send") }
         if (btn != null && btn.isEnabled) { btn.performAction(AccessibilityNodeInfo.ACTION_CLICK); premiInvio = 0 }
@@ -206,7 +211,12 @@ class Mani : AccessibilityService() {
         for (i in 0 until n.childCount) { val ch = n.getChild(i) ?: continue; trova(ch, f)?.let { return it } }
         return null
     }
-    companion object { @Volatile var premiInvio = 0L; var acceso = false }
+    companion object {
+        @Volatile var premiInvio = 0L; var acceso = false
+        @Volatile var ultimoEvento = 0L
+        var istanza: Mani? = null
+        private val MESSAGGI = setOf("com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger")
+    }
 }
 
 /** tessera nelle impostazioni rapide: tocchi e parli */

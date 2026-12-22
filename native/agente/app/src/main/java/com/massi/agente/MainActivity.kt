@@ -67,6 +67,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Va dritto a "Usa il telefono", senza far decidere all'AI quale azione serve. */
+    fun usaTelefono(frase: String) { sentito.value = frase; val r = Guida.avvia(this, frase); risposta.value = r; if (!Guida.lavora.value) Parla.di(r) }
+
     fun leggeNotifiche() = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
     fun maniAttive() = (Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "").contains("$packageName/")
     fun batteriaLibera() = getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)

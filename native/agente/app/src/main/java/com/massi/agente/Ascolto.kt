@@ -176,6 +176,14 @@ object Avvisi {
         })
     }
 
+    /** Com'è finito un compito di "Usa il telefono". */
+    fun guida(c: Context, obiettivo: String, esito: String) {
+        val n = Notification.Builder(c, "passa").setSmallIcon(R.drawable.ic_stat).setContentTitle("🤖 ${obiettivo.take(60)}").setContentText(esito)
+            .setStyle(Notification.BigTextStyle().bigText(esito)).setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(c, 2, Intent(c, MainActivity::class.java).putExtra("scheda", 0).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build()
+        try { c.getSystemService(NotificationManager::class.java).notify(777001, n) } catch (_: Exception) {}
+    }
+
     private fun apri(c: Context): PendingIntent = PendingIntent.getActivity(c, 1,
         Intent(c, MainActivity::class.java).putExtra("scheda", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

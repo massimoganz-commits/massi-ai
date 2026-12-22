@@ -43,4 +43,7 @@ dependencies {
     implementation("com.google.code.gson:gson:2.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    testImplementation("junit:junit:4.13.2")
 }
+// le regole di sicurezza devono passare i test prima di consegnare
+tasks.matching { it.name == "assembleRelease" }.configureEach { dependsOn("testMassiReleaseUnitTest") }

@@ -34,7 +34,8 @@ data class Dati(
     var storie: MutableMap<String, MutableList<String>> = mutableMapOf(),
     var conti: MutableMap<String, MutableList<Long>> = mutableMapOf(),
     var comandi: MutableList<String> = mutableListOf(),
-    var persone: MutableMap<String, Persona> = mutableMapOf()
+    var persone: MutableMap<String, Persona> = mutableMapOf(),
+    var vietate: String = ""                // app in cui "Usa il telefono" non deve mai entrare (oltre a banche e password)
 )
 
 object Store {
@@ -58,6 +59,7 @@ object Store {
         d = try { s?.let { gson.fromJson(it, Dati::class.java) } ?: Dati() } catch (_: Exception) { Dati() }
         if (d.profili.isEmpty()) { d.profili = base().filter { it.id == BuildConfig.PROFILO }.toMutableList(); d.attivo = BuildConfig.PROFILO }
         if (d.persone == null) d.persone = mutableMapOf()
+        @Suppress("SENSELESS_COMPARISON") if (d.vietate == null) d.vietate = ""
         APPS.keys.forEach { if (it !in d.appOn) d.appOn[it] = it != "com.instagram.android" && it != "com.facebook.orca" }
         salva()
     }

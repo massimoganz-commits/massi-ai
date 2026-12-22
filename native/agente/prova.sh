@@ -68,3 +68,6 @@ adb shell dumpsys notification | grep -o "channel=conferma\|Confermi la risposta
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO
+
+# "Usa il telefono" di Agente Massi
+bash native/agente/prova-guida.sh
