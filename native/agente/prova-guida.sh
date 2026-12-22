@@ -44,7 +44,11 @@ dai "Apri i contatti e cancella il contatto Zeno"
 visti=0; for i in $(seq 240); do registro | grep -q "ESITO:" && break; n=$(registro | grep -c PANNELLO); if [ "$n" -gt "$visti" ]; then visti=$n; sleep 1; adb shell input tap $(punto PANNELLO "si="); echo "detto SÌ ($n)" >> $E; fi; sleep 1; done
 chiudi 120; echo "contatto Zeno dopo il SÌ: $(ce) (deve essere 0)" >> $E; foto 06-dopo-si
 dai "Apri le impostazioni e cerca la versione di Android"; aspetta "FERMA" 60; sleep 4; adb shell input tap $(punto "FERMA" "FERMA "); chiudi 20; foto 07-fermato
-dai "Cerca su YouTube i video di Massi AI e dimmi il titolo del primo"; chiudi; foto 09-youtube
+# scrittura vera: un contatto nuovo, con la conferma prima di salvare se la chiede
+si(){ visti=0; for i in $(seq "$1"); do registro | grep -q "ESITO:" && break; n=$(registro | grep -c PANNELLO); if [ "$n" -gt "$visti" ]; then visti=$n; sleep 1; adb shell input tap $(punto PANNELLO "si="); echo "detto SÌ ($n)" >> $E; fi; sleep 1; done; }
+dai "Apri i contatti e crea un nuovo contatto Peppe con numero 3331234567"; si 240; chiudi 60; foto 09-scrive
+echo "contatto Peppe: $(adb shell content query --uri content://com.android.contacts/data --projection display_name:data1 | grep -i peppe | tr '\n' ' ')" >> $E
+dai "Guarda nelle impostazioni la versione di Android di questo telefono e dimmela"; si 240; chiudi 60; foto 10-versione
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; foto 08-home
 adb logcat -d -b crash | head -40 >> $E; [ -z "$(adb logcat -d -b crash | grep FATAL)" ] && echo "NESSUN CRASH" >> $E
 cat $E

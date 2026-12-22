@@ -160,7 +160,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
                 else "Qui si paga o si compra («${p?.nome}»): questo lo fai solo tu. Ti lascio la schermata aperta."
             if (rischio == Regole.Rischio.CONFERMA) {
                 val testo = if (az == "scrivi") j.optString("testo") else scritto
-                val ok = Velo.conferma(m, (if (az == "scrivi") "Sto per mandare in ${s.app}" else if (az == "punto") "Sto per toccare un punto dello schermo in ${s.app}: $cosa" else "Sto per toccare «${p!!.nome.ifBlank { cosa }.take(60)}» in ${s.app}") +
+                val ok = Velo.conferma(m, (if (az == "scrivi") "Sto per mandare in ${s.app}" else if (az == "punto") "Sto per toccare un punto dello schermo in ${s.app.ifBlank { "una finestra di sistema" }}: $cosa" else "Sto per toccare «${p!!.nome.ifBlank { cosa }.take(60)}» in ${s.app}") +
                     (if (testo.isNotBlank()) "\n\n“${testo.take(300)}”" else ""))
                 if (ok == null) return "Mi sono fermato: aspettavo la tua conferma."
                 if (!ok) { nota("Massi ha detto NO, non farlo"); if (++rifiutate >= 2) return "Va bene, non lo faccio."; continue }

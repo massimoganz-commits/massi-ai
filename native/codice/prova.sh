@@ -29,7 +29,7 @@ if hit:
 P
 }
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
-tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
+tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; if [ "${2:-}" = fisso ]; then [ $i -ge 3 ] && break; sleep 2; else giu; fi; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 # aspetta che una scritta sparisca (o compaia), con un tempo massimo
 finche(){ for i in $(seq 1 $3); do dump; if [ "$1" = via ]; then grep -q "$2" /tmp/u.xml || return 0; else grep -q "$2" /tmp/u.xml && return 0; fi; sleep 3; done; echo "TEMPO SCADUTO: $1 $2" >> $ESITO; }
 tastiera_via(){ adb shell dumpsys input_method | grep -q mInputShown=true && adb shell input keyevent 111; sleep 1; }
@@ -163,7 +163,7 @@ premi "Button|View" "salva|scarica"; sleep 2; echo "foto salvate dall'app dell'a
 chiedi_app Spese "Crea una app per le spese di casa con importo, categoria, totale del mese, grafico per categoria e salvataggio" 24-spese
 premi EditText "importo|€|euro|0[.,]00" && adb shell input text "12.50"; tastiera_via
 premi EditText "descri|nota|nome" && adb shell input text "pane"; tastiera_via
-premi "Spinner" "." && { sleep 1; dump; shot 24a-categoria 0; b=$(python3 - <<'P'
+premi "Spinner" "^[^0-9]*[a-z][^0-9]*$" && { sleep 1; dump; shot 24a-categoria 0; b=$(python3 - <<'P'
 import re
 x=open('/tmp/u.xml',encoding='utf-8').read(); v=re.findall(r'<node [^>]*class="android.widget.CheckedTextView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)
 if v: a,b,c,d=map(int,v[min(1,len(v)-1)]); print((a+c)//2,(b+d)//2)
