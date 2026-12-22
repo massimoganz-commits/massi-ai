@@ -264,10 +264,19 @@ App installate: ${app.joinToString(", ").take(1400)}"""
     }
     fun ferma() { Log.i(TAG, "fermato"); Velo.rispondi(null); lavoro?.cancel() }
 
+    /** Quello che il telefono sa di sé: su alcuni (vivo) la versione di Android nelle Impostazioni non si legge. */
+    private fun dati(c: Context): List<String> {
+        val l = arrayListOf("Versione Android: ${Build.VERSION.RELEASE}", "Marca e modello: ${Build.MANUFACTURER} ${Build.MODEL}")
+        try { if (Build.VERSION.SECURITY_PATCH.isNotBlank()) l += "Aggiornamento di sicurezza: ${Build.VERSION.SECURITY_PATCH}" } catch (_: Exception) {}
+        try { val b = (c.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY); if (b in 1..100) l += "Batteria: $b%" } catch (_: Exception) {}
+        try { val f = android.os.StatFs(android.os.Environment.getDataDirectory().path); l += "Memoria interna libera: ${f.availableBytes / 1_000_000_000} GB" } catch (_: Exception) {}
+        return l
+    }
+
     private suspend fun giro(m: Mani, obiettivo: String): String {
         Log.i(TAG, "OBIETTIVO: $obiettivo")
         val app = Azioni.app(m).filter { (n, p) -> !Regole.vietata(p, n, Store.d.vietate) && p != m.packageName }
-        val sys = sistema(app.map { it.first })
+        val sys = sistema(app.map { it.first }) + "\nDATI CERTI DI QUESTO TELEFONO (letti dal sistema; se rispondono all'obiettivo usa subito fine, con riga = il dato copiato da qui):\n" + dati(m).joinToString("\n")
         val storia = mutableListOf<String>()
         var scritto = ""                 // ultimo testo scritto: serve a dire a Massi cosa sta per partire
         var fermi = 0; var guasti = 0; var muta = 0; var rifiutate = 0
@@ -276,7 +285,7 @@ App installate: ${app.joinToString(", ").take(1400)}"""
         Velo.mostra(m, "Comincio…")
         subitoQuale(obiettivo, app)?.let { t -> m.packageManager.getLaunchIntentForPackage(t.second)?.let { i -> if ((Nascosto.id != 0 || radice(m)?.packageName?.toString() == m.packageName) && apriApp(m, t.second, t.first, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))) { aperture[t.second] = 1; storia += "0. aperta ${t.first}"; Log.i(TAG, "0. aperta subito ${t.first}") } } }
         var contoProvato = false
-        val letto = LinkedHashSet<String>(); var ripensa = 0      // le righe già lette: il dato può stare in una schermata di prima
+        val letto = LinkedHashSet(dati(m)); var ripensa = 0      // le righe già lette: il dato può stare in una schermata di prima
         for (passo in 1..PASSI) {
             currentCoroutineContext().ensureActive()
             val s = leggi(m)
