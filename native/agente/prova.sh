@@ -35,7 +35,7 @@ adb shell content insert --uri content://com.android.contacts/data --bind raw_co
 adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$R --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:3331234567 >/dev/null 2>&1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-home 8
-giu; shot 01-home-giu 2
+giu; shot 01-home-giu 2; giu; shot 01b-home-fondo 2; tap "Cosa puoi chiedermi" fisso; giu; shot 01c-esempi 2
 tap "Scrivi un comando" fisso; sleep 1; adb shell input text "Cosa%sho%sin%sagenda%sdomani"; sleep 1
 tap "Vai" fisso; shot 02-agenda 25
 dump; grep -o 'text="[^"]*"' /tmp/u.xml | grep -v 'text=""' | head -20 >> $ESITO
@@ -45,7 +45,7 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 3
 # messaggio finto da un cliente del fotografo
 adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 4
-tap "Da solo se sicuro" fisso; sleep 1
+tap "Da solo" fisso; sleep 1
 adb shell "cmd notification post -S messaging --conversation 'Lucia Rossi' --message 'Lucia Rossi:Buongiorno, quanto costa un servizio foto per una comunione il 10 maggio?' prova1 x" >> $ESITO 2>&1
 sleep 30
 tap "Registro" fisso; shot 04-registro 3

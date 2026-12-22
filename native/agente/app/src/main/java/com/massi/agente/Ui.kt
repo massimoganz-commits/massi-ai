@@ -2,6 +2,7 @@
 package com.massi.agente
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,6 +16,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -50,13 +54,13 @@ fun Tema(content: @Composable () -> Unit) {
 fun App(a: MainActivity) {
     Scaffold(containerColor = Fondo, bottomBar = {
         NavigationBar(containerColor = Carta) {
-            listOf("🤖" to "Agente", "💬" to "Registro", "👥" to "Persone", "👤" to "Profili", "⚙️" to "Impostazioni").forEachIndexed { i, (ic, t) ->
+            listOf(Icons.Rounded.Home to "Agente", Icons.AutoMirrored.Rounded.List to "Registro", Icons.Rounded.Face to "Persone", Icons.Rounded.Person to "Profili", Icons.Rounded.Settings to "Impostazioni").forEachIndexed { i, (ic, t) ->
                 NavigationBarItem(selected = a.scheda.intValue == i, onClick = { a.scheda.intValue = i },
-                    icon = { Text(ic, fontSize = 20.sp) }, label = { Text(t, fontSize = (9.5f / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)).sp /* anche coi caratteri grandi la scritta ci sta intera */, maxLines = 1, softWrap = false, letterSpacing = 0.sp) })
+                    icon = { Icon(ic, null) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Color.White, indicatorColor = Viola, selectedTextColor = Color.White, unselectedIconColor = Grigio, unselectedTextColor = Grigio), label = { Text(t, fontSize = (9.5f / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)).sp /* anche coi caratteri grandi la scritta ci sta intera */, maxLines = 1, softWrap = false, letterSpacing = 0.sp) })
             }
         }
     }) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize().background(Fondo)) {
+        Box(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize().background(Fondo)) {
             when (a.scheda.intValue) {
                 0 -> Home(a); 1 -> Registro(a); 2 -> Persone(); 3 -> Profili(); else -> Impostazioni(a)
             }
@@ -74,137 +78,13 @@ fun Titolo(t: String, sub: String = "") {
 
 @Composable
 fun Riquadro(mod: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(mod.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp)).background(Carta.copy(alpha = .86f)).padding(14.dp), content = content)
+    Column(mod.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF171A30).copy(alpha = .90f)).border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(22.dp)).padding(16.dp), content = content)
 }
 
 @Composable
 fun Pillola(t: String, sel: Boolean, colore: Color = Viola, onClick: () -> Unit) {
     Box(Modifier.padding(end = 8.dp, bottom = 8.dp).clip(RoundedCornerShape(50)).background(if (sel) colore else Carta2).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp)) {
         Text(t, color = Color.White, fontSize = 14.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
-    }
-}
-
-/* ---------------- Agente ---------------- */
-@Composable
-fun Home(a: MainActivity) {
-    Store.ver.intValue
-    val d = Store.d
-    var cmd by remember { mutableStateOf("") }
-    val fa = { Vivo.ora(a.pensa.value) }
-    LuciCheScorrono(Modifier.fillMaxSize(), fa)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Viola.copy(alpha = .45f), Color.Transparent))).padding(18.dp)) {
-            Column {
-                Text(Store.profilo().nome, fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
-                val stato = when (d.modo) { "auto" -> "Risponde da solo quando è sicuro, se no ti chiede con un suono"; "chiedi" -> "Prepara le risposte e ti chiede"; else -> "Spento: legge soltanto" }
-                Text("Assistente · $stato", color = Color(0xFFD6D0FF), fontSize = 14.sp)
-            }
-        }
-        Riquadro {
-            if (d.profili.size > 1) {
-                Text("Profilo attivo", color = Grigio, fontSize = 13.sp)
-                Spacer(Modifier.height(8.dp))
-                FlowRow { d.profili.forEach { p -> Pillola(p.nome, d.attivo == p.id) { d.attivo = p.id; Store.salva() } } }
-            }
-            Text("Come risponde ai messaggi", color = Grigio, fontSize = 13.sp)
-            Spacer(Modifier.height(8.dp))
-            FlowRow {
-                Pillola("⚡ Da solo se sicuro", d.modo == "auto", Verde) { d.modo = "auto"; Store.salva() }
-                Pillola("✋ Chiedi a me", d.modo == "chiedi", Giallo) { d.modo = "chiedi"; Store.salva() }
-                Pillola("⏸ Spento", d.modo == "spento", Rosso) { d.modo = "spento"; Store.salva() }
-            }
-        }
-        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (BuildConfig.PROFILO != "francy") {
-                // la statuina di Massi al posto del tasto tondo: la tocchi e ti ascolta
-                Box(Modifier.size(300.dp, 350.dp).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { a.ascolta() }.semantics { contentDescription = if (Vivo.ascolta.value) "Ti ascolto, tocca per fermare" else "Parla" }, contentAlignment = Alignment.TopCenter) {
-                    OndaViva(Modifier.size(300.dp).offset(y = (-38).dp), fa)
-                    Statuina(Modifier.fillMaxSize().padding(top = 8.dp), fa)
-                }
-                val dice = when (fa()) { Fa.ASCOLTA -> "Ti ascolto…"; Fa.PENSA -> "Ci penso…"; else -> "" }
-                Text(dice, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 6.dp))
-            } else {
-                Box(Modifier.size(230.dp), contentAlignment = Alignment.Center) {
-                    OndaViva(Modifier.fillMaxSize(), fa)
-                    Box(Modifier.size(120.dp).clip(CircleShape).background(Grad).clickable { a.ascolta() }.semantics { contentDescription = if (Vivo.ascolta.value) "Ti ascolto, tocca per fermare" else "Parla" }, contentAlignment = Alignment.Center) {
-                        if (a.pensa.value) CircularProgressIndicator(color = Color.White) else Text("🎙️", fontSize = 48.sp)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(when (fa()) { Fa.ASCOLTA -> "Ti ascolto…"; Fa.PENSA -> "Ci penso…"; Fa.PARLA -> "Ti rispondo"; else -> "Parla" }, color = Color.White, fontWeight = FontWeight.Bold)
-            }
-        }
-        Riquadro {
-            if (a.sentito.value.isNotBlank()) Text("Hai detto: “${a.sentito.value}”", color = Grigio, fontSize = 13.sp)
-            Text(a.risposta.value, color = Color.White, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(cmd, { cmd = it }, Modifier.weight(1f), placeholder = { Text("Scrivi un comando") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { a.comando(cmd); cmd = "" }),
-                shape = RoundedCornerShape(16.dp))
-            Spacer(Modifier.width(8.dp))
-            Button(onClick = { a.comando(cmd); cmd = "" }, shape = RoundedCornerShape(16.dp)) { Text("Vai") }
-        }
-        if (Registratore.attivo.value || Registratore.ultimo.value.isNotBlank()) Riquadro {
-            Text(if (Registratore.attivo.value) "🔴 Sto registrando" else Registratore.ultimo.value, color = Color.White, fontSize = 16.sp)
-            if (Registratore.attivo.value) Button(onClick = { a.risposta.value = Registratore.ferma(a) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 8.dp)) { Text("Ferma e salva") }
-        }
-        if (Guida.attiva) { SchedaGuida(a); SchedaNascosto(a) }
-        Riquadro {
-            Text("Prova a dire", color = Grigio, fontSize = 13.sp); Spacer(Modifier.height(6.dp))
-            val es = listOf("Manda un WhatsApp a Francesco: arrivo alle 8", "Crea un PDF con la lista della spesa per il cenone", "Trovami un parrucchiere qui vicino", "Dammi la ricetta della pasta e patate", "Scatta una foto", "Apri il registratore", "Cosa ho in agenda domani?", "Sveglia alle 3 e 40",
-                "Apri OsmAnd", "Leggimi gli ultimi messaggi", "Metti in calendario cena venerdì alle 20", "Rispondi da solo ai messaggi")
-            (d.comandi.take(4) + es).distinct().take(9).forEach { e ->
-                Text("› $e", color = Color(0xFFCFD3F5), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { a.comando(e) }.padding(vertical = 6.dp))
-            }
-        }
-        Preparazione(a)
-        Spacer(Modifier.height(20.dp))
-    }
-}
-
-/** Lo schermo nascosto, come Mika: cosa manca per accenderlo, un passo alla volta. */
-@Composable
-fun SchedaNascosto(a: MainActivity) {
-    Store.ver.intValue
-    if (android.os.Build.VERSION.SDK_INT < 30) return
-    LaunchedEffect(Unit) { while (true) { Nascosto.guarda(a); kotlinx.coroutines.delay(1500) } }
-    val st = Nascosto.stato.intValue
-    Riquadro {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("🫥 Lavoro di nascosto", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-            if (st == 3) Switch(Nascosto.voluto(a), { Nascosto.voglio(a, it) }, Modifier.semantics { contentDescription = "Lavora di nascosto" })
-        }
-        Text(when (st) { 0 -> "Uso le app su uno schermo che non vedi, e tu intanto continui a usare il telefono. Serve un'app gratuita, Shizuku: installala."; 1 -> "Shizuku c'è ma è spento. Aprilo e avvialo con Debug wireless: va rifatto ogni volta che riaccendi il telefono."; 2 -> "Shizuku è acceso. Manca solo il tuo permesso."; else -> if (Nascosto.voluto(a)) "Pronto: lavoro su uno schermo che non vedi." else "Spento: uso lo schermo che vedi." }, color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-        if (st < 3) Button(onClick = { when (st) { 0 -> a.apri("market://details?id=" + Nascosto.SHIZUKU); 1 -> a.packageManager.getLaunchIntentForPackage(Nascosto.SHIZUKU)?.let { a.startActivity(it) }; else -> Nascosto.chiediPermesso() } }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 10.dp)) { Text(when (st) { 0 -> "Installa Shizuku"; 1 -> "Apri Shizuku"; else -> "Dai il permesso" }) }
-    }
-}
-
-/* ---------------- Usa il telefono: apre le app, legge, tocca e scrive al posto di Massi ---------------- */
-@Composable
-fun SchedaGuida(a: MainActivity) {
-    Store.ver.intValue   // senza questa riga restava scritto "Accendi" anche dopo averlo acceso
-    val lavora = Guida.lavora.value; val esito = Guida.esito.value; val passi = Guida.passi.toList()
-    Riquadro {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("🖐 Uso il telefono al posto tuo", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-            if (lavora) TextButton({ Guida.ferma() }) { Text("Ferma", color = Rosso, fontWeight = FontWeight.Bold) }
-        }
-        Text("Dimmi cosa fare dentro le app: apro, cerco, leggo, tocco e scrivo. Prima di mandare, pubblicare, cancellare o chiamare ti chiedo conferma. In banca, pagamenti e password non entro mai.",
-            color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-        if (!a.maniAttive()) Button(onClick = { a.apri("mani") }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 10.dp)) { Text("Accendi in Accessibilità") }
-        else if (a.statoMani.intValue == 2) {
-            Text("Il permesso è acceso, ma Android non mi ha collegato. Spegnimi e riaccendimi in Accessibilità.", color = Giallo, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
-            Button(onClick = { a.apri("mani") }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 6.dp)) { Text("Apri Accessibilità") }
-        }
-        else if (!lavora) Column(Modifier.padding(top = 6.dp)) {
-            listOf("Dimmi quanta memoria libera ha il telefono", "Cerca su YouTube i video di Massi AI", "Apri le impostazioni e metti il tema scuro").forEach { e ->
-                Text("› $e", color = Color(0xFFCFD3F5), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { a.usaTelefono(e) }.padding(vertical = 8.dp))
-            }
-        }
-        if (lavora) Nascosto.vista.value?.let { b -> Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) { androidx.compose.foundation.Image(b.asImageBitmap(), "Schermo nascosto", Modifier.height(190.dp).clip(RoundedCornerShape(14.dp))); Spacer(Modifier.width(12.dp)); Text("Sto lavorando qui, di nascosto. Tu usa pure il telefono.", color = Grigio, fontSize = 14.sp) } }
-        if (passi.isNotEmpty()) Column(Modifier.padding(top = 8.dp)) { passi.takeLast(6).forEach { Text("✓ $it", color = Grigio, fontSize = 13.sp) } }
-        if (esito.isNotBlank()) Text(esito, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
