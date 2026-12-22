@@ -267,7 +267,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         try {
             for (giro in 1..2) {
                 delay(700); m.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS); delay(900)
-                val toccato = withTimeoutOrNull(4000) { while (!toccaAvviso(m, titolo)) delay(300); true } ?: false
+                val toccato = withTimeoutOrNull(4000) { while (!toccaAvviso(m, titolo, giro == 1)) delay(300); true } ?: false
                 if (toccato && aspettaApp(m, pkg, 6000)) { Log.i(TAG, "   aperta dall'avviso"); return true }
                 m.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
             }
@@ -275,16 +275,17 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         return false
     }
     private fun casa(c: Context, p: String) = c.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName == p
-    private suspend fun toccaAvviso(m: Mani, titolo: String): Boolean {
+    private suspend fun toccaAvviso(m: Mani, titolo: String, dito: Boolean): Boolean {
         for (w in m.windows) {
             val root = w.root ?: continue
             if (root.packageName?.toString() == m.packageName) continue
             for (n in root.findAccessibilityNodeInfosByText(titolo)) {
                 if (n.text?.toString()?.trim() != titolo || !n.isVisibleToUser) continue
+                delay(500); n.refresh()   // la tendina si sta ancora aprendo: aspetto che stia ferma
+                val b = Rect(); n.getBoundsInScreen(b); Log.i(TAG, "   avviso trovato in ${root.packageName} a $b")
                 var x: AccessibilityNodeInfo? = n
                 while (x != null && !x.isClickable) x = x.parent
-                if (x != null && x.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
-                val b = Rect(); n.getBoundsInScreen(b)
+                if (!dito && x != null && x.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
                 if (gesto(m, b.exactCenterX(), b.exactCenterY(), 60)) return true
             }
         }

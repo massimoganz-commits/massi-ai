@@ -79,9 +79,13 @@ class MainActivity : ComponentActivity() {
         sentito.value = frase; pensa.value = true; risposta.value = "Ci penso…"
         Store.d.comandi.add(0, frase); while (Store.d.comandi.size > 12) Store.d.comandi.removeAt(Store.d.comandi.size - 1); Store.salva()
         lifecycleScope.launch {
-            val j = Cervello.comando(frase, Store.profilo(), Azioni.contatti(this@MainActivity).map { it.first }, Azioni.app(this@MainActivity).map { it.first })
+            val rubrica = Azioni.contatti(this@MainActivity).map { it.first }; val installate = Azioni.app(this@MainActivity).map { it.first }
+            val subito = Veloce.capisci(frase, rubrica, installate)
+            android.util.Log.i("Guida", "COMANDO ${if (subito != null) "subito: ${subito.azione}" else "all'AI"}")
+            val j = if (subito != null) org.json.JSONObject().put("azione", subito.azione).put("chi", subito.chi).put("testo", subito.testo).put("app", subito.app).put("dire", subito.dire)
+                else Cervello.comando(frase, Store.profilo(), rubrica, installate)
             val r = if (j == null) "Non riesco a collegarmi all'intelligenza artificiale (${Cervello.ultimoErrore}). Riprova tra poco." else Azioni.esegui(this@MainActivity, j)
-            if (j != null) Cervello.ricorda(frase, r)
+            android.util.Log.i("Guida", "RISPOSTA: ${r.take(3000).replace("\n", " / ")}"); if (j != null) Cervello.ricorda(frase, r)
             risposta.value = r; pensa.value = false; Parla.di(r); Store.ver.intValue++
         }
     }
