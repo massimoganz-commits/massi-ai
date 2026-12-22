@@ -164,7 +164,8 @@ premi Button "scatta|cattura|foto$|📸|📷"; sleep 3; shot 23b-scattata 1; giu
 premi "Button|View" "salva|scarica"; sleep 2; echo "foto salvate dall'app dell'agente:" >> $ESITO; adb shell 'find /sdcard/Pictures /sdcard/Download -newer /sdcard/Download/prova-massi.txt -type f | grep -iE "jpg|png|webp"' >> $ESITO 2>&1
 chiedi_app Spese "Crea una app per le spese di casa con importo, categoria, totale del mese, grafico per categoria e salvataggio" 24-spese
 premi EditText "importo|€|euro|0[.,]00" && adb shell input text "12.50"; tastiera_via
-premi EditText "descri|nota|nome" && adb shell input text "pane"; tastiera_via
+# i campi rimasti vuoti (descrizione, note: l'agente li mette in ordine diverso ogni volta)
+for z in 1 2 3; do dump; b=$(cerca EditText '^\s*$'); [ -z "$b" ] && break; adb shell input tap $b; sleep 1; adb shell input text "12.50"; echo "riempito campo vuoto ($b)" >> $ESITO; tastiera_via; sleep 1; done
 premi "Spinner" "^[^0-9]*[a-z][^0-9]*$" && { sleep 1; dump; shot 24a-categoria 0; b=$(python3 - <<'P'
 import re
 x=open('/tmp/u.xml',encoding='utf-8').read(); v=re.findall(r'<node [^>]*class="android.widget.CheckedTextView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)
