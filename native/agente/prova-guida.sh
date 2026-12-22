@@ -78,6 +78,18 @@ adb shell content insert --uri content://com.android.contacts/raw_contacts --bin
 R=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | grep -oE '_id=[0-9]+' | tail -1 | cut -d= -f2)
 adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$R --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Peppe; adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$R --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:3331234567 --bind data2:i:2
 fi
+# ---- schermo nascosto (come Mika): Shizuku acceso come farebbe il debug wireless, permesso, un compito vero
+U=$(curl -fsSL https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -oE 'https://[^"]*release\.apk' | head -1); curl -fsSL -o /tmp/shizuku.apk "$U"; adb install -r -g /tmp/shizuku.apk >> $E 2>&1
+adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; adb shell input swipe 500 1700 500 500 300; sleep 2; foto n-1-spento
+D=$(adb shell pm path moe.shizuku.privileged.api | head -1 | sed 's/package://;s/base.apk//' | tr -d '\r'); adb shell "ls $D/lib/*" >> $E 2>&1; adb shell "$D/lib/x86_64/libshizuku.so" 2>&1 | tail -3 >> $E; sleep 4; foto n-2-permesso
+tocca(){ adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/v.xml | python3 -c "
+import re,sys
+for n in re.findall(r'<node [^>]*>',sys.stdin.read()):
+    if re.search(r'(text|content-desc)=\"[^\"]*$1',n): a,b,c,d=map(int,re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n).groups()); print((a+c)//2,(b+d)//2); break"); echo "tocco $1: $b" >> $E; [ -n "$b" ] && adb shell input tap $b; }
+tocca "Dai il permesso"; sleep 3; foto n-3-chiede; tocca "Allow all the time"; sleep 3; adb shell input swipe 500 1700 500 1200 300; sleep 1; foto n-4-pronto
+dai "Guarda nelle impostazioni la versione di Android di questo telefono e dimmela"; sleep 14; foto n-5-lavora; adb shell dumpsys display | grep -m2 "agente-massi" >> $E; adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | head -4 >> $E
+chiudi 200; foto n-6-fine; registro | grep -q "NASCOSTO acceso" && echo "OK schermo nascosto acceso" >> $E || echo "NON FUNZIONA schermo nascosto" >> $E
+adb logcat -d | grep -iE "Guscio|nascosto|shizuku" | tail -25 | cut -c1-240 >> $E; adb shell am force-stop com.android.settings
 # comandi senza schermo: aspetto la RISPOSTA scritta nel registro
 sveglia(){ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 1; }
 manda(){ sveglia; ( aspetta(){ return 0; }; dai "$1" ); for i in $(seq "${2:-20}"); do adb logcat -d -s Guida:I | grep -q "RISPOSTA:" && break; sleep 1; done; echo "dopo ${i}s $(adb logcat -d -s Guida:I | grep -E 'COMANDO|RISPOSTA' | sed 's/^.*Guida *: //' | cut -c1-900 | tr '\n' ' ')" >> $E; }

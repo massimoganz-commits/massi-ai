@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -147,7 +148,7 @@ fun Home(a: MainActivity) {
             Text(if (Registratore.attivo.value) "🔴 Sto registrando" else Registratore.ultimo.value, color = Color.White, fontSize = 16.sp)
             if (Registratore.attivo.value) Button(onClick = { a.risposta.value = Registratore.ferma(a) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 8.dp)) { Text("Ferma e salva") }
         }
-        if (Guida.attiva) SchedaGuida(a)
+        if (Guida.attiva) { SchedaGuida(a); SchedaNascosto(a) }
         Riquadro {
             Text("Prova a dire", color = Grigio, fontSize = 13.sp); Spacer(Modifier.height(6.dp))
             val es = listOf("Manda un WhatsApp a Francesco: arrivo alle 8", "Crea un PDF con la lista della spesa per il cenone", "Trovami un parrucchiere qui vicino", "Dammi la ricetta della pasta e patate", "Scatta una foto", "Apri il registratore", "Cosa ho in agenda domani?", "Sveglia alle 3 e 40",
@@ -158,6 +159,23 @@ fun Home(a: MainActivity) {
         }
         Preparazione(a)
         Spacer(Modifier.height(20.dp))
+    }
+}
+
+/** Lo schermo nascosto, come Mika: cosa manca per accenderlo, un passo alla volta. */
+@Composable
+fun SchedaNascosto(a: MainActivity) {
+    Store.ver.intValue
+    if (android.os.Build.VERSION.SDK_INT < 30) return
+    LaunchedEffect(Unit) { while (true) { Nascosto.guarda(a); kotlinx.coroutines.delay(1500) } }
+    val st = Nascosto.stato.intValue
+    Riquadro {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("🫥 Lavoro di nascosto", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
+            if (st == 3) Switch(Nascosto.voluto(a), { Nascosto.voglio(a, it) }, Modifier.semantics { contentDescription = "Lavora di nascosto" })
+        }
+        Text(when (st) { 0 -> "Uso le app su uno schermo che non vedi, e tu intanto continui a usare il telefono. Serve un'app gratuita, Shizuku: installala."; 1 -> "Shizuku c'è ma è spento. Aprilo e avvialo con Debug wireless: va rifatto ogni volta che riaccendi il telefono."; 2 -> "Shizuku è acceso. Manca solo il tuo permesso."; else -> if (Nascosto.voluto(a)) "Pronto: lavoro su uno schermo che non vedi." else "Spento: uso lo schermo che vedi." }, color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+        if (st < 3) Button(onClick = { when (st) { 0 -> a.apri("market://details?id=" + Nascosto.SHIZUKU); 1 -> a.packageManager.getLaunchIntentForPackage(Nascosto.SHIZUKU)?.let { a.startActivity(it) }; else -> Nascosto.chiediPermesso() } }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 10.dp)) { Text(when (st) { 0 -> "Installa Shizuku"; 1 -> "Apri Shizuku"; else -> "Dai il permesso" }) }
     }
 }
 
@@ -183,6 +201,7 @@ fun SchedaGuida(a: MainActivity) {
                 Text("› $e", color = Color(0xFFCFD3F5), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { a.usaTelefono(e) }.padding(vertical = 8.dp))
             }
         }
+        if (lavora) Nascosto.vista.value?.let { b -> Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) { androidx.compose.foundation.Image(b.asImageBitmap(), "Schermo nascosto", Modifier.height(190.dp).clip(RoundedCornerShape(14.dp))); Spacer(Modifier.width(12.dp)); Text("Sto lavorando qui, di nascosto. Tu usa pure il telefono.", color = Grigio, fontSize = 14.sp) } }
         if (passi.isNotEmpty()) Column(Modifier.padding(top = 8.dp)) { passi.takeLast(6).forEach { Text("✓ $it", color = Grigio, fontSize = 13.sp) } }
         if (esito.isNotBlank()) Text(esito, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
     }

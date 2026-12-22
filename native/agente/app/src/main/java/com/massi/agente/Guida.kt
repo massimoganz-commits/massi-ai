@@ -78,14 +78,20 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         if (lavora.value) return "Sto già facendo un lavoro: fermalo prima di darmene un altro."
         passi.clear(); esito.value = ""; lavora.value = true
         lavoro = scope.launch {
-            val r = try { delay(attesa); giro(m, obiettivo.trim()) } catch (e: CancellationException) { "Mi sono fermato." }
+            val r = try { delay(attesa); Nascosto.accendi(m); giro(m, obiettivo.trim()).also { r -> if (Nascosto.id != 0 && (VEDERE.containsMatchIn(obiettivo) || "schermata aperta" in r || "Continua tu" in r || "questo lo decidi tu" in r)) Nascosto.mostra() } } catch (e: CancellationException) { "Mi sono fermato." }
                 catch (e: Exception) { Log.w(TAG, "errore: $e", e); "Qualcosa è andato storto (${e.javaClass.simpleName}): mi sono fermato." }
+            Nascosto.spegni()
             esito.value = r; lavora.value = false
             Log.i(TAG, "ESITO: $r")
             Velo.via(); Parla.di(r); Avvisi.guida(m, obiettivo, r); Store.ver.intValue++
         }
-        return "Ci penso io: guarda lo schermo. Per fermarmi tocca Ferma in alto."
+        return if (Nascosto.voluto(c) && Nascosto.guarda(c) == 3) "Ci penso io di nascosto: tu continua pure a usare il telefono." else "Ci penso io: guarda lo schermo. Per fermarmi tocca Ferma in alto."
     }
+    /** Quando chiede di vedere qualcosa, alla fine l'app gli viene messa davanti. */
+    private val VEDERE = Regex("\\b(apri|aprimi|cerca|cercami|trova|trovami|mostra|mostrami|vedere|guarda|guardare|metti la musica|riproduci|ascoltare|naviga|portami|strada)\\b", RegexOption.IGNORE_CASE)
+    // le finestre dello schermo su cui sto lavorando: quello vero o quello nascosto
+    private fun finestre(m: Mani): List<AccessibilityWindowInfo> = if (Nascosto.id == 0) m.windows else if (Build.VERSION.SDK_INT >= 30) m.windowsOnAllDisplays.get(Nascosto.id) ?: emptyList() else emptyList()
+    private fun radice(m: Mani): AccessibilityNodeInfo? = if (Nascosto.id == 0) m.rootInActiveWindow else finestre(m).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstNotNullOfOrNull { it.root }
     /** "Scatta una foto": apre la fotocamera e preme il tasto di scatto, senza passare dall'AI (più veloce). */
     fun scatto(c: Context, selfie: Boolean, video: Boolean): String {
         val i = Intent(if (video) android.provider.MediaStore.INTENT_ACTION_VIDEO_CAMERA else android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -134,16 +140,16 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         var prima: Schermo? = null
         val fatte = HashMap<String, Int>(); val aperture = HashMap<String, Int>()   // la stessa mossa sulla stessa schermata = giro a vuoto
         Velo.mostra(m, "Comincio…")
-        subitoQuale(obiettivo, app)?.let { t -> m.packageManager.getLaunchIntentForPackage(t.second)?.let { i -> if (m.rootInActiveWindow?.packageName?.toString() == m.packageName && apriApp(m, t.second, t.first, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))) { aperture[t.second] = 1; storia += "0. aperta ${t.first}"; Log.i(TAG, "0. aperta subito ${t.first}") } } }
+        subitoQuale(obiettivo, app)?.let { t -> m.packageManager.getLaunchIntentForPackage(t.second)?.let { i -> if ((Nascosto.id != 0 || radice(m)?.packageName?.toString() == m.packageName) && apriApp(m, t.second, t.first, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))) { aperture[t.second] = 1; storia += "0. aperta ${t.first}"; Log.i(TAG, "0. aperta subito ${t.first}") } } }
         for (passo in 1..PASSI) {
             val s = leggi(m)
             controlla(s, m)?.let { return it }
             if (s.pkg != prima?.pkg) scritto = ""
             prima = s
             // schermate senza scritte (mappe, giochi, immagini): serve la foto
-            val foto = if (s.pezzi.size < 4 && s.pkg != m.packageName) fotografa(m) else null
+            val foto = if (s.pezzi.size < 4 && s.pkg != m.packageName && !(Nascosto.id != 0 && s.pkg.isBlank())) fotografa(m) else null
             val dom = "OBIETTIVO: $obiettivo\n\nPASSI GIÀ FATTI:\n${storia.takeLast(14).joinToString("\n").ifBlank { "(nessuno)" }}\n\nADESSO (passo $passo di $PASSI): app ${s.app}\nSCHERMO:\n" +
-                (if (s.pkg == m.packageName) "(sei ancora in Agente Massi: apri l'app che serve)" else s.testo.ifBlank { "(nessuna scritta${if (foto != null) ": guarda la foto" else ""})" })
+                (if (Nascosto.id != 0 && s.pkg.isBlank()) "(schermo vuoto: apri l'app che serve)" else if (s.pkg == m.packageName) "(sei ancora in Agente Massi: apri l'app che serve)" else s.testo.ifBlank { "(nessuna scritta${if (foto != null) ": guarda la foto" else ""})" })
             val j = Cervello.passo(sys, dom, foto)
             if (j == null) {
                 if (++guasti >= 4) return "L'intelligenza artificiale non risponde (${Cervello.ultimoErrore}). Riprova tra poco."
@@ -178,9 +184,9 @@ App installate: ${app.joinToString(", ").take(2200)}"""
                     // la seconda volta si riparte dalla prima pagina dell'app: può essere rimasta aperta su una pagina interna
                     val n = (aperture[t.second] ?: 0) + 1; aperture[t.second] = n
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or (if (n > 1) Intent.FLAG_ACTIVITY_CLEAR_TASK else Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
-                    nota(if (apriApp(m, t.second, t.first, i)) "aperta ${t.first}" else if (bloccata) "il telefono non mi lascia aprirla da qui: usa home, cerca l'icona «${t.first}» (anche nelle cartelle, oppure scorri in su per l'elenco delle app) e toccala" else "si è aperta una pagina di ${nomeApp(m, m.rootInActiveWindow?.packageName?.toString() ?: "")}: guarda lo schermo, potrebbe andare bene"); continue
+                    nota(if (apriApp(m, t.second, t.first, i)) "aperta ${t.first}" else if (bloccata) "il telefono non mi lascia aprirla da qui: usa home, cerca l'icona «${t.first}» (anche nelle cartelle, oppure scorri in su per l'elenco delle app) e toccala" else "si è aperta una pagina di ${nomeApp(m, radice(m)?.packageName?.toString() ?: "")}: guarda lo schermo, potrebbe andare bene"); continue
                 }
-                "home" -> if (s.pkg == m.packageName && storia.size < 2) { nota("non serve andare alla home: apri direttamente l'app con apri"); continue }
+                "home" -> if (Nascosto.id != 0) { nota("qui la home non c'è: usa apri per aprire un'app"); continue } else if (s.pkg == m.packageName && storia.size < 2) { nota("non serve andare alla home: apri direttamente l'app con apri"); continue }
                 "aspetta" -> { delay(2000); nota("aspettato"); if (++muta > 6) return "La schermata resta ferma: non riesco ad andare avanti."; continue }
             }
             muta = 0
@@ -211,7 +217,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
                 "tieni" -> tocca(m, p!!, true)
                 "scrivi" -> { val t = j.optString("testo"); scrivi(m, p!!, t).also { if (it) { scritto = t; if (j.optBoolean("invio")) { delay(300); invio(p.nodo); scritto = "" } } } }
                 "giu", "su" -> scorri(m, s, p, az == "giu")
-                "indietro" -> m.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+                "indietro" -> if (Nascosto.id != 0) Nascosto.indietro() else m.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
                 "home" -> m.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
                 "punto" -> { val d = m.resources.displayMetrics; gesto(m, j.optDouble("x", 500.0).toFloat() / 1000 * d.widthPixels, j.optDouble("y", 500.0).toFloat() / 1000 * d.heightPixels, 60) }
                 else -> { nota("azione sconosciuta: usa solo quelle dell'elenco"); if (++fermi > 5) return "Non riesco ad andare avanti: mi sono fermato."; continue }
@@ -229,7 +235,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
 
     /** App in cui non si entra e schermate che tocca solo Massi: ci si ferma PRIMA di mandare lo schermo all'AI. */
     private fun controlla(s: Schermo, m: Mani): String? {
-        val aperte = m.windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.mapNotNull { it.root?.packageName?.toString() } + s.pkg
+        val aperte = finestre(m).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.mapNotNull { it.root?.packageName?.toString() } + s.pkg
         for (p in aperte) {
             if (Regole.vietata(p, nomeApp(m, p), Store.d.vietate)) return "Si è aperta ${nomeApp(m, p)}: lì non entro mai. Continua tu."
             if (Regole.soloMassi(p)) return "Il telefono chiede un permesso o un'installazione: questo lo decidi tu. Poi ridimmi cosa devo fare."
@@ -250,7 +256,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         "fotocamera" to "com.android.camera", "rubrica" to "com.google.android.contacts", "contatti" to "com.google.android.contacts", "telefono" to "com.google.android.dialer", "browser" to "com.android.chrome", "mappe" to "com.google.android.apps.maps", "calcolatrice" to "com.google.android.calculator")
     fun nomeApp(c: Context, p: String): String = try { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(p, 0)).toString() } catch (_: Exception) { p }
 
-    private suspend fun aspettaApp(m: Mani, pkg: String, ms: Long = 7000): Boolean = withTimeoutOrNull(ms) { while (m.rootInActiveWindow?.packageName?.toString() != pkg) delay(250); true } ?: false
+    private suspend fun aspettaApp(m: Mani, pkg: String, ms: Long = 7000): Boolean = withTimeoutOrNull(ms) { while (radice(m)?.packageName?.toString() != pkg) delay(250); true } ?: false
 
     /**
      * Apre un'app e controlla che si sia aperta davvero. Su vivo, Xiaomi, Oppo il telefono non lascia aprire app a chi sta in sottofondo e non dà errore:
@@ -260,6 +266,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     /** vero quando il telefono ha impedito di aprire un'app: la scheda Agente mostra il permesso da dare */
     val bloccoVisto = mutableStateOf(false)
     private suspend fun apriApp(m: Mani, pkg: String, nome: String, i: Intent): Boolean {
+        if (Nascosto.id != 0) { bloccata = false; val c = i.component ?: return false; return Nascosto.apri(pkg, c, i.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK != 0) && aspettaApp(m, pkg, 9000) }
         bloccata = false; val prima = m.rootInActiveWindow?.packageName?.toString()
         val soloAvviso = android.provider.Settings.Global.getInt(m.contentResolver, "agente_prova_blocco", 0) == 1   // serve alla prova automatica
         if (!soloAvviso) {
@@ -326,9 +333,9 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     }
 
     private fun scatta(m: Mani): Schermo {
-        val finestre = m.windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION || it.type == AccessibilityWindowInfo.TYPE_SYSTEM && it.isActive }.sortedByDescending { it.layer }
-        val radici = finestre.mapNotNull { it.root }.ifEmpty { listOfNotNull(m.rootInActiveWindow) }
-        val pkg = (m.rootInActiveWindow ?: radici.firstOrNull())?.packageName?.toString() ?: ""
+        val finestre = finestre(m).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION || it.type == AccessibilityWindowInfo.TYPE_SYSTEM && it.isActive }.sortedByDescending { it.layer }
+        val radici = finestre.mapNotNull { it.root }.ifEmpty { listOfNotNull(radice(m)) }
+        val pkg = (radice(m) ?: radici.firstOrNull())?.packageName?.toString() ?: ""
         val d = m.resources.displayMetrics; val video = Rect(0, 0, d.widthPixels, d.heightPixels)
         val pezzi = ArrayList<Pezzo>(); val righe = ArrayList<String>(); val visti = HashSet<String>()
         var spazio = 15000
@@ -370,6 +377,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     /** Foto dello schermo (Android 11+), piccola: solo quando le scritte non bastano. */
     private suspend fun fotografa(m: Mani): String? {
         if (Build.VERSION.SDK_INT < 30) return null
+        if (Nascosto.id != 0) { val b = Nascosto.foto() ?: return null; val o = ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 70, o); return Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP) }
         val r = CompletableDeferred<String?>()
         try {
             m.takeScreenshot(Display.DEFAULT_DISPLAY, m.mainExecutor, object : AccessibilityService.TakeScreenshotCallback {
@@ -389,7 +397,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     // ---------- toccare, scrivere, scorrere ----------
     private suspend fun gesto(m: Mani, x: Float, y: Float, ms: Long, x2: Float = x, y2: Float = y): Boolean {
         val r = CompletableDeferred<Boolean>()
-        val g = GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(Path().apply { moveTo(x, y); if (x2 != x || y2 != y) lineTo(x2, y2) }, 0, ms)).build()
+        val g = GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(Path().apply { moveTo(x, y); if (x2 != x || y2 != y) lineTo(x2, y2) }, 0, ms)).apply { if (Nascosto.id != 0 && Build.VERSION.SDK_INT >= 30) setDisplayId(Nascosto.id) }.build()
         Velo.trasparente(true)       // il dito non deve finire sul mio pannello
         try { delay(60)
             if (!m.dispatchGesture(g, object : AccessibilityService.GestureResultCallback() {
