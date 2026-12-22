@@ -95,7 +95,7 @@ fun Home(a: MainActivity) {
                     Icon(if (ascolta) Icons.Rounded.Close else Microfono, if (ascolta) "Smetti di ascoltare" else "Microfono", tint = Color.White, modifier = Modifier.size(26.dp))
                 }
                 Spacer(Modifier.width(10.dp))
-                OutlinedTextField(cmd, { cmd = it }, Modifier.weight(1f).focusRequester(casella), placeholder = { Text("Scrivi un comando", maxLines = 1, overflow = TextOverflow.Ellipsis) }, maxLines = 3,
+                OutlinedTextField(cmd, { cmd = it }, Modifier.weight(1f).focusRequester(casella), placeholder = { Text("Scrivi un comando", maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { manda() }), shape = RoundedCornerShape(27.dp),
                     colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Vetro, unfocusedContainerColor = Vetro, unfocusedBorderColor = Bordo, focusedBorderColor = Viola, unfocusedPlaceholderColor = Grigio, focusedPlaceholderColor = Grigio),
                     trailingIcon = { IconButton({ manda() }) { Icon(Icons.AutoMirrored.Rounded.Send, "Vai", tint = if (cmd.text.isBlank()) Grigio else Azzurro) } })
