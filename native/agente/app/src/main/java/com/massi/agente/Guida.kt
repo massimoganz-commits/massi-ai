@@ -134,6 +134,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         var prima: Schermo? = null
         val fatte = HashMap<String, Int>(); val aperture = HashMap<String, Int>()   // la stessa mossa sulla stessa schermata = giro a vuoto
         Velo.mostra(m, "Comincio…")
+        subitoQuale(obiettivo, app)?.let { t -> m.packageManager.getLaunchIntentForPackage(t.second)?.let { i -> if (m.rootInActiveWindow?.packageName?.toString() == m.packageName && apriApp(m, t.second, t.first, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))) { aperture[t.second] = 1; storia += "0. aperta ${t.first}"; Log.i(TAG, "0. aperta subito ${t.first}") } } }
         for (passo in 1..PASSI) {
             val s = leggi(m)
             controlla(s, m)?.let { return it }
@@ -177,8 +178,9 @@ App installate: ${app.joinToString(", ").take(2200)}"""
                     // la seconda volta si riparte dalla prima pagina dell'app: può essere rimasta aperta su una pagina interna
                     val n = (aperture[t.second] ?: 0) + 1; aperture[t.second] = n
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or (if (n > 1) Intent.FLAG_ACTIVITY_CLEAR_TASK else Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
-                    nota(if (apriApp(m, t.second, t.first, i)) "aperta ${t.first}" else "si è aperta una pagina di ${nomeApp(m, m.rootInActiveWindow?.packageName?.toString() ?: "")}: guarda lo schermo, potrebbe andare bene"); continue
+                    nota(if (apriApp(m, t.second, t.first, i)) "aperta ${t.first}" else if (bloccata) "il telefono non mi lascia aprirla da qui: usa home, cerca l'icona «${t.first}» (anche nelle cartelle, oppure scorri in su per l'elenco delle app) e toccala" else "si è aperta una pagina di ${nomeApp(m, m.rootInActiveWindow?.packageName?.toString() ?: "")}: guarda lo schermo, potrebbe andare bene"); continue
                 }
+                "home" -> if (s.pkg == m.packageName && storia.size < 2) { nota("non serve andare alla home: apri direttamente l'app con apri"); continue }
                 "aspetta" -> { delay(2000); nota("aspettato"); if (++muta > 6) return "La schermata resta ferma: non riesco ad andare avanti."; continue }
             }
             muta = 0
@@ -235,6 +237,10 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         return null
     }
 
+    /** L'app nominata nella richiesta, solo se è una sola e chiara. */
+    private fun subitoQuale(o: String, l: List<Pair<String, String>>): Pair<String, String>? { val q = " " + o.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ") + " "
+        val g = l.filter { it.first.length > 3 && " ${it.first.lowercase()} " in q }.sortedByDescending { it.first.length }; g.firstOrNull()?.let { return it }
+        return if (Regex(" (e mail|email|mail|posta) ").containsMatchIn(q)) l.firstOrNull { it.second == "com.google.android.gm" } else if (Regex(" impostazioni ").containsMatchIn(q)) l.firstOrNull { it.second == "com.android.settings" } else null }
     private fun trovaApp(l: List<Pair<String, String>>, nome: String): Pair<String, String>? {
         val q = nome.lowercase(); if (q.isBlank()) return null
         return l.firstOrNull { it.first.lowercase() == q } ?: l.firstOrNull { it.first.lowercase().startsWith(q) } ?: l.firstOrNull { q in it.first.lowercase() } ?: l.firstOrNull { it.first.length > 2 && it.first.lowercase() in q }
@@ -250,8 +256,11 @@ App installate: ${app.joinToString(", ").take(2200)}"""
      * Apre un'app e controlla che si sia aperta davvero. Su vivo, Xiaomi, Oppo il telefono non lascia aprire app a chi sta in sottofondo e non dà errore:
      * allora metto un avviso "Apro Gmail" e lo tocco io dalla tendina, come farebbe Massi. Quella strada il telefono la lascia sempre libera.
      */
+    private var bloccata = false
+    /** vero quando il telefono ha impedito di aprire un'app: la scheda Agente mostra il permesso da dare */
+    val bloccoVisto = mutableStateOf(false)
     private suspend fun apriApp(m: Mani, pkg: String, nome: String, i: Intent): Boolean {
-        val prima = m.rootInActiveWindow?.packageName?.toString()
+        bloccata = false; val prima = m.rootInActiveWindow?.packageName?.toString()
         val soloAvviso = android.provider.Settings.Global.getInt(m.contentResolver, "agente_prova_blocco", 0) == 1   // serve alla prova automatica
         if (!soloAvviso) {
             try { (MainActivity.davanti ?: m).startActivity(i) } catch (e: Exception) { Log.w(TAG, "apri: $e") }
@@ -272,24 +281,24 @@ App installate: ${app.joinToString(", ").take(2200)}"""
                 m.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
             }
         } finally { Avvisi.via(m, titolo) }
-        return false
+        bloccata = true; bloccoVisto.value = true; return false
     }
     private fun casa(c: Context, p: String) = c.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName == p
     private suspend fun toccaAvviso(m: Mani, titolo: String, dito: Boolean): Boolean {
-        for (w in m.windows) {
-            val root = w.root ?: continue
-            if (root.packageName?.toString() == m.packageName) continue
-            for (n in root.findAccessibilityNodeInfosByText(titolo)) {
-                if (n.text?.toString()?.trim() != titolo || !n.isVisibleToUser) continue
+        // cerco a mano in tutte le finestre: la ricerca per testo di Android nella tendina a volte non trova niente
+        val radici = (listOfNotNull(m.rootInActiveWindow) + m.windows.mapNotNull { it.root }).filter { it.packageName?.toString() != m.packageName }; val visti = StringBuilder()
+        fun cerca(n: AccessibilityNodeInfo, f: Int): AccessibilityNodeInfo? { if (f > 45) return null; val t = n.text?.toString()?.trim(); if (!t.isNullOrBlank() && visti.length < 300) visti.append(t.take(20)).append('|'); if (t == titolo) return n; for (k in 0 until n.childCount) n.getChild(k)?.let { x -> cerca(x, f + 1)?.let { return it } }; return null }
+        for (root in radici) {
+            for (n in listOfNotNull(cerca(root, 0))) {
                 delay(500); n.refresh()   // la tendina si sta ancora aprendo: aspetto che stia ferma
                 val b = Rect(); n.getBoundsInScreen(b); Log.i(TAG, "   avviso trovato in ${root.packageName} a $b")
                 var x: AccessibilityNodeInfo? = n
                 while (x != null && !x.isClickable) x = x.parent
                 if (!dito && x != null && x.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
-                if (gesto(m, b.exactCenterX(), b.exactCenterY(), 60)) return true
+                if (b.width() > 0 && gesto(m, b.exactCenterX(), b.exactCenterY(), 60)) return true
             }
         }
-        return false
+        Log.i(TAG, "   avviso non trovato in ${radici.map { it.packageName }}: $visti"); return false
     }
 
     // ---------- leggere lo schermo ----------

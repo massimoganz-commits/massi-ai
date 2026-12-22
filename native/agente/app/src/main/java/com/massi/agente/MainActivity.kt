@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
             val on = maniAttive()
             attesa = if (on && Mani.istanza == null) attesa + 1 else 0
             statoMani.intValue = if (!on) 0 else if (attesa > 6) 2 else 1
-            val ora = "$on ${statoMani.intValue} ${leggeNotifiche()} ${batteriaLibera()} ${permessiOk()}"
+            val ora = "$on ${statoMani.intValue} ${leggeNotifiche()} ${batteriaLibera()} ${permessiOk()} ${mancaVivo()}"
             if (ora != prima) { prima = ora; Store.ver.intValue++ }
             kotlinx.coroutines.delay(1000)
         }
@@ -98,7 +98,14 @@ class MainActivity : ComponentActivity() {
     fun batteriaLibera() = getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
     fun permessiOk() = PERMESSI.all { Azioni.ok(this, it) }
 
+    /** Sui vivo c'è un permesso in più per aprire le altre app dal sottofondo: vero se manca, null se non si può sapere. */
+    fun vivoBloccato(): Boolean? { if (!android.os.Build.MANUFACTURER.equals("vivo", true)) return null
+        return try { contentResolver.query(Uri.parse("content://com.vivo.permissionmanager.provider.permission/start_bg_activity"), null, "pkgname = ?", arrayOf(packageName), null)?.use { c -> if (c.moveToFirst()) { val k = c.getColumnIndex("currentstate"); if (k >= 0) c.getInt(k) == 1 else null } else null } } catch (_: Exception) { null } }
+    fun mancaVivo() = vivoBloccato() ?: Guida.bloccoVisto.value
+    private fun apriVivo() { for (i in listOf(Intent().setClassName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.SoftPermissionDetailActivity").putExtra("packagename", packageName), Intent("secure.intent.action.softPermissionDetail").putExtra("packagename", packageName), Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))) try { startActivity(i); Guida.bloccoVisto.value = false; return } catch (_: Exception) {} }
+
     fun apri(azione: String) {
+        if (azione == "vivo") return apriVivo()
         val i = when (azione) {
             "notifiche" -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
             "mani" -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)

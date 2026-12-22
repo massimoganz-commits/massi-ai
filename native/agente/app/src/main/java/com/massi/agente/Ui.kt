@@ -180,7 +180,7 @@ fun Preparazione(a: MainActivity) {
         Triple("Lettura messaggi", a.leggeNotifiche(), "notifiche"),
         Triple("Permessi (microfono, rubrica, SMS, calendario)", a.permessiOk(), "permessi"),
         Triple("Sempre acceso (batteria)", a.batteriaLibera(), "batteria"),
-        Triple(if (Guida.attiva) "Usa le app al posto tuo (tocca e scrive)" else "Preme Invia su WhatsApp (facoltativo)", a.maniAttive(), "mani"))
+        Triple(if (Guida.attiva) "Usa le app al posto tuo (tocca e scrive)" else "Preme Invia su WhatsApp (facoltativo)", a.maniAttive(), "mani")) + (if (Guida.attiva && a.mancaVivo()) listOf(Triple("Aprire le altre app: accendi la voce che parla di finestre o avvio in background", false, "vivo")) else emptyList())
     if (voci.all { it.second }) return
     Riquadro {
         Text("Da sistemare una volta sola", fontWeight = FontWeight.Bold, color = Color.White)
