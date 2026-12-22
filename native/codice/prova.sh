@@ -139,22 +139,41 @@ kill $GPS
 aperta_in_codice(){ adb shell am force-stop com.massi.attrezzi; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
 chiedi_app(){ # nome del progetto, richiesta, foto
   tap "Cambia progetto" fisso; tap "Nuovo progetto" fisso; sleep 1; tap "Nome del progetto" fisso; adb shell input text "$1"; sleep 1; tap "OK" fisso; sleep 1
-  tap "Agente" fisso; tap "Scrivi all'agente" fisso; sleep 1; adb shell input text "$(echo "$2" | sed "s/ /%s/g")"; sleep 1; tap "Invia" fisso; sleep 5
+  tap "Agente" fisso; tap "Scrivi all'agente" fisso; sleep 1; for w in $2; do adb shell input text "$w%s"; done; sleep 1; tap "Invia" fisso; sleep 5
   finche via "sta scrivendo\|decide cosa\|Scrivo \|Provo l\|Correggo\|Ricontrollo il\|Riprovo l\|non risponde:" 130; tastiera_via; shot "$3-agente" 1
   dump; echo "--- $2" >> $ESITO; grep -oE 'text="[^"]{30,}"' /tmp/u.xml | tail -2 | cut -c1-900 >> $ESITO
   tap "Anteprima" fisso; shot "$3-anteprima" 5; dump; grep -oE '(text|content-desc)="[^"]{2,}"' /tmp/u.xml | sort -u | head -30 | tr '\n' ' ' >> $ESITO; echo >> $ESITO; }
-aperta_in_codice
-chiedi_app Scatti "Crea una app per scattare foto con la fotocamera e salvarle nella galleria" 22-foto
-b=$(python3 - <<'P'
-import re,html
+# tocca il primo elemento DENTRO l'anteprima che corrisponde (tipo di nodo, parole)
+cerca(){ python3 - "$1" "$2" <<'P'
+import re,sys,html
 x=open('/tmp/u.xml',encoding='utf-8').read()
 for n in re.finditer(r'<node [^>]*>',x):
-    a=n.group(0); t=' '.join(html.unescape(v) for v in re.findall(r'(?:text|content-desc)="([^"]*)"',a)); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',a)
-    if 'Button' in a and re.search(r'fotocamera|avvia|accendi|apri|attiva|inizia',t,re.I): p,q,r,s=map(int,b.groups()); print((p+r)//2,(q+s)//2); break
+    a=n.group(0); t=' '.join(html.unescape(v) for v in re.findall(r'(?:text|content-desc|hint)="([^"]*)"',a)); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',a)
+    if not b: continue
+    p,q,r,s=map(int,b.groups()); c=re.search(r'class="([^"]*)"',a).group(1)
+    if q>400 and s-q>10 and re.search(sys.argv[1],c) and re.search(sys.argv[2],t,re.I): print((p+r)//2,(q+s)//2); break
 P
-); [ -n "$b" ] && adb shell input tap $b && echo "toccato il tasto della fotocamera ($b)" >> $ESITO; sleep 3; dump; [ -n "$(trova "While using the app")" ] && consenti; shot 23-foto-accesa 3
+}
+premi(){ for i in 1 2 3; do dump; b=$(cerca "$1" "$2"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $2 ($b)" >> $ESITO; sleep 1; return 0; fi; giu; done; echo "NON TROVATO: $2" >> $ESITO; return 1; }
+aperta_in_codice
+chiedi_app Scatti "Crea una app per scattare foto con la fotocamera e salvarle nella galleria" 22-foto
+premi Button "fotocamera|avvia|accendi|apri|attiva|inizia"; sleep 3; dump; [ -n "$(trova "While using the app")" ] && consenti; shot 23-foto-accesa 3
+premi Button "scatta|cattura|foto$"; sleep 3; shot 23b-scattata 1; giu; shot 23c-galleria 1
+premi "Button|View" "salva|scarica"; sleep 2; echo "foto salvate dall'app dell'agente:" >> $ESITO; adb shell 'find /sdcard/Pictures /sdcard/Download -newer /sdcard/Download/prova-massi.txt -type f | grep -iE "jpg|png|webp"' >> $ESITO 2>&1
 chiedi_app Spese "Crea una app per le spese di casa con importo, categoria, totale del mese, grafico per categoria e salvataggio" 24-spese
+premi EditText "importo|€|euro|0[.,]00" && adb shell input text "12.50"; tastiera_via
+premi EditText "descri|nota|nome" && adb shell input text "pane"; tastiera_via
+premi "Spinner" "." && { sleep 1; dump; shot 24a-categoria 0; b=$(python3 - <<'P'
+import re
+x=open('/tmp/u.xml',encoding='utf-8').read(); v=re.findall(r'<node [^>]*class="android.widget.CheckedTextView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)
+if v: a,b,c,d=map(int,v[min(1,len(v)-1)]); print((a+c)//2,(b+d)//2)
+P
+); [ -n "$b" ] && adb shell input tap $b; sleep 1; }
+premi Button "aggiungi|salva|registra"; sleep 1; adb shell input swipe $((W/2)) $((H*35/100)) $((W/2)) $((H*75/100)) 300; shot 24b-aggiunta 1; giu; shot 24c-grafico 1
+tap "Ricarica" fisso; sleep 3; dump; grep -qE '12[.,]50' /tmp/u.xml && echo "OK spese: 12,50 resta dopo il ricarico" >> $ESITO || echo "NON FUNZIONA: spese dopo il ricarico" >> $ESITO; shot 24d-ricaricata 1
 chiedi_app Diario "Crea un diario vocale: registro la voce, vedo la lista delle registrazioni con data e le riascolto" 25-voce
+premi Button "registra|avvia|inizia|parla"; sleep 2; dump; [ -n "$(trova "While using the app")" ] && consenti; sleep 3; dump; [ -n "$(cerca Button "ferma|stop|termina")" ] || premi Button "registra|avvia|inizia"; sleep 4; shot 25a-registro 0
+premi Button "ferma|stop|termina|registra"; sleep 3; shot 25b-elenco 1; tap "Ricarica" fisso; sleep 3; shot 25c-ricaricata 1
 adb logcat -d -s Ponte >> $ESITO
 adb logcat -d -s Codice >> $ESITO
 adb logcat -d > shots/logcat-codice.txt   # tutto il registro: per capire perché a volte l'app si chiude dopo l'agente
