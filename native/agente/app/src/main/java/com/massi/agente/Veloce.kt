@@ -98,10 +98,17 @@ object Veloce {
         return pulisciNome(nome) in listOf("ac", "c", "cancella", "cancella tutto", "azzera", "elimina tutto", "clear", "all clear", "annulla tutto")
     }
     /** Il risultato si legge in questo testo? Vanno bene anche i punti delle migliaia: 1.234 = 1234. */
-    fun siVede(atteso: String, testo: String): Boolean = Regex("\\d+(?:[.,' ]\\d+)*").findAll(testo.replace('\u00a0', ' ').replace('\u202f', ' ').replace('−', '-')).any { m ->
-        val meno = if (m.range.first > 0 && testo.getOrNull(m.range.first - 1) in listOf('-', '−')) "-" else ""; val v = m.value
-        fun num(x: String) = x.replace(',', '.').toDoubleOrNull(); val a = num(atteso)?.let { kotlin.math.abs(it) }; if (a == null || (atteso.startsWith("-") != (meno == "-"))) false
-        else (num(v)?.let { kotlin.math.abs(it - a) < 0.0000001 } == true) || Regex("\\d{1,3}([.,' ]\\d{3})+([.,]\\d+)?").matches(v) && listOf('.', ',', ' ', '\'').any { mig -> num(v.replace(mig.toString(), ""))?.let { kotlin.math.abs(it - a) < 0.0000001 } == true } }
+    fun siVede(atteso: String, testo: String): Boolean {
+        fun num(x: String): Double? = x.replace(',', '.').toDoubleOrNull()
+        val a = num(atteso.removePrefix("-")) ?: return false; val negativo = atteso.startsWith("-")
+        fun uguale(x: String): Boolean = num(x)?.let { kotlin.math.abs(it - a) < 0.0000001 } == true
+        val t = testo.replace('\u00a0', ' ').replace('\u202f', ' ').replace('−', '-')
+        val migliaia = Regex("\\d{1,3}([.,' ]\\d{3})+([.,]\\d+)?")
+        return Regex("\\d+(?:[.,' ]\\d+)*").findAll(t).any { m ->
+            val meno = m.range.first > 0 && t[m.range.first - 1] == '-'; val v = m.value
+            meno == negativo && (uguale(v) || migliaia.matches(v) && listOf(".", ",", " ", "'").any { uguale(v.replace(it, "")) })
+        }
+    }
     /** Il risultato atteso del conto, per controllare sullo schermo che i tocchi siano andati a segno. */
     fun risultato(conto: List<String>): String? {
         val numeri = ArrayList<Double>(); val ops = ArrayList<String>(); var cur = ""

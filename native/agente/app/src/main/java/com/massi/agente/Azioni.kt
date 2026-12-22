@@ -192,7 +192,7 @@ object Azioni {
                 val manda = when { "whats" in dove -> "com.whatsapp"; "mail" in dove -> "com.google.android.gm"; else -> null }
                 val aperto = if (manda != null && installata(c, manda))
                     avvia(c, Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, titolo).setPackage(manda)
-                        .setClipData(android.content.ClipData.newUri(c.contentResolver, titolo, u)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = android.content.ClipData.newUri(c.contentResolver, titolo, u) })
                 else avvia(c, Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
                 android.util.Log.i("Guida", "PDF creato aperto=$aperto")
                 return "Fatto: ho creato il PDF «$titolo», lo trovi nei Download." + if (manda != null && aperto) " Scegli tu a chi mandarlo." else ""
