@@ -135,6 +135,18 @@ object Azioni {
             "youtube" -> avvia(c, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(testo)}")))
             "modo" -> { val m = testo.lowercase(); if (m in listOf("auto", "chiedi", "spento")) { Store.d.modo = m; Store.salva() } }
             "profilo" -> { Store.d.profili.firstOrNull { it.id == testo.lowercase() || it.nome.equals(testo, true) }?.let { Store.d.attivo = it.id; Store.salva(); dire = dire.ifBlank { "Profilo ${it.nome}." } } }
+            "pdf" -> {
+                if (testo.isBlank()) return "Dimmi cosa ci devo scrivere nel PDF."
+                val titolo = j.optString("oggetto").ifBlank { "Documento" }
+                val u = Documento.crea(c, titolo, testo) ?: return "Non sono riuscito a salvare il PDF."
+                val dove = j.optString("dove").lowercase()
+                val manda = when { "whats" in dove -> "com.whatsapp"; "mail" in dove -> "com.google.android.gm"; else -> null }
+                val aperto = if (manda != null && installata(c, manda))
+                    avvia(c, Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, titolo).setPackage(manda).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                else avvia(c, Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                android.util.Log.i("Guida", "PDF $u aperto=$aperto")
+                return "Fatto: ho creato il PDF «$titolo», lo trovi nei Download." + if (manda != null && aperto) " Scegli tu a chi mandarlo." else ""
+            }
             "guida" -> return Guida.avvia(c, testo.ifBlank { j.optString("oggetto") })
             "leggi" -> {
                 val l = Store.d.registro.filter { it.pkg != "tel" }.takeLast(5).reversed()

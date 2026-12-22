@@ -133,6 +133,7 @@ object Cervello {
             "Azioni possibili: whatsapp (manda messaggio WhatsApp), telegram, sms, chiama, email, apri (apre un'app), evento (aggiunge al calendario, usa inizio e minuti di durata), " +
             "agenda (legge gli impegni; inizio = giorno richiesto), sveglia (inizio = orario), timer (minuti), naviga (dove), cerca (testo = cosa cercare sul web), youtube (testo), " +
             "modo (testo = auto|chiedi|spento: come risponde l'agente ai messaggi), profilo (testo = massi|francy|massiai), leggi (legge gli ultimi messaggi arrivati), " +
+            "pdf (crea un documento PDF e lo salva nei Download: oggetto = titolo, testo = TUTTO il contenuto già scritto da te, completo e ben fatto, righe separate da \\n, i titoletti cominciano con #, gli elenchi con -; dove = whatsapp|email se chiede anche di mandarlo), " +
             "rispondi (solo una risposta a voce: domande, conti, consigli). " +
             (if (Guida.attiva) "guida (usi TU il telefono toccando lo schermo: quando bisogna fare qualcosa DENTRO un'app, cercare o leggere in un'app, cambiare un'impostazione, o più passaggi che le altre azioni non coprono; testo = la richiesta completa e chiara). " +
                 "Preferisci sempre un'azione diretta se basta: per aprire soltanto un'app usa apri, per un WhatsApp a un contatto usa whatsapp. " else "") +

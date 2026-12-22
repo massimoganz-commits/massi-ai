@@ -140,8 +140,8 @@ App installate: ${app.joinToString(", ").take(2200)}"""
                     if (i == null) { nota("${t.first} non si apre"); continue }
                     // la seconda volta si riparte dalla prima pagina dell'app: può essere rimasta aperta su una pagina interna
                     val n = (aperture[t.second] ?: 0) + 1; aperture[t.second] = n
-                    m.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or (if (n > 1) Intent.FLAG_ACTIVITY_CLEAR_TASK else Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)))
-                    delay(900); nota(if (aspettaApp(m, t.second)) "aperta ${t.first}" else "si è aperta una pagina di ${nomeApp(m, m.rootInActiveWindow?.packageName?.toString() ?: "")}: guarda lo schermo, potrebbe andare bene"); continue
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or (if (n > 1) Intent.FLAG_ACTIVITY_CLEAR_TASK else Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
+                    nota(if (apriApp(m, t.second, t.first, i)) "aperta ${t.first}" else "si è aperta una pagina di ${nomeApp(m, m.rootInActiveWindow?.packageName?.toString() ?: "")}: guarda lo schermo, potrebbe andare bene"); continue
                 }
                 "aspetta" -> { delay(2000); nota("aspettato"); if (++muta > 6) return "La schermata resta ferma: non riesco ad andare avanti."; continue }
             }
@@ -208,7 +208,52 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         "fotocamera" to "com.android.camera", "rubrica" to "com.google.android.contacts", "contatti" to "com.google.android.contacts", "telefono" to "com.google.android.dialer", "browser" to "com.android.chrome", "mappe" to "com.google.android.apps.maps", "calcolatrice" to "com.google.android.calculator")
     fun nomeApp(c: Context, p: String): String = try { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(p, 0)).toString() } catch (_: Exception) { p }
 
-    private suspend fun aspettaApp(m: Mani, pkg: String): Boolean = withTimeoutOrNull(7000) { while (m.rootInActiveWindow?.packageName?.toString() != pkg) delay(250); true } ?: false
+    private suspend fun aspettaApp(m: Mani, pkg: String, ms: Long = 7000): Boolean = withTimeoutOrNull(ms) { while (m.rootInActiveWindow?.packageName?.toString() != pkg) delay(250); true } ?: false
+
+    /**
+     * Apre un'app e controlla che si sia aperta davvero. Su vivo, Xiaomi, Oppo il telefono non lascia aprire app a chi sta in sottofondo e non dà errore:
+     * allora metto un avviso "Apro Gmail" e lo tocco io dalla tendina, come farebbe Massi. Quella strada il telefono la lascia sempre libera.
+     */
+    private suspend fun apriApp(m: Mani, pkg: String, nome: String, i: Intent): Boolean {
+        val prima = m.rootInActiveWindow?.packageName?.toString()
+        val soloAvviso = android.provider.Settings.Global.getInt(m.contentResolver, "agente_prova_blocco", 0) == 1   // serve alla prova automatica
+        if (!soloAvviso) {
+            try { (MainActivity.davanti ?: m).startActivity(i) } catch (e: Exception) { Log.w(TAG, "apri: $e") }
+            delay(900)
+            if (aspettaApp(m, pkg, 3500)) return true
+            // si è aperta un'altra pagina (es. un'app con due pacchetti): va bene così, ci pensa chi legge lo schermo
+            val ora = m.rootInActiveWindow?.packageName?.toString()
+            if (ora != null && ora != prima && ora != m.packageName && !casa(m, ora) && ora != "com.android.systemui") return false
+        }
+        Log.i(TAG, "   apertura bloccata dal telefono: passo dall'avviso")
+        val titolo = "Apro $nome"
+        if (!Avvisi.apriApp(m, titolo, i)) return false
+        try {
+            for (giro in 1..2) {
+                delay(700); m.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS); delay(900)
+                val toccato = withTimeoutOrNull(4000) { while (!toccaAvviso(m, titolo)) delay(300); true } ?: false
+                if (toccato && aspettaApp(m, pkg, 6000)) { Log.i(TAG, "   aperta dall'avviso"); return true }
+                m.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+            }
+        } finally { Avvisi.via(m, titolo) }
+        return false
+    }
+    private fun casa(c: Context, p: String) = c.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName == p
+    private suspend fun toccaAvviso(m: Mani, titolo: String): Boolean {
+        for (w in m.windows) {
+            val root = w.root ?: continue
+            if (root.packageName?.toString() == m.packageName) continue
+            for (n in root.findAccessibilityNodeInfosByText(titolo)) {
+                if (n.text?.toString()?.trim() != titolo || !n.isVisibleToUser) continue
+                var x: AccessibilityNodeInfo? = n
+                while (x != null && !x.isClickable) x = x.parent
+                if (x != null && x.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+                val b = Rect(); n.getBoundsInScreen(b)
+                if (gesto(m, b.exactCenterX(), b.exactCenterY(), 60)) return true
+            }
+        }
+        return false
+    }
 
     // ---------- leggere lo schermo ----------
     private fun nomeDi(n: AccessibilityNodeInfo): String {

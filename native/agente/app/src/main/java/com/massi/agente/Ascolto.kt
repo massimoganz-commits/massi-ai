@@ -176,6 +176,17 @@ object Avvisi {
         })
     }
 
+    /** Avviso che apre un'app: lo tocca l'agente quando il telefono non lascia aprire le app dal sottofondo. */
+    fun apriApp(c: Context, titolo: String, i: Intent): Boolean {
+        val nm = c.getSystemService(NotificationManager::class.java)
+        if (!nm.areNotificationsEnabled()) return false
+        nm.createNotificationChannel(NotificationChannel("apri", "Apertura delle app", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+        val n = Notification.Builder(c, "apri").setSmallIcon(R.drawable.ic_stat).setContentTitle(titolo).setContentText("Un attimo…").setAutoCancel(true).setGroup("apri").setTimeoutAfter(30000)
+            .setContentIntent(PendingIntent.getActivity(c, titolo.hashCode(), i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build()
+        return try { nm.notify(titolo, 777002, n); true } catch (_: Exception) { false }
+    }
+    fun via(c: Context, titolo: String) { try { c.getSystemService(NotificationManager::class.java).cancel(titolo, 777002) } catch (_: Exception) {} }
+
     /** Com'è finito un compito di "Usa il telefono". */
     fun guida(c: Context, obiettivo: String, esito: String) {
         val n = Notification.Builder(c, "passa").setSmallIcon(R.drawable.ic_stat).setContentTitle("🤖 ${obiettivo.take(60)}").setContentText(esito)

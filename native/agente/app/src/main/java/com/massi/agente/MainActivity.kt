@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    companion object { /** l'app quando è davanti: da qui il telefono lascia sempre aprire le altre app */ var davanti: MainActivity? = null }
     val scheda = mutableIntStateOf(0)
     val risposta = mutableStateOf("Tocca il microfono e parla, oppure scrivi un comando.")
     val sentito = mutableStateOf("")
@@ -39,8 +40,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); leggi(intent) }
-    override fun onResume() { super.onResume(); Store.ver.intValue++; guarda?.cancel(); guarda = lifecycleScope.launch { tieniDOcchio() } }
-    override fun onPause() { guarda?.cancel(); super.onPause() }
+    override fun onResume() { super.onResume(); davanti = this; Store.ver.intValue++; guarda?.cancel(); guarda = lifecycleScope.launch { tieniDOcchio() } }
+    override fun onPause() { if (davanti === this) davanti = null; guarda?.cancel(); super.onPause() }
 
     /** 0 spento, 1 acceso, 2 acceso nelle impostazioni ma Android non ha ancora collegato il servizio */
     val statoMani = mutableIntStateOf(0)

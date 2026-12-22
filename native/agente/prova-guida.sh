@@ -57,6 +57,15 @@ si(){ visti=0; for i in $(seq "$1"); do registro | grep -q "ESITO:" && break; n=
 dai "Apri i contatti e crea un nuovo contatto Peppe con numero 3331234567"; si 240; chiudi 60; foto 09-scrive
 echo "contatto Peppe: $(adb shell content query --uri content://com.android.contacts/data --projection display_name:data1 | grep -i peppe | tr '\n' ' ')" >> $E
 dai "Guarda nelle impostazioni la versione di Android di questo telefono e dimmela"; si 240; chiudi 60; foto 10-versione
+# telefono che blocca l'apertura dal sottofondo (vivo, Xiaomi): deve passare dall'avviso
+adb shell settings put global agente_prova_blocco 1
+dai "Apri le impostazioni e dimmi quanta batteria ha il telefono"; sleep 14; foto 11-blocco; si 240; chiudi 60; foto 12-blocco-fine
+registro | grep -q "aperta dall'avviso" && echo "OK apertura con blocco" >> $E || echo "NON RIUSCITA: apertura con blocco" >> $E
+adb shell settings delete global agente_prova_blocco >/dev/null
+# PDF
+dai "Crea un PDF con la lista della spesa per il cenone di Natale per 6 persone e il menu completo" ; sleep 5; foto 13-pdf
+F=$(adb shell ls -t /sdcard/Download | grep -i pdf | head -1 | tr -d '\r'); echo "PDF: $F" >> $E
+[ -n "$F" ] && adb pull "/sdcard/Download/$F" /tmp/x.pdf >/dev/null 2>&1 && head -c5 /tmp/x.pdf | grep -q PDF && base64 /tmp/x.pdf > shots/h-documento.txt && echo "OK PDF creato" >> $E || echo "PDF NON CREATO" >> $E
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; foto 08-home
 adb logcat -d -b crash | head -40 >> $E; [ -z "$(adb logcat -d -b crash | grep FATAL)" ] && echo "NESSUN CRASH" >> $E
 cat $E
