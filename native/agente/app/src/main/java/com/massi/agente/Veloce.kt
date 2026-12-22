@@ -16,6 +16,16 @@ object Veloce {
         return rubrica.filter { n -> norma(n).split(' ').firstOrNull() == primo }.distinct() to resto.trim().drop(primo.length)
     }
 
+    /** "Apri la calcolatrice e fai 6 per 8": aprire un'app installata E farci qualcosa. Si fa nell'app, non si risponde a voce. Foto, messaggi e chiamate hanno già la loro azione. */
+    private val ALTRE = Regex("\\b(messagg\\w*|whatsapp|sms|telegram|chiama|telefona|foto|fotografia|selfie|video|registra\\w*|torcia)\\b")
+    private val FAI = Regex("^(,|e |ed |poi |per |fai |fammi |calcola |cerca |scrivi |leggi |metti |trova |vai |guarda |dimmi |crea |aggiungi |attiva |disattiva |accendi |spegni |\\d).*")
+    fun dentroApp(frase: String, app: List<String>): Boolean {
+        val f = norma(frase.trim().replace(GARBO, "")); if (ALTRE.containsMatchIn(f)) return false
+        val r = (Regex("^(apri|avvia|lancia|aprimi)( l'app| l'applicazione| app)?( di)? (.+)$").find(f) ?: return false).groupValues[4].replace(Regex("^(la |il |lo |le |i |gli |l')"), "").trim()
+        val n = app.map { norma(it) }.filter { it.isNotBlank() && r.startsWith(it) && r.length > it.length && r[it.length] in " ,:" }.maxByOrNull { it.length } ?: return false
+        return FAI.matches(r.drop(n.length).trimStart(' ', ':'))
+    }
+
     fun capisci(frase: String, rubrica: List<String>, app: List<String>): Ordine? {
         val pulita = frase.trim().trimEnd('.', '!', '?').replace(GARBO, ""); val f = norma(pulita); if (f.isBlank()) return null
         fun quale(l: List<String>) = Ordine("rispondi", dire = "Ne ho più di uno: ${l.take(4).joinToString(", ")}. Dimmi nome e cognome.")

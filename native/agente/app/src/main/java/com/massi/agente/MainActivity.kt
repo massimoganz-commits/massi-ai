@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
         Store.d.comandi.add(0, frase); while (Store.d.comandi.size > 12) Store.d.comandi.removeAt(Store.d.comandi.size - 1); Store.salva()
         lifecycleScope.launch {
             val rubrica = Azioni.contatti(this@MainActivity).map { it.first }; val installate = Azioni.app(this@MainActivity).map { it.first }
-            val subito = Veloce.capisci(frase, rubrica, installate)
+            val subito = Veloce.capisci(frase, rubrica, installate) ?: if (Guida.attiva && maniAttive() && Veloce.dentroApp(frase, installate)) Veloce.Ordine("guida", testo = frase) else null
             android.util.Log.i("Guida", "COMANDO ${if (subito != null) "subito: ${subito.azione}" else "all'AI"}")
             val j = if (subito != null) org.json.JSONObject().put("azione", subito.azione).put("chi", subito.chi).put("testo", subito.testo).put("app", subito.app).put("dire", subito.dire)
                 else Cervello.comando(frase, Store.profilo(), rubrica, installate)

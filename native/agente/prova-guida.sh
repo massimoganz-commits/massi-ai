@@ -89,6 +89,9 @@ for n in re.findall(r'<node [^>]*>',sys.stdin.read()):
 for z in 1 2 3; do b=""; tocca "Dai il permesso"; [ -n "$b" ] && break; adb shell input swipe 500 1700 500 1100 300; sleep 2; done; sleep 3; foto n-3-chiede; tocca "Allow all the time"; sleep 4; foto n-4-pronto
 dai "Guarda nelle impostazioni la versione di Android di questo telefono e dimmela"; sleep 14; foto n-5-lavora; adb shell dumpsys display | grep -m2 "agente-massi" >> $E; adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | head -4 >> $E
 chiudi 200; foto n-6-fine; adb logcat -d -s Guida:I | grep -q "NASCOSTO acceso" && registro | grep -q "ESITO: .*14" && echo "OK schermo nascosto acceso" >> $E || echo "NON FUNZIONA schermo nascosto" >> $E
+# "Apri la calcolatrice e fai 6 per 8" (22/12): deve aprirla e fare il conto lì, non rispondere e basta
+K=$(adb shell pm list packages | grep -oE 'com\.(google\.)?android\.calculator[0-9]*' | head -1); echo "calcolatrice: $K" >> $E
+if [ -n "$K" ]; then dai "Apri Calculator e fai 6 per 8"; chiudi 200; sleep 4; foto n-7-calcolatrice; adb logcat -d -s Guida:I | grep -E "COMANDO|NASCOSTO|RISPOSTA" | cut -c1-200 >> $E; adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb shell cat /sdcard/v.xml | grep -q "$K" && adb shell cat /sdcard/v.xml | grep -q 'text="48"' && echo "OK calcolatrice aperta con 48" >> $E || echo "NON FUNZIONA calcolatrice" >> $E; adb shell am force-stop $K; fi
 adb logcat -d | grep -iE "Guscio|nascosto|shizuku" | tail -25 | cut -c1-240 >> $E; adb shell am force-stop com.android.settings
 # comandi senza schermo: aspetto la RISPOSTA scritta nel registro
 sveglia(){ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 1; }

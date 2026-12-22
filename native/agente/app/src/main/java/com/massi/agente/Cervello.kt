@@ -27,6 +27,21 @@ object Cervello {
         } finally { c.disconnect() }
     }
 
+    /** Il server di Google ogni tanto risponde con una pagina d'errore (404, 500) invece della risposta: passa da solo, quindi riprovo. Mai mostrare quella pagina a Massi. */
+    private fun server(b: String, prove: Int): JSONObject {
+        for (n in 1..prove) {
+            if (n > 1) Thread.sleep(1200L * n)
+            val (code, r) = try { http(API, b, 40000) } catch (e: java.net.SocketTimeoutException) { ultimoErrore = "ci mette troppo a rispondere"; if (n >= 2) break else continue }
+                catch (e: java.io.IOException) { ultimoErrore = "manca la connessione a internet"; continue }
+            val o = try { JSONObject(r) } catch (_: Exception) { null }
+            if (o != null && o.optString("text").isNotBlank()) return o
+            ultimoErrore = if (o == null) "il server è occupato, errore $code" else o.optString("error").ifBlank { "risposta vuota" }.take(120)
+            android.util.Log.w("Guida", "server: tentativo $n, $ultimoErrore")
+            if (o != null && !r.contains("gemini non risponde")) break
+        }
+        return JSONObject()
+    }
+
     private fun gm(m: String) = "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent"
 
     private fun testo(system: String, domanda: String): String? {
@@ -34,11 +49,7 @@ object Cervello {
         if (k.isBlank()) {
             val msgs = JSONArray().put(JSONObject().put("role", "user").put("text", domanda))
             val b = JSONObject().put("system", system).put("messages", msgs).put("json", true)
-            var (code, r) = http(API, b.toString(), 40000)
-            if (r.contains("gemini non risponde")) { Thread.sleep(2500); val x = http(API, b.toString(), 40000); code = x.first; r = x.second }   // un colpo a vuoto capita: riprova da solo
-            val t = try { JSONObject(r).optString("text") } catch (_: Exception) { "" }
-            if (t.isBlank()) ultimoErrore = "server $code: ${r.take(120)}"
-            return t.takeIf { it.isNotBlank() }
+            return server(b.toString(), 4).optString("text").takeIf { it.isNotBlank() }
         }
         val body = JSONObject()
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
@@ -66,9 +77,7 @@ object Cervello {
                     msgs.put(JSONObject().put("role", "user").put("text", r.substring(0, n))); r = r.substring(n)
                 }
                 if (foto != null) msgs.getJSONObject(msgs.length() - 1).put("img", foto)
-                val (code, x) = http(API, JSONObject().put("system", system).put("messages", msgs).put("json", true).toString(), 40000)
-                val o = try { JSONObject(x) } catch (_: Exception) { JSONObject() }
-                o.optString("text").ifBlank { ultimoErrore = o.optString("error").ifBlank { "server $code" }.take(120); null }
+                server(JSONObject().put("system", system).put("messages", msgs).put("json", true).toString(), 2).optString("text").ifBlank { null }
             } else {
                 val parti = JSONArray().put(JSONObject().put("text", domanda))
                 if (foto != null) parti.put(JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg").put("data", foto)))
@@ -140,6 +149,7 @@ object Cervello {
             "rispondi (sai fare tutto: domande, conti, consigli, ricette, testi, traduzioni, idee, spiegazioni. In testo metti la risposta COMPLETA già pronta, in italiano semplice, senza asterischi: per una ricetta persone, ingredienti con le dosi, passaggi numerati, tempi. Per una cosa corta bastano due frasi). " +
             "Non dire mai che non sai fare qualcosa se una di queste azioni può farlo. Per chiamare un negozio che non è in rubrica usa vicino con dove = chiama. Se la richiesta si riferisce a prima (\"mandaglielo\", \"fanne un PDF\") guarda gli scambi precedenti e scrivi tutto per intero in testo. " +
             (if (Guida.attiva) "guida (usi TU il telefono toccando lo schermo: quando bisogna fare qualcosa DENTRO un'app, cercare o leggere in un'app, cambiare un'impostazione, o più passaggi che le altre azioni non coprono; testo = la richiesta completa e chiara). " +
+                "Se dice di aprire un'app E di farci qualcosa (\"apri la calcolatrice e fai 6 per 8\") usa SEMPRE guida, mai rispondi: vuole vederlo fatto nell'app. " +
                 "Preferisci sempre un'azione diretta se basta: per aprire soltanto un'app usa apri, per un WhatsApp a un contatto usa whatsapp. " else "") +
             "Se l'utente detta il messaggio, scrivilo bene in italiano corretto come lo scriverebbe lui, senza firma. " +
             "Contatti in rubrica (alcuni): ${contatti.take(150).joinToString(", ")}. App installate: ${app.take(120).joinToString(", ")}."
