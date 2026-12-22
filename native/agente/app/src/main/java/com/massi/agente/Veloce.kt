@@ -26,6 +26,19 @@ object Veloce {
         return FAI.matches(r.drop(n.length).trimStart(' ', ':'))
     }
 
+    /** Un conto semplice detto a voce ("6 per 8", "12,5 + 3", "100 diviso 4"): i tasti da premere, in ordine. Null se non è un conto semplice. */
+    fun conto(frase: String): List<String>? {
+        val f = norma(frase).replace(Regex("moltiplicato per|moltiplicato| per | x | × |×|\\*"), " * ").replace(Regex("diviso per|diviso|÷|/"), " / ").replace(Regex("\\bpi[uù]\\b|\\+"), " + ").replace(Regex("\\bmeno\\b|−|–|(?<=\\d) ?- ?(?=\\d)"), " - ")
+        val m = Regex("\\d+([.,]\\d+)?( +[-+*/] +\\d+([.,]\\d+)?)+").findAll(f).toList().singleOrNull() ?: return null
+        val resto = f.removeRange(m.range); if (resto.any { it.isDigit() } || "%" in resto || "radice" in resto || "perc" in resto || Regex("[-+*/]").containsMatchIn(resto)) return null
+        return m.value.filter { it != ' ' }.map { if (it == '.') "," else it.toString() }
+    }
+    private val NOMI = mapOf("*" to "× x * per moltiplica moltiplicazione moltiplicato multiply multiplication times", "/" to "÷ / : diviso dividi divisione divide division", "+" to "+ più piu addizione somma aggiungi plus add addition",
+        "-" to "− - – meno sottrazione sottrai minus subtract subtraction", "=" to "= uguale risultato calcola equals equal", "," to ", . virgola punto decimale comma point decimal")
+    private val CIFRE = "zero uno due tre quattro cinque sei sette otto nove".split(" ")
+    /** Il tasto della calcolatrice con questo nome è quello che cerco? */
+    fun tasto(t: String, nome: String): Boolean { val n = nome.trim().lowercase(); return n == t || n in (NOMI[t]?.split(" ") ?: emptyList()) || t.length == 1 && t[0].isDigit() && n == CIFRE[t[0] - '0'] }
+
     fun capisci(frase: String, rubrica: List<String>, app: List<String>): Ordine? {
         val pulita = frase.trim().trimEnd('.', '!', '?').replace(GARBO, ""); val f = norma(pulita); if (f.isBlank()) return null
         fun quale(l: List<String>) = Ordine("rispondi", dire = "Ne ho più di uno: ${l.take(4).joinToString(", ")}. Dimmi nome e cognome.")

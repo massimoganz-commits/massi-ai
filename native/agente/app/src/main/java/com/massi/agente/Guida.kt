@@ -114,6 +114,23 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         }
         return if (video) "Apro la fotocamera e faccio partire il video." else "Apro la fotocamera e scatto."
     }
+    /** Un conto nella calcolatrice: preme i tasti da solo, subito e senza AI. Se manca anche un solo tasto non tocca niente e ci pensa l'AI. */
+    private suspend fun premiConto(m: Mani, obiettivo: String): String? {
+        val conto = Veloce.conto(obiettivo) ?: return null
+        val s = leggi(m)
+        if (!Regex("calc", RegexOption.IGNORE_CASE).containsMatchIn(s.pkg + s.app)) return null
+        controlla(s, m)?.let { return it }
+        fun trova(t: String) = s.pezzi.firstOrNull { it.tipo == "tasto" && Veloce.tasto(t, it.nome) }
+        val tasti = (conto + "=").map { t -> trova(t) ?: run { Log.i(TAG, "conto: manca il tasto $t (${s.pezzi.joinToString("|") { it.nome }.take(300)})"); return null } }
+        s.pezzi.firstOrNull { it.nome.trim().lowercase() in setOf("ac", "c", "cancella", "cancella tutto", "azzera", "clear", "all clear") }?.let { tocca(m, it, false); delay(250) }
+        for ((i, p) in tasti.withIndex()) {
+            val t = (conto + "=")[i]; passi.add("premo $t"); Velo.mostra(m, "Premo $t")
+            if (!tocca(m, p, false)) { Log.i(TAG, "conto: il tasto $t non risponde"); return "Ho aperto la calcolatrice, ma il tasto $t non risponde." }
+            delay(280)
+        }
+        delay(500); val dopo = leggi(m); Log.i(TAG, "conto premuto: ${conto.joinToString("")} → ${dopo.testo.take(200).replace("\n", " / ")}")
+        return "Fatto: ho aperto la calcolatrice e ho fatto il conto. Il risultato è sullo schermo."
+    }
     private val SCATTO = Regex("scatta|otturatore|shutter|take photo|take picture|acquisisci|cattura|registra video|avvia registrazione|start video|record video", RegexOption.IGNORE_CASE)
     private suspend fun premiScatto(m: Mani): Boolean {
         val root = m.rootInActiveWindow ?: return false
@@ -143,6 +160,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         val fatte = HashMap<String, Int>(); val aperture = HashMap<String, Int>()   // la stessa mossa sulla stessa schermata = giro a vuoto
         Velo.mostra(m, "Comincio…")
         subitoQuale(obiettivo, app)?.let { t -> m.packageManager.getLaunchIntentForPackage(t.second)?.let { i -> if ((Nascosto.id != 0 || radice(m)?.packageName?.toString() == m.packageName) && apriApp(m, t.second, t.first, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))) { aperture[t.second] = 1; storia += "0. aperta ${t.first}"; Log.i(TAG, "0. aperta subito ${t.first}") } } }
+        premiConto(m, obiettivo)?.let { return it }
         for (passo in 1..PASSI) {
             val s = leggi(m)
             controlla(s, m)?.let { return it }

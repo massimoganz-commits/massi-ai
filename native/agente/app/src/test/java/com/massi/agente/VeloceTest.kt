@@ -14,5 +14,8 @@ class VeloceTest {
     @Test fun dentro() { val l = a + listOf("Calcolatrice", "Impostazioni")
         for (t in listOf("Apri la calcolatrice e fai 6 per 8", "apri calcolatrice 5 * 5", "agente apri la calcolatrice, fai 7 più 8", "Apri Gmail e leggi l'ultima email", "apri le impostazioni e attiva il tema scuro", "apri google maps e cerca Voghera")) assertEquals(t, true, Veloce.dentroApp(t, l))
         for (t in listOf("apri la calcolatrice", "quanto fa 6 per 8", "apri whatsapp e manda un messaggio a Soraya", "apri la fotocamera e scatta una foto", "apri whatsapp business", "apri il frigo e dimmi cosa c'è")) assertEquals(t, false, Veloce.dentroApp(t, l)) }
+    @Test fun conti() { fun c(t: String) = Veloce.conto(t)?.joinToString("")
+        assertEquals("6*8", c("Apri la calcolatrice e fai 6 per 8")); assertEquals("5*5", c("apri calcolatrice 5 * 5")); assertEquals("7+8", c("fai 7 più 8")); assertEquals("100/4", c("fai 100 diviso 4")); assertEquals("12,5-3", c("fai 12,5 meno 3"))
+        assertNull(c("fai il 20% di 50")); assertNull(c("apri la calcolatrice")); assertNull(c("fai la radice di 9 per 2")) }
     @Test fun allAI() { assertNull(v("Leggi l'ultima email che mi è arrivata")); assertNull(v("dammi la ricetta della carbonara")); assertNull(v("trovami un parrucchiere qui vicino")); assertNull(v("apri gmail e leggi l'ultima email")); assertNull(v("crea un pdf con la lista della spesa")) }
 }
