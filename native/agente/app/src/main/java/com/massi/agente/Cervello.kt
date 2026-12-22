@@ -134,13 +134,19 @@ object Cervello {
             "agenda (legge gli impegni; inizio = giorno richiesto), sveglia (inizio = orario), timer (minuti), naviga (dove), cerca (testo = cosa cercare sul web), youtube (testo), " +
             "modo (testo = auto|chiedi|spento: come risponde l'agente ai messaggi), profilo (testo = massi|francy|massiai), leggi (legge gli ultimi messaggi arrivati), " +
             "pdf (crea un documento PDF e lo salva nei Download: oggetto = titolo, testo = TUTTO il contenuto già scritto da te, completo e ben fatto, righe separate da \\n, i titoletti cominciano con #, gli elenchi con -; dove = whatsapp|email se chiede anche di mandarlo), " +
-            "rispondi (solo una risposta a voce: domande, conti, consigli). " +
+            (if (Guida.attiva) "vicino (cerca negozi, locali e servizi qui in zona o in un paese: parrucchiere, farmacia, gommista, ristorante…; testo = cosa cercare, con il paese se lo dice; dove = chiama se vuole che lo chiami, porta se vuole andarci). " else "") +
+            "rispondi (sai fare tutto: domande, conti, consigli, ricette, testi, traduzioni, idee, spiegazioni. In testo metti la risposta COMPLETA già pronta, in italiano semplice, senza asterischi: per una ricetta persone, ingredienti con le dosi, passaggi numerati, tempi. Per una cosa corta bastano due frasi). " +
+            "Non dire mai che non sai fare qualcosa se una di queste azioni può farlo. Per chiamare un negozio che non è in rubrica usa vicino con dove = chiama. Se la richiesta si riferisce a prima (\"mandaglielo\", \"fanne un PDF\") guarda gli scambi precedenti e scrivi tutto per intero in testo. " +
             (if (Guida.attiva) "guida (usi TU il telefono toccando lo schermo: quando bisogna fare qualcosa DENTRO un'app, cercare o leggere in un'app, cambiare un'impostazione, o più passaggi che le altre azioni non coprono; testo = la richiesta completa e chiara). " +
                 "Preferisci sempre un'azione diretta se basta: per aprire soltanto un'app usa apri, per un WhatsApp a un contatto usa whatsapp. " else "") +
             "Se l'utente detta il messaggio, scrivilo bene in italiano corretto come lo scriverebbe lui, senza firma. " +
             "Contatti in rubrica (alcuni): ${contatti.take(150).joinToString(", ")}. App installate: ${app.take(120).joinToString(", ")}."
-        json(sys, frase)
+        val dom = if (scambi.isEmpty()) frase else "SCAMBI PRECEDENTI (solo per capire a cosa si riferisce):\n${scambi.joinToString("\n") { "Massi: ${it.first}\nTu: ${it.second}" }.takeLast(2600)}\n\nRICHIESTA DI ADESSO: $frase"
+        json(sys, dom)
     }
+    /** ultimi scambi, per capire "mandaglielo" o "fanne un PDF" */
+    private val scambi = ArrayList<Pair<String, String>>()
+    fun ricorda(frase: String, risposta: String) { scambi += frase.take(300) to risposta.take(1800); while (scambi.size > 3) scambi.removeAt(0) }
 
     /** prova di un profilo, dalla schermata Profili */
     suspend fun prova(p: Profilo, msg: String): Decisione? = rispondi(p, "WhatsApp", "Cliente di prova", emptyList(), msg, false)

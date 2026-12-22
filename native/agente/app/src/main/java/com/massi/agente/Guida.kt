@@ -72,13 +72,13 @@ REGOLE:
 - Se Massi dice di no a una conferma, non riprovare: usa fine o rinuncia.
 App installate: ${app.joinToString(", ").take(2200)}"""
 
-    fun avvia(c: Context, obiettivo: String): String {
+    fun avvia(c: Context, obiettivo: String, attesa: Long = 0): String {
         if (!attiva) return "Questa funzione c'è solo in Agente Massi."
         val m = Mani.istanza ?: return "Per usare le app al posto tuo devi accendermi in Accessibilità: tocca \"Usa le app al posto tuo\" qui sotto."
         if (lavora.value) return "Sto già facendo un lavoro: fermalo prima di darmene un altro."
         passi.clear(); esito.value = ""; lavora.value = true
         lavoro = scope.launch {
-            val r = try { giro(m, obiettivo.trim()) } catch (e: CancellationException) { "Mi sono fermato." }
+            val r = try { delay(attesa); giro(m, obiettivo.trim()) } catch (e: CancellationException) { "Mi sono fermato." }
                 catch (e: Exception) { Log.w(TAG, "errore: $e", e); "Qualcosa è andato storto (${e.javaClass.simpleName}): mi sono fermato." }
             esito.value = r; lavora.value = false
             Log.i(TAG, "ESITO: $r")

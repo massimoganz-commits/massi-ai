@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val j = Cervello.comando(frase, Store.profilo(), Azioni.contatti(this@MainActivity).map { it.first }, Azioni.app(this@MainActivity).map { it.first })
             val r = if (j == null) "Non riesco a collegarmi all'intelligenza artificiale (${Cervello.ultimoErrore}). Riprova tra poco." else Azioni.esegui(this@MainActivity, j)
+            if (j != null) Cervello.ricorda(frase, r)
             risposta.value = r; pensa.value = false; Parla.di(r); Store.ver.intValue++
         }
     }

@@ -131,7 +131,7 @@ fun Home(a: MainActivity) {
         if (Guida.attiva) SchedaGuida(a)
         Riquadro {
             Text("Prova a dire", color = Grigio, fontSize = 13.sp); Spacer(Modifier.height(6.dp))
-            val es = listOf("Manda un WhatsApp a Francesco: arrivo alle 8", "Crea un PDF con la lista della spesa per il cenone", "Cosa ho in agenda domani?", "Sveglia alle 3 e 40",
+            val es = listOf("Manda un WhatsApp a Francesco: arrivo alle 8", "Crea un PDF con la lista della spesa per il cenone", "Trovami un parrucchiere qui vicino", "Dammi la ricetta della pasta e patate", "Cosa ho in agenda domani?", "Sveglia alle 3 e 40",
                 "Apri OsmAnd", "Leggimi gli ultimi messaggi", "Metti in calendario cena venerdì alle 20", "Rispondi da solo ai messaggi")
             (d.comandi.take(4) + es).distinct().take(9).forEach { e ->
                 Text("› $e", color = Color(0xFFCFD3F5), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { a.comando(e) }.padding(vertical = 6.dp))

@@ -147,6 +147,20 @@ object Azioni {
                 android.util.Log.i("Guida", "PDF $u aperto=$aperto")
                 return "Fatto: ho creato il PDF «$titolo», lo trovi nei Download." + if (manda != null && aperto) " Scegli tu a chi mandarlo." else ""
             }
+            "rispondi" -> return testo.takeIf { it.length > dire.length }?.replace("**", "")?.replace("\\n", "\n") ?: dire.ifBlank { "Non ho capito, me lo ridici?" }
+            "vicino" -> {
+                val cosa = testo.ifBlank { chi }; if (cosa.isBlank()) return "Cosa cerco qui in zona?"
+                val dove = j.optString("dove").lowercase()
+                val i = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(cosa)}"))
+                if (!avvia(c, if (installata(c, "com.google.android.apps.maps")) i.setPackage("com.google.android.apps.maps") else i))
+                    return if (avvia(c, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=${Uri.encode("$cosa vicino a me")}")))) "Te lo cerco su internet." else "Non riesco ad aprire le mappe."
+                val base = "In Google Maps ho già cercato «$cosa» e i risultati dovrebbero essere sullo schermo (se non ci sono, scrivi «$cosa» nella ricerca di Maps). "
+                return Guida.avvia(c, base + when {
+                    "chiam" in dove -> "Apri il primo risultato giusto e tocca Chiama."
+                    "port" in dove -> "Apri il primo risultato giusto e tocca Indicazioni."
+                    else -> "Leggi i risultati e finisci dicendomi i primi tre: nome, via o distanza, voto, e se è aperto adesso. Non toccare altro."
+                }, 5000)
+            }
             "guida" -> return Guida.avvia(c, testo.ifBlank { j.optString("oggetto") })
             "leggi" -> {
                 val l = Store.d.registro.filter { it.pkg != "tel" }.takeLast(5).reversed()
