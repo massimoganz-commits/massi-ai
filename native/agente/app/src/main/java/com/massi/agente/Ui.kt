@@ -113,14 +113,24 @@ fun Home(a: MainActivity) {
             }
         }
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(230.dp), contentAlignment = Alignment.Center) {
-                OndaViva(Modifier.fillMaxSize(), fa)
-                Box(Modifier.size(120.dp).clip(CircleShape).background(Grad).clickable { a.ascolta() }.semantics { contentDescription = if (Vivo.ascolta.value) "Ti ascolto, tocca per fermare" else "Parla" }, contentAlignment = Alignment.Center) {
-                    if (a.pensa.value) CircularProgressIndicator(color = Color.White) else Text("🎙️", fontSize = 48.sp)
+            if (BuildConfig.PROFILO != "francy") {
+                // la statuina di Massi al posto del tasto tondo: la tocchi e ti ascolta
+                Box(Modifier.size(300.dp, 350.dp).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { a.ascolta() }.semantics { contentDescription = if (Vivo.ascolta.value) "Ti ascolto, tocca per fermare" else "Parla" }, contentAlignment = Alignment.TopCenter) {
+                    OndaViva(Modifier.size(300.dp).offset(y = (-38).dp), fa)
+                    Statuina(Modifier.fillMaxSize().padding(top = 8.dp), fa)
                 }
+                val dice = when (fa()) { Fa.ASCOLTA -> "Ti ascolto…"; Fa.PENSA -> "Ci penso…"; else -> "" }
+                Text(dice, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 6.dp))
+            } else {
+                Box(Modifier.size(230.dp), contentAlignment = Alignment.Center) {
+                    OndaViva(Modifier.fillMaxSize(), fa)
+                    Box(Modifier.size(120.dp).clip(CircleShape).background(Grad).clickable { a.ascolta() }.semantics { contentDescription = if (Vivo.ascolta.value) "Ti ascolto, tocca per fermare" else "Parla" }, contentAlignment = Alignment.Center) {
+                        if (a.pensa.value) CircularProgressIndicator(color = Color.White) else Text("🎙️", fontSize = 48.sp)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(when (fa()) { Fa.ASCOLTA -> "Ti ascolto…"; Fa.PENSA -> "Ci penso…"; Fa.PARLA -> "Ti rispondo"; else -> "Parla" }, color = Color.White, fontWeight = FontWeight.Bold)
             }
-            Spacer(Modifier.height(8.dp))
-            Text(when (fa()) { Fa.ASCOLTA -> "Ti ascolto…"; Fa.PENSA -> "Ci penso…"; Fa.PARLA -> "Ti rispondo"; else -> "Parla" }, color = Color.White, fontWeight = FontWeight.Bold)
         }
         Riquadro {
             if (a.sentito.value.isNotBlank()) Text("Hai detto: “${a.sentito.value}”", color = Grigio, fontSize = 13.sp)
