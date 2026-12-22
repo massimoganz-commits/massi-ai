@@ -50,4 +50,16 @@ class VeloceTest {
         assertEquals(false, Veloce.dentroApp("Apri la calcolatrice", listOf("Calculator")))
     }
     @Test fun allAI() { assertNull(v("Leggi l'ultima email che mi è arrivata")); assertNull(v("dammi la ricetta della carbonara")); assertNull(v("trovami un parrucchiere qui vicino")); assertNull(v("apri gmail e leggi l'ultima email")); assertNull(v("crea un pdf con la lista della spesa")) }
+    @Test fun datoGiusto() {
+        val o = "Guarda nelle impostazioni la versione di Android e dimmela"
+        val letto = Veloce.righe("[1] tasto \"Versione Android · 17\"\n[2] lista (si scorre)\nVersione kernel\n6.6.127-android15-8\n[3] tasto senza nome (back)")
+        assertEquals(listOf("Versione Android · 17", "Versione kernel", "6.6.127-android15-8"), letto)
+        assertTrue(Veloce.dubbio(o, "Versione kernel 6.6.127-android15-8", "Hai Android 15.", letto) != null)
+        assertTrue(Veloce.dubbio(o, "", "La versione è la 15 (numero kernel 6.6.127-android15-8).", letto) != null)
+        assertTrue(Veloce.dubbio(o, "Batteria 80 per cento", "Hai l'80%.", letto) != null)
+        assertTrue(Veloce.dubbio(o, "", "Hai Android 17.", letto) != null)
+        assertNull(Veloce.dubbio(o, "Versione Android · 17", "Hai Android 17.", letto))
+        assertNull(Veloce.dubbio("dimmi la versione del kernel", "Versione kernel 6.6.127-android15-8", "Il kernel è 6.6.127.", letto))
+        assertNull(Veloce.dubbio(o, "", "Fatto.", letto))
+    }
 }

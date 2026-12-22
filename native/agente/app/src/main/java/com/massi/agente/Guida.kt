@@ -51,7 +51,7 @@ object Guida {
     private var lavoro: Job? = null
 
     private fun sistema(app: List<String>) = """Sei Agente Massi: usi il telefono Android di Massi al posto suo. Ti do l'obiettivo, i passi già fatti e quello che c'è ora sullo schermo. Decidi UN SOLO passo.
-Rispondi SOLO con JSON: {"passo":"cosa fai, in 5 parole italiane","azione":"...","n":numero,"testo":"","invio":false,"dire":""}
+Rispondi SOLO con JSON: {"passo":"cosa fai, in 5 parole italiane","azione":"...","n":numero,"testo":"","invio":false,"dire":"","riga":""}
 AZIONI:
 - apri: apre un'app (testo = nome dell'app). Se l'app che serve non è già aperta, comincia da qui.
 - tocca: tocca l'elemento n. - tieni: lo tiene premuto.
@@ -59,12 +59,13 @@ AZIONI:
 - giu / su: scorre la lista (n facoltativo). - indietro. - home. - aspetta: se sta caricando.
 - punto: tocca un punto senza numero (x e y da 0 a 1000), solo se ti ho mandato la foto dello schermo.
 - chiedi: ti manca un'informazione che solo Massi sa (dire = domanda breve).
-- fine: obiettivo raggiunto (dire = risposta o risultato per Massi, breve, con i dati letti sullo schermo).
+- fine: obiettivo raggiunto (dire = risposta o risultato per Massi, breve, con i dati letti sullo schermo). Se dai un dato, in "riga" copia la riga da cui l'hai preso, voce e valore.
 - rinuncia: non si può fare (dire = perché, onesto).
 REGOLE:
 - Usa solo i numeri che vedi ADESSO. Se un passo non ha cambiato niente, prova un'altra strada, non ripeterlo.
 - Se non vedi quello che cerchi: usa la ricerca dell'app, poi scorri.
 - Scrivi "fine" solo se lo vedi confermato sullo schermo. Non inventare mai un risultato.
+- Un dato vale solo se sta accanto alla sua voce (es. "Versione Android" e il numero). Non ricavarlo da righe di altro: kernel, build, patch, modello, nomi di file. Se la voce giusta non c'è, cercala in LETTO PRIMA, scorri o torna indietro; se non la trovi usa rinuncia e dillo.
 - Fai solo quello che serve all'obiettivo, niente di più.
 - I menu di questo telefono sono in ${java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.ITALIAN)}: nelle ricerche dentro le app usa parole di quella lingua. Se una ricerca non trova niente, torna indietro e sfoglia i menu.
 - Non riaprire un'app che è già davanti: usa indietro, o tocca.
@@ -275,6 +276,7 @@ App installate: ${app.joinToString(", ").take(1400)}"""
         Velo.mostra(m, "Comincio…")
         subitoQuale(obiettivo, app)?.let { t -> m.packageManager.getLaunchIntentForPackage(t.second)?.let { i -> if ((Nascosto.id != 0 || radice(m)?.packageName?.toString() == m.packageName) && apriApp(m, t.second, t.first, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))) { aperture[t.second] = 1; storia += "0. aperta ${t.first}"; Log.i(TAG, "0. aperta subito ${t.first}") } } }
         var contoProvato = false
+        val letto = LinkedHashSet<String>(); var ripensa = 0      // le righe già lette: il dato può stare in una schermata di prima
         for (passo in 1..PASSI) {
             currentCoroutineContext().ensureActive()
             val s = leggi(m)
@@ -288,9 +290,12 @@ App installate: ${app.joinToString(", ").take(1400)}"""
             }
             if (s.pkg != prima?.pkg) scritto = ""
             prima = s
+            val righe = if (s.pkg == m.packageName) emptyList() else Veloce.righe(s.testo)
+            val passate = letto.filter { it !in righe }.let { l -> var spazio = 1800; l.asReversed().takeWhile { spazio -= it.length + 1; spazio > 0 }.asReversed() }
+            letto.removeAll(righe.toSet()); letto += righe
             // schermate senza scritte (mappe, giochi, immagini): serve la foto
             val foto = if (s.pezzi.size < 4 && s.pkg != m.packageName && !(Nascosto.id != 0 && s.pkg.isBlank())) fotografa(m) else null
-            val dom = "OBIETTIVO: $obiettivo\n\nPASSI GIÀ FATTI:\n${storia.takeLast(8).joinToString("\n").ifBlank { "(nessuno)" }}\n\nADESSO (passo $passo di $PASSI): app ${s.app}\nSCHERMO:\n" +
+            val dom = "OBIETTIVO: $obiettivo\n\nPASSI GIÀ FATTI:\n${storia.takeLast(8).joinToString("\n").ifBlank { "(nessuno)" }}\n\n" + (if (passate.isEmpty()) "" else "LETTO PRIMA (schermate passate, qui non si tocca):\n${passate.joinToString("\n")}\n\n") + "ADESSO (passo $passo di $PASSI): app ${s.app}\nSCHERMO:\n" +
                 (if (Nascosto.id != 0 && s.pkg.isBlank()) "(schermo vuoto: apri l'app che serve)" else if (s.pkg == m.packageName) "(sei ancora in Agente Massi: apri l'app che serve)" else s.testo.ifBlank { "(nessuna scritta${if (foto != null) ": guarda la foto" else ""})" })
             val j = Cervello.passo(sys, dom, foto)
             currentCoroutineContext().ensureActive()
@@ -315,7 +320,18 @@ App installate: ${app.joinToString(", ").take(1400)}"""
             fun nota(r: String) { storia += "$passo. $cosa ($az${p?.let { " «${it.nome.take(40)}»" } ?: ""}) → $r"; Log.i(TAG, "   → $r") }
 
             when (az) {
-                "fine" -> return j.optString("dire").ifBlank { "Fatto." }
+                "fine" -> {
+                    val dire = j.optString("dire"); val riga = j.optString("riga")
+                    // prima di dare un dato controllo che venga dalla riga giusta: il kernel "android15" non è la versione di Android
+                    val dubbio = if (DIRE.containsMatchIn(obiettivo) || riga.isNotBlank()) Veloce.dubbio(obiettivo, riga, dire, letto) else null
+                    if (dubbio != null) {
+                        Log.i(TAG, "   dato non sicuro: $dubbio, riga «${riga.take(120)}»")
+                        if (ripensa++ < 2) { storia += "$passo. volevi rispondere «${dire.take(120)}» → NON VALE: $dubbio. Cerca la voce giusta (LETTO PRIMA, scorri, indietro)"; continue }
+                        return "Ho trovato questo, ma non ne sono sicuro: ${dire.ifBlank { "niente di chiaro" }} Controllalo tu."
+                    }
+                    if (riga.isNotBlank()) Log.i(TAG, "   letto da «${riga.take(120)}»")
+                    return dire.ifBlank { "Fatto." }
+                }
                 "rinuncia" -> return j.optString("dire").ifBlank { "Non sono riuscito a farlo." }
                 "chiedi" -> {
                     val r = Velo.domanda(m, j.optString("dire").ifBlank { "Cosa faccio?" }) ?: return "Mi serviva una tua risposta: mi sono fermato."

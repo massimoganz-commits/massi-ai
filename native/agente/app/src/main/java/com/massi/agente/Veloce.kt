@@ -159,4 +159,20 @@ object Veloce {
         }
         return null
     }
+
+    // ---------- controllare un dato letto sullo schermo ----------
+    /** Le righe dello schermo senza i numeri degli elementi: servono a ricordare cosa si è già letto. */
+    fun righe(testo: String): List<String> = testo.lines().map { it.replace(Regex("^\\[\\d+] (tasto|campo|interruttore|lista) ?"), "").replace("\"", "").trim() }
+        .filter { it.length > 1 && it != "(si scorre)" && !it.startsWith("senza nome") }.map { it.take(200) }
+    private val ALTRE_VOCI = Regex("kernel|\\bbuild\\b|patch|banda base|baseband|bootloader", RegexOption.IGNORE_CASE)
+    private fun parole(t: String) = Regex("[\\p{L}\\p{N}]+").findAll(t.lowercase()).map { it.value }.toList()
+    /** Perché il dato non è sicuro, o null se va bene. Guarda solo le risposte che contengono un numero. */
+    fun dubbio(obiettivo: String, riga: String, dire: String, letto: Collection<String>): String? {
+        if (dire.none { it.isDigit() }) return null
+        ALTRE_VOCI.find("$riga $dire")?.let { if (!obiettivo.contains(it.value, true)) return "il numero viene dalla riga «${it.value}», che è un'altra cosa" }
+        if (riga.isBlank()) return "non hai scritto in riga da dove viene il dato"
+        val viste = letto.flatMapTo(HashSet()) { parole(it) }; val p = parole(riga)
+        if (p.isNotEmpty() && p.count { it in viste } < p.size * 0.7) return "quella riga sullo schermo non c'è"
+        return null
+    }
 }
