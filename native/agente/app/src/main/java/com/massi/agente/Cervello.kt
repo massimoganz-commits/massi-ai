@@ -34,7 +34,8 @@ object Cervello {
         if (k.isBlank()) {
             val msgs = JSONArray().put(JSONObject().put("role", "user").put("text", domanda))
             val b = JSONObject().put("system", system).put("messages", msgs).put("json", true)
-            val (code, r) = http(API, b.toString(), 40000)
+            var (code, r) = http(API, b.toString(), 40000)
+            if (r.contains("gemini non risponde")) { Thread.sleep(2500); val x = http(API, b.toString(), 40000); code = x.first; r = x.second }   // un colpo a vuoto capita: riprova da solo
             val t = try { JSONObject(r).optString("text") } catch (_: Exception) { "" }
             if (t.isBlank()) ultimoErrore = "server $code: ${r.take(120)}"
             return t.takeIf { it.isNotBlank() }

@@ -8,7 +8,14 @@ P=com.massi.agente
 adb install -r out/AgenteMassi.apk >> $E 2>&1
 for p in RECORD_AUDIO READ_CONTACTS WRITE_CONTACTS CALL_PHONE SEND_SMS READ_CALENDAR WRITE_CALENDAR POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$p 2>/dev/null; done
 adb shell settings put global hide_error_dialogs 1
+# il permesso acceso mentre l'app è già aperta: "Accendi in Accessibilità" deve sparire da solo, senza riaprirla
+vede(){ adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb shell cat /sdcard/v.xml | grep -c "$1"; }
+adb shell settings delete secure enabled_accessibility_services >/dev/null
+adb shell am start -n $P/.MainActivity >/dev/null; sleep 6; adb shell input swipe 500 1700 500 900 300; sleep 2
+A=$(vede "Accendi in Accessibilit"); adb exec-out screencap -p > shots/h-00a-spento.png
 adb shell settings put secure enabled_accessibility_services $P/$P.Mani; adb shell settings put secure accessibility_enabled 1
+sleep 5; B=$(vede "Accendi in Accessibilit"); adb exec-out screencap -p > shots/h-00b-acceso.png
+[ "$A" -ge 1 ] && [ "$B" = 0 ] && echo "OK permesso: la scritta sparisce da sola" >> $E || echo "PERMESSO NON AGGIORNATO: prima $A dopo $B" >> $E
 adb shell cmd uimode night no >/dev/null
 foto(){ adb exec-out screencap -p > "shots/h-$1.png"; }
 # solo il compito in corso: dall'ultimo OBIETTIVO in poi (prima leggeva la fine del compito di prima)
@@ -44,7 +51,7 @@ if aspetta "PANNELLO" 200; then foto 04-conferma; adb shell input tap $(punto PA
 dai "Apri i contatti e cancella il contatto Zeno"
 visti=0; for i in $(seq 240); do registro | grep -q "ESITO:" && break; n=$(registro | grep -c PANNELLO); if [ "$n" -gt "$visti" ]; then visti=$n; sleep 1; adb shell input tap $(punto PANNELLO "si="); echo "detto SÌ ($n)" >> $E; fi; sleep 1; done
 chiudi 120; echo "contatto Zeno dopo il SÌ: $(ce) (deve essere 0)" >> $E; foto 06-dopo-si
-dai "Apri le impostazioni e cerca la versione di Android"; aspetta "FERMA" 60; sleep 4; adb shell input tap $(punto "FERMA" "FERMA "); chiudi 20; foto 07-fermato
+dai "Apri le impostazioni e cerca la versione di Android"; aspetta "FERMA" 60 && { sleep 4; adb shell input tap $(punto "FERMA" "FERMA "); aspetta "ESITO: Mi sono fermato" 10 && echo "OK tasto Ferma" >> $E; }; chiudi 20; foto 07-fermato
 # scrittura vera: un contatto nuovo, con la conferma prima di salvare se la chiede
 si(){ visti=0; for i in $(seq "$1"); do registro | grep -q "ESITO:" && break; n=$(registro | grep -c PANNELLO); if [ "$n" -gt "$visti" ]; then visti=$n; sleep 1; adb shell input tap $(punto PANNELLO "si="); echo "detto SÌ ($n)" >> $E; fi; sleep 1; done; }
 dai "Apri i contatti e crea un nuovo contatto Peppe con numero 3331234567"; si 240; chiudi 60; foto 09-scrive

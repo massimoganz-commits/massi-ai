@@ -145,6 +145,7 @@ fun Home(a: MainActivity) {
 /* ---------------- Usa il telefono: apre le app, legge, tocca e scrive al posto di Massi ---------------- */
 @Composable
 fun SchedaGuida(a: MainActivity) {
+    Store.ver.intValue   // senza questa riga restava scritto "Accendi" anche dopo averlo acceso
     val lavora = Guida.lavora.value; val esito = Guida.esito.value; val passi = Guida.passi.toList()
     Riquadro {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -154,6 +155,10 @@ fun SchedaGuida(a: MainActivity) {
         Text("Dimmi cosa fare dentro le app: apro, cerco, leggo, tocco e scrivo. Prima di mandare, pubblicare, cancellare o chiamare ti chiedo conferma. In banca, pagamenti e password non entro mai.",
             color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         if (!a.maniAttive()) Button(onClick = { a.apri("mani") }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 10.dp)) { Text("Accendi in Accessibilità") }
+        else if (a.statoMani.intValue == 2) {
+            Text("Il permesso è acceso, ma Android non mi ha collegato. Spegnimi e riaccendimi in Accessibilità.", color = Giallo, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+            Button(onClick = { a.apri("mani") }, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 6.dp)) { Text("Apri Accessibilità") }
+        }
         else if (!lavora) Column(Modifier.padding(top = 6.dp)) {
             listOf("Dimmi quanta memoria libera ha il telefono", "Cerca su YouTube i video di Massi AI", "Apri le impostazioni e metti il tema scuro").forEach { e ->
                 Text("› $e", color = Color(0xFFCFD3F5), fontSize = 14.sp, modifier = Modifier.fillMaxWidth().clickable { a.usaTelefono(e) }.padding(vertical = 8.dp))
@@ -166,6 +171,7 @@ fun SchedaGuida(a: MainActivity) {
 
 @Composable
 fun Preparazione(a: MainActivity) {
+    Store.ver.intValue
     val voci = listOf(
         Triple("Lettura messaggi", a.leggeNotifiche(), "notifiche"),
         Triple("Permessi (microfono, rubrica, SMS, calendario)", a.permessiOk(), "permessi"),

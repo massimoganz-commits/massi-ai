@@ -39,7 +39,24 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); leggi(intent) }
-    override fun onResume() { super.onResume(); Store.ver.intValue++ }
+    override fun onResume() { super.onResume(); Store.ver.intValue++; guarda?.cancel(); guarda = lifecycleScope.launch { tieniDOcchio() } }
+    override fun onPause() { guarda?.cancel(); super.onPause() }
+
+    /** 0 spento, 1 acceso, 2 acceso nelle impostazioni ma Android non ha ancora collegato il servizio */
+    val statoMani = mutableIntStateOf(0)
+    private var guarda: kotlinx.coroutines.Job? = null
+    /** Finché l'app è davanti ricontrolla i permessi ogni secondo: appena ne accendi uno la schermata cambia da sola. */
+    private suspend fun tieniDOcchio() {
+        var prima = ""; var attesa = 0
+        while (true) {
+            val on = maniAttive()
+            attesa = if (on && Mani.istanza == null) attesa + 1 else 0
+            statoMani.intValue = if (!on) 0 else if (attesa > 6) 2 else 1
+            val ora = "$on ${statoMani.intValue} ${leggeNotifiche()} ${batteriaLibera()} ${permessiOk()}"
+            if (ora != prima) { prima = ora; Store.ver.intValue++ }
+            kotlinx.coroutines.delay(1000)
+        }
+    }
 
     private fun leggi(i: Intent?) {
         if (i == null) return
