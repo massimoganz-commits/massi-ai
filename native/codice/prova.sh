@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prova automatica di Codice Massi sul telefono virtuale.
 set -u
+adb(){ timeout 60 "$(type -P adb)" "$@"; }   # se il telefono virtuale si blocca, la prova non resta appesa
 mkdir -p shots
 ESITO=shots/esito-codice.txt; : > $ESITO
 PKG=com.massi.codice

@@ -2,6 +2,7 @@
 # Prova di "Usa il telefono" (Agente Massi) sul telefono virtuale: compiti veri, conferme e Ferma.
 # ATTENZIONE: "uiautomator dump" spegne per un attimo gli altri servizi di accessibilità: mai usarlo mentre l'agente lavora.
 set -u
+adb(){ timeout 60 "$(type -P adb)" "$@"; }   # se il telefono virtuale si blocca, la prova non resta appesa
 E=shots/esito-guida.txt; : > $E
 P=com.massi.agente
 adb install -r out/AgenteMassi.apk >> $E 2>&1

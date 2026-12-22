@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prova automatica di Agente sul telefono virtuale.
 set -u
+adb(){ timeout 60 "$(type -P adb)" "$@"; }   # se il telefono virtuale si blocca, la prova non resta appesa
 mkdir -p shots
 ESITO=shots/esito-agente.txt; : > $ESITO
 PKG=com.massi.agente.francy
