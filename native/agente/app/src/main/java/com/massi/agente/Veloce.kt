@@ -95,7 +95,7 @@ object Veloce {
     fun tastoCancella(nome: String, id: String = ""): Boolean {
         val i = id.trim().lowercase()
         if (i in listOf("clr", "ac", "clear", "all_clear", "btn_clear", "key_clear", "cancel")) return true
-        return pulisciNome(nome) in listOf("ac", "c", "cancella", "cancella tutto", "azzera", "elimina tutto", "clear", "all clear", "annulla tutto")
+        return pulisciNome(nome) in listOf("ac", "c", "cancella tutto", "azzera", "elimina tutto", "clear", "all clear", "annulla tutto")
     }
     /** Il risultato si legge in questo testo? Vanno bene anche i punti delle migliaia: 1.234 = 1234. */
     fun siVede(atteso: String, testo: String): Boolean {
