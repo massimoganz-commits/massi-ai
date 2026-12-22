@@ -37,10 +37,10 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-home 8
 giu; shot 01-home-giu 2; giu; shot 01b-home-fondo 2; tap "Cosa puoi chiedermi" fisso; giu; shot 01c-esempi 2
 tap "Scrivi un comando" fisso; sleep 1; adb shell input text "Cosa%sho%sin%sagenda%sdomani"; sleep 1
-tap "Vai" fisso; shot 02-agenda 25
+adb shell input keyevent 66; shot 02-agenda 25
 dump; grep -o 'text="[^"]*"' /tmp/u.xml | grep -v 'text=""' | head -20 >> $ESITO
 tap "Scrivi un comando" fisso; sleep 1; adb shell input text "Imposta%sun%stimer%sdi%s5%sminuti"; sleep 1
-tap "Vai" fisso; shot 03-timer 25
+adb shell input keyevent 66; shot 03-timer 25
 adb shell input keyevent KEYCODE_BACK; sleep 2
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 3
 # messaggio finto da un cliente del fotografo

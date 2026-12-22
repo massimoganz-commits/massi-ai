@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 private fun icona(nome: String, d: String) = ImageVector.Builder(nome, 24.dp, 24.dp, 24f, 24f).addPath(addPathNodes(d), fill = SolidColor(Color.White)).build()
 val Microfono by lazy { icona("mic", "M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17.3,11c0,3 -2.54,5.1 -5.3,5.1S6.7,14 6.7,11H5c0,3.41 2.72,6.23 6,6.72V21h2v-3.28c3.28,-0.48 6,-3.3 6,-6.72h-1.7z") }
@@ -64,13 +65,16 @@ fun Home(a: MainActivity) {
     val fa = { Vivo.ora(a.pensa.value) }
     var cmd by remember { mutableStateOf(TextFieldValue("")) }
     val casella = remember { FocusRequester() }
-    fun manda() { val t = cmd.text.trim(); if (t.isNotBlank()) { a.comando(t); cmd = TextFieldValue("") } }
+    val fuoco = androidx.compose.ui.platform.LocalFocusManager.current; val scorre = rememberScrollState(); val giro = rememberCoroutineScope()
+    /** Chiude la tastiera e torna su, dove si vede la risposta. */
+    fun mostra() { fuoco.clearFocus(); giro.launch { scorre.animateScrollTo(0) } }
+    fun manda() { val t = cmd.text.trim(); if (t.isNotBlank()) { a.comando(t); cmd = TextFieldValue(""); mostra() } }
     /** Mette l'inizio della frase nella casella, col cursore in fondo: Massi finisce di scrivere e manda. */
     fun comincia(t: String) { cmd = TextFieldValue(t, TextRange(t.length)); try { casella.requestFocus() } catch (_: Exception) {} }
     Box(Modifier.fillMaxSize()) {
         LuciCheScorrono(Modifier.fillMaxSize(), fa)
         Column(Modifier.fillMaxSize()) {
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scorre)) {
                 Testata()
                 Personaggio(a, fa)
                 Risposta(a)
@@ -82,8 +86,8 @@ fun Home(a: MainActivity) {
                     if (Registratore.attivo.value) Button(onClick = { a.risposta.value = Registratore.ferma(a) }, shape = RoundedCornerShape(14.dp), modifier = Modifier.padding(top = 10.dp)) { Text("Ferma e salva") }
                 }
                 if (Guida.attiva) ServeAccessibilita(a)
-                Rapidi(a, ::comincia)
-                Recenti(a)
+                Rapidi(a, ::comincia, ::mostra)
+                Recenti(a, ::mostra)
                 if (Guida.attiva) ComeLavoro(a)
                 Preparazione(a)
                 Spacer(Modifier.height(16.dp))
@@ -174,14 +178,14 @@ fun Home(a: MainActivity) {
 }
 
 /** Le cose di tutti i giorni: alcune partono subito, le altre preparano la frase nella casella. */
-@Composable private fun Rapidi(a: MainActivity, comincia: (String) -> Unit) {
+@Composable private fun Rapidi(a: MainActivity, comincia: (String) -> Unit, mostra: () -> Unit) {
     class Voce(val nome: String, val ic: ImageVector, val c: Color, val fai: () -> Unit)
     val voci = listOf(
-        Voce("Foto", Fotocamera, Color(0xFFFF5FA8)) { a.comando("Scatta una foto") },
-        Voce("Registra", Microfono, Rosso) { a.comando("Apri il registratore") },
+        Voce("Foto", Fotocamera, Color(0xFFFF5FA8)) { a.comando("Scatta una foto"); mostra() },
+        Voce("Registra", Microfono, Rosso) { a.comando("Apri il registratore"); mostra() },
         Voce("WhatsApp", Icons.Rounded.MailOutline, Verde) { comincia("Manda un WhatsApp a ") },
         Voce("Chiama", Icons.Rounded.Call, Azzurro) { comincia("Chiama ") },
-        Voce("Agenda", Icons.Rounded.DateRange, Color(0xFF8FB0FF)) { a.comando("Cosa ho in agenda domani?") },
+        Voce("Agenda", Icons.Rounded.DateRange, Color(0xFF8FB0FF)) { a.comando("Cosa ho in agenda domani?"); mostra() },
         Voce("Sveglia", Icons.Rounded.Notifications, Giallo) { comincia("Sveglia alle ") },
         Voce("Vicino a me", Icons.Rounded.LocationOn, Color(0xFFFFB648)) { comincia("Trovami qui vicino ") },
         Voce("PDF", Icons.Rounded.Create, Color(0xFFBFB3FF)) { comincia("Crea un PDF con ") })
@@ -200,19 +204,19 @@ fun Home(a: MainActivity) {
 }
 
 /** Gli ultimi comandi, da rifare con un tocco. Gli esempi stanno chiusi sotto. */
-@Composable private fun Recenti(a: MainActivity) {
+@Composable private fun Recenti(a: MainActivity, mostra: () -> Unit) {
     var tutti by remember { mutableStateOf(false) }
     val ultimi = Store.d.comandi.distinct().take(4)
-    if (ultimi.isNotEmpty()) { Sopra("Ultimi comandi"); Vetrina { ultimi.forEach { c -> Frase(c, Icons.Rounded.Refresh) { a.comando(c) } } } }
+    if (ultimi.isNotEmpty()) { Sopra("Ultimi comandi"); Vetrina { ultimi.forEach { c -> Frase(c, Icons.Rounded.Refresh) { a.comando(c); mostra() } } } }
     Vetrina(Modifier.animateContentSize()) {
         Row(Modifier.fillMaxWidth().clickable { tutti = !tutti }.semantics { contentDescription = if (tutti) "Chiudi gli esempi" else "Cosa puoi chiedermi" }, verticalAlignment = Alignment.CenterVertically) {
             Text("Cosa puoi chiedermi", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Icon(if (tutti) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null, tint = Grigio) }
         if (tutti) Column(Modifier.padding(top = 6.dp)) {
             listOf("Manda un WhatsApp a Francesco: arrivo alle 8", "Crea un PDF con la lista della spesa per il cenone", "Trovami un parrucchiere qui vicino", "Dammi la ricetta della pasta e patate", "Scatta una foto", "Apri il registratore", "Cosa ho in agenda domani?", "Sveglia alle 3 e 40",
-                "Apri OsmAnd", "Leggimi gli ultimi messaggi", "Metti in calendario cena venerdì alle 20", "Rispondi da solo ai messaggi").forEach { e -> Frase(e, Icons.Rounded.PlayArrow) { a.comando(e) } }
+                "Apri OsmAnd", "Leggimi gli ultimi messaggi", "Metti in calendario cena venerdì alle 20", "Rispondi da solo ai messaggi").forEach { e -> Frase(e, Icons.Rounded.PlayArrow) { a.comando(e); mostra() } }
             if (Guida.attiva && a.maniAttive()) { Text("Dentro le app", color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
-                listOf("Dimmi quanta memoria libera ha il telefono", "Cerca su YouTube i video di Massi AI", "Apri le impostazioni e metti il tema scuro").forEach { e -> Frase(e, Icons.Rounded.PlayArrow) { a.usaTelefono(e) } } } }
+                listOf("Dimmi quanta memoria libera ha il telefono", "Cerca su YouTube i video di Massi AI", "Apri le impostazioni e metti il tema scuro").forEach { e -> Frase(e, Icons.Rounded.PlayArrow) { a.usaTelefono(e); mostra() } } } }
     }
 }
 
