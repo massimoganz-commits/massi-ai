@@ -68,9 +68,11 @@ fun Home(a: MainActivity) {
     val fuoco = androidx.compose.ui.platform.LocalFocusManager.current; val scorre = rememberScrollState(); val giro = rememberCoroutineScope()
     /** Chiude la tastiera e torna su, dove si vede la risposta. */
     fun mostra() { fuoco.clearFocus(); giro.launch { scorre.animateScrollTo(0) } }
-    fun manda() { val t = cmd.text.trim(); if (t.isNotBlank()) { a.comando(t); cmd = TextFieldValue(""); mostra() } }
     /** Mette l'inizio della frase nella casella, col cursore in fondo: Massi finisce di scrivere e manda. */
     fun comincia(t: String) { cmd = TextFieldValue(t, TextRange(t.length)); try { casella.requestFocus() } catch (_: Exception) {} }
+    fun manda() { val t = cmd.text.trim(); if (t.isNotBlank()) { mostra(); a.comando(t); cmd = TextFieldValue("")
+        // la tastiera del vivo a volte rimette la frase appena mandata mentre si chiude: la tolgo di nuovo
+        giro.launch { repeat(4) { kotlinx.coroutines.delay(150); if (cmd.text.trim() == t) cmd = TextFieldValue("") } } } }
     Box(Modifier.fillMaxSize()) {
         LuciCheScorrono(Modifier.fillMaxSize(), fa)
         Column(Modifier.fillMaxSize()) {
