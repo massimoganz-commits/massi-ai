@@ -73,7 +73,7 @@ adb shell dumpsys notification | grep -o "channel=conferma\|Confermi la risposta
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO
-grep -qE "CRASH|NON TROVATO|APP NON IN ESECUZIONE" $ESITO && { echo "PROVA FALLITA" >> $ESITO; }
+grep -qE "^CRASH|NON TROVATO|APP NON IN ESECUZIONE" $ESITO && { echo "PROVA FALLITA" >> $ESITO; }
 
 # "Usa il telefono" di Agente Massi
 adb shell am force-stop com.google.android.deskclock

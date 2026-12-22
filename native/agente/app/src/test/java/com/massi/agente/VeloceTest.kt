@@ -40,6 +40,10 @@ class VeloceTest {
         assertTrue(Veloce.siVede("48", "campo \"48\"")); assertTrue(Veloce.siVede("1234", "1.234")); assertTrue(Veloce.siVede("1234567", "1.234.567")); assertTrue(Veloce.siVede("2,5", "2,5")); assertTrue(Veloce.siVede("-3", "= -3"))
         assertFalse(Veloce.siVede("48", "6×8")); assertFalse(Veloce.siVede("48", "4,8")); assertFalse(Veloce.siVede("3", "-3")); assertTrue(Veloce.tasto(",", ".")); assertFalse(Veloce.tasto("=", "", "result"))
     }
+    @Test fun tastiVivoVeri() { // letti dal V2413 di Massi il 22/12/2026
+        assertFalse(Veloce.tasto("+", "Aggiungi il valore e il valore in memoria", "madd")); assertFalse(Veloce.tasto("-", "Sottrai il valore dal valore della memoria", "mminus"))
+        assertTrue(Veloce.tastoId("7", "digit_7")); assertTrue(Veloce.tastoId("*", "op_mul")); assertTrue(Veloce.tastoId("=", "eq")); assertTrue(Veloce.tastoId(",", "dec_point")); assertTrue(Veloce.tasto("*", "Moltiplica"))
+        assertTrue(Veloce.tastoCancella("Cancella", "clr")); assertFalse(Veloce.tastoCancella("Cancella memoria", "mc")); assertFalse(Veloce.tasto("+", "Cambia simbolo", "positive_and_negative")) }
     @Test fun dentroAlias() {
         assertEquals(true, Veloce.dentroApp("Apri la calcolatrice e fai 6 per 8", listOf("Calculator", "Gmail")))
         assertEquals(true, Veloce.dentroApp("Apri le impostazioni e attiva il tema scuro", listOf("Settings")))

@@ -64,6 +64,8 @@ object Veloce {
     private fun pulisciNome(n: String) = n.trim().lowercase()
         .replace(Regex("^(tasto|pulsante|button|key)\\s+"), "").replace(Regex("\\s+(tasto|pulsante|button|key)$"), "")
         .replace(Regex("[·•|]"), " ").replace(Regex("\\s+"), " ").trim().trim('.', ':', ';')
+    fun tastoId(t: String, id: String): Boolean { val i = id.trim().lowercase()
+        return i.isNotBlank() && (t.length == 1 && t[0].isDigit() && i in listOf("digit_${t}", "digit${t}", "btn_${t}", "key_${t}", "num_${t}", "number_${t}") || i in (ID_TASTI[t] ?: emptyList())) }
     /**
      * Il tasto della calcolatrice con questo nome/id è quello che cerco?
      * Le calcolatrici Vivo e Google in italiano descrivono i tasti in modi diversi
@@ -72,14 +74,10 @@ object Veloce {
      * che non dipende dalla lingua.
      */
     fun tasto(t: String, nome: String, id: String = ""): Boolean {
-        val i = id.trim().lowercase()
-        if (i.isNotBlank()) {
-            if (t.length == 1 && t[0].isDigit() && i in listOf("digit_${t}", "digit${t}", "btn_${t}", "key_${t}", "num_${t}", "number_${t}")) return true
-            if (i in (ID_TASTI[t] ?: emptyList())) return true
-        }
+        if (tastoId(t, id)) return true
         val grezzo = nome.trim().lowercase(); if (grezzo == t || grezzo in (NOMI[t] ?: emptyList())) return true   // "." e ":" da soli: la pulizia qui sotto li toglierebbe
         val n = pulisciNome(nome); if (n.isBlank()) return false
-        if (n.contains("cento") || n.contains("percent") || n in listOf("più o meno", "piu o meno", "+/-", "±")) return false
+        if (n.contains("memoria") || n.contains("memory") || n.contains("cento") || n.contains("percent") || n in listOf("più o meno", "piu o meno", "+/-", "±")) return false
         if (n == t) return true
         if (t.length == 1 && t[0].isDigit()) {
             val d = t[0] - '0'

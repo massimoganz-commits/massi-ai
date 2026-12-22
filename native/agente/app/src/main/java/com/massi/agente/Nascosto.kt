@@ -82,6 +82,17 @@ object Nascosto {
         for (x in r.lines()) { Regex("RootTask id=(\\d+).*displayId=(\\d+)").find(x)?.let { task = it.groupValues[1]; dove = it.groupValues[2] }; if ("$pkg/" in x) pezzi += "$task schermo $dove" }
         Log.i("Guida", "nascosto: $pkg si trova in $pezzi (io lavoro sul $id)"); val t = pezzi.firstOrNull { !it.endsWith(" $id") } ?: return false
         val e = sh("am", "display", "move-stack", t.substringBefore(' '), "$id"); Log.i("Guida", "nascosto: spostata $e"); return "rror" !in e && "xception" !in e }
+    /** Un tocco dato da Shizuku: arriva anche dove quello dell'accessibilità non passa. */
+    suspend fun tappa(x: Int, y: Int) { sh("input", "-d", "$id", "tap", "$x", "$y") }
+    /** Il pezzo di schermo (il display della calcolatrice) è cambiato rispetto a prima? Nullo se non si può sapere. */
+    fun diversa(prima: Bitmap?, zone: List<android.graphics.Rect>, largo: Int): Boolean? { val ora = ultima ?: return null
+        if (id == 0 || prima == null || zone.isEmpty()) return null
+        if (prima === ora) return false          // nessuna immagine nuova: non si è mosso niente
+        if (prima.isRecycled || prima.width != ora.width || prima.height != ora.height) return null
+        return try { val k = ora.width.toFloat() / largo; var diversi = 0
+            for (z in zone) for (y in (z.top * k).toInt() until minOf((z.bottom * k).toInt(), ora.height) step 2) for (x in (z.left * k).toInt() until minOf((z.right * k).toInt(), ora.width) step 2) {
+                val a = prima.getPixel(x, y); val b = ora.getPixel(x, y); if (kotlin.math.abs(android.graphics.Color.green(a) - android.graphics.Color.green(b)) > 60) diversi++ }
+            diversi > 90 } catch (e: Exception) { Log.w("Guida", "confronto: $e"); null } }
     fun foto(): Bitmap? = ultima
     fun spegni() { val n = id; id = 0; if (n != 0) { try { guscio?.chiudi(n) } catch (_: Exception) {}; Log.i("Guida", "NASCOSTO spento: $n") }; try { lettore?.close() } catch (_: Exception) {}; lettore = null; vista.value = null; ultima = null }
 }

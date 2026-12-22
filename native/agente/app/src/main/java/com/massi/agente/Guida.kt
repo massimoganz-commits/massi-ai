@@ -224,7 +224,8 @@ App installate: ${app.joinToString(", ").take(1400)}"""
     private suspend fun premiConto(m: Mani, obiettivo: String, schermo: Schermo): String? {
         val conto = Veloce.conto(obiettivo) ?: return null
         var s = schermo
-        fun trova(t: String) = s.pezzi.firstOrNull { it.tipo == "tasto" && Veloce.tasto(t, it.nome, it.id) }
+        // prima l'id tecnico (digit_7, op_mul, eq), poi il nome: "Aggiungi il valore in memoria" non è il +
+        fun trova(t: String) = s.pezzi.firstOrNull { it.tipo == "tasto" && Veloce.tastoId(t, it.id) } ?: s.pezzi.firstOrNull { it.tipo == "tasto" && Veloce.tasto(t, it.nome) }
         if ((conto + "=").any { trova(it) == null }) { delay(800); s = leggi(m) }   // la calcolatrice si sta ancora aprendo
         controlla(s, m)?.let { return it }
         val mancanti = (conto + "=").filter { trova(it) == null }
@@ -234,19 +235,30 @@ App installate: ${app.joinToString(", ").take(1400)}"""
         val ac = s.pezzi.firstOrNull { Veloce.tastoCancella(it.nome, it.id) }
         if (ac != null) { tocca(m, ac, false); delay(300); s = leggi(m) }
         else if (displayPieno) { Log.i(TAG, "conto: display pieno e niente tasto AC, lascio all'AI"); return null }
+        val vuoto = if (Nascosto.id != 0) { delay(500); Nascosto.foto() } else null
         for (t in conto + "=") {
             val p = trova(t) ?: return null
             passi.add("premo $t"); Velo.mostra(m, "Premo $t")
             if (!tocca(m, p, false)) { Log.i(TAG, "conto: il tasto $t non risponde"); return null }
             delay(200)
         }
-        delay(600); val dopo = leggi(m)
+        delay(700)
+        // il display della calcolatrice vivo non si legge: di nascosto controllo dalla figura che i tocchi siano arrivati, se no li rifaccio con Shizuku
+        val display = s.pezzi.filter { it.tipo == "campo" }.map { it.area }
+        var cambiata = Nascosto.diversa(vuoto, display, m.resources.displayMetrics.widthPixels)
+        if (Nascosto.id != 0 && cambiata == false) {
+            Log.i(TAG, "conto: i tocchi non arrivano allo schermo nascosto, passo da Shizuku")
+            for (p in listOfNotNull(ac) + (conto + "=").mapNotNull { trova(it) }) { Nascosto.tappa(p.area.centerX(), p.area.centerY()); delay(120) }
+            delay(900); cambiata = Nascosto.diversa(vuoto, display, m.resources.displayMetrics.widthPixels)
+        }
+        Log.i(TAG, "conto: display cambiato=$cambiata")
+        val dopo = leggi(m)
         val atteso = Veloce.risultato(conto)
         Log.i(TAG, "conto premuto: ${conto.joinToString("")} atteso=$atteso schermo=${dopo.testo.take(200).replace("\n", " / ")}")
         // le righe dei tasti non contano, il display sì
         val visto = atteso != null && Veloce.siVede(atteso, dopo.testo.lines().filter { !it.trim().startsWith("[") || " campo " in it }.joinToString("\n") { it.substringAfter("] ") })
         // i tasti sono stati premuti tutti: se il display non si legge lo dico, senza far ripremere tutto all'AI
-        if (!visto) { Log.i(TAG, "conto: risultato non visto sullo schermo"); return "Ho aperto la calcolatrice e ho premuto i tasti, ma non riesco a leggere il risultato: guardalo sullo schermo." }
+        if (!visto) { Log.i(TAG, "conto: risultato non visto sullo schermo"); return if (cambiata == false) "Ho aperto la calcolatrice, ma i tasti non rispondono. Il conto fa ${atteso ?: "un numero che non so"}." else "Ho aperto la calcolatrice e ho premuto i tasti." + (atteso?.let { " Il conto fa $it." } ?: " Il risultato è sullo schermo.") }
         return "Fatto: ho aperto la calcolatrice e ho fatto il conto. Il risultato è $atteso."
     }
     fun ferma() { Log.i(TAG, "fermato"); Velo.rispondi(null); lavoro?.cancel() }
@@ -504,7 +516,10 @@ App installate: ${app.joinToString(", ").take(1400)}"""
                 if (!n.isVisibleToUser) return
                 val b = Rect(); n.getBoundsInScreen(b)
                 val dentro = Rect(b).intersect(video) && b.width() > 4 && b.height() > 4
-                val campo = n.isEditable; val tocca = n.isClickable || n.isLongClickable || n.isCheckable
+                val campo = n.isEditable
+                // tasti disegnati dall'app (calcolatrice vivo): nodi finti, senza classe e non "cliccabili", ma si toccano col dito
+                val finto = !n.isClickable && n.isFocusable && n.className?.toString().isNullOrBlank() && n.childCount == 0 && !(n.text ?: n.contentDescription).isNullOrBlank()
+                val tocca = n.isClickable || n.isLongClickable || n.isCheckable || finto
                 var detto = giaDetto
                 if (dentro && (campo || tocca || n.isScrollable && f > 1)) {
                     val nome = Regole.copri(nomeDi(n)); val id = n.viewIdResourceName?.substringAfterLast('/') ?: ""
