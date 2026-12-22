@@ -53,6 +53,23 @@ object Nascosto {
         if (g == null) { try { Shizuku.unbindUserService(args(c), f, true) } catch (e: Throwable) { Log.w("Guida", "shizuku scollega: $e") }; if (filo === f) filo = null }
         return g }
 
+    private val riattacco = kotlinx.coroutines.sync.Mutex()
+    /**
+     * Dopo un aggiornamento il vivo lascia l'accessibilità accesa nelle impostazioni ma non ricollega il servizio (visto il 22/12). Spengo e riaccendo
+     * solo la voce di quest'app, con Shizuku, e solo se Massi l'aveva già accesa. Gli altri servizi restano come sono.
+     */
+    suspend fun ricollega(c: Context): Boolean { riattacco.lock(); try {
+        if (Mani.istanza != null) return true
+        val chiave = android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        val tutti = (android.provider.Settings.Secure.getString(c.contentResolver, chiave) ?: "").split(':').filter { it.isNotBlank() }; val mia = tutti.filter { it.startsWith("${c.packageName}/") }
+        if (mia.isEmpty() || guarda(c) != 3 || collega(c) == null) return false
+        val senza = tutti - mia.toSet()
+        try { if (senza.isEmpty()) sh("settings", "delete", "secure", chiave) else sh("settings", "put", "secure", chiave, senza.joinToString(":")); kotlinx.coroutines.delay(900) }
+        finally { withContext(kotlinx.coroutines.NonCancellable) { sh("settings", "put", "secure", chiave, tutti.joinToString(":")); sh("settings", "put", "secure", "accessibility_enabled", "1") } }
+        val ok = withTimeoutOrNull(6000) { while (Mani.istanza == null) kotlinx.coroutines.delay(200); true } ?: false
+        Log.i("Guida", "accessibilità ricollegata da sola: $ok"); return ok
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Log.w("Guida", "ricollega: $e"); return false } finally { riattacco.unlock() } }
+
     /** Crea lo schermo. Falso = si lavora su quello vero. */
     suspend fun accendi(c: Context): Boolean { spegni(); if (cieco || !voluto(c) || guarda(c) != 3) return false
         return try { val g = collega(c) ?: return false; val wm = c.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(0); val m = android.util.DisplayMetrics(); @Suppress("DEPRECATION") wm.getRealMetrics(m)

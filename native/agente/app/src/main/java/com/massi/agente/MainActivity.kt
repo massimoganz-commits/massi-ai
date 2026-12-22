@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
             attesa = if (on && Mani.istanza == null) attesa + 1 else 0
             statoMani.intValue = if (!on) 0 else if (attesa > 4) 2 else 1
             if (giro++ % 5 == 0) vivo = mancaVivo()
+            if (Guida.attiva && attesa == 3) Nascosto.ricollega(this)   // una volta sola: se non va, la schermata dice cosa fare
             val ora = "$on ${statoMani.intValue} ${leggeNotifiche()} ${batteriaLibera()} ${permessiOk()} $vivo"
             if (ora != prima) { prima = ora; Store.ver.intValue++ }
             kotlinx.coroutines.delay(2000)
@@ -127,6 +128,7 @@ class MainActivity : ComponentActivity() {
                     rubricaCache = r; appCache = a; cacheQuando = System.currentTimeMillis()
                 }
                 val rubrica = rubricaCache; val installate = appCache
+                if (Guida.attiva && maniAttive() && Mani.istanza == null) Nascosto.ricollega(this@MainActivity)
                 val subito = Veloce.capisci(frase, rubrica, installate) ?: if (Guida.attiva && maniAttive() && Veloce.dentroApp(frase, installate)) Veloce.Ordine("guida", testo = frase) else null
                 android.util.Log.i("Guida", "COMANDO ${if (subito != null) "subito: ${subito.azione}" else "all'AI"}")
                 val j = if (subito != null) org.json.JSONObject().put("azione", subito.azione).put("chi", subito.chi).put("testo", subito.testo).put("app", subito.app).put("dire", subito.dire)
