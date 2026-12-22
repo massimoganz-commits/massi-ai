@@ -15,7 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
-import android.util.Log
+import com.massi.agente.Diario as Log
 import androidx.compose.runtime.mutableStateOf
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter

@@ -10,7 +10,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.util.Base64
-import android.util.Log
+import com.massi.agente.Diario as Log
 import android.view.Display
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -98,9 +98,20 @@ App installate: ${app.joinToString(", ").take(1400)}"""
     private fun finestre(m: Mani): List<AccessibilityWindowInfo> = if (Nascosto.id == 0) m.windows else if (Build.VERSION.SDK_INT >= 30) m.windowsOnAllDisplays.get(Nascosto.id) ?: emptyList() else emptyList()
     private fun radice(m: Mani): AccessibilityNodeInfo? = if (Nascosto.id == 0) m.rootInActiveWindow else finestre(m).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstNotNullOfOrNull { it.root }
     /** "Scatta una foto": apre la fotocamera e preme il tasto di scatto, senza passare dall'AI (più veloce). */
+    /** La fotocamera del telefono, direttamente: se un'altra app si offre come fotocamera, Android aprirebbe "Apri con" e lo scatto si fermerebbe lì. */
+    fun fotocamera(c: Context, video: Boolean): Intent {
+        val i = Intent(if (video) android.provider.MediaStore.INTENT_ACTION_VIDEO_CAMERA else android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+        try {
+            val l = c.packageManager.queryIntentActivities(i, 0).map { it.activityInfo }.filter { it.exported && it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0 }
+            val a = l.firstOrNull { "camera" in it.packageName.lowercase() } ?: l.firstOrNull()
+            if (a != null) { i.setClassName(a.packageName, a.name); Log.i(TAG, "fotocamera: ${a.packageName}") }
+        } catch (_: Exception) {}
+        return i
+    }
+
     fun scatto(c: Context, selfie: Boolean, video: Boolean): String {
         if (lavora.value) return "Sto già facendo un lavoro: fermalo prima di darmene un altro."
-        val i = Intent(if (video) android.provider.MediaStore.INTENT_ACTION_VIDEO_CAMERA else android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val i = fotocamera(c, video).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (selfie) i.putExtra("android.intent.extras.CAMERA_FACING", 1).putExtra("android.intent.extras.LENS_FACING_FRONT", 1).putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
         try { c.startActivity(i) } catch (_: Exception) { return "Non riesco ad aprire la fotocamera." }
         val m = Mani.istanza ?: return "Ho aperto la fotocamera. Per scattare da solo accendimi in Accessibilità."

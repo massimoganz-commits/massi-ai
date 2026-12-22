@@ -11,7 +11,7 @@ import android.media.ImageReader
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
-import android.util.Log
+import com.massi.agente.Diario as Log
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.CompletableDeferred

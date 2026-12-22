@@ -92,7 +92,7 @@ object Cervello {
             if (o == null) {
                 ultimoErrore = "il server è occupato, errore ${r.codice}"
                 riprovabile = true
-                android.util.Log.w("Guida", "server: tentativo $n, $ultimoErrore")
+                Diario.w("Guida", "server: tentativo $n, $ultimoErrore")
                 if (r.codice == 404 || r.codice >= 500) continue else return null
             }
             val t = o.optString("text")
@@ -113,7 +113,7 @@ object Cervello {
                 val dett = o.optString("dettaglio").ifBlank { o.optString("error") }
                 if (dett.isNotBlank()) append(": ${dett.take(160)}")
             }
-            android.util.Log.w("Guida", "server: $ultimoErrore")
+            Diario.w("Guida", "server: $ultimoErrore")
             return null
         }
         return null
@@ -143,7 +143,7 @@ object Cervello {
             }
             val (desc, giornaliera) = descriviErrore("Gemini $mod", r.codice, r.corpo)
             ultimoErrore = desc
-            android.util.Log.w("Guida", "diretto: $desc")
+            Diario.w("Guida", "diretto: $desc")
             if (!giornaliera) tuttiGiornaliera = false
             when {
                 giornaliera -> riprovabile = true   // quota di oggi finita per QUESTO modello: il prossimo ha la sua
@@ -164,7 +164,7 @@ object Cervello {
     private suspend fun groq(system: String, domanda: String, maxToken: Int): String? {
         val k = Store.d.chiaveGroq.trim()
         if (k.isBlank() || System.currentTimeMillis() < groqFermoFino) return null
-        if (system.length + domanda.length > 24000) { android.util.Log.w("Guida", "groq: richiesta troppo lunga, salto"); return null }
+        if (system.length + domanda.length > 24000) { Diario.w("Guida", "groq: richiesta troppo lunga, salto"); return null }
         for (mod in listOf("openai/gpt-oss-20b", "openai/gpt-oss-120b")) {
             currentCoroutineContext().ensureActive()
             val body = JSONObject().put("model", mod)
@@ -179,12 +179,12 @@ object Cervello {
                 catch (e: java.io.IOException) { ultimoErrore = "manca la connessione a internet"; riprovabile = true; return null }
             if (r.codice < 400) {
                 val t = try { JSONObject(r.corpo).optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?.optString("content") ?: "" } catch (_: Exception) { "" }
-                if (t.isNotBlank()) { ultimoErrore = ""; riprovabile = true; riprovaTraSecondi = 0; android.util.Log.i("Guida", "riserva Groq: $mod"); return t }
+                if (t.isNotBlank()) { ultimoErrore = ""; riprovabile = true; riprovaTraSecondi = 0; Diario.i("Guida", "riserva Groq: $mod"); return t }
                 ultimoErrore = "Groq $mod: risposta vuota"; continue
             }
             val (desc, _) = descriviErrore("Groq $mod", r.codice, r.corpo)
             ultimoErrore = desc
-            android.util.Log.w("Guida", "groq: $desc")
+            Diario.w("Guida", "groq: $desc")
             if (r.codice == 429) { riprovaTraSecondi = r.riprovaTra.takeIf { it > 0 } ?: riprovaTraSecondi; riprovabile = false; continue }
             if (r.codice == 401 || r.codice == 403) { groqFermoFino = Long.MAX_VALUE; riprovabile = false; return null }
             if (r.codice != 404) { riprovabile = r.codice >= 500; return null }

@@ -4,7 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
-import android.util.Log
+import com.massi.agente.Diario as Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup

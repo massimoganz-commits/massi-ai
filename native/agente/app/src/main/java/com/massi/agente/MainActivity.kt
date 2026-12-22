@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Store.init(this); Parla.init(this); Avvisi.canali(this)
+        Diario.init(this); Store.init(this); Parla.init(this); Avvisi.canali(this)
         setContent { Tema { App(this) } }
         leggi(intent)
         if (savedInstanceState == null && PERMESSI.any { !Azioni.ok(this, it) }) perm.launch(PERMESSI)
@@ -128,14 +128,14 @@ class MainActivity : ComponentActivity() {
                 }
                 val rubrica = rubricaCache; val installate = appCache
                 val subito = Veloce.capisci(frase, rubrica, installate) ?: if (Guida.attiva && maniAttive() && Veloce.dentroApp(frase, installate)) Veloce.Ordine("guida", testo = frase) else null
-                android.util.Log.i("Guida", "COMANDO ${if (subito != null) "subito: ${subito.azione}" else "all'AI"}")
+                Diario.i("Guida", "COMANDO ${if (subito != null) "subito: ${subito.azione}" else "all'AI"}")
                 val j = if (subito != null) org.json.JSONObject().put("azione", subito.azione).put("chi", subito.chi).put("testo", subito.testo).put("app", subito.app).put("dire", subito.dire)
                     else Cervello.comando(frase, Store.profilo(), rubrica, installate)
                 val r = if (j == null) "Non riesco a collegarmi all'intelligenza artificiale (${Cervello.ultimoErrore}). Riprova tra poco." else Azioni.esegui(this@MainActivity, j)
-                android.util.Log.i("Guida", "RISPOSTA: ${r.length} caratteri"); if (j != null) Cervello.ricorda(frase, r)
+                Diario.i("Guida", "RISPOSTA: ${r.length} caratteri"); if (j != null) Cervello.ricorda(frase, r)
                 risposta.value = r; Parla.di(r)
             } catch (e: Exception) {
-                android.util.Log.w("Guida", "comando: $e")
+                Diario.w("Guida", "comando: $e")
                 risposta.value = "Qualcosa è andato storto (${e.javaClass.simpleName}): riprova."
             } finally { pensa.value = false; Store.ver.intValue++ }
         }

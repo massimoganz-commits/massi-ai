@@ -134,7 +134,7 @@ object Azioni {
             "apri" -> {
                 val nome = j.optString("app").ifBlank { testo }.trim().lowercase()
                 if (nome.length < 2) return "Quale app devo aprire?"
-                if (nome in listOf("fotocamera", "camera") && avvia(c, Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))) return "Apro la fotocamera."
+                if (nome in listOf("fotocamera", "camera") && avvia(c, Guida.fotocamera(c, false))) return "Apro la fotocamera."
                 val l = app(c)
                 val hit = l.firstOrNull { it.first.lowercase() == nome }
                     ?: l.filter { it.first.lowercase().startsWith(nome) }.singleOrNull()
@@ -194,7 +194,7 @@ object Azioni {
                     avvia(c, Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, titolo).setPackage(manda)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = android.content.ClipData.newUri(c.contentResolver, titolo, u) })
                 else avvia(c, Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                android.util.Log.i("Guida", "PDF creato aperto=$aperto")
+                Diario.i("Guida", "PDF creato aperto=$aperto")
                 return "Fatto: ho creato il PDF «$titolo», lo trovi nei Download." + if (manda != null && aperto) " Scegli tu a chi mandarlo." else ""
             }
             "foto" -> return Guida.scatto(c, "selfie" in testo.lowercase() || "front" in testo.lowercase(), "video" in testo.lowercase())
@@ -310,7 +310,7 @@ object Parla {
  * una bozza diversa, non parte niente. In Agente Massi è anche le mani di Guida.
  */
 class Mani : AccessibilityService() {
-    override fun onServiceConnected() { acceso = true; istanza = this; Store.init(this); Parla.init(this); Avvisi.canali(this); Store.ver.intValue++ }
+    override fun onServiceConnected() { acceso = true; istanza = this; Diario.init(this); Store.init(this); Parla.init(this); Avvisi.canali(this); Store.ver.intValue++ }
     override fun onUnbind(i: Intent?): Boolean { spegni(); return super.onUnbind(i) }
     override fun onDestroy() { spegni(); super.onDestroy() }
     private fun spegni() { if (istanza === this) { if (Guida.lavora.value) Guida.ferma(); istanza = null; acceso = false } }
