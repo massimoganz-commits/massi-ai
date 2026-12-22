@@ -2,7 +2,9 @@
 # Prova di "Usa il telefono" (Agente Massi) sul telefono virtuale: compiti veri, conferme e Ferma.
 # ATTENZIONE: "uiautomator dump" spegne per un attimo gli altri servizi di accessibilità: mai usarlo mentre l'agente lavora.
 set -u
-adb(){ timeout 60 "$(type -P adb)" "$@"; }   # se il telefono virtuale si blocca, la prova non resta appesa
+adb(){ timeout 60 "$(type -P adb)" "$@"; }
+Q=$(adb shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r')
+if [ "$Q" != "1" ]; then echo "FERMO: questa prova va solo sul telefono virtuale (emulatore), non su un telefono vero."; exit 2; fi   # se il telefono virtuale si blocca, la prova non resta appesa
 E=shots/esito-guida.txt; : > $E
 P=com.massi.agente
 adb install -r out/AgenteMassi.apk >> $E 2>&1
@@ -103,7 +105,7 @@ adb logcat -d | grep -iE "Guscio|nascosto|shizuku" | tail -25 | cut -c1-240 >> $
 # comandi senza schermo: aspetto la RISPOSTA scritta nel registro
 sveglia(){ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 1; }
 manda(){ sveglia; ( aspetta(){ return 0; }; dai "$1" ); for i in $(seq "${2:-20}"); do adb logcat -d -s Guida:I | grep -q "RISPOSTA:" && break; sleep 1; done; echo "dopo ${i}s $(adb logcat -d -s Guida:I | grep -E 'COMANDO|RISPOSTA' | sed 's/^.*Guida *: //' | cut -c1-900 | tr '\n' ' ')" >> $E; }
-[ $LEGGERA = 0 ] && { manda "Dammi la ricetta della pasta e patate per 4 persone" 90; adb logcat -d -s Guida:I | grep "RISPOSTA:" | grep -qi "patate" && echo "OK ricetta" >> $E || echo "RICETTA NON TROVATA" >> $E; sleep 1; foto 14-ricetta; }
+[ $LEGGERA = 0 ] && { manda "Dammi la ricetta della pasta e patate per 4 persone" 90; N=$(adb logcat -d -s Guida:I | grep -oE "RISPOSTA: [0-9]+ caratteri" | grep -oE "[0-9]+" | tail -1); [ "${N:-0}" -gt 300 ] && echo "OK ricetta ($N caratteri)" >> $E || echo "RICETTA NON TROVATA" >> $E; sleep 1; foto 14-ricetta; }
 manda "Chiama Peppe"; sleep 5; adb shell dumpsys telecom > /tmp/tel.txt; foto 15-chiama; grep -qE "DIALING|ACTIVE|CONNECTING" /tmp/tel.txt && echo "OK chiamata partita" >> $E || { echo "CHIAMATA NON VISTA" >> $E; }; adb shell am force-stop com.google.android.dialer; adb emu gsm cancel 3331234567 >/dev/null 2>&1; adb shell input keyevent KEYCODE_ENDCALL; sleep 2; sveglia
 for p in com.android.camera2 com.google.android.GoogleCamera; do for q in CAMERA RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_MEDIA_IMAGES READ_MEDIA_VIDEO; do adb shell pm grant $p android.permission.$q 2>/dev/null; done; done
 nf(){ adb shell "ls -R /sdcard/DCIM 2>/dev/null" | grep -ciE "jpg|jpeg"; }
@@ -114,3 +116,5 @@ sveglia; if [ $LEGGERA = 0 ] && adb shell pm list packages | grep -q com.google.
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; foto 08-home
 adb logcat -d -b crash | head -40 >> $E; [ -z "$(adb logcat -d -b crash | grep FATAL)" ] && echo "NESSUN CRASH" >> $E
 cat $E
+grep -qE "NON FUNZIONA|NON RIUSCITA|FOTO NON SCATTATA|REGISTRAZIONE NON SALVATA|TEMPO SCADUTO|PERMESSO NON AGGIORNATO" $E && { echo "PROVA GUIDA FALLITA"; }
+exit 0

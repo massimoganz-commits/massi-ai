@@ -1,7 +1,9 @@
 package com.massi.agente
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VeloceTest {
@@ -17,5 +19,31 @@ class VeloceTest {
     @Test fun conti() { fun c(t: String) = Veloce.conto(t)?.joinToString("")
         assertEquals("6*8", c("Apri la calcolatrice e fai 6 per 8")); assertEquals("5*5", c("apri calcolatrice 5 * 5")); assertEquals("7+8", c("fai 7 più 8")); assertEquals("100/4", c("fai 100 diviso 4")); assertEquals("12,5-3", c("fai 12,5 meno 3"))
         assertNull(c("fai il 20% di 50")); assertNull(c("apri la calcolatrice")); assertNull(c("fai la radice di 9 per 2")) }
+    @Test fun calcolatriceVivo() {
+        // nomi dei tasti come li descrivono le calcolatrici Vivo/Google in italiano, piu gli id tecnici
+        assertTrue(Veloce.tasto("*", "moltiplicazione")); assertTrue(Veloce.tasto("*", "×")); assertTrue(Veloce.tasto("*", "", "op_mul"))
+        assertTrue(Veloce.tasto("/", "divisione")); assertTrue(Veloce.tasto("+", "più")); assertTrue(Veloce.tasto("-", "meno"))
+        assertTrue(Veloce.tasto("=", "uguale")); assertTrue(Veloce.tasto("=", "", "eq")); assertTrue(Veloce.tasto(",", "virgola"))
+        assertTrue(Veloce.tasto("6", "sei")); assertTrue(Veloce.tasto("6", "6 · tasto")); assertTrue(Veloce.tasto("7", "", "digit7"))
+        assertFalse(Veloce.tasto("1", "10")); assertFalse(Veloce.tasto("*", "per cento")); assertFalse(Veloce.tasto("+", "più o meno"))
+        assertTrue(Veloce.tastoCancella("AC")); assertTrue(Veloce.tastoCancella("cancella tutto")); assertTrue(Veloce.tastoCancella("", "clr"))
+        assertFalse(Veloce.tastoCancella("cancella"))
+    }
+    @Test fun contoParoleERisultato() {
+        assertEquals("6*8", Veloce.conto("apri la calcolatrice e fai sei per otto")?.joinToString(""))
+        assertEquals("48", Veloce.risultato(listOf("6", "*", "8")))
+        assertEquals("14", Veloce.risultato(listOf("2", "+", "3", "*", "4")))
+        assertEquals("2,5", Veloce.risultato(listOf("1", "0", "/", "4")))
+        assertNull(Veloce.risultato(listOf("1", "/", "0")))
+    }
+    @Test fun risultatoVisto() {
+        assertTrue(Veloce.siVede("48", "campo \"48\"")); assertTrue(Veloce.siVede("1234", "1.234")); assertTrue(Veloce.siVede("1234567", "1.234.567")); assertTrue(Veloce.siVede("2,5", "2,5")); assertTrue(Veloce.siVede("-3", "= -3"))
+        assertFalse(Veloce.siVede("48", "6×8")); assertFalse(Veloce.siVede("48", "4,8")); assertFalse(Veloce.siVede("3", "-3")); assertTrue(Veloce.tasto(",", ".")); assertFalse(Veloce.tasto("=", "", "result"))
+    }
+    @Test fun dentroAlias() {
+        assertEquals(true, Veloce.dentroApp("Apri la calcolatrice e fai 6 per 8", listOf("Calculator", "Gmail")))
+        assertEquals(true, Veloce.dentroApp("Apri le impostazioni e attiva il tema scuro", listOf("Settings")))
+        assertEquals(false, Veloce.dentroApp("Apri la calcolatrice", listOf("Calculator")))
+    }
     @Test fun allAI() { assertNull(v("Leggi l'ultima email che mi è arrivata")); assertNull(v("dammi la ricetta della carbonara")); assertNull(v("trovami un parrucchiere qui vicino")); assertNull(v("apri gmail e leggi l'ultima email")); assertNull(v("crea un pdf con la lista della spesa")) }
 }

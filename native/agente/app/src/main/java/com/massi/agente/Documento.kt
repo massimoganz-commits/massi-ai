@@ -39,7 +39,7 @@ object Documento {
             }
         }
         blocco(titolo, 21f, true, 0f); y += 8f
-        for (x in testo.replace("\\n", "\n").replace("**", "").lines()) {
+        for (x in testo.take(80000).replace("\\n", "\n").replace("**", "").lines()) {
             val r = x.trim()
             when {
                 r.isEmpty() -> y += 7f
@@ -49,11 +49,17 @@ object Documento {
             }
         }
         chiudi()
+        var u: Uri? = null
         return try {
-            val v = ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, nome(titolo) + ".pdf"); put(MediaStore.Downloads.MIME_TYPE, "application/pdf") }
-            val u = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return null
-            c.contentResolver.openOutputStream(u)?.use { doc.writeTo(it) } ?: return null
+            val v = ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, nome(titolo) + ".pdf"); put(MediaStore.Downloads.MIME_TYPE, "application/pdf"); put(MediaStore.Downloads.IS_PENDING, 1) }
+            u = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return null
+            val out = c.contentResolver.openOutputStream(u!!) ?: return null
+            out.use { doc.writeTo(it) }
+            c.contentResolver.update(u!!, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
             u
-        } catch (_: Exception) { null } finally { doc.close() }
+        } catch (_: Exception) {
+            u?.let { try { c.contentResolver.delete(it, null, null) } catch (_: Exception) {} }   // niente PDF vuoti nei Download
+            null
+        } finally { doc.close() }
     }
 }

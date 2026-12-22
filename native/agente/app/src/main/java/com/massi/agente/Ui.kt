@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -235,7 +236,7 @@ fun Preparazione(a: MainActivity) {
 fun colore(s: String) = when (s) { "inviato" -> Verde; "proposta" -> Giallo; "passato" -> Rosso; "errore" -> Rosso; "penso" -> Azzurro; else -> Grigio }
 fun etichetta(s: String) = when (s) {
     "inviato" -> "Risposto"; "proposta" -> "Da approvare"; "passato" -> "Passato a te"; "ignorato" -> "Ignorato"; "penso" -> "Ci penso…"
-    "errore" -> "Errore"; "letto" -> "Letto"; "escluso" -> "Escluso"; "silenzio" -> "Orario di silenzio"; "pausa" -> "In pausa"; "lasciato" -> "Lasciato"; else -> s
+    "errore" -> "Errore"; "invio" -> "Invio in corso"; "letto" -> "Letto"; "escluso" -> "Escluso"; "silenzio" -> "Orario di silenzio"; "pausa" -> "In pausa"; "lasciato" -> "Lasciato"; else -> s
 }
 
 @Composable
@@ -243,12 +244,18 @@ fun Registro(a: MainActivity) {
     Store.ver.intValue
     val l = Store.d.registro.reversed()
     var filtro by remember { mutableStateOf("tutti") }
+    var svuotaArmato by remember { mutableStateOf(false) }
     val vis = when (filtro) { "da fare" -> l.filter { it.stato == "proposta" || it.stato == "passato" }; "risposti" -> l.filter { it.stato == "inviato" }; else -> l }
     Column(Modifier.fillMaxSize()) {
         Titolo("Registro", "Tutti i messaggi letti dall'agente e cosa ha fatto")
         FlowRow(Modifier.padding(horizontal = 14.dp)) {
             listOf("tutti", "da fare", "risposti").forEach { f -> Pillola(f.replaceFirstChar { it.uppercase() }, filtro == f) { filtro = f } }
-            if (l.isNotEmpty()) Pillola("🗑 Svuota", false, Rosso) { Store.d.registro.clear(); Store.salva() }
+            if (l.isNotEmpty()) Pillola(if (svuotaArmato) "🗑 Sicuro? Tocca ancora" else "🗑 Svuota", svuotaArmato, Rosso) {
+                if (!svuotaArmato) svuotaArmato = true else {
+                    Store.d.registro.forEach { Ascolto.risposte.remove(it.id); Avvisi.togli(a, it.id) }
+                    Store.d.registro.clear(); Store.salva(); svuotaArmato = false
+                }
+            }
         }
         if (vis.isEmpty()) Text(if (a.leggeNotifiche()) "Ancora niente. Quando arriva un messaggio lo trovi qui." else "Attiva \"Lettura messaggi\" nella scheda Agente.",
             color = Grigio, modifier = Modifier.padding(20.dp))
@@ -260,7 +267,7 @@ fun Registro(a: MainActivity) {
 fun Elemento(a: MainActivity, v: Voce) {
     Store.ver.intValue
     var modifica by remember { mutableStateOf(false) }
-    var testo by remember { mutableStateOf(v.risposta) }
+    var testo by remember(v.id, v.risposta) { mutableStateOf(v.risposta) }
     val ora = SimpleDateFormat("dd/MM HH:mm", Locale.ITALIAN).format(Date(v.t))
     Riquadro {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -282,12 +289,12 @@ fun Elemento(a: MainActivity, v: Voce) {
         if (v.stato == "proposta" || v.stato == "passato") {
             val puo = Ascolto.risposte.containsKey(v.id) || v.pkg == "tel"
             Row(Modifier.padding(top = 8.dp)) {
-                if (puo && (v.risposta.isNotBlank() || modifica)) Button(onClick = { Ascolto.manda(a, v, if (modifica) testo else v.risposta); Avvisi.togli(a, v.id) },
+                if (puo && (if (modifica) testo else v.risposta).isNotBlank()) Button(onClick = { if (Ascolto.manda(a, v, if (modifica) testo else v.risposta)) Avvisi.togli(a, v.id) },
                     colors = ButtonDefaults.buttonColors(containerColor = Verde), shape = RoundedCornerShape(12.dp)) { Text("✅ Invia", color = Color.Black) }
                 Spacer(Modifier.width(8.dp))
                 OutlinedButton(onClick = { modifica = !modifica }, shape = RoundedCornerShape(12.dp)) { Text(if (modifica) "Annulla" else "✏️ Modifica") }
                 Spacer(Modifier.width(8.dp))
-                TextButton(onClick = { v.stato = "lasciato"; Store.salva(); Avvisi.togli(a, v.id) }) { Text("Lascia", color = Grigio) }
+                TextButton(onClick = { v.stato = "lasciato"; Ascolto.risposte.remove(v.id); Store.salva(); Avvisi.togli(a, v.id) }) { Text("Lascia", color = Grigio) }
             }
             if (!puo) Text("La notifica non c'è più: rispondi dalla chat.", color = Grigio, fontSize = 12.sp)
         }
@@ -368,6 +375,7 @@ fun Impostazioni(a: MainActivity) {
     Store.ver.intValue
     val d = Store.d
     var chiave by remember { mutableStateOf(d.chiave) }
+    var chiaveGroq by remember { mutableStateOf(d.chiaveGroq) }
     var esclusi by remember { mutableStateOf(d.esclusi) }
     var da by remember { mutableStateOf(if (d.silenzioDa >= 0) d.silenzioDa.toString() else "") }
     var aOra by remember { mutableStateOf(if (d.silenzioA >= 0) d.silenzioA.toString() else "") }
@@ -376,7 +384,7 @@ fun Impostazioni(a: MainActivity) {
         Riquadro {
             Text("App da seguire", fontWeight = FontWeight.Bold, color = Color.White)
             Text("Per ogni app scegli se l'agente risponde e con quale profilo.", color = Grigio, fontSize = 12.sp)
-            Store.APPS.filter { it.key != "com.android.shell" }.forEach { (pkg, nome) ->
+            Store.APPS.forEach { (pkg, nome) ->
                 Column(Modifier.padding(top = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(nome, color = Color.White, modifier = Modifier.weight(1f))
@@ -418,11 +426,18 @@ fun Impostazioni(a: MainActivity) {
         Riquadro {
             Text("Intelligenza artificiale", fontWeight = FontWeight.Bold, color = Color.White)
             Text("Senza chiave usa il server gratuito di Massi AI. Con la tua chiave Gemini (gratis su aistudio.google.com) è più veloce e senza limiti di coda.", color = Grigio, fontSize = 12.sp)
-            OutlinedTextField(chiave, { chiave = it.trim() }, Modifier.fillMaxWidth().padding(vertical = 8.dp), label = { Text("Chiave Gemini (facoltativa)") }, singleLine = true)
+            OutlinedTextField(chiave, { chiave = it.trim() }, Modifier.fillMaxWidth().padding(vertical = 8.dp), label = { Text("Chiave Gemini (facoltativa)") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
             Row {
                 Button(onClick = { d.chiave = chiave; Store.salva() }) { Text("Salva chiave") }
                 Spacer(Modifier.width(8.dp))
                 OutlinedButton(onClick = { a.apri("https://aistudio.google.com/apikey") }) { Text("Prendi la chiave") }
+            }
+            Text("Riserva gratuita: se Gemini non risponde (per esempio quota di oggi finita), l'agente prova Groq con questa chiave. Senza chiave Groq non viene mai contattato. La chiave è gratis e senza carta su console.groq.com.", color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
+            OutlinedTextField(chiaveGroq, { chiaveGroq = it.trim() }, Modifier.fillMaxWidth().padding(vertical = 8.dp), label = { Text("Chiave Groq di riserva (facoltativa)") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+            Row {
+                Button(onClick = { d.chiaveGroq = chiaveGroq; Store.salva() }) { Text("Salva chiave Groq") }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { a.apri("https://console.groq.com/keys") }) { Text("Prendi la chiave Groq") }
             }
         }
         Riquadro {

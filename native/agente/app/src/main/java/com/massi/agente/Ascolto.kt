@@ -14,10 +14,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
 
 /** Legge le notifiche dei messaggi e risponde con le regole del profilo */
 class Ascolto : NotificationListenerService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    // una chat alla volta: senza, venti messaggi insieme passano tutti il limite orario
+    private val code = ConcurrentHashMap<String, Mutex>()
 
     override fun onCreate() { super.onCreate(); Store.init(this); Avvisi.canali(this) }
     override fun onListenerConnected() { attivo = true; Store.ver.intValue++ }
@@ -44,26 +49,31 @@ class Ascolto : NotificationListenerService() {
         @Suppress("DEPRECATION")
         val msgs = ex.getParcelableArray(Notification.EXTRA_MESSAGES)
         if (msgs != null && msgs.isNotEmpty()) {
-            val b = msgs.last() as? Bundle
-            b?.getCharSequence("text")?.toString()?.let { msg = it }
-            @Suppress("DEPRECATION")
-            if (b != null && b.getCharSequence("sender") == null && b.get("sender_person") == null && pkg != "com.android.shell") return // messaggio mio
-            if (conv == null) b?.getCharSequence("sender")?.toString()?.let { if (it.isNotBlank()) chi = it }
+            var b: Bundle? = null
+            for (i in msgs.indices.reversed()) {
+                val x = msgs[i] as? Bundle ?: continue
+                @Suppress("DEPRECATION")
+                val mio = x.getCharSequence("sender") == null && x.get("sender_person") == null && pkg != "com.android.shell"
+                if (!mio) { b = x; break }
+            }
+            if (b == null) return // sono tutti messaggi miei
+            b.getCharSequence("text")?.toString()?.let { msg = it }
+            if (conv == null) b.getCharSequence("sender")?.toString()?.let { if (it.isNotBlank()) chi = it }
         }
         if (pkg == "com.google.android.gm") ex.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.let { msg = it.take(800) }
         chi = chi.replace(Regex("\\s*\\(\\d+ (messaggi|messages)\\)$"), "").trim()
         if (chi.isBlank() || msg.isBlank()) return
-        synchronized(inviati) { if (inviati.any { msg.trim() == it || msg.contains(it) && it.length > 20 }) return }
+        synchronized(inviati) { if (inviati.any { msg.trim() == it }) return }
         if (chi.equals(app, true) || chi == "WhatsApp" || Regex("^\\d+ (nuovi )?messaggi").containsMatchIn(msg)) return
         if (msg.startsWith("📷") && msg.length < 4) return
         if (gruppo && !Store.d.gruppi) return
 
-        val chiave = "$pkg|$chi|$msg"
+        val chiave = "$pkg|$chi|$msg|${sbn.postTime}"
         synchronized(visti) { if (chiave in visti) return; visti.add(chiave); if (visti.size > 80) visti.removeAt(0) }
 
-        val azione = n.actions?.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
+        val azioni = n.actions?.filter { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true } ?: emptyList()
+        val azione = azioni.firstOrNull { Regex("rispondi|reply", RegexOption.IGNORE_CASE).containsMatchIn(it.title?.toString() ?: "") } ?: azioni.firstOrNull()
         val k = "$pkg|$chi"
-        Store.storia(k, "$chi: $msg")
         val p = Store.profiloPer(pkg)
         val v = Store.aggiungi(Voce(app = app, pkg = pkg, chi = chi, testo = msg, stato = "arrivato", profilo = p.nome))
         if (azione != null) risposte[v.id] = azione
@@ -71,37 +81,48 @@ class Ascolto : NotificationListenerService() {
         val pers = Store.persona(chi)
         v.tipo = pers.tipo
         when {
-            Store.d.modo == "spento" -> { v.stato = "letto"; Store.salva(); return }
-            pers.invio == "mai" -> { v.stato = "escluso"; v.motivo = "non rispondere a questa persona"; Store.salva(); return }
-            Store.escluso(chi) -> { v.stato = "escluso"; Store.salva(); return }
-            Store.inSilenzio() -> { v.stato = "silenzio"; Store.salva(); return }
-            !Store.puoRispondere(k) -> { v.stato = "pausa"; v.motivo = "già 6 risposte in un'ora"; Store.salva(); return }
+            Store.d.modo == "spento" -> { v.stato = "letto"; risposte.remove(v.id); Store.salva(); return }
+            pers.invio == "mai" -> { v.stato = "escluso"; v.motivo = "non rispondere a questa persona"; risposte.remove(v.id); Store.salva(); return }
+            Store.escluso(chi) -> { v.stato = "escluso"; risposte.remove(v.id); Store.salva(); return }
+            Store.inSilenzio() -> { v.stato = "silenzio"; risposte.remove(v.id); Store.salva(); return }
+            !Store.puoRispondere(k) -> { v.stato = "pausa"; risposte.remove(v.id); v.motivo = "già 6 risposte in un'ora"; Store.salva(); return }
         }
         v.stato = "penso"; Store.salva()
+        val st = Store.d.storie[k]?.toList() ?: emptyList()
+        Store.storia(k, "$chi: $msg")
         scope.launch {
-            val st = Store.d.storie[k]?.dropLast(1) ?: emptyList()
+          code.getOrPut(k) { Mutex() }.withLock {
+            // ricontrollo dentro la coda: nel frattempo Massi può aver spento o escluso
+            when {
+                Store.d.modo == "spento" -> { v.stato = "letto"; risposte.remove(v.id); Store.salva(); return@withLock }
+                pers.invio == "mai" || Store.escluso(chi) -> { v.stato = "escluso"; risposte.remove(v.id); Store.salva(); return@withLock }
+                Store.inSilenzio() -> { v.stato = "silenzio"; risposte.remove(v.id); Store.salva(); return@withLock }
+                !Store.puoRispondere(k) -> { v.stato = "pausa"; v.motivo = "già 6 risposte in un'ora"; risposte.remove(v.id); Store.salva(); return@withLock }
+            }
             val dec = Cervello.rispondi(p, app, chi, st, msg, gruppo, pers)
-            if (dec == null) { v.stato = "errore"; v.motivo = Cervello.ultimoErrore; Store.salva(); return@launch }
+            if (dec == null) { v.stato = "errore"; v.motivo = Cervello.ultimoErrore; risposte.remove(v.id); Store.salva(); return@withLock }
             v.risposta = dec.testo; v.motivo = dec.motivo
             // impara chi è (se Massi non l'ha già deciso lui)
             if (!pers.deciso && dec.tipo in Store.TIPI.keys) pers.tipo = dec.tipo
             v.tipo = pers.tipo
             // da solo: se Massi l'ha deciso per questa persona, oppure modo automatico e la risposta è sicura
-            val daSolo = when (pers.invio) { "auto" -> true; "chiedi" -> false; else -> Store.d.modo == "auto" && dec.sicuro }
+            var daSolo = when (pers.invio) { "auto" -> true; "chiedi" -> false; else -> Store.d.modo == "auto" && dec.sicuro }
+            if (daSolo && (Store.d.modo == "spento" || pers.invio == "mai" || Store.escluso(chi) || Store.inSilenzio() || !Store.puoRispondere(k))) daSolo = false
             if (!daSolo && Store.d.modo == "auto" && pers.invio.isBlank()) v.motivo = dec.motivo + " · serve la tua conferma"
             when (dec.azione) {
-                "ignora" -> { v.stato = "ignorato"; Store.salva() }
+                "ignora" -> { v.stato = "ignorato"; risposte.remove(v.id); Store.salva() }
                 "passa" -> {
                     v.stato = "passato"; Store.salva()
                     Avvisi.passa(this@Ascolto, v)
                     if (daSolo && dec.testo.isNotBlank() && azione != null) manda(this@Ascolto, v, dec.testo, false)
                 }
                 else -> {
-                    if (dec.testo.isBlank()) { v.stato = "ignorato"; Store.salva(); return@launch }
+                    if (dec.testo.isBlank()) { v.stato = "ignorato"; risposte.remove(v.id); Store.salva(); return@withLock }
                     if (daSolo && azione != null) manda(this@Ascolto, v, dec.testo, true)
                     else { v.stato = "proposta"; Store.salva(); Avvisi.proposta(this@Ascolto, v, azione != null) }
                 }
             }
+          }
         }
     }
 
@@ -114,7 +135,11 @@ class Ascolto : NotificationListenerService() {
         val chi = listOf(txt, tit).firstOrNull { Regex("[+\\d][\\d\\s]{6,}").containsMatchIn(it) } ?: txt.ifBlank { tit }
         val nome = chi.replace(Regex("(?i)chiamata persa( da)?|missed call( from)?"), "").trim()
         val chiave = "perse|$nome|${System.currentTimeMillis() / 600_000}"
-        synchronized(visti) { if (chiave in visti) return; visti.add(chiave) }
+        synchronized(visti) { if (chiave in visti) return; visti.add(chiave); while (visti.size > 160) visti.removeAt(0) }
+        val pers = Store.persona(nome)
+        if (pers.invio == "mai" || Store.escluso(nome) || Store.inSilenzio() || !Store.puoRispondere("tel|$nome")) {
+            Store.aggiungi(Voce(app = "Telefono", pkg = "tel", chi = nome, testo = "Chiamata persa", stato = "escluso", motivo = "non rispondere a questa persona o orario di silenzio")); return
+        }
         val num = Azioni.numero(this, nome) ?: run {
             Store.aggiungi(Voce(app = "Telefono", pkg = "tel", chi = nome, testo = "Chiamata persa", stato = "letto", motivo = "numero non trovato")); return
         }
@@ -122,9 +147,9 @@ class Ascolto : NotificationListenerService() {
         scope.launch {
             val t = Cervello.chiamataPersa(Store.profilo(), nome)
             if (t == null) { v.stato = "errore"; v.motivo = Cervello.ultimoErrore; Store.salva(); return@launch }
-            v.risposta = t
-            if (Store.d.modo == "auto" && Azioni.smsDiretto(this@Ascolto, num, t)) { v.stato = "inviato"; Store.salva() }
-            else { v.stato = "proposta"; v.motivo = "SMS a $num"; Store.salva(); Avvisi.proposta(this@Ascolto, v, true) }
+            v.risposta = t; v.motivo = "SMS a $num"
+            if (Store.d.modo == "auto" && pers.invio != "mai" && !Store.escluso(nome) && !Store.inSilenzio() && Store.puoRispondere("tel|$nome") && manda(this@Ascolto, v, t)) { /* stato gia aggiornato da manda */ }
+            else { v.stato = "proposta"; Store.salva(); Avvisi.proposta(this@Ascolto, v, true) }
         }
     }
 
@@ -135,7 +160,9 @@ class Ascolto : NotificationListenerService() {
         val inviati = mutableListOf<String>()
 
         /** manda la risposta dentro la chat (WhatsApp, Telegram, SMS…) */
-        fun manda(c: Context, v: Voce, testo: String, cambiaStato: Boolean = true): Boolean {
+        @Synchronized fun manda(c: Context, v: Voce, testo: String, cambiaStato: Boolean = true): Boolean {
+            if (testo.isBlank() || v.stato in listOf("inviato", "lasciato", "ignorato", "escluso", "invio")) return false
+            if (cambiaStato) v.stato = "invio"
             val firma = Store.profilo(Store.d.profili.firstOrNull { it.nome == v.profilo }?.id).firma
             val primo = (Store.d.storie["${v.pkg}|${v.chi}"]?.count { it.startsWith("Tu: ") } ?: 0) == 0
             val finale = if (primo && firma.isNotBlank()) "$testo\n$firma" else testo
@@ -156,7 +183,7 @@ class Ascolto : NotificationListenerService() {
                 Store.storia("${v.pkg}|${v.chi}", "Tu: $testo"); Store.contaRisposta("${v.pkg}|${v.chi}")
                 if (cambiaStato) v.stato = "inviato"
                 v.risposta = testo; risposte.remove(v.id)
-            } else if (cambiaStato) { v.stato = "proposta"; v.motivo = "non riesco a mandarla da qui: apri la chat" }
+            } else if (cambiaStato) { v.stato = "proposta"; if (v.pkg != "tel") v.motivo = "non riesco a mandarla da qui: apri la chat" }
             Store.salva(); return ok
         }
     }
@@ -199,8 +226,10 @@ object Avvisi {
         Intent(c, MainActivity::class.java).putExtra("scheda", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
+    private fun idNotifica(id: Long) = (id xor (id ushr 32)).toInt()
     private fun br(c: Context, cosa: String, id: Long, mutabile: Boolean = false): PendingIntent =
-        PendingIntent.getBroadcast(c, (id % 100000).toInt() * 3 + cosa.length, Intent(c, Ricevitore::class.java).setAction(cosa).putExtra("id", id),
+        PendingIntent.getBroadcast(c, idNotifica(id) * 3 + cosa.length,
+            Intent(c, Ricevitore::class.java).setAction(cosa).setData(android.net.Uri.parse("agente://voce/$id/$cosa")).putExtra("id", id),
             (if (mutabile) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE) or PendingIntent.FLAG_UPDATE_CURRENT)
 
     fun passa(c: Context, v: Voce) {
@@ -227,7 +256,7 @@ object Avvisi {
         try { c.getSystemService(NotificationManager::class.java).notify((v.id % 100000).toInt(), b.build()) } catch (_: Exception) {}
     }
 
-    fun togli(c: Context, id: Long) = c.getSystemService(NotificationManager::class.java).cancel((id % 100000).toInt())
+    fun togli(c: Context, id: Long) = c.getSystemService(NotificationManager::class.java).cancel(idNotifica(id))
 }
 
 class Ricevitore : android.content.BroadcastReceiver() {
@@ -237,7 +266,7 @@ class Ricevitore : android.content.BroadcastReceiver() {
         when (i.action) {
             "invia" -> Ascolto.manda(c, v, v.risposta)
             "mia" -> RemoteInput.getResultsFromIntent(i)?.getCharSequence("testo")?.toString()?.let { if (it.isNotBlank()) Ascolto.manda(c, v, it) }
-            "scarta" -> { v.stato = "lasciato"; Store.salva() }
+            "scarta" -> { v.stato = "lasciato"; Ascolto.risposte.remove(id); Store.salva() }
         }
         Avvisi.togli(c, id)
     }

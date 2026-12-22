@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Prova automatica di Agente sul telefono virtuale.
+# Prova automatica di Agente sul telefono virtuale. SOLO emulatore: concede permessi,
+# accende listener e batteria libera e cambia il modo di risposta.
 set -u
 adb(){ timeout 60 "$(type -P adb)" "$@"; }   # se il telefono virtuale si blocca, la prova non resta appesa
+Q=$(adb shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r')
+if [ "$Q" != "1" ]; then echo "FERMO: questa prova va solo sul telefono virtuale (emulatore), non su un telefono vero."; exit 2; fi
 mkdir -p shots
 ESITO=shots/esito-agente.txt; : > $ESITO
 PKG=com.massi.agente.francy
@@ -27,8 +30,9 @@ adb shell cmd notification allow_listener $PKG/com.massi.agente.Ascolto >> $ESIT
 adb shell dumpsys deviceidle whitelist +$PKG >/dev/null 2>&1
 # un contatto in rubrica per le prove
 adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:s: --bind account_name:s: >/dev/null 2>&1
-adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Francesco >/dev/null 2>&1
-adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:3331234567 >/dev/null 2>&1
+R=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | grep -oE '_id=[0-9]+' | tail -1 | cut -d= -f2)
+adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$R --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Francesco >/dev/null 2>&1
+adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$R --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:3331234567 >/dev/null 2>&1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-home 8
 giu; shot 01-home-giu 2
@@ -69,7 +73,8 @@ adb shell dumpsys notification | grep -o "channel=conferma\|Confermi la risposta
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO
+grep -qE "CRASH|NON TROVATO|APP NON IN ESECUZIONE" $ESITO && { echo "PROVA FALLITA" >> $ESITO; }
 
 # "Usa il telefono" di Agente Massi
 adb shell am force-stop com.google.android.deskclock
-bash native/agente/prova-guida.sh
+bash "$(dirname "$0")/prova-guida.sh"

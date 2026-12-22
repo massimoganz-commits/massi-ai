@@ -22,7 +22,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -70,7 +72,7 @@ REGOLE:
 - Mai banca, pagamenti, acquisti, password o codici: usa rinuncia e dillo.
 - Per mandare, pubblicare, cancellare o chiamare tocca pure il tasto: il telefono chiede la conferma a Massi da solo.
 - Se Massi dice di no a una conferma, non riprovare: usa fine o rinuncia.
-App installate: ${app.joinToString(", ").take(2200)}"""
+App installate: ${app.joinToString(", ").take(1400)}"""
 
     fun avvia(c: Context, obiettivo: String, attesa: Long = 0): String {
         if (!attiva) return "Questa funzione c'è solo in Agente Massi."
@@ -96,56 +98,156 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     private fun radice(m: Mani): AccessibilityNodeInfo? = if (Nascosto.id == 0) m.rootInActiveWindow else finestre(m).filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstNotNullOfOrNull { it.root }
     /** "Scatta una foto": apre la fotocamera e preme il tasto di scatto, senza passare dall'AI (più veloce). */
     fun scatto(c: Context, selfie: Boolean, video: Boolean): String {
+        if (lavora.value) return "Sto già facendo un lavoro: fermalo prima di darmene un altro."
         val i = Intent(if (video) android.provider.MediaStore.INTENT_ACTION_VIDEO_CAMERA else android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (selfie) i.putExtra("android.intent.extras.CAMERA_FACING", 1).putExtra("android.intent.extras.LENS_FACING_FRONT", 1).putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
         try { c.startActivity(i) } catch (_: Exception) { return "Non riesco ad aprire la fotocamera." }
         val m = Mani.istanza ?: return "Ho aperto la fotocamera. Per scattare da solo accendimi in Accessibilità."
-        if (lavora.value) return "Sto già facendo un lavoro: fermalo prima di darmene un altro."
         passi.clear(); esito.value = ""; lavora.value = true
         lavoro = scope.launch {
             val cosa = if (video) "far partire il video" else "scattare la foto"
             val r = try {
-                Velo.mostra(m, if (video) "Faccio partire il video…" else "Scatto la foto…"); delay(2500)
-                val ok = withTimeoutOrNull(9000) { while (!premiScatto(m)) delay(400); true } ?: false
-                if (ok) { Log.i(TAG, "SCATTO premuto"); delay(1200); if (video) "Il video è partito: fermalo tu quando vuoi." else "Fatto, ho scattato la foto." }
+                Velo.mostra(m, if (video) "Faccio partire il video…" else "Scatto la foto…")
+                // prima le schermate iniziali (NEXT/Avanti), poi modalità/selfie se serve, poi lo scatto
+                var avviamenti = 0; var girata = !selfie; var modalita = false; var scattato = false
+                val scadenza = System.currentTimeMillis() + 16000
+                while (System.currentTimeMillis() < scadenza && !scattato) {
+                    currentCoroutineContext().ensureActive()
+                    when {
+                        avviamenti < 3 && premiAvvioFotocamera(m) -> { avviamenti++; delay(900) }
+                        !girata && premiGiraFotocamera(m) -> { girata = true; delay(900) }
+                        !modalita && premiModalita(m, video) -> { modalita = true; delay(900) }
+                        else -> { modalita = true; girata = true; scattato = premiScatto(m, video); if (!scattato) delay(450) }
+                    }
+                }
+                if (scattato) { Log.i(TAG, "SCATTO premuto"); delay(1200); if (video) "Il video è partito: fermalo tu quando vuoi." else "Fatto, ho scattato la foto." }
                 else giro(m, "La fotocamera è già aperta: tocca il tasto per $cosa e finisci.")
-            } catch (e: CancellationException) { "Mi sono fermato." } catch (e: Exception) { "Non sono riuscito a $cosa." }
+            } catch (e: CancellationException) { "Mi sono fermato." } catch (e: Exception) { Log.w(TAG, "scatto: $e"); "Non sono riuscito a $cosa." }
             esito.value = r; lavora.value = false; Log.i(TAG, "ESITO: $r"); Velo.via(); Parla.di(r); Store.ver.intValue++
         }
         return if (video) "Apro la fotocamera e faccio partire il video." else "Apro la fotocamera e scatto."
     }
-    /** Un conto nella calcolatrice: preme i tasti da solo, subito e senza AI. Se manca anche un solo tasto non tocca niente e ci pensa l'AI. */
-    private suspend fun premiConto(m: Mani, obiettivo: String): String? {
-        val conto = Veloce.conto(obiettivo) ?: return null
-        val s = leggi(m)
-        if (!Regex("calc", RegexOption.IGNORE_CASE).containsMatchIn(s.pkg + s.app)) return null
-        controlla(s, m)?.let { return it }
-        fun trova(t: String) = s.pezzi.firstOrNull { it.tipo == "tasto" && Veloce.tasto(t, it.nome) }
-        val tasti = (conto + "=").map { t -> trova(t) ?: run { Log.i(TAG, "conto: manca il tasto $t (${s.pezzi.joinToString("|") { it.nome }.take(300)})"); return null } }
-        s.pezzi.firstOrNull { it.nome.trim().lowercase() in setOf("ac", "c", "cancella", "cancella tutto", "azzera", "clear", "all clear") }?.let { tocca(m, it, false); delay(250) }
-        for ((i, p) in tasti.withIndex()) {
-            val t = (conto + "=")[i]; passi.add("premo $t"); Velo.mostra(m, "Premo $t")
-            if (!tocca(m, p, false)) { Log.i(TAG, "conto: il tasto $t non risponde"); return "Ho aperto la calcolatrice, ma il tasto $t non risponde." }
-            delay(280)
+
+    /** Tutti i nodi visibili della finestra davanti (o dello schermo nascosto), con un tetto per non bloccarsi. */
+    private fun nodiDavanti(m: Mani): List<AccessibilityNodeInfo> {
+        val root = radice(m) ?: m.rootInActiveWindow ?: return emptyList()
+        if (root.packageName?.toString() == m.packageName) return emptyList()
+        val out = ArrayList<AccessibilityNodeInfo>()
+        fun gira(n: AccessibilityNodeInfo, f: Int) {
+            if (f > 50 || out.size > 600) return
+            if (n.isVisibleToUser) out += n
+            for (k in 0 until n.childCount) n.getChild(k)?.let { gira(it, f + 1) }
         }
-        delay(500); val dopo = leggi(m); Log.i(TAG, "conto premuto: ${conto.joinToString("")} → ${dopo.testo.take(200).replace("\n", " / ")}")
-        return "Fatto: ho aperto la calcolatrice e ho fatto il conto. Il risultato è sullo schermo."
+        gira(root, 0); return out
     }
-    private val SCATTO = Regex("scatta|otturatore|shutter|take photo|take picture|acquisisci|cattura|registra video|avvia registrazione|start video|record video", RegexOption.IGNORE_CASE)
-    private suspend fun premiScatto(m: Mani): Boolean {
-        val root = m.rootInActiveWindow ?: return false
-        if (root.packageName?.toString() == m.packageName) return false
-        fun cerca(n: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-            if (n.isVisibleToUser && n.isEnabled) {
-                val id = n.viewIdResourceName?.substringAfterLast('/')?.lowercase() ?: ""; val d = n.contentDescription?.toString() ?: ""
-                if (id.matches(Regex(".*(shutter_?(button|btn|icon|view)?|capture_?(button|btn)|take_?(photo|picture)).*")) && "speed" !in id && n.isClickable || d.length < 40 && SCATTO.containsMatchIn(d) && !d.contains("veloc", true) && !d.contains("speed", true)) return n
-            }
-            for (k in 0 until n.childCount) n.getChild(k)?.let { x -> cerca(x)?.let { return it } }
-            return null
+    private suspend fun toccaNodo(m: Mani, n: AccessibilityNodeInfo): Boolean {
+        var x: AccessibilityNodeInfo? = n
+        while (x != null) { if (x.isClickable && x.isEnabled && x.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true; x = x.parent }
+        val a = Rect(); n.getBoundsInScreen(a)
+        return a.width() > 0 && a.height() > 0 && gesto(m, a.exactCenterX(), a.exactCenterY(), 60)
+    }
+    private fun testoNodo(n: AccessibilityNodeInfo) = (n.text ?: n.contentDescription)?.toString()?.trim()?.lowercase() ?: ""
+    private fun idNodo(n: AccessibilityNodeInfo) = n.viewIdResourceName?.substringAfterLast('/')?.lowercase() ?: ""
+
+    /**
+     * Schermata iniziale della fotocamera (NEXT, Avanti, Continua, Inizia…): la premo io,
+     * solo dentro la fotocamera e solo finché non c'è lo scatto. Mai tasti di permesso
+     * (Consenti/Allow): quelli li decide Massi, e infatti qui non sono nell'elenco.
+     */
+    private suspend fun premiAvvioFotocamera(m: Mani): Boolean {
+        val nodi = nodiDavanti(m); if (nodi.isEmpty()) return false
+        if (nodi.any { candidatoScatto(it, false) > 0 || candidatoScatto(it, true) > 0 }) return false
+        val avvio = setOf("next", "avanti", "continua", "continue", "inizia", "comincia", "start", "get started", "ho capito", "got it", "ok", "fatto", "done", "salta", "skip")
+        val n = nodi.firstOrNull { it.isEnabled && (testoNodo(it) in avvio || idNodo(it) in setOf("next_button", "btn_next", "button_next", "continue_button", "btn_continue")) } ?: return false
+        Log.i(TAG, "fotocamera: schermata iniziale, premo «${testoNodo(n).ifBlank { idNodo(n) }}»")
+        return toccaNodo(m, n)
+    }
+    /** Selfie: gli extra dell'intent spesso vengono ignorati (Vivo), quindi tocco il tasto che gira la fotocamera. */
+    private suspend fun premiGiraFotocamera(m: Mani): Boolean {
+        val nodi = nodiDavanti(m)
+        val n = nodi.firstOrNull { x ->
+            val d = testoNodo(x); val id = idNodo(x)
+            x.isEnabled && !d.contains("rear") && !d.contains("posteriore") && (id.contains("switch") && (id.contains("camera") || id.contains("lens") || id.contains("front")) ||
+                Regex("gira la fotocamera|cambia fotocamera|fotocamera anteriore|switch (to )?(front|rear) camera|front camera|selfie").containsMatchIn(d))
+        } ?: return false
+        Log.i(TAG, "fotocamera: giro per il selfie")
+        return toccaNodo(m, n)
+    }
+    /** Modalità Foto/Video: se la striscia delle modalità c'è e quella giusta non è scelta, la tocco. */
+    private suspend fun premiModalita(m: Mani, video: Boolean): Boolean {
+        val nodi = nodiDavanti(m)
+        val nomi = if (video) setOf("video") else setOf("foto", "photo", "fotografia")
+        val n = nodi.firstOrNull { it.isEnabled && testoNodo(it) in nomi && !it.isSelected } ?: return false
+        // solo se c'è anche l'altra modalità: una scritta "Video" da sola può essere altro
+        val altre = if (video) setOf("foto", "photo") else setOf("video")
+        if (nodi.none { testoNodo(it) in altre }) return false
+        Log.i(TAG, "fotocamera: modalità ${if (video) "video" else "foto"}")
+        return toccaNodo(m, n)
+    }
+    /** Quanto questo nodo sembra il tasto di scatto: 0 = no. Lo scatto AOSP/Google può non essere isClickable. */
+    private fun candidatoScatto(n: AccessibilityNodeInfo, video: Boolean): Int {
+        if (!n.isVisibleToUser || !n.isEnabled) return 0
+        val id = idNodo(n); val d = testoNodo(n)
+        if (Regex("cancel|speed|settings|impostazioni|timer|flash|gallery|galleria|thumbnail|mode|tab|switch").containsMatchIn(id)) return 0
+        var punti = 0
+        if (id in setOf("shutter_button", "shutter_btn", "btn_shutter", "capture_button", "btn_capture", "camera_shutter", "shutter")) punti += 50
+        else if (Regex("shutter|capture|take_?(photo|picture)").containsMatchIn(id)) punti += 35
+        val foto = Regex("scatta|otturatore|shutter|take (a )?(photo|picture)|acquisisci|cattura|fotografa")
+        val film = Regex("registra video|avvia registrazione|inizia a registrare|start (video|recording)|record video|registra")
+        if (d.length < 40 && !d.contains("veloc") && !d.contains("speed")) {
+            if (video && film.containsMatchIn(d)) punti += 40
+            if (!video && foto.containsMatchIn(d)) punti += 40
         }
-        val n = cerca(root) ?: return false
-        if (n.isClickable && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
-        val a = Rect(); n.getBoundsInScreen(a); return gesto(m, a.exactCenterX(), a.exactCenterY(), 60)
+        if (punti == 0) return 0
+        val a = Rect(); n.getBoundsInScreen(a)
+        if (a.width() in 40..420 && a.height() in 40..420) punti += 10
+        if (n.isClickable) punti += 5
+        return punti
+    }
+    private suspend fun premiScatto(m: Mani, video: Boolean = false): Boolean {
+        val n = nodiDavanti(m).map { it to candidatoScatto(it, video) }.filter { it.second > 0 }.maxByOrNull { it.second }?.first ?: return false
+        return toccaNodo(m, n)
+    }
+
+    /** Questa schermata è una calcolatrice? Pacchetto/nome, oppure tanti tasti cifra e operazioni. */
+    private fun eCalcolatrice(s: Schermo): Boolean {
+        if (Regex("calc|bbkcalculator", RegexOption.IGNORE_CASE).containsMatchIn(s.pkg + " " + s.app)) return true
+        val cifre = s.pezzi.count { p -> (0..9).any { Veloce.tasto(it.toString(), p.nome, p.id) } }
+        val ops = s.pezzi.count { p -> listOf("+", "-", "*", "/").any { Veloce.tasto(it, p.nome, p.id) } }
+        return cifre >= 8 && ops >= 3 && s.pezzi.any { Veloce.tasto("=", it.nome, it.id) }
+    }
+    /**
+     * Un conto nella calcolatrice: preme i tasti da solo, subito e senza AI, anche sullo
+     * schermo nascosto. Se manca un tasto, se non riesce ad azzerare o se il risultato non
+     * si vede sullo schermo, non dichiara successo: ritorna null e ci pensa l'AI.
+     */
+    private suspend fun premiConto(m: Mani, obiettivo: String, schermo: Schermo): String? {
+        val conto = Veloce.conto(obiettivo) ?: return null
+        var s = schermo
+        fun trova(t: String) = s.pezzi.firstOrNull { it.tipo == "tasto" && Veloce.tasto(t, it.nome, it.id) }
+        if ((conto + "=").any { trova(it) == null }) { delay(800); s = leggi(m) }   // la calcolatrice si sta ancora aprendo
+        controlla(s, m)?.let { return it }
+        val mancanti = (conto + "=").filter { trova(it) == null }
+        if (mancanti.isNotEmpty()) { Log.i(TAG, "conto: mancano i tasti $mancanti (${s.pezzi.joinToString("|") { it.nome.ifBlank { it.id } }.take(300)})"); return null }
+        // azzera prima: se sul display c'è già qualcosa e non trovo l'AC, le cifre si appiccicherebbero al vecchio conto
+        val displayPieno = s.testo.lines().any { r -> r.trim().matches(Regex("[0-9][0-9.,+\\-×÷*/= ]*")) }
+        val ac = s.pezzi.firstOrNull { Veloce.tastoCancella(it.nome, it.id) }
+        if (ac != null) { tocca(m, ac, false); delay(300); s = leggi(m) }
+        else if (displayPieno) { Log.i(TAG, "conto: display pieno e niente tasto AC, lascio all'AI"); return null }
+        for (t in conto + "=") {
+            val p = trova(t) ?: return null
+            passi.add("premo $t"); Velo.mostra(m, "Premo $t")
+            if (!tocca(m, p, false)) { Log.i(TAG, "conto: il tasto $t non risponde"); return null }
+            delay(200)
+        }
+        delay(600); val dopo = leggi(m)
+        val atteso = Veloce.risultato(conto)
+        Log.i(TAG, "conto premuto: ${conto.joinToString("")} atteso=$atteso schermo=${dopo.testo.take(200).replace("\n", " / ")}")
+        // le righe dei tasti non contano, il display sì
+        val visto = atteso != null && Veloce.siVede(atteso, dopo.testo.lines().filter { !it.trim().startsWith("[") || " campo " in it }.joinToString("\n") { it.substringAfter("] ") })
+        // i tasti sono stati premuti tutti: se il display non si legge lo dico, senza far ripremere tutto all'AI
+        if (!visto) { Log.i(TAG, "conto: risultato non visto sullo schermo"); return "Ho aperto la calcolatrice e ho premuto i tasti, ma non riesco a leggere il risultato: guardalo sullo schermo." }
+        return "Fatto: ho aperto la calcolatrice e ho fatto il conto. Il risultato è $atteso."
     }
     fun ferma() { Log.i(TAG, "fermato"); Velo.rispondi(null); lavoro?.cancel() }
 
@@ -160,20 +262,32 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         val fatte = HashMap<String, Int>(); val aperture = HashMap<String, Int>()   // la stessa mossa sulla stessa schermata = giro a vuoto
         Velo.mostra(m, "Comincio…")
         subitoQuale(obiettivo, app)?.let { t -> m.packageManager.getLaunchIntentForPackage(t.second)?.let { i -> if ((Nascosto.id != 0 || radice(m)?.packageName?.toString() == m.packageName) && apriApp(m, t.second, t.first, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))) { aperture[t.second] = 1; storia += "0. aperta ${t.first}"; Log.i(TAG, "0. aperta subito ${t.first}") } } }
-        premiConto(m, obiettivo)?.let { return it }
+        var contoProvato = false
         for (passo in 1..PASSI) {
+            currentCoroutineContext().ensureActive()
             val s = leggi(m)
             controlla(s, m)?.let { return it }
+            // conto semplice con la calcolatrice davanti (anche nascosta): tasti premuti
+            // da solo, zero chiamate AI. Una volta sola: se non va, decide l'AI.
+            if (!contoProvato && Veloce.conto(obiettivo) != null && eCalcolatrice(s)) {
+                contoProvato = true
+                premiConto(m, obiettivo, s)?.let { return it }
+                storia += "0. conto a mano non riuscito: guarda lo schermo e premi tu i tasti del conto"
+            }
             if (s.pkg != prima?.pkg) scritto = ""
             prima = s
             // schermate senza scritte (mappe, giochi, immagini): serve la foto
             val foto = if (s.pezzi.size < 4 && s.pkg != m.packageName && !(Nascosto.id != 0 && s.pkg.isBlank())) fotografa(m) else null
-            val dom = "OBIETTIVO: $obiettivo\n\nPASSI GIÀ FATTI:\n${storia.takeLast(14).joinToString("\n").ifBlank { "(nessuno)" }}\n\nADESSO (passo $passo di $PASSI): app ${s.app}\nSCHERMO:\n" +
+            val dom = "OBIETTIVO: $obiettivo\n\nPASSI GIÀ FATTI:\n${storia.takeLast(8).joinToString("\n").ifBlank { "(nessuno)" }}\n\nADESSO (passo $passo di $PASSI): app ${s.app}\nSCHERMO:\n" +
                 (if (Nascosto.id != 0 && s.pkg.isBlank()) "(schermo vuoto: apri l'app che serve)" else if (s.pkg == m.packageName) "(sei ancora in Agente Massi: apri l'app che serve)" else s.testo.ifBlank { "(nessuna scritta${if (foto != null) ": guarda la foto" else ""})" })
             val j = Cervello.passo(sys, dom, foto)
+            currentCoroutineContext().ensureActive()
             if (j == null) {
-                if (++guasti >= 4) return "L'intelligenza artificiale non risponde (${Cervello.ultimoErrore}). Riprova tra poco."
-                Velo.mostra(m, "L'AI è lenta, riprovo…"); delay(4000L * guasti); continue
+                if (!Cervello.riprovabile || ++guasti >= 3)
+                    return "L'intelligenza artificiale non risponde: ${Cervello.ultimoErrore.ifBlank { "errore sconosciuto" }}." +
+                        if (Cervello.riprovaTraSecondi > 0) " Riprova tra circa ${Cervello.riprovaTraSecondi} secondi." else " Riprova tra poco."
+                Velo.mostra(m, "L'AI è lenta, riprovo…")
+                delay((Cervello.riprovaTraSecondi.coerceIn(2, 20) * 1000L).coerceAtLeast(3000L * guasti)); continue
             }
             guasti = 0
             val az = j.optString("azione").trim().lowercase(); val cosa = j.optString("passo").trim().ifBlank { az }.take(70)
@@ -266,14 +380,31 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     /** L'app nominata nella richiesta, solo se è una sola e chiara. */
     private fun subitoQuale(o: String, l: List<Pair<String, String>>): Pair<String, String>? { val q = " " + o.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ") + " "
         val g = l.filter { it.first.length > 3 && " ${it.first.lowercase()} " in q }.sortedByDescending { it.first.length }; g.firstOrNull()?.let { return it }
-        return if (Regex(" (e mail|email|mail|posta) ").containsMatchIn(q)) l.firstOrNull { it.second == "com.google.android.gm" } else if (Regex(" impostazioni ").containsMatchIn(q)) l.firstOrNull { it.second == "com.android.settings" } else null }
+        val sinonimi = listOf(
+            " calcolatrice " to listOf("com.vivo.calculator", "com.android.bbkcalculator", "com.google.android.calculator", "com.android.calculator2"),
+            " fotocamera " to listOf("com.android.camera", "com.google.android.GoogleCamera", "com.android.camera2"),
+            " impostazioni " to listOf("com.android.settings"),
+            " contatti " to listOf("com.google.android.contacts", "com.android.contacts"),
+            " rubrica " to listOf("com.google.android.contacts", "com.android.contacts"),
+            " orologio " to listOf("com.google.android.deskclock", "com.android.deskclock"),
+            " messaggi " to listOf("com.google.android.apps.messaging", "com.android.mms"))
+        for ((parola, pacchetti) in sinonimi) if (parola in q) pacchetti.firstNotNullOfOrNull { pkg -> l.firstOrNull { it.second == pkg } }?.let { return it }
+        return if (Regex(" (e mail|email|mail|posta) ").containsMatchIn(q)) l.firstOrNull { it.second == "com.google.android.gm" } else null }
     private fun trovaApp(l: List<Pair<String, String>>, nome: String): Pair<String, String>? {
         val q = nome.lowercase(); if (q.isBlank()) return null
         return l.firstOrNull { it.first.lowercase() == q } ?: l.firstOrNull { it.first.lowercase().startsWith(q) } ?: l.firstOrNull { q in it.first.lowercase() } ?: l.firstOrNull { it.first.length > 2 && it.first.lowercase() in q }
-            ?: ALTRI[q]?.let { a -> l.firstOrNull { it.first.lowercase() == a || it.second == a } }
+            ?: ALTRI[q]?.firstNotNullOfOrNull { a -> l.firstOrNull { it.first.lowercase() == a || it.second == a } }
     }
-    private val ALTRI = mapOf("impostazioni" to "com.android.settings", "settings" to "com.android.settings", "messaggi" to "com.google.android.apps.messaging", "orologio" to "com.google.android.deskclock",
-        "fotocamera" to "com.android.camera", "rubrica" to "com.google.android.contacts", "contatti" to "com.google.android.contacts", "telefono" to "com.google.android.dialer", "browser" to "com.android.chrome", "mappe" to "com.google.android.apps.maps", "calcolatrice" to "com.google.android.calculator")
+    private val ALTRI = mapOf(
+        "impostazioni" to listOf("com.android.settings"), "settings" to listOf("com.android.settings"),
+        "messaggi" to listOf("com.google.android.apps.messaging", "com.android.mms"),
+        "orologio" to listOf("com.google.android.deskclock", "com.android.deskclock"),
+        "fotocamera" to listOf("com.android.camera", "com.google.android.GoogleCamera", "com.android.camera2"),
+        "rubrica" to listOf("com.google.android.contacts", "com.android.contacts"),
+        "contatti" to listOf("com.google.android.contacts", "com.android.contacts"),
+        "telefono" to listOf("com.google.android.dialer", "com.android.dialer"),
+        "browser" to listOf("com.android.chrome"), "mappe" to listOf("com.google.android.apps.maps"),
+        "calcolatrice" to listOf("com.vivo.calculator", "com.android.bbkcalculator", "com.google.android.calculator", "com.android.calculator2", "calculator"))
     fun nomeApp(c: Context, p: String): String = try { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(p, 0)).toString() } catch (_: Exception) { p }
 
     private suspend fun aspettaApp(m: Mani, pkg: String, ms: Long = 7000): Boolean = withTimeoutOrNull(ms) { while (radice(m)?.packageName?.toString() != pkg) delay(250); true } ?: false
@@ -286,8 +417,8 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     /** vero quando il telefono ha impedito di aprire un'app: la scheda Agente mostra il permesso da dare */
     val bloccoVisto = mutableStateOf(false)
     private suspend fun apriApp(m: Mani, pkg: String, nome: String, i: Intent): Boolean {
-        if (Nascosto.id != 0) { bloccata = false; val c = i.component ?: return false; 
-            if (Nascosto.apri(pkg, c, i.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK != 0) && (aspettaApp(m, pkg, 5000) || Nascosto.sposta(pkg) && aspettaApp(m, pkg, 4000))) return true
+        if (Nascosto.id != 0) { bloccata = false; 
+            if (Nascosto.apri(pkg, i.component, i.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK != 0) && (aspettaApp(m, pkg, 5000) || Nascosto.sposta(pkg) && aspettaApp(m, pkg, 4000))) return true
             // si vede un'altra pagina: l'app c'è, ci pensa chi legge lo schermo
             if (radice(m) != null) return false
             Log.i(TAG, "nascosto: non riesco a leggere lo schermo ${Nascosto.id}, finestre " + (if (Build.VERSION.SDK_INT >= 30) m.windowsOnAllDisplays.let { w -> (0 until w.size()).joinToString { k -> "${w.keyAt(k)}:${w.valueAt(k).size}" } } else "") + ", foto ${Nascosto.foto() != null}: passo allo schermo vero")
@@ -339,9 +470,9 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         val proprio = listOfNotNull(n.contentDescription?.toString(), if (n.isPassword) "password" else n.text?.toString(), if (Build.VERSION.SDK_INT >= 26) n.hintText?.toString() else null).firstOrNull { it.isNotBlank() }
         if (proprio != null) return proprio.replace(Regex("\\s+"), " ").trim().take(160)
         // una riga toccabile senza scritta sua: vale quello che c'è dentro
-        val sb = StringBuilder()
+        val sb = StringBuilder(); var giri = 0
         fun dentro(x: AccessibilityNodeInfo, f: Int) {
-            if (f > 6 || sb.length > 160) return
+            if (f > 6 || sb.length > 160 || ++giri > 80) return
             for (i in 0 until x.childCount) { val k = x.getChild(i) ?: continue; if (!k.isVisibleToUser) continue
                 val t = (k.text ?: k.contentDescription)?.toString()?.trim(); if (!t.isNullOrBlank() && !k.isPassword) { if (sb.isNotEmpty()) sb.append(" · "); sb.append(t) }
                 if (!(k.isClickable && x !== n)) dentro(k, f + 1) }
@@ -354,7 +485,7 @@ App installate: ${app.joinToString(", ").take(2200)}"""
     private suspend fun leggi(m: Mani): Schermo {
         withTimeoutOrNull(4000) { while (System.currentTimeMillis() - Mani.ultimoEvento < 450) delay(120) }
         var s = scatta(m)
-        repeat(4) { if (s.pezzi.isEmpty()) { delay(700); s = scatta(m) } }
+        repeat(2) { if (s.pezzi.isEmpty()) { delay(500); s = scatta(m) } }
         return s
     }
 
@@ -363,13 +494,13 @@ App installate: ${app.joinToString(", ").take(2200)}"""
         val radici = finestre.mapNotNull { it.root }.ifEmpty { listOfNotNull(radice(m)) }
         val pkg = (radice(m) ?: radici.firstOrNull())?.packageName?.toString() ?: ""
         val d = m.resources.displayMetrics; val video = Rect(0, 0, d.widthPixels, d.heightPixels)
-        val pezzi = ArrayList<Pezzo>(); val righe = ArrayList<String>(); val visti = HashSet<String>()
-        var spazio = 15000
+        val pezzi = ArrayList<Pezzo>(); val righe = ArrayList<String>(); val visti = HashSet<String>(); var nodi = 0
+        var spazio = 9000
         for (r in radici) {
             val a = Rect(); r.getBoundsInScreen(a)
             val dialogo = a.height() < d.heightPixels * 0.8 && a.width() > 0
             fun gira(n: AccessibilityNodeInfo, giaDetto: Boolean, f: Int) {
-                if (f > 60 || spazio <= 0 || pezzi.size > 160) return
+                if (f > 60 || spazio <= 0 || pezzi.size > 120 || ++nodi > 2500) return
                 if (!n.isVisibleToUser) return
                 val b = Rect(); n.getBoundsInScreen(b)
                 val dentro = Rect(b).intersect(video) && b.width() > 4 && b.height() > 4
@@ -411,7 +542,9 @@ App installate: ${app.joinToString(", ").take(2200)}"""
                     val b = Bitmap.wrapHardwareBuffer(s.hardwareBuffer, s.colorSpace)?.copy(Bitmap.Config.ARGB_8888, false); s.hardwareBuffer.close()
                     if (b == null) { r.complete(null); return }
                     val l = 720; val o = ByteArrayOutputStream()
-                    Bitmap.createScaledBitmap(b, l, b.height * l / b.width, true).compress(Bitmap.CompressFormat.JPEG, 70, o)
+                    val piccola = Bitmap.createScaledBitmap(b, l, b.height * l / b.width, true)
+                    piccola.compress(Bitmap.CompressFormat.JPEG, 70, o)
+                    if (piccola !== b) piccola.recycle(); b.recycle()
                     r.complete(Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP))
                 }
                 override fun onFailure(e: Int) { Log.w(TAG, "foto non riuscita: $e"); r.complete(null) }

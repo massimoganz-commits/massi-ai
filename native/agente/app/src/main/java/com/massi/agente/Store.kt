@@ -24,6 +24,7 @@ data class Dati(
     var attivo: String = "massi",
     var modo: String = "chiedi",            // auto | chiedi | spento
     var chiave: String = "",
+    var chiaveGroq: String = "",          // riserva gratuita facoltativa: usata solo se Gemini non risponde
     var appOn: MutableMap<String, Boolean> = mutableMapOf(),
     var appProfilo: MutableMap<String, String> = mutableMapOf(),
     var gruppi: Boolean = false,
@@ -57,10 +58,24 @@ object Store {
         ctx = c.applicationContext
         val s = ctx.getSharedPreferences("agente", 0).getString("dati", null)
         d = try { s?.let { gson.fromJson(it, Dati::class.java) } ?: Dati() } catch (_: Exception) { Dati() }
-        if (d.profili.isEmpty()) { d.profili = base().filter { it.id == BuildConfig.PROFILO }.toMutableList(); d.attivo = BuildConfig.PROFILO }
+        @Suppress("SENSELESS_COMPARISON") if (d == null) d = Dati()
+        // dati salvati da una versione vecchia: i campi nuovi arrivano null da Gson
+        if (d.profili == null) d.profili = mutableListOf()
+        if (d.appOn == null) d.appOn = mutableMapOf()
+        if (d.appProfilo == null) d.appProfilo = mutableMapOf()
+        if (d.registro == null) d.registro = mutableListOf()
+        if (d.storie == null) d.storie = mutableMapOf()
+        if (d.conti == null) d.conti = mutableMapOf()
+        if (d.comandi == null) d.comandi = mutableListOf()
         if (d.persone == null) d.persone = mutableMapOf()
         @Suppress("SENSELESS_COMPARISON") if (d.vietate == null) d.vietate = ""
-        APPS.keys.forEach { if (it !in d.appOn) d.appOn[it] = it != "com.instagram.android" && it != "com.facebook.orca" }
+        @Suppress("SENSELESS_COMPARISON") if (d.chiave == null) d.chiave = ""
+        @Suppress("SENSELESS_COMPARISON") if (d.chiaveGroq == null) d.chiaveGroq = ""
+        @Suppress("SENSELESS_COMPARISON") if (d.esclusi == null) d.esclusi = ""
+        @Suppress("SENSELESS_COMPARISON") if (d.modo == null) d.modo = "chiedi"
+        @Suppress("SENSELESS_COMPARISON") if (d.attivo == null) d.attivo = BuildConfig.PROFILO
+        if (d.profili.isEmpty()) { d.profili = base().filter { it.id == BuildConfig.PROFILO }.toMutableList(); d.attivo = BuildConfig.PROFILO }
+        APPS.keys.forEach { if (it !in d.appOn) d.appOn[it] = it !in listOf("com.instagram.android", "com.facebook.orca") && (it != "com.android.shell" || android.os.Build.HARDWARE == "ranchu") }
         salva()
     }
 
@@ -71,7 +86,8 @@ object Store {
         ver.intValue++
     }
 
-    fun profilo(id: String? = null): Profilo = d.profili.firstOrNull { it.id == (id ?: d.attivo) } ?: d.profili.first()
+    fun profilo(id: String? = null): Profilo = d.profili.firstOrNull { it.id == (id ?: d.attivo) }
+        ?: d.profili.firstOrNull { it.id == d.attivo } ?: d.profili.first()
     fun profiloPer(pkg: String): Profilo = profilo(d.appProfilo[pkg]?.takeIf { it.isNotBlank() } ?: d.attivo)
 
     @Synchronized fun aggiungi(v: Voce): Voce { v.id = System.nanoTime(); v.t = System.currentTimeMillis(); d.registro.add(v); salva(); return v }
@@ -88,7 +104,11 @@ object Store {
         val l = d.conti.getOrPut(k) { mutableListOf() }; l.removeAll { ora - it > 3600_000 }
         return l.size < 6
     }
-    @Synchronized fun contaRisposta(k: String) { d.conti.getOrPut(k) { mutableListOf() }.add(System.currentTimeMillis()) }
+    @Synchronized fun contaRisposta(k: String) {
+        val ora = System.currentTimeMillis()
+        d.conti.entries.removeAll { e -> e.value.removeAll { ora - it > 3600_000 }; e.value.isEmpty() && e.key != k }
+        d.conti.getOrPut(k) { mutableListOf() }.add(ora)
+    }
 
     fun inSilenzio(): Boolean {
         val a = d.silenzioDa; val b = d.silenzioA; if (a < 0 || b < 0 || a == b) return false
@@ -104,7 +124,10 @@ object Store {
         return d.persone.getOrPut(chi.trim().lowercase()) { Persona(nome = chi.trim()) }
     }
 
-    fun escluso(chi: String): Boolean = d.esclusi.split(",", "\n").map { it.trim().lowercase() }.filter { it.isNotBlank() }.any { chi.lowercase().contains(it) }
+    fun escluso(chi: String): Boolean {
+        val c = " " + chi.trim().lowercase().replace(Regex("\\s+"), " ") + " "
+        return d.esclusi.split(",", "\n").map { it.trim().lowercase().replace(Regex("\\s+"), " ") }.filter { it.isNotBlank() }.any { " $it " in c }
+    }
 
     fun base() = mutableListOf(
         Profilo("massi", "Massi",

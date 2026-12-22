@@ -48,14 +48,15 @@ class MainActivity : ComponentActivity() {
     private var guarda: kotlinx.coroutines.Job? = null
     /** Finché l'app è davanti ricontrolla i permessi ogni secondo: appena ne accendi uno la schermata cambia da sola. */
     private suspend fun tieniDOcchio() {
-        var prima = ""; var attesa = 0
+        var prima = ""; var attesa = 0; var giro = 0; var vivo = false
         while (true) {
             val on = maniAttive()
             attesa = if (on && Mani.istanza == null) attesa + 1 else 0
-            statoMani.intValue = if (!on) 0 else if (attesa > 6) 2 else 1
-            val ora = "$on ${statoMani.intValue} ${leggeNotifiche()} ${batteriaLibera()} ${permessiOk()} ${mancaVivo()}"
+            statoMani.intValue = if (!on) 0 else if (attesa > 4) 2 else 1
+            if (giro++ % 5 == 0) vivo = mancaVivo()
+            val ora = "$on ${statoMani.intValue} ${leggeNotifiche()} ${batteriaLibera()} ${permessiOk()} $vivo"
             if (ora != prima) { prima = ora; Store.ver.intValue++ }
-            kotlinx.coroutines.delay(1000)
+            kotlinx.coroutines.delay(2000)
         }
     }
 
@@ -84,7 +85,14 @@ class MainActivity : ComponentActivity() {
         s.setRecognitionListener(object : android.speech.RecognitionListener {
             override fun onResults(b: Bundle?) = fine(b?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim()?.ifBlank { ultimo } ?: ultimo)
             override fun onPartialResults(b: Bundle?) { b?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { ultimo = it; sentito.value = it } }
-            override fun onError(e: Int) { if (orecchio !== s) return; if (ultimo.isNotBlank() || (pronto && e in listOf(android.speech.SpeechRecognizer.ERROR_NO_MATCH, android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT))) fine(ultimo) else { smetti(); ascoltaGoogle() } }
+            override fun onError(e: Int) { if (orecchio !== s) return
+                when {
+                    ultimo.isNotBlank() -> fine(ultimo)
+                    e == android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> { smetti(); risposta.value = "Mi serve il permesso del microfono: lo trovi in Preparazione." }
+                    e == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == android.speech.SpeechRecognizer.ERROR_CLIENT -> { smetti(); risposta.value = "Un attimo: sto già ascoltando. Tocca e riprova." }
+                    pronto && e in listOf(android.speech.SpeechRecognizer.ERROR_NO_MATCH, android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT) -> fine(ultimo)
+                    else -> { smetti(); ascoltaGoogle() }
+                } }
             override fun onRmsChanged(v: Float) { Vivo.livello.floatValue = ((v + 2) / 12).coerceIn(0f, 1f) }
             override fun onReadyForSpeech(b: Bundle?) { pronto = true }
             override fun onBeginningOfSpeech() {}
@@ -102,19 +110,34 @@ class MainActivity : ComponentActivity() {
         try { detta.launch(i) } catch (_: Exception) { risposta.value = "Il riconoscimento vocale non è disponibile: scrivi il comando." }
     }
 
+    private var rubricaCache: List<String> = emptyList()
+    private var appCache: List<String> = emptyList()
+    private var cacheQuando = 0L
     fun comando(frase: String) {
-        if (frase.isBlank() || pensa.value) return
+        if (frase.isBlank()) return
+        if (pensa.value) { risposta.value = "Sto già pensando al comando di prima: un attimo."; return }
         sentito.value = frase; pensa.value = true; risposta.value = "Ci penso…"
         Store.d.comandi.add(0, frase); while (Store.d.comandi.size > 12) Store.d.comandi.removeAt(Store.d.comandi.size - 1); Store.salva()
         lifecycleScope.launch {
-            val rubrica = Azioni.contatti(this@MainActivity).map { it.first }; val installate = Azioni.app(this@MainActivity).map { it.first }
-            val subito = Veloce.capisci(frase, rubrica, installate) ?: if (Guida.attiva && maniAttive() && Veloce.dentroApp(frase, installate)) Veloce.Ordine("guida", testo = frase) else null
-            android.util.Log.i("Guida", "COMANDO ${if (subito != null) "subito: ${subito.azione}" else "all'AI"}")
-            val j = if (subito != null) org.json.JSONObject().put("azione", subito.azione).put("chi", subito.chi).put("testo", subito.testo).put("app", subito.app).put("dire", subito.dire)
-                else Cervello.comando(frase, Store.profilo(), rubrica, installate)
-            val r = if (j == null) "Non riesco a collegarmi all'intelligenza artificiale (${Cervello.ultimoErrore}). Riprova tra poco." else Azioni.esegui(this@MainActivity, j)
-            android.util.Log.i("Guida", "RISPOSTA: ${r.take(3000).replace("\n", " / ")}"); if (j != null) Cervello.ricorda(frase, r)
-            risposta.value = r; pensa.value = false; Parla.di(r); Store.ver.intValue++
+            try {
+                if (System.currentTimeMillis() - cacheQuando > 60_000 || rubricaCache.isEmpty()) {
+                    val (r, a) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        Azioni.contatti(this@MainActivity).map { it.first }.distinct() to Azioni.app(this@MainActivity).map { it.first }
+                    }
+                    rubricaCache = r; appCache = a; cacheQuando = System.currentTimeMillis()
+                }
+                val rubrica = rubricaCache; val installate = appCache
+                val subito = Veloce.capisci(frase, rubrica, installate) ?: if (Guida.attiva && maniAttive() && Veloce.dentroApp(frase, installate)) Veloce.Ordine("guida", testo = frase) else null
+                android.util.Log.i("Guida", "COMANDO ${if (subito != null) "subito: ${subito.azione}" else "all'AI"}")
+                val j = if (subito != null) org.json.JSONObject().put("azione", subito.azione).put("chi", subito.chi).put("testo", subito.testo).put("app", subito.app).put("dire", subito.dire)
+                    else Cervello.comando(frase, Store.profilo(), rubrica, installate)
+                val r = if (j == null) "Non riesco a collegarmi all'intelligenza artificiale (${Cervello.ultimoErrore}). Riprova tra poco." else Azioni.esegui(this@MainActivity, j)
+                android.util.Log.i("Guida", "RISPOSTA: ${r.length} caratteri"); if (j != null) Cervello.ricorda(frase, r)
+                risposta.value = r; Parla.di(r)
+            } catch (e: Exception) {
+                android.util.Log.w("Guida", "comando: $e")
+                risposta.value = "Qualcosa è andato storto (${e.javaClass.simpleName}): riprova."
+            } finally { pensa.value = false; Store.ver.intValue++ }
         }
     }
 

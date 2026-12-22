@@ -54,10 +54,14 @@ object Velo {
 
     private suspend fun chiedi(s: AccessibilityService, titolo: String, testo: String, scrivere: Boolean): String? {
         if (m !== s || barra == null) mostra(s, titolo)
+        attesa?.complete(null)
         val r = CompletableDeferred<String?>(); attesa = r
         val col = LinearLayout(s).apply { orientation = LinearLayout.VERTICAL; background = fondo(CARTA, 24); setPadding(dp(20), dp(20), dp(20), dp(16)) }
         col.addView(TextView(s).apply { text = titolo; setTextColor(Color.WHITE); textSize = 20f; typeface = android.graphics.Typeface.DEFAULT_BOLD })
-        col.addView(TextView(s).apply { text = testo; setTextColor(0xFFDDE0F5.toInt()); textSize = 16f; setPadding(0, dp(8), 0, dp(16)) })
+        val scorri = android.widget.ScrollView(s)
+        scorri.addView(TextView(s).apply { text = testo; setTextColor(0xFFDDE0F5.toInt()); textSize = 16f; setPadding(0, dp(8), 0, dp(16)) })
+        col.addView(scorri, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+            if (testo.length > 320) dp(240) else ViewGroup.LayoutParams.WRAP_CONTENT))
         var campo: EditText? = null
         if (scrivere) { campo = EditText(s).apply { setTextColor(Color.WHITE); setHintTextColor(0xFF9CA3C7.toInt()); hint = "Scrivi qui"; background = fondo(0xFF242845.toInt(), 12); setPadding(dp(12), dp(12), dp(12), dp(12)) }
             col.addView(campo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(12) }) }
@@ -67,14 +71,19 @@ object Velo {
         riga.addView(no, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(10) }); riga.addView(si, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         col.addView(riga)
         // sotto si scurisce ma resta toccabile: se intanto lo schermo cambia, Guida se ne accorge e non tocca
-        val p = WindowManager.LayoutParams(minOf(dp(380), s.resources.displayMetrics.widthPixels - dp(24)), ViewGroup.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            (if (scrivere) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) or WindowManager.LayoutParams.FLAG_DIM_BEHIND, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.CENTER; dimAmount = .5f; softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN }
+        val radice = android.widget.FrameLayout(s).apply {
+            setBackgroundColor(0x99000000.toInt()); isClickable = true
+            addView(col, android.widget.FrameLayout.LayoutParams(minOf(dp(380), s.resources.displayMetrics.widthPixels - dp(24)),
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        }
+        val p = WindowManager.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            if (scrivere) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply { softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN }
         try {
-            wm().addView(col, p); pannello = col
-            col.post { val a = IntArray(2); si.getLocationOnScreen(a); val b = IntArray(2); no.getLocationOnScreen(b); Log.i("Guida", "PANNELLO «${testo.replace("\n", " ")}» si=${a[0] + si.width / 2},${a[1] + si.height / 2} no=${b[0] + no.width / 2},${b[1] + no.height / 2}") }
+            wm().addView(radice, p); pannello = radice
+            col.post { val a = IntArray(2); si.getLocationOnScreen(a); val b = IntArray(2); no.getLocationOnScreen(b); Log.i("Guida", "PANNELLO si=${a[0] + si.width / 2},${a[1] + si.height / 2} no=${b[0] + no.width / 2},${b[1] + no.height / 2}") }
             Parla.di("$titolo $testo")
             return withTimeoutOrNull(120_000) { r.await() }
-        } finally { try { wm().removeView(col) } catch (_: Exception) {}; pannello = null; attesa = null; Parla.zitto() }
+        } finally { try { wm().removeView(radice) } catch (_: Exception) {}; pannello = null; if (attesa === r) attesa = null; Parla.zitto() }
     }
 
     /** true = sì, false = no, null = nessuna risposta in 2 minuti (o fermato). */

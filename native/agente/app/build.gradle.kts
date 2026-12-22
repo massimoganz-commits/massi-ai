@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
-val vcode = (System.getenv("VCODE") ?: "1000").toInt()
+val vcode = System.getenv("VCODE")?.toIntOrNull() ?: 1000
 android {
     namespace = "com.massi.agente"
     compileSdk = 35
@@ -48,4 +48,4 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 // le regole di sicurezza devono passare i test prima di consegnare
-tasks.matching { it.name == "assembleRelease" }.configureEach { dependsOn("testMassiReleaseUnitTest") }
+tasks.matching { it.name.matches(Regex("assemble.*Release")) }.configureEach { dependsOn("testMassiReleaseUnitTest") }

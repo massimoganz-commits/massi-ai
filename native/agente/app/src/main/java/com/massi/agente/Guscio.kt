@@ -49,6 +49,13 @@ class Guscio : IGuscio.Stub {
     @SuppressLint("PrivateApi") private fun politica(id: Int) { runCatching { val wm = Class.forName("android.view.WindowManagerGlobal").getMethod("getWindowManagerService").invoke(null)!!; val i = Int::class.java
         runCatching { wm.javaClass.getMethod("setWindowingMode", i, i).invoke(wm, id, 1) }; runCatching { wm.javaClass.getMethod("setDisplayImePolicy", i, i).invoke(wm, id, 2) } } }
     override fun chiudi(id: Int) { schermi.remove(id)?.release() }
-    override fun comando(c: Array<String>): String = try { val p = ProcessBuilder(*c).redirectErrorStream(true).start(); val t = p.inputStream.bufferedReader().readText(); p.waitFor(); t.take(60000) } catch (e: Exception) { "errore: $e" }
+    override fun comando(c: Array<String>): String = try {
+        val p = ProcessBuilder(*c).redirectErrorStream(true).start()
+        val sb = StringBuilder()
+        val lettore = Thread { try { p.inputStream.bufferedReader().forEachLine { if (sb.length < 60000) sb.append(it).append('\n') } } catch (_: Exception) {} }
+        lettore.start()
+        if (!p.waitFor(15, java.util.concurrent.TimeUnit.SECONDS)) { p.destroyForcibly(); lettore.join(1000); "errore: comando troppo lento" }
+        else { lettore.join(2000); sb.toString().take(60000) }
+    } catch (e: Exception) { "errore: $e" }
     override fun destroy() { schermi.values.forEach { it.release() }; exitProcess(0) }
 }
