@@ -36,8 +36,8 @@ finche(){ for i in $(seq 1 $3); do dump; if [ "$1" = via ]; then grep -q "$2" /t
 tastiera_via(){ for k in 111 4; do adb shell dumpsys input_method | grep -q mInputShown=true && { adb shell input keyevent $k; sleep 1; }; done; }
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-avvio 8
-tap "Crea una calcolatrice" fisso; sleep 3
-finche via "sta scrivendo\|decide cosa\|Scrivo \|Provo l\|Correggo\|Ricontrollo\|non risponde:" 100; shot 01-agente 2
+tap "Crea una calcolatrice" fisso; sleep 3; tap "File" fisso; sleep 2; tap "Agente" fisso; dump; grep -q "Fermato" /tmp/u.xml && echo "NON FUNZIONA: cambiando scheda l'agente si ferma" >> $ESITO || echo "OK cambio scheda mentre lavora" >> $ESITO
+finche via "Ferma l'agente" 150; shot 01-agente 2
 dump; grep -o 'text="✎ [^"]*"' /tmp/u.xml >> $ESITO
 tap "Anteprima" fisso; shot 02-anteprima 5
 # la calcolatrice creata deve funzionare davvero: 7 + 8 = 15, premendo i suoi tasti nell'anteprima
@@ -141,7 +141,7 @@ aperta_in_codice(){ adb shell am force-stop com.massi.attrezzi; adb shell monkey
 chiedi_app(){ # nome del progetto, richiesta, foto
   tap "Cambia progetto" fisso; tap "Nuovo progetto" fisso; sleep 1; tap "Nome del progetto" fisso; adb shell input text "$1"; sleep 1; tap "OK" fisso; sleep 1
   tap "Agente" fisso; tap "Scrivi all'agente" fisso; sleep 1; for w in $2; do adb shell input text "$w%s"; done; sleep 1; tap "Invia" fisso; sleep 5
-  finche via "sta scrivendo\|decide cosa\|Scrivo \|Provo l\|Correggo\|Ricontrollo il\|Riprovo l\|non risponde:" 130; tastiera_via; shot "$3-agente" 1
+  finche via "Ferma l'agente" 150; tastiera_via; shot "$3-agente" 1
   dump; echo "--- $2" >> $ESITO; grep -oE 'text="[^"]{30,}"' /tmp/u.xml | tail -2 | cut -c1-900 >> $ESITO
   grep -q "Non sono riuscito" /tmp/u.xml && echo "NON FINITA: $1" >> $ESITO
   tap "Anteprima" fisso; shot "$3-anteprima" 5; grep -q "Toccami" /tmp/u.xml && echo "NON FUNZIONA: $1 è rimasta la pagina di esempio" >> $ESITO || echo "OK $1 creata" >> $ESITO; dump; grep -oE '(text|content-desc)="[^"]{2,}"' /tmp/u.xml | sort -u | head -30 | tr '\n' ' ' >> $ESITO; echo >> $ESITO; }

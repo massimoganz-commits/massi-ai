@@ -157,12 +157,15 @@ fun avviso(c: Context, t: String) = Toast.makeText(c, t, Toast.LENGTH_SHORT).sho
 var lavoro: kotlinx.coroutines.Job? = null
 fun ferma() { lavoro?.cancel(); Modelli.ferma() }
 
-fun manda(scope: CoroutineScope, t: String) {
+/** L'agente vive con l'app, non con la scheda: prima, passando ad Anteprima mentre scriveva, si fermava a metà. */
+private val ambito = CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main.immediate)
+
+fun manda(t: String) {
     if (t.isBlank() || S.pensa.value) return
     Ed.salvaSeServe()
     val p0 = S.progetto.value
     S.chat.add(Msg("user", t.trim())); S.pensa.value = true
-    lavoro = scope.launch {
+    lavoro = ambito.launch {
         try {
             // scrive i file, prova l'app da solo, la fa ricontrollare e corregge (Agente.lavora)
             val e = Agente.lavora(S.app, S.chat.toList(), S.aperto.value) ?: return@launch
@@ -170,7 +173,7 @@ fun manda(scope: CoroutineScope, t: String) {
             S.chat.add(Msg("model", e.testo, e.file, e.prima))
             Ed.ricarica()
         } catch (e: kotlinx.coroutines.CancellationException) {
-            S.chat.add(Msg("model", "Fermato. Le modifiche già fatte restano: scrivimi quando vuoi riprovare."))
+            if (S.progetto.value == p0) S.chat.add(Msg("model", "Fermato. Le modifiche già fatte restano: scrivimi quando vuoi riprovare."))
         } catch (e: Exception) {
             Log.w("Codice", "agente: $e")
             S.chat.add(Msg("model", "Non riesco a collegarmi all'agente (${e.javaClass.simpleName}). Controlla internet e riprova."))
@@ -190,6 +193,9 @@ fun App() {
     val p = S.progetto.value
     val v = S.ver.intValue
     if (scheda == "progetti") BackHandler { scheda = "agente" }
+    // mentre l'agente lavora lo schermo resta acceso: spento, il telefono lo addormenta a metà
+    val finestra = (LocalContext.current as? android.app.Activity)?.window; val lavora = S.pensa.value
+    LaunchedEffect(lavora) { val f = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON; if (lavora) finestra?.addFlags(f) else finestra?.clearFlags(f) }
     Scaffold(
         containerColor = SFONDO,
         topBar = {
@@ -395,7 +401,7 @@ fun SchermoAgente(apriFile: (File) -> Unit, salvaApk: (String) -> Unit = {}) {
                 Spacer(Modifier.height(20.dp))
                 IDEE.forEach { i ->
                     Text(i, color = TESTO, fontSize = 15.sp, modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(SUPERF)
-                        .border(1.dp, BORDO, RoundedCornerShape(14.dp)).clickable { manda(scope, i) }.padding(14.dp))
+                        .border(1.dp, BORDO, RoundedCornerShape(14.dp)).clickable { manda(i) }.padding(14.dp))
                 }
             }
         } else {
@@ -419,7 +425,7 @@ fun SchermoAgente(apriFile: (File) -> Unit, salvaApk: (String) -> Unit = {}) {
                 colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = SUPERF, focusedContainerColor = SUPERF, unfocusedBorderColor = BORDO)
             )
             Spacer(Modifier.width(8.dp))
-            FilledIconButton(onClick = { manda(scope, testo); testo = "" }, enabled = testo.isNotBlank() && !S.pensa.value, modifier = Modifier.size(54.dp).semantics { contentDescription = "Invia" }) {
+            FilledIconButton(onClick = { manda(testo); testo = "" }, enabled = testo.isNotBlank() && !S.pensa.value, modifier = Modifier.size(54.dp).semantics { contentDescription = "Invia" }) {
                 Icon(Icons.AutoMirrored.Filled.Send, null)
             }
         }
@@ -662,7 +668,7 @@ fun SchermoAnteprima(vaiAgente: () -> Unit) {
             val err = console.count { it.startsWith("⛔") }
             OutlinedButton(onClick = { mostra = !mostra }) { Text("Console (${console.size})", color = if (err > 0) ROSSO else TESTO) }
             if (err > 0) TextButton(onClick = {
-                manda(scope, "Nell'anteprima ci sono questi errori. Correggili:\n" + console.filter { it.startsWith("⛔") }.take(10).joinToString("\n")); vaiAgente()
+                manda("Nell'anteprima ci sono questi errori. Correggili:\n" + console.filter { it.startsWith("⛔") }.take(10).joinToString("\n")); vaiAgente()
             }) { Text("Fai correggere") }
         }
         AndroidView(

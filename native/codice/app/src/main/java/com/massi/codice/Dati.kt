@@ -66,6 +66,7 @@ object S {
     }
 
     fun apri(c: Context, p: File) {
+        if (progetto.value != p) com.massi.codice.ferma()   // l'agente scriveva nel progetto di prima
         progetto.value = p; aperto.value = null; cartellaTerm.value = p
         c.getSharedPreferences("s", 0).edit().putString("ultimo", p.name).apply()
         chat.clear(); chat.addAll(caricaChat(p)); terminale.clear()
