@@ -93,14 +93,16 @@ def gruppi(parole, n=3):
 
 def sottotitoli(parole, chi, dur, tmp, i):
     """una immagine trasparente per ogni parola detta: gruppo di 3 parole, parola attuale gialla"""
-    f = ImageFont.truetype(FB, 86); col = COLORI.get(chi, "#f7e463")
+    f0 = ImageFont.truetype(FB, 86); col = COLORI.get(chi, "#f7e463")
     voci, k = [], 0
     vuota = f"{tmp}/s{i}_vuota.png"; Image.new("RGBA", (W, H), (0, 0, 0, 0)).save(vuota)
     if parole and parole[0]["a"] > 0.05: voci.append((vuota, parole[0]["a"]))
     for g in gruppi(parole):
         for wi, w in enumerate(g):
             im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-            righe = textwrap.wrap(" ".join(x["t"] for x in g).upper(), 16)
+            # parole lunghe mai spezzate: se una riga non ci sta, si rimpicciolisce la scritta
+            righe = textwrap.wrap(" ".join(x["t"] for x in g).upper(), 16, break_long_words=False, break_on_hyphens=False)
+            largo = max(d.textlength(r, font=f0) for r in righe); f = f0 if largo <= W - 80 else ImageFont.truetype(FB, int(86 * (W - 80) / largo))
             y = 1180 - (len(righe) - 1) * 50; idx = 0
             for r in righe:
                 ws = r.split(" "); tot = d.textlength(r, font=f); x = (W - tot) / 2
