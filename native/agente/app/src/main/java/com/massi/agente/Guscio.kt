@@ -31,7 +31,6 @@ class Guscio : IGuscio.Stub {
         override fun getApplicationContext(): Context = this
         override fun getAttributionSource(): AttributionSource = AttributionSource.Builder(2000).setPackageName("com.android.shell").build()
     }
-    @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
     private val contesto: Context by lazy { val at = Class.forName("android.app.ActivityThread"); val t = at.getMethod("currentActivityThread").invoke(null) ?: at.getMethod("systemMain").invoke(null)
         val c = Shell(at.getDeclaredMethod("getSystemContext").apply { isAccessible = true }.invoke(t) as Context)
         runCatching { val f = at.getDeclaredField("mInitialApplication").apply { isAccessible = true }; if (f.get(t) == null) f.set(t, android.app.Instrumentation.newApplication(Application::class.java, c)) }; c }
