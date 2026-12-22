@@ -38,6 +38,13 @@ PY
   echo "=== $1" >> $E; aspetta "OBIETTIVO" 60; }
 chiudi(){ aspetta "ESITO:" "${1:-240}" || { adb shell input tap $(punto "FERMA" "FERMA "); sleep 4; }; registro >> $E; }
 
+# grafica nuova: ferma, mentre ascolta e subito dopo il tocco
+adb shell am start -n $P/.MainActivity >/dev/null; sleep 4; for k in 1 2 3; do foto l-ferma-$k; sleep 1; done
+adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/v.xml | grep -oE 'content-desc="Parla"[^>]*bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'); echo "microfono: $b" >> $E
+[ -n "$b" ] && adb shell input tap $b; for k in 1 2 3; do sleep 1; foto l-ascolta-$k; done; adb shell input keyevent 4; sleep 2
+# LEGGERA=1: salta i compiti che usano l'AI (il server di Massi ha un limite l'ora, e se lo finisco io lui resta senza). Metti 0 quando cambi Guida o Cervello.
+LEGGERA=1
+if [ $LEGGERA = 0 ]; then
 dai "Dimmi quanta memoria libera ha il telefono guardando nelle impostazioni"; sleep 12; foto 01-lavora; chiudi; foto 02-memoria
 dai "Apri le impostazioni e attiva il tema scuro"; chiudi; foto 03-scuro; echo "tema: $(adb shell cmd uimode night)" >> $E
 adb shell cmd uimode night no >/dev/null
@@ -66,17 +73,22 @@ adb shell settings delete global agente_prova_blocco >/dev/null
 dai "Crea un PDF con la lista della spesa per il cenone di Natale per 6 persone e il menu completo" ; sleep 5; foto 13-pdf
 F=$(adb shell ls -t /sdcard/Download | grep -i pdf | head -1 | tr -d '\r'); echo "PDF: $F" >> $E
 [ -n "$F" ] && adb pull "/sdcard/Download/$F" /tmp/x.pdf >/dev/null 2>&1 && head -c5 /tmp/x.pdf | grep -q PDF && base64 /tmp/x.pdf > shots/h-documento.txt && echo "OK PDF creato" >> $E || echo "PDF NON CREATO" >> $E
+else
+adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: 2>/dev/null
+R=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | grep -oE '_id=[0-9]+' | tail -1 | cut -d= -f2)
+adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$R --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Peppe; adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$R --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:3331234567 --bind data2:i:2
+fi
 # comandi senza schermo: aspetto la RISPOSTA scritta nel registro
 sveglia(){ adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 1; }
 manda(){ sveglia; ( aspetta(){ return 0; }; dai "$1" ); for i in $(seq "${2:-20}"); do adb logcat -d -s Guida:I | grep -q "RISPOSTA:" && break; sleep 1; done; echo "dopo ${i}s $(adb logcat -d -s Guida:I | grep -E 'COMANDO|RISPOSTA' | sed 's/^.*Guida *: //' | cut -c1-900 | tr '\n' ' ')" >> $E; }
-manda "Dammi la ricetta della pasta e patate per 4 persone" 90; adb logcat -d -s Guida:I | grep "RISPOSTA:" | grep -qi "patate" && echo "OK ricetta" >> $E || echo "RICETTA NON TROVATA" >> $E; sleep 1; foto 14-ricetta
+[ $LEGGERA = 0 ] && { manda "Dammi la ricetta della pasta e patate per 4 persone" 90; adb logcat -d -s Guida:I | grep "RISPOSTA:" | grep -qi "patate" && echo "OK ricetta" >> $E || echo "RICETTA NON TROVATA" >> $E; sleep 1; foto 14-ricetta; }
 manda "Chiama Peppe"; sleep 5; adb shell dumpsys telecom > /tmp/tel.txt; foto 15-chiama; grep -qE "DIALING|ACTIVE|CONNECTING" /tmp/tel.txt && echo "OK chiamata partita" >> $E || { echo "CHIAMATA NON VISTA" >> $E; }; adb shell am force-stop com.google.android.dialer; adb emu gsm cancel 3331234567 >/dev/null 2>&1; adb shell input keyevent KEYCODE_ENDCALL; sleep 2; sveglia
 for p in com.android.camera2 com.google.android.GoogleCamera; do for q in CAMERA RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_MEDIA_IMAGES READ_MEDIA_VIDEO; do adb shell pm grant $p android.permission.$q 2>/dev/null; done; done
 nf(){ adb shell "ls -R /sdcard/DCIM 2>/dev/null" | grep -ciE "jpg|jpeg"; }
 F0=$(nf); manda "Scatta una foto"; sleep 40; foto 18-foto; echo "foto prima $F0 dopo $(nf)" >> $E; [ "$(nf)" -gt "$F0" ] && echo "OK foto scattata" >> $E || { echo "FOTO NON SCATTATA" >> $E; registro >> $E; adb logcat -d -s Guida:I | tail -8 >> $E; }
 manda "Apri il registratore"; sleep 6; foto 19-registra; manda "Ferma la registrazione"; sleep 4; foto 20-registrato
 adb shell ls -l /sdcard/Music/Registrazioni 2>/dev/null | tee -a $E | grep -q m4a && echo "OK registrazione salvata" >> $E || echo "REGISTRAZIONE NON SALVATA" >> $E
-sveglia; if adb shell pm list packages | grep -q com.google.android.apps.maps; then dai "Trovami un parrucchiere qui vicino"; sleep 12; foto 16-vicino; si 240; chiudi 60; foto 17-vicino-fine; else echo "Maps non c'è su questo telefono virtuale" >> $E; fi
+sveglia; if [ $LEGGERA = 0 ] && adb shell pm list packages | grep -q com.google.android.apps.maps; then dai "Trovami un parrucchiere qui vicino"; sleep 12; foto 16-vicino; si 240; chiudi 60; foto 17-vicino-fine; else echo "Maps non c'è su questo telefono virtuale" >> $E; fi
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; foto 08-home
 adb logcat -d -b crash | head -40 >> $E; [ -z "$(adb logcat -d -b crash | grep FATAL)" ] && echo "NESSUN CRASH" >> $E
 cat $E

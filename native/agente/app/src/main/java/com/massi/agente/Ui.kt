@@ -72,7 +72,7 @@ fun Titolo(t: String, sub: String = "") {
 
 @Composable
 fun Riquadro(mod: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(mod.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp)).background(Carta).padding(14.dp), content = content)
+    Column(mod.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp)).background(Carta.copy(alpha = .86f)).padding(14.dp), content = content)
 }
 
 @Composable
@@ -88,8 +88,10 @@ fun Home(a: MainActivity) {
     Store.ver.intValue
     val d = Store.d
     var cmd by remember { mutableStateOf("") }
+    val fa = { Vivo.ora(a.pensa.value) }
+    LuciCheScorrono(Modifier.fillMaxSize(), fa)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Viola.copy(alpha = .45f), Fondo))).padding(18.dp)) {
+        Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Viola.copy(alpha = .45f), Color.Transparent))).padding(18.dp)) {
             Column {
                 Text(Store.profilo().nome, fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
                 val stato = when (d.modo) { "auto" -> "Risponde da solo quando è sicuro, se no ti chiede con un suono"; "chiedi" -> "Prepara le risposte e ti chiede"; else -> "Spento: legge soltanto" }
@@ -111,11 +113,14 @@ fun Home(a: MainActivity) {
             }
         }
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(120.dp).clip(CircleShape).background(Grad).clickable { a.ascolta() }, contentAlignment = Alignment.Center) {
-                if (a.pensa.value) CircularProgressIndicator(color = Color.White) else Text("🎙️", fontSize = 48.sp)
+            Box(Modifier.size(230.dp), contentAlignment = Alignment.Center) {
+                OndaViva(Modifier.fillMaxSize(), fa)
+                Box(Modifier.size(120.dp).clip(CircleShape).background(Grad).clickable { a.ascolta() }.semantics { contentDescription = if (Vivo.ascolta.value) "Ti ascolto, tocca per fermare" else "Parla" }, contentAlignment = Alignment.Center) {
+                    if (a.pensa.value) CircularProgressIndicator(color = Color.White) else Text("🎙️", fontSize = 48.sp)
+                }
             }
             Spacer(Modifier.height(8.dp))
-            Text("Parla", color = Color.White, fontWeight = FontWeight.Bold)
+            Text(when (fa()) { Fa.ASCOLTA -> "Ti ascolto…"; Fa.PENSA -> "Ci penso…"; Fa.PARLA -> "Ti rispondo"; else -> "Parla" }, color = Color.White, fontWeight = FontWeight.Bold)
         }
         Riquadro {
             if (a.sentito.value.isNotBlank()) Text("Hai detto: “${a.sentito.value}”", color = Grigio, fontSize = 13.sp)

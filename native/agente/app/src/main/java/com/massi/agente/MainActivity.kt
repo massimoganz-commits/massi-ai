@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); leggi(intent) }
     override fun onResume() { super.onResume(); davanti = this; Store.ver.intValue++; guarda?.cancel(); guarda = lifecycleScope.launch { tieniDOcchio() } }
-    override fun onPause() { if (davanti === this) davanti = null; guarda?.cancel(); super.onPause() }
+    override fun onPause() { if (davanti === this) davanti = null; guarda?.cancel(); smetti(); super.onPause() }
 
     /** 0 spento, 1 acceso, 2 acceso nelle impostazioni ma Android non ha ancora collegato il servizio */
     val statoMani = mutableIntStateOf(0)
@@ -69,6 +69,34 @@ class MainActivity : ComponentActivity() {
 
     fun ascolta() {
         Parla.zitto()
+        if (Vivo.ascolta.value) { smetti(); return }
+        // ascolto dentro l'app, con l'onda che segue la voce; se non si può, resta la finestra di Google come prima
+        if (Azioni.ok(this, Manifest.permission.RECORD_AUDIO) && !Registratore.attivo.value && android.speech.SpeechRecognizer.isRecognitionAvailable(this)) { ascoltaQui(); return }
+        ascoltaGoogle()
+    }
+
+    private var orecchio: android.speech.SpeechRecognizer? = null
+    private fun smetti() { orecchio?.destroy(); orecchio = null; Vivo.ascolta.value = false; Vivo.livello.floatValue = 0f }
+    private fun ascoltaQui() {
+        val s = try { android.speech.SpeechRecognizer.createSpeechRecognizer(this) } catch (_: Exception) { return ascoltaGoogle() }
+        orecchio = s; Vivo.ascolta.value = true; sentito.value = ""; var ultimo = ""; var pronto = false
+        fun fine(t: String) { if (orecchio !== s) return; smetti(); if (t.isNotBlank()) comando(t) else risposta.value = "Non ho sentito niente. Tocca e riprova." }
+        s.setRecognitionListener(object : android.speech.RecognitionListener {
+            override fun onResults(b: Bundle?) = fine(b?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim()?.ifBlank { ultimo } ?: ultimo)
+            override fun onPartialResults(b: Bundle?) { b?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { ultimo = it; sentito.value = it } }
+            override fun onError(e: Int) { if (orecchio !== s) return; if (ultimo.isNotBlank() || (pronto && e in listOf(android.speech.SpeechRecognizer.ERROR_NO_MATCH, android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT))) fine(ultimo) else { smetti(); ascoltaGoogle() } }
+            override fun onRmsChanged(v: Float) { Vivo.livello.floatValue = ((v + 2) / 12).coerceIn(0f, 1f) }
+            override fun onReadyForSpeech(b: Bundle?) { pronto = true }
+            override fun onBeginningOfSpeech() {}
+            override fun onBufferReceived(b: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onEvent(t: Int, b: Bundle?) {}
+        })
+        s.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT").putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true).putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName))
+        lifecycleScope.launch { kotlinx.coroutines.delay(20_000); if (orecchio === s) fine(ultimo) }
+    }
+
+    private fun ascoltaGoogle() {
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT").putExtra(RecognizerIntent.EXTRA_PROMPT, "Dimmi cosa devo fare")
         try { detta.launch(i) } catch (_: Exception) { risposta.value = "Il riconoscimento vocale non è disponibile: scrivi il comando." }

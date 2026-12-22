@@ -218,9 +218,11 @@ object Azioni {
 /** voce dell'agente */
 object Parla {
     private var tts: TextToSpeech? = null
-    fun init(c: Context) { if (tts == null) tts = TextToSpeech(c.applicationContext) { if (it == TextToSpeech.SUCCESS) tts?.language = Locale.ITALIAN } }
+    fun init(c: Context) { if (tts == null) tts = TextToSpeech(c.applicationContext) { if (it == TextToSpeech.SUCCESS) { tts?.language = Locale.ITALIAN; tts?.setOnUtteranceProgressListener(voce) } } }
+    // accende l'animazione mentre parla
+    private val voce = object : android.speech.tts.UtteranceProgressListener() { override fun onStart(i: String?) { Vivo.parla.value = true }; override fun onDone(i: String?) { Vivo.parla.value = false }; @Deprecated("vecchio") override fun onError(i: String?) { Vivo.parla.value = false }; override fun onError(i: String?, e: Int) { Vivo.parla.value = false }; override fun onStop(i: String?, x: Boolean) { Vivo.parla.value = false } }
     fun di(t: String) { tts?.speak(t, TextToSpeech.QUEUE_FLUSH, null, "a") }
-    fun zitto() { tts?.stop() }
+    fun zitto() { tts?.stop(); Vivo.parla.value = false }
 }
 
 /** preme "Invia" su WhatsApp solo subito dopo un comando vocale; in Agente Massi è anche le mani di Guida (usa le app al posto suo) */
