@@ -330,6 +330,7 @@ App installate: ${app.joinToString(", ").take(1400)}"""
 
             when (az) {
                 "fine" -> {
+                    Veloce.certo(obiettivo, dati(m))?.let { (r, d) -> Log.i(TAG, "   dato certo «$r»"); return d }   // lo sa il telefono: vale più di quello letto sullo schermo
                     val dire = j.optString("dire"); val riga = j.optString("riga")
                     // prima di dare un dato controllo che venga dalla riga giusta: il kernel "android15" non è la versione di Android
                     val dubbio = if (DIRE.containsMatchIn(obiettivo) || riga.isNotBlank()) Veloce.dubbio(obiettivo, riga, dire, letto) else null
@@ -341,7 +342,7 @@ App installate: ${app.joinToString(", ").take(1400)}"""
                     if (riga.isNotBlank()) Log.i(TAG, "   letto da «${riga.take(120)}»")
                     return dire.ifBlank { "Fatto." }
                 }
-                "rinuncia" -> return j.optString("dire").ifBlank { "Non sono riuscito a farlo." }
+                "rinuncia" -> return Veloce.certo(obiettivo, dati(m))?.second ?: j.optString("dire").ifBlank { "Non sono riuscito a farlo." }
                 "chiedi" -> {
                     val r = Velo.domanda(m, j.optString("dire").ifBlank { "Cosa faccio?" }) ?: return "Mi serviva una tua risposta: mi sono fermato."
                     nota("Massi ha risposto: $r"); continue

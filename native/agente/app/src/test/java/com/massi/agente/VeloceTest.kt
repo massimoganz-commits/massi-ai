@@ -62,4 +62,13 @@ class VeloceTest {
         assertNull(Veloce.dubbio("dimmi la versione del kernel", "Versione kernel 6.6.127-android15-8", "Il kernel è 6.6.127.", letto))
         assertNull(Veloce.dubbio(o, "", "Fatto.", letto))
     }
+    @Test fun datoCerto() {
+        val d = listOf("Versione Android: 17", "Marca e modello: vivo V2413", "Aggiornamento di sicurezza: 2026-12-01", "Batteria: 80%", "Memoria interna libera: 120 GB")
+        for (o in listOf("Guarda nelle impostazioni la versione di Android di questo telefono e dimmela", "che versione di Android ho?", "Apri le impostazioni e dimmi che Android ho")) assertEquals(o, "Hai Android 17.", Veloce.certo(o, d)?.second)
+        for (o in listOf("Apri le impostazioni e dimmi quanta batteria ha il telefono", "quanta batteria c'è")) assertEquals(o, "Batteria: 80%.", Veloce.certo(o, d)?.second)
+        assertEquals("Il telefono è un vivo V2413.", Veloce.certo("dimmi il modello del telefono", d)?.second)
+        assertEquals("Hai 120 GB liberi nella memoria interna.", Veloce.certo("quanto spazio libero ho sul telefono", d)?.second)
+        for (o in listOf("dimmi la versione di Android e mandala a Peppe", "dimmi la versione del kernel android", "quanta batteria ha l'orologio", "apri le impostazioni della batteria e attiva il risparmio", "dimmi la versione di WhatsApp", "Apri le impostazioni", "apri android", "scatta una foto")) assertNull(o, Veloce.certo(o, d))
+        assertNull(Veloce.certo("quanta batteria ho", listOf("Versione Android: 17")))
+    }
 }

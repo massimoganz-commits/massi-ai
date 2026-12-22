@@ -166,6 +166,22 @@ object Veloce {
         .filter { it.length > 1 && it != "(si scorre)" && !it.startsWith("senza nome") }.map { it.take(200) }
     private val ALTRE_VOCI = Regex("kernel|\\bbuild\\b|patch|banda base|baseband|bootloader", RegexOption.IGNORE_CASE)
     private fun parole(t: String) = Regex("[\\p{L}\\p{N}]+").findAll(t.lowercase()).map { it.value }.toList()
+    private val CONTORNO = ("apri aprimi guarda vai controlla cerca leggi leggimi dimmi dimmela dimmelo dirmi sai puoi poi e ed o che quale qual quanta quanto è ha ho hai c c'è di del della dello il la lo le i un una " +
+        "in nel nella nelle su sul per mi ti questo questa mio mia tuo tua telefono cellulare telefonino impostazioni info informazioni adesso ora qui attuale").split(' ').toSet()
+    private val CERTI = listOf(
+        Triple("Versione Android: ", setOf("versione", "android", "sistema", "operativo", "numero"), "Hai Android %s."),
+        Triple("Batteria: ", setOf("batteria", "carica", "percentuale", "livello", "rimasta", "resta", "rimane"), "Batteria: %s."),
+        Triple("Marca e modello: ", setOf("marca", "modello"), "Il telefono è un %s."),
+        Triple("Memoria interna libera: ", setOf("memoria", "spazio", "libera", "libero", "interna", "disponibile", "rimasta", "rimasto"), "Hai %s liberi nella memoria interna."))
+    private val CHIAVE = mapOf("Versione Android: " to setOf("android"), "Batteria: " to setOf("batteria"), "Marca e modello: " to setOf("marca", "modello"), "Memoria interna libera: " to setOf("libera", "libero", "disponibile"))
+    /** Se la frase chiede SOLO un dato che il telefono sa di sé: riga e risposta pronte. Una parola in più (manda, kernel, orologio…) e decide l'AI. */
+    fun certo(obiettivo: String, dati: List<String>): Pair<String, String>? {
+        val p = parole(obiettivo.replace('’', '\'')).filter { it !in CONTORNO }.toSet(); if (p.isEmpty()) return null
+        val (voce, ammesse, frase) = CERTI.singleOrNull { (v, a, _) -> a.containsAll(p) && p.any { it in CHIAVE.getValue(v) } } ?: return null
+        if (voce.startsWith("Versione") && "versione" !in p && "quale" !in parole(obiettivo) && "che" !in parole(obiettivo)) return null
+        val riga = dati.firstOrNull { it.startsWith(voce) } ?: return null
+        return riga to frase.format(riga.removePrefix(voce))
+    }
     /** Perché il dato non è sicuro, o null se va bene. Guarda solo le risposte che contengono un numero. */
     fun dubbio(obiettivo: String, riga: String, dire: String, letto: Collection<String>): String? {
         if (dire.none { it.isDigit() }) return null
