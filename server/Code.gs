@@ -19,7 +19,8 @@
 // DOPO AVER INCOLLATO QUESTO FILE: Distribuisci > Gestisci distribuzioni > modifica >
 // Versione: Nuova versione. Senza questo passaggio l'indirizzo /exec continua a eseguire
 // il codice vecchio.
-const MODELS_CHAT = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
+// prima i veloci (2-3 s): Hydrogen ce ne mette 5-8 e per la voce di Soraya è troppo
+const MODELS_CHAT = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
 const MODELS_VELOCI = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
 const SYSTEM = "Sei l'assistente del sito Massi AI, il canale YouTube di Massi con tutorial di intelligenza artificiale in italiano. " +
   "Rispondi sempre in italiano, in modo semplice, cordiale e breve (massimo 6-8 righe), come a un principiante. " +
