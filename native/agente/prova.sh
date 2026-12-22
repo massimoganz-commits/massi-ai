@@ -70,4 +70,5 @@ adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO
 
 # "Usa il telefono" di Agente Massi
+adb shell am force-stop com.google.android.deskclock
 bash native/agente/prova-guida.sh

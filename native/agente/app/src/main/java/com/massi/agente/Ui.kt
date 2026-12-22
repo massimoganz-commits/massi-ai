@@ -50,7 +50,7 @@ fun App(a: MainActivity) {
         NavigationBar(containerColor = Carta) {
             listOf("🤖" to "Agente", "💬" to "Registro", "👥" to "Persone", "👤" to "Profili", "⚙️" to "Impostazioni").forEachIndexed { i, (ic, t) ->
                 NavigationBarItem(selected = a.scheda.intValue == i, onClick = { a.scheda.intValue = i },
-                    icon = { Text(ic, fontSize = 20.sp) }, label = { Text(t, fontSize = 11.sp) })
+                    icon = { Text(ic, fontSize = 20.sp) }, label = { Text(t, fontSize = 10.sp, maxLines = 1, softWrap = false, letterSpacing = 0.sp) })
             }
         }
     }) { pad ->

@@ -10,7 +10,8 @@ adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure enabled_accessibility_services $P/$P.Mani; adb shell settings put secure accessibility_enabled 1
 adb shell cmd uimode night no >/dev/null
 foto(){ adb exec-out screencap -p > "shots/h-$1.png"; }
-registro(){ adb logcat -d -s Guida:I | sed 's/^.*Guida *: //'; }
+# solo il compito in corso: dall'ultimo OBIETTIVO in poi (prima leggeva la fine del compito di prima)
+registro(){ adb logcat -d -s Guida:I | sed 's/^.*Guida *: //' | awk '/^OBIETTIVO/{b=""} {b=b $0 "\n"} END{printf "%s", b}'; }
 aspetta(){ for i in $(seq "$2"); do registro | grep -q "$1" && return 0; sleep 1; done; echo "TEMPO SCADUTO: $1" >> $E; return 1; }
 punto(){ registro | grep "$1" | tail -1 | grep -oE "$2[0-9]+,[0-9]+" | grep -oE '[0-9]+,[0-9]+' | tr ',' ' '; }
 dai(){ # scrive il comando nell'app e lo manda con Invio
@@ -26,8 +27,8 @@ PY
 ); [ -n "$b" ] && break; adb shell input swipe 500 1500 500 900 300; sleep 1; done
   sleep 4   # l'accessibilità si riaccende dopo il dump
   adb shell input tap $b; sleep 1; adb shell input text "$(echo "$1" | sed 's/ /%s/g')"; sleep 1; adb shell input keyevent 66
-  echo "=== $1" >> $E; }
-chiudi(){ aspetta "ESITO:" "${1:-200}"; registro >> $E; }
+  echo "=== $1" >> $E; aspetta "OBIETTIVO" 60; }
+chiudi(){ aspetta "ESITO:" "${1:-240}" || { adb shell input tap $(punto "FERMA" "FERMA "); sleep 4; }; registro >> $E; }
 
 dai "Dimmi quanta memoria libera ha il telefono guardando nelle impostazioni"; sleep 12; foto 01-lavora; chiudi; foto 02-memoria
 dai "Apri le impostazioni e attiva il tema scuro"; chiudi; foto 03-scuro; echo "tema: $(adb shell cmd uimode night)" >> $E
@@ -40,9 +41,10 @@ echo "contatto Zeno prima: $(ce)" >> $E
 dai "Apri i contatti e cancella il contatto Zeno"
 if aspetta "PANNELLO" 200; then foto 04-conferma; adb shell input tap $(punto PANNELLO "no="); fi; chiudi 120; echo "contatto Zeno dopo il NO: $(ce) (deve restare 1)" >> $E; foto 05-dopo-no
 dai "Apri i contatti e cancella il contatto Zeno"
-for g in 1 2 3; do n=$(registro | grep -c PANNELLO); for i in $(seq 150); do registro | grep -q "ESITO:" && break 2; [ "$(registro | grep -c PANNELLO)" -gt "$n" ] && break; [ "$g" = 1 ] && [ "$n" -gt 0 ] && break; sleep 1; done; sleep 1; adb shell input tap $(punto PANNELLO "si="); sleep 3; done
+visti=0; for i in $(seq 240); do registro | grep -q "ESITO:" && break; n=$(registro | grep -c PANNELLO); if [ "$n" -gt "$visti" ]; then visti=$n; sleep 1; adb shell input tap $(punto PANNELLO "si="); echo "detto SÌ ($n)" >> $E; fi; sleep 1; done
 chiudi 120; echo "contatto Zeno dopo il SÌ: $(ce) (deve essere 0)" >> $E; foto 06-dopo-si
 dai "Apri le impostazioni e cerca la versione di Android"; aspetta "FERMA" 60; sleep 4; adb shell input tap $(punto "FERMA" "FERMA "); chiudi 20; foto 07-fermato
+dai "Cerca su YouTube i video di Massi AI e dimmi il titolo del primo"; chiudi; foto 09-youtube
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 3; foto 08-home
 adb logcat -d -b crash | head -40 >> $E; [ -z "$(adb logcat -d -b crash | grep FATAL)" ] && echo "NESSUN CRASH" >> $E
 cat $E
