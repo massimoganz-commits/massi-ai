@@ -255,6 +255,13 @@ def cerca(lista):
     open(f"out/{nome}.txt", "w").write("\n".join(testo) + "\n"); print("CERCA FATTO", nome)
 
 
+def voci(lista):
+    """solo le voci, per i video montati a mano: out/NOME-N.mp3 e out/NOME-N.json con i tempi delle parole"""
+    os.makedirs("out", exist_ok=True); nome = os.path.basename(lista).split(".")[0]
+    for n, (chi, t) in enumerate(json.load(open(lista))):
+        json.dump(asyncio.run(voce(t, chi, f"out/{nome}-{n}.mp3")), open(f"out/{nome}-{n}.json", "w"), ensure_ascii=False)
+
+
 if __name__ == "__main__":
     for a in sys.argv[1:]:
-        cerca(a) if a.endswith(".cerca") else main(a)
+        cerca(a) if a.endswith(".cerca") else voci(a) if a.endswith(".voci") else main(a)
