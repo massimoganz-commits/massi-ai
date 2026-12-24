@@ -271,12 +271,24 @@ function pitch(buf,sr){let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/b
  const minL=Math.floor(sr/1500),maxL=Math.floor(sr/180);let best=0,bl=0;
  for(let l=minL;l<=maxL;l++){let c=0,n1=0,n2=0;for(let i=0;i+l<buf.length;i+=2){c+=buf[i]*buf[i+l];n1+=buf[i]*buf[i];n2+=buf[i+l]*buf[i+l]}const v=c/Math.sqrt(n1*n2+1e-9);if(v>best){best=v;bl=l}}
  return best>0.6&&bl>minL+1&&bl<maxL-1?sr/bl:0}
+/* ===== persona o gatto? Chi parla sta quasi sempre sotto i 275 Hz, un miagolio sopra (provato su 40 versi veri di gatto) ===== */
+function nota0(buf,sr){let e=0;for(const v of buf)e+=v*v;if(Math.sqrt(e/buf.length)<0.008)return 0;
+ const mn=Math.floor(sr/1500),mx=Math.min(buf.length>>1,Math.ceil(sr/75)),c=new Float32Array(mx+2);let best=0;
+ for(let l=mn;l<=mx;l++){let a=0,x=0,y=0;for(let i=0;i+l<buf.length;i+=3){a+=buf[i]*buf[i+l];x+=buf[i]*buf[i];y+=buf[i+l]*buf[i+l]}c[l]=a/Math.sqrt(x*y+1e-9);if(c[l]>best)best=c[l]}
+ if(best<0.6)return 0;for(let l=mn+1;l<mx;l++)if(c[l]>best*0.87&&c[l]>=c[l-1]&&c[l]>=c[l+1])return sr/l;return 0}
+/* torna i pezzi del gatto: tutti se non parla nessuno, solo i miagolii se qualcuno parla sopra, null se c'è solo una voce */
+function soloGatto(fr,thr){const pz=[];let cur=null,buco=0;for(const f of fr){if(f.rms>thr){if(!cur)pz.push(cur=[]);cur.push(f);buco=0}else if(++buco>4)cur=null}
+ const mez=a=>a.sort((x,y)=>x-y)[a.length>>1]||0,on=pz.flat(),v=on.filter(f=>f.q>0),lo=on.reduce((a,f)=>a+f.lo,0)/(on.length||1),hi=on.reduce((a,f)=>a+f.hi,0)/(on.length||1);
+ if(on.length>90&&pz.length<3&&lo>0.6&&hi<0.05&&mez(v.map(f=>f.q))<130)return fr; /* basso, lungo e senza pause: sono fusa */
+ const tipo=p=>{const q=p.filter(f=>f.q>0);if(q.length<p.length*.4||q.length<3)return'';return mez(q.map(f=>f.q))<275?'persona':'gatto'};
+ const t=pz.map(tipo),quanto=k=>pz.reduce((a,p,i)=>a+(t[i]===k?p.length:0),0);if(quanto('persona')<6)return fr;
+ const g=pz.filter((p,i)=>t[i]==='gatto'&&p[p.length-1].t-p[0].t>220);return g.length&&g.reduce((a,p)=>a+p.length,0)>quanto('persona')*.25?g.flat():null}
 function frame(){const n=an.fftSize,b=new Float32Array(n);an.getFloatTimeDomainData(b);const f=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(f);
  let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/n);
  const sr=ac.sampleRate,bin=sr/n;let lo=0,tot=0,hi=0,lg=0,ar=0,cnt=0;
  for(let i=1;i<f.length;i++){const p=Math.pow(10,f[i]/10);tot+=p;if(i*bin<250)lo+=p;if(i*bin>3000)hi+=p;if(i*bin>200&&i*bin<8000){lg+=Math.log(p+1e-12);ar+=p;cnt++}}
  const flat=cnt?Math.exp(lg/cnt)/(ar/cnt+1e-12):0;
- frames.push({t:performance.now()-t0,rms,p:pitch(b,sr),lo:tot?lo/tot:0,hi:tot?hi/tot:0,flat});
+ frames.push({t:performance.now()-t0,rms,p:pitch(b,sr),q:nota0(b,sr),lo:tot?lo/tot:0,hi:tot?hi/tot:0,flat});
  cx.clearRect(0,0,400,80);cx.strokeStyle='#ffd23f';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();
  for(let i=0;i<n;i+=8){const x=i/n*400,y=40+b[i]*150;i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
  if(rec&&performance.now()-t0<6000)raf=requestAnimationFrame(frame);else ferma()}
@@ -288,8 +300,10 @@ function ferma(){if(!rec)return;rec=false;cancelAnimationFrame(raf);try{stream.g
  $('#hint').innerHTML='Tocca il muso<small>e avvicina il telefono mentre <span class="nm">'+esc(S.sel)+'</span> miagola</small>';$('#rec').classList.remove('rec');$('#cv').classList.remove('on');document.querySelectorAll('.pup').forEach(p=>{p.setAttribute('rx',5);p.setAttribute('ry',17)});analizza()}
 
 function analizza(){
- const thr=Math.max(0.015,Math.max(...frames.map(f=>f.rms),0)*0.25),on=frames.filter(f=>f.rms>thr);
+ const thr=Math.max(0.015,Math.max(...frames.map(f=>f.rms),0)*0.25);let on=frames.filter(f=>f.rms>thr);
  if(on.length<4){mostraA(null);return}
+ const gatto=soloGatto(frames,thr);if(!gatto){mostraA(null,0,null,true);return}
+ if(gatto!==frames){frames=gatto;on=gatto.filter(f=>f.rms>thr)}
  const dur=(on[on.length-1].t-on[0].t)/1000,voc=on.filter(f=>f.p>0),ps=voc.map(f=>f.p);
  const vr=voc.length/on.length,lo=on.reduce((a,f)=>a+f.lo,0)/on.length,hi=on.reduce((a,f)=>a+f.hi,0)/on.length,flat=on.reduce((a,f)=>a+f.flat,0)/on.length;
  const loud=on.reduce((a,f)=>a+f.rms,0)/on.length;
@@ -308,7 +322,8 @@ function analizza(){
  else{k=dur>1?'fame':'attenzione';c=.45}
  mostraA(k,c,F)}
 function zampe(c){const n=Math.max(1,Math.round(c*5));return `<span class="zampe" aria-label="Sicurezza ${Math.round(c*100)}%">${'<b>🐾</b>'.repeat(n)}${'<i>🐾</i>'.repeat(5-n)}</span>`}
-function mostraA(k,c,F){const r=$('#rA');r.className='res on';
+function mostraA(k,c,F,persona){const r=$('#rA');r.className='res on';
+ if(persona){r.innerHTML='<div class="fum"><div class="trad">Questa è una persona che parla, non '+esc(S.sel)+'.</div><p class="spieg">Non lo traduco e non lo scrivo nel diario. Fai silenzio, chiudi la chiamata se ne hai una aperta, e tocca il muso quando '+esc(S.sel)+' miagola.</p></div>';return}
  if(!k){r.innerHTML='<div class="fum"><div class="trad">Non ho sentito bene.</div><p class="spieg">Avvicina il telefono a '+esc(S.sel)+' e tocca il muso quando sta per miagolare.</p></div>';return}
  const s=SIG[k],frase=s.f[Math.floor(Math.random()*s.f.length)];
  r.innerHTML=`<div class="fum"><div class="umore"><span class="emo">${s.e}</span><div><div class="tit">${s.t}</div>${zampe(c)}</div></div>
