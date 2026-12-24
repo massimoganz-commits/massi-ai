@@ -47,7 +47,7 @@ tap "Turni" fisso; shot 09b-turni 3
 tap "Giro" fisso; sleep 2
 tap "Nota"; sleep 2; tap "Cosa vuoi ricordare" fisso; adb shell input text "prova"; sleep 1; tap "Salva" fisso; shot 09c-nota 2
 tap "Voce"; sleep 4; tap "Registro"; shot 09d-voce 2
-tap "Parcheggio qui"; shot 09e-parcheggio 2
+tap "🅿️ Qui"; shot 09e-parcheggio 2
 su; su; su; su; tap "Diario" fisso; shot 09f-diario 3; dump; for q in "Nota: prova" "Nota a voce" "Parcheggio"; do [ -n "$(trova "$q")" ] && echo "DIARIO OK: $q" >> $ESITO || echo "DIARIO MANCA: $q" >> $ESITO; done
 tap "Chiudi" fisso; sleep 1; tap "Album" fisso; shot 09g-album 3; tap "Chiudi" fisso; sleep 1
 tap "Fine giro"; sleep 2; tap "Sì" fisso; shot 10-resoconto 3
