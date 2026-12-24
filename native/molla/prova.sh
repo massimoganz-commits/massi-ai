@@ -6,6 +6,8 @@ ESITO=shots/esito-molla.txt; : > $ESITO
 PKG=com.massi.molla
 adb install -r out/Molla.apk >> $ESITO 2>&1
 for p in RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p; done
+# schermo piccolo: a schermo pieno il telefono virtuale disegna tutto col processore e si spegne
+adb shell wm size 540x1200; adb shell wm density 210; sleep 3
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 adb logcat -c; adb shell settings put global hide_error_dialogs 1
 trap 'find shots -type f -empty -delete' EXIT   # le foto vuote bloccano il caricamento
@@ -83,7 +85,7 @@ film(){ adb shell input tap $REGX $REGY; shot $1-registra 2; if [ $1 = 30 ]; the
  dump; grep -q "video è pronto" /tmp/u.xml && echo "OK: video $1 pronto" >> $ESITO || echo "ERRORE: video $1 pronto" >> $ESITO; shot $1-video 1; tap "Scarica" fisso; sleep 5; dump; grep -q "Scaricato: lo trovi" /tmp/u.xml && echo "OK: video $1 in Galleria" >> $ESITO || echo "ERRORE: video $1 in Galleria" >> $ESITO
  rm -rf /tmp/video; adb pull "/sdcard/Movies/Massi a molla" /tmp/video >/dev/null 2>&1; for v in /tmp/video/*; do [ -f "$v" ] || continue; echo "video $(basename "$v")" >> $ESITO; ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames -of compact "$v" >> $ESITO 2>&1; ffmpeg -v info -i "$v" -af volumedetect -vn -f null - 2>&1 | grep max_volume >> $ESITO; ffmpeg -v error -y -ss 3 -i "$v" -frames:v 1 shots/mo-$1-fotogramma.png; done; adb logcat -d | grep -E " Molla *:" | grep -iE "REGISTRATO|registra|video|film|mp4" | tail -4 >> $ESITO; }
 film 30; tap "Condividi" fisso; shot 34-condividi 4; adb shell input keyevent KEYCODE_BACK; sleep 1; tap "Chiudi" fisso; sleep 1; film 35
-adb shell am force-stop $PKG; adb shell wm size reset; adb shell wm density reset; W=$W0; H=$H0; sleep 3; vivo "dopo i video"
+adb shell am force-stop $PKG; true; sleep 3; vivo "dopo i video"
 # YouTube per ultimo: sul telefono virtuale può spegnere tutto, e prima si perdevano le altre prove
 adb shell svc wifi enable; adb shell svc data enable; sleep 12
 adb shell am force-stop $PKG; adb shell "am start -n $PKG/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Senti https://youtu.be/aqz-KE-bpKQ'" >/dev/null; shot 20-youtube-1 14; shot 20-youtube-2 6; adb logcat -d | grep -iE "youtube" | tail -5 | cut -c1-200 >> $ESITO
