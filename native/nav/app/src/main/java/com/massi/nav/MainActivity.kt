@@ -28,6 +28,18 @@ class MainActivity : ComponentActivity(), LocationListener {
         dopo = null
     }
 
+    /* cerca a voce: la finestra di dettatura del telefono */
+    private var dettato: ((String) -> Unit)? = null
+    private val voce = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { dettato?.invoke(it) }
+        dettato = null
+    }
+    fun detta(poi: (String) -> Unit) {
+        dettato = poi
+        try { voce.launch(Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "it-IT").putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Dove vuoi andare?")) } catch (_: Exception) { Ui.toast("Questo telefono non ha la dettatura") }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Ui.ctx = applicationContext
@@ -59,7 +71,7 @@ class MainActivity : ComponentActivity(), LocationListener {
             val c = (if (s.startsWith("0,0") && q != null) q else s).split(",")
             val la = c.getOrNull(0)?.trim()?.toDoubleOrNull(); val lo = c.getOrNull(1)?.trim()?.substringBefore("(")?.toDoubleOrNull()
             if (la != null && lo != null && !(la == 0.0 && lo == 0.0)) scegli(Luogo("Posto ricevuto", "", la, lo, "📍"))
-            else if (q != null) { Vista.pannello = "cerca"; Ui.toast("Cerca: $q") }
+            else if (q != null) { Vista.daCercare = q; Vista.pannello = "cerca" }
             return
         }
         val t = Azioni.importa(this, u)

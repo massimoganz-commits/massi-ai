@@ -49,6 +49,44 @@ shot 01-mappa 8
 # aspetta nel log la riga "overpass <cat>: N posti" o "riserva ... N posti" (max 70 s)
 # 20/12: Rete.vicino scrive "posti <cat>: N posti in X ms" (gara Photon + Nominatim + Overpass, max ~16 s) o "N dalla cache"
 posti(){ for i in $(seq 1 35); do l=$(adb logcat -d | grep -E "posti $1: [0-9]+ posti in [0-9]+ ms|posti $1: [0-9]+ dalla cache" | tail -1); [ -n "$l" ] && { echo "$l"; return; }; sleep 2; done; echo "NESSUNA RISPOSTA"; }
+echo "--- 24/12: schermata nuova e ricerca con i civici" >> $ESITO
+shot 01b-casa 6
+cercav(){ # testo, pezzo di nome che deve uscire per primo
+  adb logcat -c; tap "Cerca un posto" fisso; sleep 1; dump; b=$(trova "Indirizzo o nome del posto"); [ -n "$b" ] && adb shell input tap $b
+  adb shell input text "$1"; [ -n "${3:-}" ] && shot "02-$3-suggerimenti" 5; adb shell input keyevent 66
+  for i in $(seq 1 15); do l=$(adb logcat -d | grep "cerca finita" | tail -1); [ -n "$l" ] && break; sleep 2; done
+  adb logcat -d | grep -E " Nav *: cerca" | tail -8 >> $ESITO
+  if echo "$l" | grep -qi "$2"; then echo "RICERCA $1: OK" >> $ESITO; else echo "RICERCA $1: ERRORE" >> $ESITO; fi
+  shot "02-${3:-altro}" 2; }
+gps 9.0120 44.9895; sleep 3
+cercav "corso%srepubblica%s2%sVoghera" "primo «[^»]*Repubblica" corso
+tap "Indietro" fisso; sleep 1
+cercav "viale%sdella%srepubblica%s2%sVoghera" "primo «[^»]*Repubblica" viale
+dump; b=$(python3 - <<'P2'
+import re
+x=open('/tmp/u.xml',encoding='utf-8').read()
+m=[g for g in re.finditer(r'text="([^"]*Repubblica[^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x) if int(g.group(3))>400]
+if m: a,b,c,d=map(int,m[0].groups()[1:]); print((a+c)//2,(b+d)//2)
+P2
+); [ -n "$b" ] && adb shell input tap $b
+shot 02c-scheda-posto 6
+adb shell input keyevent KEYCODE_BACK; sleep 1; dump; grep -q "Togli i" /tmp/u.xml && echo "INDIETRO: chiude la scheda" >> $ESITO; b=$(trova "Togli i"); [ -n "$b" ] && adb shell input tap $b; sleep 1
+cercav "via%s4%snovembre%s15%sCasteggio" "novembre" novembre
+tap "Indietro" fisso; sleep 1
+cercav "stazione%sVoghera" "stazione\|voghera" stazione
+tap "Indietro" fisso; sleep 1
+tap "Che tempo fa" fisso; shot 02d-meteo 5; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Imposta Casa" fisso; sleep 1; dump; b=$(trova "Indirizzo o nome del posto"); [ -n "$b" ] && adb shell input tap $b; adb shell input text "piazza%sduomo%sVoghera"; adb shell input keyevent 66; sleep 12
+dump; b=$(python3 - <<'P2'
+import re
+x=open('/tmp/u.xml',encoding='utf-8').read()
+m=[g for g in re.finditer(r'text="([^"]*Duomo[^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x) if int(g.group(3))>400]
+if m: a,b,c,d=map(int,m[0].groups()[1:]); print((a+c)//2,(b+d)//2)
+P2
+); [ -n "$b" ] && adb shell input tap $b; sleep 3; tap "Chiudi" fisso; sleep 1; shot 02e-casa-impostata 1
+dump; grep -q "Portami a Casa" /tmp/u.xml && echo "CASA: impostata" >> $ESITO || echo "CASA: ERRORE" >> $ESITO
+gps 9.1254 45.0129; sleep 4
+tap "La mia posizione" fisso; sleep 2
 echo "--- 20/12: le categorie devono trovare posti" >> $ESITO
 for c in "Farmacie" "Bar" "Alimentari"; do
   tap "$c" fisso

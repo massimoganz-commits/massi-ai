@@ -14,7 +14,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-data class Luogo(val nome: String, val dett: String, val lat: Double, val lon: Double, val e: String = "📍", val tel: String? = null, val orari: String? = null)
+data class Luogo(val nome: String, val dett: String, val lat: Double, val lon: Double, val e: String = "📍", val tel: String? = null, val orari: String? = null, val civico: String? = null)
 
 /* 20/12: niente espressioni regolari (lente su Overpass): solo etichette esatte unite.
    Le stesse etichette [k=v] servono anche alla riserva su Nominatim. */
@@ -75,7 +75,7 @@ object Rete {
         return try { c.inputStream.bufferedReader().use { it.readText() } } finally { c.disconnect() }
     }
 
-    private fun emoji(cl: String?, t: String?) = when {
+    fun emoji(cl: String?, t: String?) = when {
         t == "pharmacy" -> "💊"; t in setOf("supermarket", "convenience") -> "🛒"; t in setOf("cafe", "bar") -> "☕"
         t in setOf("restaurant", "fast_food") -> "🍕"; t == "fuel" -> "⛽"; t in setOf("station", "halt") -> "🚉"
         t in setOf("hospital", "clinic", "doctors") -> "🏥"; t == "school" -> "🏫"; t == "place_of_worship" -> "⛪"; t == "parking" -> "🅿️"
@@ -102,25 +102,6 @@ object Rete {
             val paese = s("village") ?: s("town") ?: s("city") ?: s("hamlet") ?: s("suburb")
             listOfNotNull(strada.ifBlank { null }, paese).joinToString(", ").ifBlank { null }
         } catch (e: Exception) { Log.w("Nav", "reverse: $e"); null }
-    }
-
-    /* cerca indirizzi e posti per nome, prima vicino a me */
-    suspend fun cerca(q: String, lat: Double, lon: Double): List<Luogo> = withContext(Dispatchers.IO) {
-        val out = mutableListOf<Luogo>()
-        fun leggi(txt: String) {
-            for (e in JsonParser.parseString(txt).asJsonArray) {
-                val o = e.asJsonObject
-                val nome = o.get("name")?.asString?.ifBlank { null } ?: o.get("display_name").asString.substringBefore(",")
-                val dett = o.get("display_name").asString.split(",").drop(1).take(3).joinToString(",").trim()
-                val l = Luogo(nome, dett, o.get("lat").asDouble, o.get("lon").asDouble, emoji(o.get("category")?.asString, o.get("type")?.asString))
-                if (out.none { metri(it.lat, it.lon, l.lat, l.lon) < 40 }) out.add(l)
-            }
-        }
-        try {
-            leggi(get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&accept-language=it&viewbox=${lon - 0.25},${lat + 0.2},${lon + 0.25},${lat - 0.2}&bounded=1&q=${enc(q)}"))
-            if (out.size < 3) leggi(get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&accept-language=it&countrycodes=it&q=${enc(q)}"))
-        } catch (e: Exception) { Log.w("Nav", "cerca: $e") }
-        out.sortedBy { metri(lat, lon, it.lat, it.lon) }
     }
 
     /* posti di una categoria intorno a me.

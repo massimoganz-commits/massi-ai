@@ -76,6 +76,11 @@ object Azioni {
         try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lon?q=$lat,$lon")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { Ui.toast("Nessuna altra app di mappe") }
     }
 
+    /* la foto della strada davanti al posto (Street View, si apre fuori dall'app) */
+    fun strada(ctx: Context, lat: Double, lon: Double) {
+        try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=$lat,$lon")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { Ui.toast("Non riesco ad aprire la foto della strada") }
+    }
+
     /* la mia posizione: link Google Maps (si apre su ogni telefono, anteprima su WhatsApp) e OpenStreetMap */
     fun condividiPosizione(ctx: Context, lat: Double, lon: Double) {
         val la = String.format(Locale.US, "%.6f", lat); val lo = String.format(Locale.US, "%.6f", lon)
