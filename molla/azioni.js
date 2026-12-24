@@ -57,7 +57,7 @@ const giroSuo=giroGesti;giroGesti=function(d){if(zoom){const q=liscio(0,.5,T-zoo
  giroSuo(d);if(largoS()>.1){piacere=.06;va+=(-5-a)*30*d}
  for(let i=fumi2.length-1;i>=0;i--){const f=fumi2[i];f.t+=d;f.x+=f.vx*d;f.y+=f.vy*d;f.vx*=1-d;if(f.t>f.v)fumi2.splice(i,1)}
  if(!az)return;if(!piove()){ultimo=T;if(live)live.dopo=T+.5}const e=T-az.t,p=az.A.p;while(az&&az.n<p.length&&e>=p[az.n][0]){const f=p[az.n++][3];if(f)f()}if(!az)return;
- braccio=1;cam+=((az.A.scena?-10:0)-cam)*Math.min(1,d*4);const[bxx,byy]=SP(175,432),w=mano0(e),vicino=az.o&&!['telefono','pettine','cap','accendino','cicca','spazzolino'].includes(az.o)?1-liscio(20,75,Math.hypot(w[0]-bxx,w[1]-byy)):0;
+ braccio=1;/* con l'ombrello può camminare: prima veniva riportato al centro e restava fermo (24/12) */if(!piove())cam+=((az.A.scena?-10:0)-cam)*Math.min(1,d*4);const[bxx,byy]=SP(175,432),w=mano0(e),vicino=az.o&&!['telefono','pettine','cap','accendino','cicca','spazzolino'].includes(az.o)?1-liscio(20,75,Math.hypot(w[0]-bxx,w[1]-byy)):0;
  if(az.mastica>T)bocca+=(7+7*Math.sin(T*15)-bocca)*.4;else if(az.beve>T){bocca+=(9-bocca)*.4;va+=(7-a)*22*d;piacere=.05}else if(az.lecca>T){bocca+=(15-bocca)*.4;piacere=.05}else if(vicino>.1)bocca+=(20*vicino-bocca)*.4;if(az.schiuma)bocca+=(9-bocca)*.4;
  if(az.k==='gratta'&&e>.8&&e<3.2){va+=Math.sin(T*19)*20*d*8;strizza[1]=.05}if(az.k==='pettina')va+=(5-a)*8*d;if(az.k==='telefono'&&e>2.6)va+=(6-a)*14*d;
  if(az.fumo>T&&Math.random()<d*26){const[X,Y]=fuori(175,436);fumi2.push({x:X,y:Y,vx:R(-34,14)*s*2,vy:R(-90,-40)*s*1.5,t:0,v:R(1.3,2.2),r:R(8,15)})}

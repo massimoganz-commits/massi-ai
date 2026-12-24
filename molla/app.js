@@ -44,7 +44,7 @@ const img={};for(const n of['testa','corpo','natale','corona','cuoco']){img[n]=n
 let c2=$('#c2');const c1=$('#c1'),c3=$('#c3'),x1=c1.getContext('2d'),x3=c3.getContext('2d'),nuovo3d=()=>c2.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true});let gl=nuovo3d();
 let W,H,D,s,ox,oy;function misura(){D=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const c of[c1,c2,c3]){c.width=W*D;c.height=H*D}const cp=Math.max(P.cap?{natale:150,corona:95,cuoco:165}[P.cap]||0:0,{cresta:P.cap?0:150,ciuffo:P.cap?0:60,ricci:55}[P.capStile]||0);s=Math.min(W*.94/LW,(H-104)/(HH+cp-20));ox=(W-LW*s)/2;oy=H-26-HH*s;if(gl)gl.viewport(0,0,c2.width,c2.height)}misura();addEventListener('resize',misura);
 /* stato della molla: angolo, spostamento, stiramento del viso, occhi, bocca */
-let ora=0,T=0,a=0,va=0,tx=0,ty=0,vx=0,vy=0,bx=0,vbx=0,occ=[0,0],batt=2,bocca=0,strizza=[0,0],piacere=0,dorme=false,ultimo=0,noia=18,presa=null;
+let ora=0,T=0,a=0,va=0,tx=0,ty=0,vx=0,vy=0,bx=0,vbx=0,occ=[0,0],batt=2,bocca=0,strizza=[0,0],piacere=0,dorme=false,ultimo=0,noia=9,fermoDa=1,presa=null;
 const tira={x:0,y:0,r:50,dx:0,dy:0,vx:0,vy:0};const cuori=[],fumi=[];
 const OCCHI=[[101,257,273],[252,260,276]];
 function piega(x,y){let u=x,v=y;OCCHI.forEach(([cx,su,giu],i)=>{const lato=1-liscio(26,42,Math.abs(x-cx));if(lato>0&&y>su-20&&y<giu+2){const ar=giu-1;v+=occ[i]*lato*(y<su?(ar-su)*liscio(su-20,su,y):Math.max(0,ar-y))}});
@@ -85,7 +85,7 @@ let prima=0;function giro(ms){const d=Math.min(.034,(ms-prima)/1000||.016);prima
  const sil=Math.abs(Math.sin(T*10.3)*.65+Math.sin(T*6.1+1)*.45),vb0=parla?3+17*sil:dorme?4+3*Math.sin(T*1.6):presa&&presa.modo==='testa'?13:0;bocca+=(vb0-bocca)*Math.min(1,d*20);
  for(let i=cuori.length-1;i>=0;i--){const c=cuori[i];c.t-=d;c.y-=60*d;if(c.t<=0)cuori.splice(i,1)}
  if(dorme&&Math.random()<d*.8){const[X,Y]=fuori(300,120);lancia('💤',X,Y,24)}
- if(!presa&&!parla&&!$('#foglio.su')){if(P.sonno&&!dorme&&T-ultimo>70){dorme=true;$('#frase').classList.remove('su')}else if(P.chiacchiera&&!dorme&&T-ultimo>noia){noia=T-ultimo+R(16,26);if(P.passeggia&&window.vaiA&&Math.random()<.6)vaiA(altrove(),recita);else{di(pesca('noia'));va+=R(-60,60)}}}
+ if(!presa&&!parla&&!$('#foglio.su')){if(P.sonno&&!dorme&&T-ultimo>70){dorme=true;$('#frase').classList.remove('su')}else if((P.chiacchiera||P.passeggia)&&!dorme&&T-ultimo>noia){noia=T-ultimo+R(16,26);if(P.passeggia&&window.vaiA&&(fermoDa||!P.chiacchiera||Math.random()<.6)){fermoDa=0;vaiA(altrove(),P.chiacchiera?recita:null)}else{fermoDa=1;di(pesca('noia'));va+=R(-60,60)}}}
  if(window.cammina)cammina(d);corpo();testa();sopra();requestAnimationFrame(giro)}
 /* ---------- tocchi ---------- */
 function zona(X,Y){let[x,y]=dentro(X,Y);if(y<HT-4&&y>-60&&x>-16&&x<LW+16){const lar=y<95?150-(95-y)*.6:y<260?168:y<420?172:172-(y-420)*.75;const dx=Math.abs(x-176);
