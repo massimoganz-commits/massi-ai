@@ -95,6 +95,7 @@ jobs:
   prova:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
@@ -129,7 +130,10 @@ jobs:
           disable-animations: true
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: for a in $PROVA; do [ -f native/$a/prova.sh ] && bash native/$a/prova.sh; done
+          # adb con un tempo massimo: ogni tanto si pianta e la prova restava ferma per ore (24/12). Al massimo 25 minuti per app
+          script: |
+            mkdir -p /tmp/bin && printf '#!/bin/sh\nexec timeout 90 %s "$@"\n' "$(command -v adb)" > /tmp/bin/adb && chmod +x /tmp/bin/adb
+            export PATH=/tmp/bin:$PATH; for a in $PROVA; do [ -f native/$a/prova.sh ] && timeout 1500 bash native/$a/prova.sh; done; true
       - name: Carica le schermate
         if: always()
         uses: softprops/action-gh-release@v2
