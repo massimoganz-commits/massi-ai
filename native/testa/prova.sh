@@ -54,7 +54,7 @@ tap "Menu" fisso; sleep 1; tap "Posto" fisso; sleep 1; tap "Plasma" fisso; shot 
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
 # la faccia di un altro: riconoscimento e ritaglio dentro l'app, senza internet
 adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity --ez provafoto true >/dev/null
-for i in $(seq 40); do adb logcat -d | grep -q "PROVA FOTO" && break; sleep 3; done; adb logcat -d | grep -o "PROVA FOTO.*" | head -1 >> $ESITO; shot 11-fototua 3
+for i in $(seq 40); do adb logcat -d | grep -q "PROVA FOTO" && break; sleep 3; done; adb logcat -d | grep -o "PROVA FOTO.*" | head -1 >> $ESITO; shot 11-fototua 3; adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 11b-riaperta 9
 tap "Menu" fisso; sleep 1; tap "Foto" fisso; shot 12-foglio-foto 2; tap "Togli la foto" fisso; shot 13-massi 2
 tap "Menu" fisso; sleep 1; tap "Foto" fisso; sleep 1; giu; tap "Donna"; shot 14-donna 2; adb shell input keyevent KEYCODE_BACK; sleep 1; shot 15-donna 2
 tap "Menu" fisso; sleep 1; tap "Foto" fisso; sleep 1; tap "Fatti un selfie" fisso; shot 16-selfie 5; adb shell dumpsys activity activities | grep -m1 -i "topResumed" >> $ESITO; adb shell input keyevent KEYCODE_BACK; sleep 2

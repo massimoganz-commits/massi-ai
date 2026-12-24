@@ -1,10 +1,13 @@
 /* Massi a molla, quarta parte: metti la tua faccia. Trova da solo occhi, bocca e mento, ritaglia la testa coi capelli e la mette al posto giusto.
    Gira tutto dentro il telefono: la foto non viene mandata a nessuno. Si carica dopo gesti.js */
-const testaMassi=img.testa,KP=648/377;let fotoVista=null,puntiVisti=null;
+const testaMassi=img.testa,KP=648/377;let fotoVista=null,puntiVisti=null,telaFoto=null;
+/* tele in memoria normale: su Android quelle sulla scheda grafica si possono svuotare mentre cerca il viso, e la testa spariva */
+const telaF=(w,h)=>{const t=tela(w,h);t.getContext('2d',{willReadFrequently:true});return t};
+const piena=t=>{const d=t.getContext('2d').getImageData(203,500,200,200).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>200)n++;return n/40000};
 const cassaFoto=async(k,v)=>{const d=await cassa();return new Promise((ok,no)=>{const t=d.transaction('f',v===undefined?'readonly':'readwrite'),o=t.objectStore('f'),r=v===undefined?o.get(k):o.put(v,k);t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})};
 const mia=()=>P.testa==='mia';
 /* con la faccia di un altro niente lividi, e colore, pelato e rasatura non toccano la foto (le misure sono dei capelli di Massi) */
-{const t=rifaiTesta;rifaiTesta=function(){if(mia()){pelleTesta=null;rifare=true}else t()};if(window.colpo){const c=colpo;colpo=function(...q){return mia()?false:c(...q)}}}
+{const t=rifaiTesta;rifaiTesta=function(){if(mia()){pelleTesta=telaFoto;rifare=true}else t()};if(window.colpo){const c=colpo;colpo=function(...q){return mia()?false:c(...q)}}}
 const carica=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
 const entro=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo')),ms))]);
 let occhio=null;async function trovaViso(c){if(!occhio)occhio=(async()=>{if(!window.faceapi)await carica('viso/face-api.js');try{await faceapi.tf.setBackend('webgl')}catch(_){await faceapi.tf.setBackend('cpu')}await faceapi.tf.ready();await faceapi.nets.tinyFaceDetector.loadFromUri('viso');await faceapi.nets.faceLandmark68Net.loadFromUri('viso')})().catch(e=>{occhio=null;throw e});await occhio;
@@ -13,17 +16,17 @@ let occhio=null;async function trovaViso(c){if(!occhio)occhio=(async()=>{if(!win
 let sarto=null;async function sagoma(c,q){if(!sarto)sarto=(async()=>{if(!window.SelfieSegmentation)await carica('viso/selfie_segmentation.js');const z=new SelfieSegmentation({locateFile:f=>'viso/'+f});z.setOptions({modelSelection:0});return z})();const z=await sarto;const t=tela(512,512),x=t.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,512,512);x.drawImage(c,q.x,q.y,q.l,q.l,0,0,512,512);
  return new Promise((ok,no)=>{z.onResults(r=>{const o=tela(512,512);o.getContext('2d').drawImage(r.segmentationMask,0,0,512,512);ok(o)});z.send({image:t}).catch(no)})}
 /* p: occhi, bocca, mento (e guance) nella foto. Ritorna la testa 648 x 966 con tutto dove la vuole la rete elastica */
-async function faiTesta(c,p){const ang=Math.atan2(p.o2[1]-p.o1[1],p.o2[0]-p.o1[0]),IO=Math.hypot(p.o2[0]-p.o1[0],p.o2[1]-p.o1[1]);let S=151*KP/IO;if(p.g){const w=Math.hypot(p.g[16][0]-p.g[0][0],p.g[16][1]-p.g[0][1])*S/KP;S*=lim(w,286,344)/w}
+async function faiTesta(c,p,semplice){const ang=Math.atan2(p.o2[1]-p.o1[1],p.o2[0]-p.o1[0]),IO=Math.hypot(p.o2[0]-p.o1[0],p.o2[1]-p.o1[1]);let S=151*KP/IO;if(p.g){const w=Math.hypot(p.g[16][0]-p.g[0][0],p.g[16][1]-p.g[0][1])*S/KP;S*=lim(w,286,344)/w}
  const cx=(p.o1[0]+p.o2[0])/2,cy=(p.o1[1]+p.o2[1])/2,co=Math.cos(-ang),si=Math.sin(-ang),OY=1000,gira=([x,y])=>{const a=(x-cx)*S,b=(y-cy)*S;return[176.5*KP+a*co-b*si,OY+a*si+b*co]};
- const stendi=(im,ax,ay,k)=>{const o=tela(648,2000),x=o.getContext('2d');x.imageSmoothingQuality='high';x.translate(176.5*KP,OY);x.rotate(-ang);x.scale(S,S);x.translate(-cx,-cy);x.drawImage(im,ax,ay,im.width*k,im.height*k);return o};
- const dr=stendi(c,0,0,1);let sg=null;try{const l=IO*6.4,q={x:cx-l/2,y:cy-l*.52,l};sg=stendi(await entro(sagoma(c,q),25000),q.x,q.y,q.l/512)}catch(e){console.warn('sagoma: '+e.message)}
+ const stendi=(im,ax,ay,k)=>{const o=telaF(648,2000),x=o.getContext('2d');x.imageSmoothingQuality='high';x.translate(176.5*KP,OY);x.rotate(-ang);x.scale(S,S);x.translate(-cx,-cy);x.drawImage(im,ax,ay,im.width*k,im.height*k);return o};
+ const dr=stendi(c,0,0,1);let sg=null;if(!semplice)try{const l=IO*6.4,q={x:cx-l/2,y:cy-l*.52,l};sg=stendi(await entro(sagoma(c,q),25000),q.x,q.y,q.l/512)}catch(e){console.warn('sagoma: '+e.message)}
  const yB=gira(p.b)[1],yM=Math.max(yB+60,gira(p.m)[1]);
  /* dove finiscono i capelli in alto */
  let yT=OY-455;if(sg){const d=sg.getContext('2d').getImageData(150,0,310,OY).data;yT=OY-200;for(let y=OY-200;y>=0;y--){let n=0;for(let x=0;x<310;x+=3)if(d[(y*310+x)*4+3]>140)n++;if(n<9)break;yT=y}}
  const alto=Math.max(12,400-(OY-60-yT)),A=[yT,OY-60,OY+30,yB,yM+4],Z=[alto,400.6,490.6,730,953];
  const giu=y=>{for(let i=1;i<5;i++)if(y<=A[i]||i===4)return Z[i-1]+(y-A[i-1])*(Z[i]-Z[i-1])/(A[i]-A[i-1])},su=y=>{for(let i=1;i<5;i++)if(y<=Z[i]||i===4)return A[i-1]+(y-Z[i-1])*(A[i]-A[i-1])/(Z[i]-Z[i-1])};
- const righe=im=>{const o=tela(648,966),x=o.getContext('2d');for(let y=Math.max(0,Math.floor(alto)-6);y<966;y++){const a=su(y),b=su(y+1);x.drawImage(im,0,a,648,Math.max(.5,b-a),0,y,648,1)}return o};
- const o=righe(dr),x=o.getContext('2d'),m=tela(648,966),y=m.getContext('2d');
+ const righe=im=>{const o=telaF(648,966),x=o.getContext('2d');for(let y=Math.max(0,Math.floor(alto)-6);y<966;y++){const a=su(y),b=su(y+1);x.drawImage(im,0,a,648,Math.max(.5,b-a),0,y,648,1)}return o};
+ const o=righe(dr),x=o.getContext('2d'),m=telaF(648,966),y=m.getContext('2d');
  /* contorno: libero dalle orecchie in su, lungo la mascella sotto */
  let G=p.g?p.g.map(gira).map(([a,b])=>[a,giu(b)]):null;const lati=G?[G[0],G[16]]:null,yO=lim(lati?(lati[0][1]+lati[1][1])/2:470,430,560);
  if(G)G=G.map(([a,b])=>[303+(a-303)*1.025,b]).filter(q=>q[1]>yO+(sg?105:40));if(!G||G.length<7)G=[[-158,560],[-152,650],[-138,740],[-112,825],[-78,893],[-38,942],[0,955],[38,942],[78,893],[112,825],[138,740],[152,650],[158,560]].map(([a,b])=>[303+a*KP,b]);
@@ -36,10 +39,10 @@ async function faiTesta(c,p){const ang=Math.atan2(p.o2[1]-p.o1[1],p.o2[0]-p.o1[0
 function faiPelle(t){const b=tela(648,966),y=b.getContext('2d');y.filter='blur(12px)';y.drawImage(t,0,0);const g=y.getImageData(0,0,648,966).data,c=tela(370,170),x=c.getContext('2d'),I=x.createImageData(370,170),d=I.data;
  for(let i=0;i<370;i++){const X=lim(120+i,150,456),r1=(664*648+X)*4,r2=(822*648+X)*4;for(let j=0;j<170;j++){const q=liscio(10,160,j),k=(j*370+i)*4,f=Math.hypot((i-181)/175,(j-82)/80);for(let z=0;z<3;z++)d[k+z]=g[r1+z]*(1-q)+g[r2+z]*q+((i*7+j*13)%5-2);d[k+3]=255*liscio(1,.68,f)}}x.putImageData(I,0,0);return c.toDataURL()}
 const daBlob=b=>new Promise((ok,no)=>{const u=URL.createObjectURL(b),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>no(new Error('immagine'));i.src=u});
-async function vesti(b){const i=await daBlob(b),t=tela(648,966);t.getContext('2d').drawImage(i,0,0);img.testa=i;pelle.src=faiPelle(t);rifai()}
-function rimettiMassi(){P.testa=null;salva();img.testa=testaMassi;pelle.src='img/pelle.webp';rifai()}
-async function apriFoto(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=tela(Math.max(1,Math.round(b.width*k)),Math.max(1,Math.round(b.height*k)));c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
-let daFare=0;async function usa(c,p){const t=await faiTesta(c,p),b=await new Promise(ok=>t.toBlob(ok,'image/png'));await cassaFoto('testa',b);await cassaFoto('foto',{f:await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)),p});P.testa='mia';salva();await vesti(b)}
+async function vesti(b){const i=await daBlob(b),t=telaF(648,966);t.getContext('2d').drawImage(i,0,0);if(piena(t)<.5)throw new Error('testa vuota');img.testa=i;telaFoto=t;pelle.src=faiPelle(t);rifai()}
+function rimettiMassi(){P.testa=null;telaFoto=null;salva();img.testa=testaMassi;pelle.src='img/pelle.webp';rifai()}
+async function apriFoto(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=telaF(Math.max(1,Math.round(b.width*k)),Math.max(1,Math.round(b.height*k)));c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
+let daFare=0;async function usa(c,p){let t=await faiTesta(c,p);if(piena(t)<.9)t=await faiTesta(c,p,true);if(piena(t)<.9)throw new Error('testa vuota');const b=await new Promise(ok=>t.toBlob(ok,'image/png'));await cassaFoto('testa',b);await cassaFoto('foto',{f:await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)),p});P.testa='mia';salva();await vesti(b)}
 const fileViso=document.createElement('input');fileViso.type='file';fileViso.accept='image/*';fileViso.id='fileviso';fileViso.style.display='none';document.body.append(fileViso);
 fileViso.onchange=async()=>{const f=fileViso.files[0];fileViso.value='';if(!f)return;const g=++daFare;foglio.innerHTML='<h2>Un attimo, cerco il viso nella foto…</h2><p id="aiuto">La prima volta ci metto un po\' di più.</p>';foglio.classList.add('su');quale='foto';let c;try{c=await apriFoto(f)}catch(_){di('Questa foto non riesco ad aprirla. Provane un\'altra.');foglioFoto();return}
  let p=null;try{p=await entro(trovaViso(c),60000)}catch(e){console.warn('viso: '+e.message)}if(g!==daFare)return;if(!p){fotoVista=c;puntiVisti=null;aMano('Non trovo il viso da solo: metti tu i quattro puntini al posto giusto.');return}
@@ -60,3 +63,5 @@ function foglioFoto(){foglio.innerHTML=`<h2>Di chi è la faccia?</h2><button cla
 {const e=foglioExtra;foglioExtra=function(k){if(k==='foto')foglioFoto();else{e(k);if(k==='capelli'&&mia())foglio.insertAdjacentHTML('beforeend','<p id="aiuto">Con la tua foto i tagli si aggiungono sopra. I colori valgono per ricci, lunghi, ciuffo e cresta.</p>')}}}
 /* all'apertura: se c'era una foto tua la rimette, senza far vedere prima la faccia di Massi */
 if(mia()){img.testa=new Image();cassaFoto('testa').then(b=>{if(!b)throw 0;return vesti(b)}).catch(rimettiMassi)}
+/* solo per le prove: dice se la testa è piena e se il 3D la disegna davvero */
+window.provaTesta=()=>new Promise(ok=>requestAnimationFrame(()=>{const[X,Y]=fuori(176,380),b=new Uint8Array(4);let v='';if(gl&&!gl.isContextLost()){testa();gl.readPixels(Math.round(X*D),Math.round((H-Y)*D),1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);v=b[3]}ok('piena '+(telaFoto?piena(telaFoto).toFixed(2):'-')+' 3D perso '+(!gl||gl.isContextLost())+' errore '+(gl?gl.getError():'-')+' disegnata '+v)}));
