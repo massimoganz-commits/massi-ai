@@ -1,1 +1,1 @@
-studio/render/gatti-chi-comanda.voci
+studio/render/fiaba-ultimo.voci
