@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Prova automatica di Testa a molla sul telefono virtuale (24/12).
+set -u
+mkdir -p shots
+ESITO=shots/esito-testa.txt; : > $ESITO
+PKG=com.massi.testamolla
+adb install -r out/Testa.apk >> $ESITO 2>&1
+for p in RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p; done
+read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
+adb logcat -c
+shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/te-$1.png"; echo "foto $1" >> $ESITO; }
+dump0(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+# il telefono virtuale a volte mostra "non risponde" (di Android, non dell'app): premo Wait e vado avanti
+dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
+trova(){ python3 - "$1" <<'P'
+import re,sys
+t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
+ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
+hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
+if hit:
+    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+P
+}
+giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
+tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
+cerca(){ dump; grep -q "$1" /tmp/u.xml && echo "OK: $2" >> $ESITO || echo "ERRORE: $2" >> $ESITO; }
+# live con internet: la frase arriva da fuori al posto del microfono
+adb shell am start -n $PKG/.MainActivity --es prova "Che\\ cosa\\ ti\\ piace\\ di\\ piu\\ del\\ Natale" >/dev/null; sleep 9
+shot 00-primo 3; adb shell input keyevent KEYCODE_BACK; sleep 1
+for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "Live"); [ -n "$b" ] && break; sleep 3; done; [ -n "$b" ] && adb shell input tap $b && echo "live toccata" >> $ESITO; for i in 1 2 3 4 5 6; do shot 10-live-$i 3; done
+adb logcat -d | grep -E " Testa *:" | grep -iE "live|sentito" | head -5 >> $ESITO
+adb shell am force-stop $PKG
+adb shell svc wifi disable; adb shell svc data disable
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+shot 00-avvio 9
+for i in 1 2 3 4 5; do dump; [ -n "$(trova Menu)" ] && break; sleep 3; done; cerca "Menu" "i tasti ci sono, senza internet"
+adb shell input tap $((W/2)) $((H*36/100)); shot 01-tocco 1
+tap "Faccine" fisso; sleep 1; tap "Linguaccia" fisso; shot 01-lingua 0; sleep 3; tap "Bacio" fisso; shot 01-bacio 0; sleep 3; tap "Ok con la mano" fisso; shot 01-ok 0; sleep 3; tap "Faccine" fisso
+tap "Menu" fisso; sleep 1; tap "Capelli" fisso; sleep 1; tap "Cresta" fisso; sleep 7; tap "Menu" fisso; sleep 1; tap "Capelli" fisso; sleep 1; tap "Verdi" fisso; shot 02-capelli 1
+adb shell input keyevent KEYCODE_BACK; sleep 1; cerca "Menu" "indietro chiude il foglio e resta nell'app"; shot 03-cresta 1
+tap "Menu" fisso; sleep 1; tap "Vestiti" fisso; sleep 1; tap "Giacca" fisso; shot 04-vestiti 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Menu" fisso; sleep 1; tap "Fai" fisso; sleep 1; tap "Ripeti la mia voce" fisso; sleep 3; tap "Ho finito" fisso; shot 05-ripete 1
+tap "Menu" fisso; sleep 1; tap "Fai" fisso; sleep 1; tap "Gioco: svelto!" fisso; shot 06-gioco 2; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Menu" fisso; sleep 1; tap "Fai" fisso; sleep 1; tap "Balla" fisso; shot 07-balla 3; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Caffè" fisso; shot 07-caffe 2; sleep 7
+tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Piove!" fisso; shot 07-piove 3; tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Chiudi ombrello" fisso; sleep 3
+tap "Menu" fisso; sleep 1; tap "Corpo" fisso; sleep 1; tap "Gatto" fisso; shot 07-gatto 2; adb shell input keyevent KEYCODE_BACK; sleep 1; shot 07-gatto2 1
+tap "Frasi" fisso; shot 08-frasi 2; tap "Condividi" fisso; shot 08-condividi 3; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Menu" fisso; sleep 1; tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap "Cambia voce" fisso; sleep 2; dump; grep -oE 'text="(Voce del telefono|Su questo)[^"]*"' /tmp/u.xml | head -1 >> $ESITO
+adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Menu" fisso; sleep 1; tap "Posto" fisso; sleep 1; tap "Plasma" fisso; shot 08-plasma 2
+adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
+# la faccia di un altro: riconoscimento e ritaglio dentro l'app, senza internet
+adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity --ez provafoto true >/dev/null
+for i in $(seq 40); do adb logcat -d | grep -q "PROVA FOTO" && break; sleep 3; done; adb logcat -d | grep -o "PROVA FOTO.*" | head -1 >> $ESITO; shot 11-fototua 3
+tap "Menu" fisso; sleep 1; tap "Foto" fisso; shot 12-foglio-foto 2; tap "Togli la foto" fisso; shot 13-massi 2
+tap "Menu" fisso; sleep 1; tap "Foto" fisso; sleep 1; giu; tap "Donna"; shot 14-donna 2; adb shell input keyevent KEYCODE_BACK; sleep 1; shot 15-donna 2
+tap "Menu" fisso; sleep 1; tap "Foto" fisso; sleep 1; tap "Fatti un selfie" fisso; shot 16-selfie 5; adb shell dumpsys activity activities | grep -m1 -i "topResumed" >> $ESITO; adb shell input keyevent KEYCODE_BACK; sleep 2
+adb logcat -d | grep -E " Testa *:" | tail -20 >> $ESITO
+if adb logcat -d | grep -A1 "FATAL EXCEPTION" | grep -q "Process: $PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
+adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
+cat $ESITO
