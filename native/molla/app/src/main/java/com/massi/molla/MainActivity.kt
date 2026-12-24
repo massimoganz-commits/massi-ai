@@ -33,6 +33,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -43,10 +48,13 @@ class MainActivity : ComponentActivity() {
     private lateinit var fondo: FrameLayout
     private var tts: TextToSpeech? = null
     private var pronto = false
+    private val rete = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var dopoMic: ((Boolean) -> Unit)? = null
     private val mic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> dopoMic?.invoke(ok); dopoMic = null }
     private var dopoFoto: ValueCallback<Array<Uri>>? = null
     private val galleria = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> dopoFoto?.onReceiveValue(if (u == null) null else arrayOf(u)); dopoFoto = null }
+    private var selfie: Uri? = null
+    private val scatto = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok -> dopoFoto?.onReceiveValue(if (ok) selfie?.let { arrayOf(it) } else null); dopoFoto = null }
     private val casa = "https://massimoganz-commits.github.io/massi-ai/molla/"
 
     /* "Condividi" da YouTube o YouTube Music: la canzone arriva qui */
@@ -68,9 +76,9 @@ class MainActivity : ComponentActivity() {
         } }
         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) = stato(id, "inizio")
-            override fun onDone(id: String?) = stato(id, "fine")
-            @Deprecated("Deprecated in Java") override fun onError(id: String?) = stato(id, "fine")
-            override fun onError(id: String?, e: Int) { Log.w("Molla", "voce: errore $e"); stato(id, "fine") }
+            override fun onDone(id: String?) { if (id?.startsWith("f") == true) fileVoce(id, true) else stato(id, "fine") }
+            @Deprecated("Deprecated in Java") override fun onError(id: String?) { if (id?.startsWith("f") == true) fileVoce(id, false) else stato(id, "fine") }
+            override fun onError(id: String?, e: Int) { Log.w("Molla", "voce: errore $e"); if (id?.startsWith("f") == true) fileVoce(id, false) else stato(id, "fine") }
         })
         WindowCompat.setDecorFitsSystemWindows(window, false)
         web = WebView(this)
@@ -107,6 +115,11 @@ class MainActivity : ComponentActivity() {
             } }
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
                 dopoFoto?.onReceiveValue(null); dopoFoto = cb
+                if (p.isCaptureEnabled) try {
+                    val d = java.io.File(cacheDir, "selfie"); d.deleteRecursively(); d.mkdirs()
+                    selfie = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.foto", java.io.File(d, "s${System.currentTimeMillis()}.jpg"))
+                    scatto.launch(selfie!!); return true
+                } catch (e: Exception) { Log.w("Molla", "selfie: ${e.javaClass.simpleName}") }
                 galleria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)); return true
             }
             override fun onConsoleMessage(m: ConsoleMessage): Boolean { if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) Log.w("Molla", "ERRORE pagina: ${m.message()} (${m.sourceId()}:${m.lineNumber()})"); return true }
@@ -149,7 +162,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() { super.onPause(); giro++; tts?.stop(); viaOrecchio(); web.onPause() }
     override fun onResume() { super.onResume(); web.onResume() }
-    override fun onDestroy() { viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { rete.cancel(); viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
 
     private var giro = 0
     private fun stato(id: String?, q: String) = runOnUiThread { if (id == "m$giro" && !isDestroyed) web.evaluateJavascript("window.mollaVoce&&mollaVoce('$q')", null) }
@@ -157,6 +170,16 @@ class MainActivity : ComponentActivity() {
 
     inner class Ponte {
         @JavascriptInterface fun voci(): String = JSONArray(this@MainActivity.elenco().map { it.name }).toString()
+        /* voci da scegliere (Microsoft, senza chiave): la pagina riceve l'mp3, o niente se non arriva */
+        @JavascriptInterface fun voceNet(n: Int, t: String, voce: String, vel: String, tono: String) {
+            if (!Regex("[A-Za-z-]{5,60}").matches(voce) || !Regex("[+-]\\d{1,2}%").matches(vel) || !Regex("[+-]\\d{1,2}Hz").matches(tono)) return
+            rete.launch {
+                val b = try { VoceEdge.mp3(t, voce, vel, tono) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
+                Log.w("Molla", "voce da internet: $voce ${b?.size ?: "niente " + VoceEdge.ultimoErrore}")
+                val a = b?.let { android.util.Base64.encodeToString(it, android.util.Base64.NO_WRAP) }.orEmpty()
+                runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.mollaNet&&mollaNet($n,'$a')", null) }
+            }
+        }
         @JavascriptInterface fun condividi(t: String) { runOnUiThread { try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Condividi")) } catch (_: Exception) {} } }
         @JavascriptInterface fun ascolta() { runOnUiThread { this@MainActivity.ascolta() } }
         @JavascriptInterface fun nonAscoltare() { runOnUiThread { viaOrecchio() } }
@@ -165,10 +188,51 @@ class MainActivity : ComponentActivity() {
             giro++
             val v = elenco(); val m = tts
             if (!pronto || m == null) { stato("m$giro", "fine"); return@runOnUiThread }
-            /* senza scelta: la prima voce da uomo (itc, itd), poi quella che c'è */
-            (v.find { it.name == nome } ?: v.find { "-itc" in it.name } ?: v.find { "-itd" in it.name } ?: v.firstOrNull())?.let { m.voice = it }
-            m.setPitch(tono); m.setSpeechRate(vel)
+            impostaVoce(m, v, tono, vel, nome)
             m.speak(t, TextToSpeech.QUEUE_FLUSH, Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol) }, "m$giro")
         } }
+        /* mentre si registra: la voce del telefono in un file, così la pagina la suona e finisce nel video */
+        @JavascriptInterface fun voceFile(n: Int, t: String, tono: Float, vel: Float, nome: String) { runOnUiThread {
+            giro++
+            val v = elenco(); val m = tts
+            if (!pronto || m == null) { rispondiFile(n, ""); return@runOnUiThread }
+            impostaVoce(m, v, tono, vel, nome)
+            val f = java.io.File(cacheDir, "voce$n.wav")
+            if (m.synthesizeToFile(t, Bundle(), f, "f$n") != TextToSpeech.SUCCESS) rispondiFile(n, "")
+        } }
+        /* il video registrato arriva a pezzi */
+        @JavascriptInterface fun filmPezzo(primo: Boolean, a: String): Boolean = try {
+            val d = java.io.File(cacheDir, "video"); if (primo) { d.deleteRecursively(); d.mkdirs() }
+            java.io.FileOutputStream(java.io.File(d, "grezzo"), !primo).use { it.write(android.util.Base64.decode(a, android.util.Base64.NO_WRAP)) }; true
+        } catch (e: Exception) { Log.w("Molla", "video: ${e.javaClass.simpleName}"); false }
+        @JavascriptInterface fun filmFatto(nome: String, che: String) {
+            if (!Regex("[A-Za-z0-9_-]{1,60}\\.(mp4|webm)").matches(nome)) return
+            rete.launch {
+                try {
+                    val f = Filmato.pronto(java.io.File(cacheDir, "video"), nome)
+                    if (che == "condividi" || android.os.Build.VERSION.SDK_INT < 29) runOnUiThread { if (!isDestroyed) mandaFilm(f) }
+                    else { Filmato.inGalleria(this@MainActivity, f); Log.w("Molla", "video in galleria: ${f.length()}"); film("Scaricato: lo trovi in Galleria, cartella Massi a molla") }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Log.w("Molla", "video: $e"); film("Non riesco a salvarlo. Controlla lo spazio libero sul telefono.") }
+            }
+        }
+    }
+    private fun film(t: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.mollaFilm&&mollaFilm(${JSONObject.quote(t)})", null) }
+    private fun mandaFilm(f: java.io.File) {
+        val u = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.foto", f)
+        val i = Intent(Intent.ACTION_SEND).setType(if (f.extension == "mp4") "video/mp4" else "video/webm").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        i.clipData = android.content.ClipData.newRawUri(null, u)
+        try { startActivity(Intent.createChooser(i, "Condividi")) } catch (_: Exception) {}
+    }
+    private fun rispondiFile(n: Int, a: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.mollaFile&&mollaFile($n,'$a')", null) }
+    private fun fileVoce(id: String, ok: Boolean) {
+        val n = id.drop(1).toIntOrNull() ?: return; val f = java.io.File(cacheDir, "voce$n.wav")
+        val a = try { if (ok) android.util.Base64.encodeToString(f.readBytes(), android.util.Base64.NO_WRAP) else "" } catch (_: Exception) { "" }
+        f.delete(); rispondiFile(n, a)
+    }
+    private fun impostaVoce(m: TextToSpeech, v: List<Voice>, tono: Float, vel: Float, nome: String) {
+            /* senza scelta: la prima voce da uomo (itc, itd), poi quella che c'è */
+            val buone = listOf("-itc", "-itd")
+            (v.find { it.name == nome } ?: buone.firstNotNullOfOrNull { b -> v.find { b in it.name } } ?: v.firstOrNull())?.let { m.voice = it }
+            m.setPitch(tono); m.setSpeechRate(vel)
     }
 }

@@ -30,6 +30,9 @@ cerca(){ dump; grep -q "$1" /tmp/u.xml && echo "OK: $2" >> $ESITO || echo "ERROR
 adb shell am start -n $PKG/.MainActivity --es prova "Che\\ cosa\\ ti\\ piace\\ di\\ piu\\ del\\ Natale" >/dev/null; sleep 9
 for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "Live"); [ -n "$b" ] && break; sleep 3; done; [ -n "$b" ] && adb shell input tap $b && echo "live toccata" >> $ESITO; for i in 1 2 3 4 5 6; do shot 10-live-$i 3; done
 adb logcat -d | grep -E " Molla *:" | grep -iE "live|sentito" | head -5 >> $ESITO
+# voci da scegliere (Microsoft, con internet)
+for k in "Diego profondo" "Giuseppe simpatico"; do tap "Menu" fisso; sleep 1; tap "Voci"; sleep 1; tap "$k"; shot "23-voce" 7; done; tap "La voce di sempre"; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb logcat -d | grep -o "voce da internet.*" | head -8 >> $ESITO
 # chitarra: una canzone condivisa da YouTube (con internet), poi una suonata da lui
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9; adb shell input keyevent KEYCODE_BACK; sleep 1; dump; [ -z "$(trova Menu)" ] && { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
 tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Musica" fisso; shot 21-canzoni 1; tap "Jingle Bells" fisso; shot 21-suona 4
@@ -63,6 +66,18 @@ adb logcat -d | grep -E " Molla *:" | tail -20 >> $ESITO
 if adb logcat -d | grep -A1 "FATAL EXCEPTION" | grep -q "Process: $PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 adb get-state >/dev/null 2>&1 && echo "TUTTO IL RESTO PROVATO, adesso YouTube" >> $ESITO
+# i video dopo tutte le altre prove: se il telefono virtuale si spegne non si perde il resto
+# registra (24/12): parla e poi balla; il video si guarda sul computer. Schermo piccolo: il telefono virtuale disegna tutto col processore e a schermo pieno si spegneva
+command -v ffprobe >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1
+vivo(){ [ "$(adb get-state 2>/dev/null)" = device ] || { echo "TELEFONO VIRTUALE SPENTO ($1): prova non valida" >> $ESITO; find shots -type f -empty -delete; exit 0; }; }
+W0=$W; H0=$H; adb shell wm size 540x1200; adb shell wm density 210; W=540; H=1200; REGX=454; REGY=907
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 12; adb shell input keyevent KEYCODE_BACK; sleep 2
+for i in 1 2 3 4 5 6; do dump; [ -n "$(trova Registra)" ] && break; sleep 3; done; cerca "Registra" "tasto Registra"; b=$(trova Registra); [ -n "$b" ] && read REGX REGY <<< "$b"
+film(){ adb shell input tap $REGX $REGY; shot $1-registra 2; if [ $1 = 30 ]; then adb shell input tap 270 430; sleep 5; else tap "Menu" fisso; tap "Fai" fisso; tap "Balla" fisso; sleep 14; fi; adb shell input tap $REGX $REGY; sleep 4; vivo "video $1"
+ dump; grep -q "video è pronto" /tmp/u.xml && echo "OK: video $1 pronto" >> $ESITO || echo "ERRORE: video $1 pronto" >> $ESITO; shot $1-video 1; tap "Scarica" fisso; sleep 5; dump; grep -q "Scaricato: lo trovi" /tmp/u.xml && echo "OK: video $1 in Galleria" >> $ESITO || echo "ERRORE: video $1 in Galleria" >> $ESITO
+ rm -rf /tmp/video; adb pull "/sdcard/Movies/Massi a molla" /tmp/video >/dev/null 2>&1; for v in /tmp/video/*; do [ -f "$v" ] || continue; echo "video $(basename "$v")" >> $ESITO; ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames -of compact "$v" >> $ESITO 2>&1; ffmpeg -v info -i "$v" -af volumedetect -vn -f null - 2>&1 | grep max_volume >> $ESITO; ffmpeg -v error -y -ss 3 -i "$v" -frames:v 1 shots/mo-$1-fotogramma.png; done; adb logcat -d | grep -E " Molla *:" | grep -iE "REGISTRATO|registra|video|film|mp4" | tail -4 >> $ESITO; }
+film 30; tap "Condividi" fisso; shot 34-condividi 4; adb shell input keyevent KEYCODE_BACK; sleep 1; tap "Chiudi" fisso; sleep 1; film 35
+adb shell am force-stop $PKG; adb shell wm size reset; adb shell wm density reset; W=$W0; H=$H0; sleep 3; vivo "dopo i video"
 # YouTube per ultimo: sul telefono virtuale può spegnere tutto, e prima si perdevano le altre prove
 adb shell svc wifi enable; adb shell svc data enable; sleep 12
 adb shell am force-stop $PKG; adb shell "am start -n $PKG/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Senti https://youtu.be/aqz-KE-bpKQ'" >/dev/null; shot 20-youtube-1 14; shot 20-youtube-2 6; adb logcat -d | grep -iE "youtube" | tail -5 | cut -c1-200 >> $ESITO

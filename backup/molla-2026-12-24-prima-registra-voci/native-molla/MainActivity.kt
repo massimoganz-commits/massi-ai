@@ -1,0 +1,174 @@
+package com.massi.molla
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
+import android.util.Log
+import android.webkit.ConsoleMessage
+import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewAssetLoader
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
+
+/* Massi a molla: la pagina di massi-ai/molla tutta dentro l'APK (va senza internet), con la voce e il microfono del telefono */
+class MainActivity : ComponentActivity() {
+    private lateinit var web: WebView
+    private lateinit var fondo: FrameLayout
+    private var tts: TextToSpeech? = null
+    private var pronto = false
+    private var dopoMic: ((Boolean) -> Unit)? = null
+    private val mic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> dopoMic?.invoke(ok); dopoMic = null }
+    private var dopoFoto: ValueCallback<Array<Uri>>? = null
+    private val galleria = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> dopoFoto?.onReceiveValue(if (u == null) null else arrayOf(u)); dopoFoto = null }
+    private val casa = "https://massimoganz-commits.github.io/massi-ai/molla/"
+
+    /* "Condividi" da YouTube o YouTube Music: la canzone arriva qui */
+    private fun canzone(i: Intent?) {
+        if (i?.action != Intent.ACTION_SEND) return
+        val t = i.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        i.action = Intent.ACTION_MAIN
+        web.postDelayed({ if (!isDestroyed) web.evaluateJavascript("window.mollaCanzone&&mollaCanzone(${JSONObject.quote(t.take(2000))})", null) }, 1500)
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); canzone(intent) }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        tts = TextToSpeech(applicationContext) { s -> runOnUiThread {
+            pronto = s == TextToSpeech.SUCCESS
+            Log.w("Molla", "voce del telefono pronta: $pronto")
+            if (pronto) tts?.language = Locale.ITALY
+        } }
+        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) = stato(id, "inizio")
+            override fun onDone(id: String?) = stato(id, "fine")
+            @Deprecated("Deprecated in Java") override fun onError(id: String?) = stato(id, "fine")
+            override fun onError(id: String?, e: Int) { Log.w("Molla", "voce: errore $e"); stato(id, "fine") }
+        })
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        web = WebView(this)
+        fondo = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#F7B733")); addView(web, FrameLayout.LayoutParams(-1, -1)) }
+        setContentView(fondo)
+        ViewCompat.setOnApplyWindowInsetsListener(fondo) { v, i ->
+            val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()); val k = i.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(b.left, b.top, b.right, maxOf(b.bottom, k.bottom)); WindowInsetsCompat.CONSUMED
+        }
+        val dentro = WebViewAssetLoader.Builder().setDomain("massimoganz-commits.github.io").addPathHandler("/massi-ai/molla/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        web.setBackgroundColor(Color.parseColor("#F7B733"))
+        web.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; mediaPlaybackRequiresUserGesture = false; textZoom = 100 }
+        web.addJavascriptInterface(Ponte(), "Nativo")
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = dentro.shouldInterceptRequest(r.url)
+            override fun onPageFinished(v: WebView, u: String) {
+                canzone(intent)
+                // solo per le prove: mette la faccia dell'icona, così si vede se il riconoscimento gira anche dentro l'app
+                if (intent?.getBooleanExtra("provafoto", false) == true) { intent?.removeExtra("provafoto")
+                    v.evaluateJavascript("(async()=>{const c=await apriFoto(await(await fetch('icon-512.png')).blob()),p=await trovaViso(c);if(!p)throw new Error('viso non trovato');await usa(c,p);const z=await sagoma(c,{x:0,y:0,l:512});console.error('PROVA FOTO ok '+z.width+' '+img.testa.naturalWidth+' '+await provaTesta())})().catch(e=>console.error('PROVA FOTO KO '+e.message))", null) }
+            }
+            override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
+                if (!r.isForMainFrame || r.url.toString().startsWith(casa)) return false   // il lettore di YouTube sta in un riquadro
+                if (r.url.scheme == "https") try { startActivity(Intent(Intent.ACTION_VIEW, r.url)) } catch (_: Exception) {}
+                return true
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(r: PermissionRequest) { runOnUiThread {
+                if (r.origin.host != "massimoganz-commits.github.io" || PermissionRequest.RESOURCE_AUDIO_CAPTURE !in r.resources) { r.deny(); return@runOnUiThread }
+                val poi = { ok: Boolean -> if (ok) r.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else r.deny() }
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) poi(true)
+                else { dopoMic = poi; mic.launch(Manifest.permission.RECORD_AUDIO) }
+            } }
+            override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                dopoFoto?.onReceiveValue(null); dopoFoto = cb
+                galleria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)); return true
+            }
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean { if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) Log.w("Molla", "ERRORE pagina: ${m.message()} (${m.sourceId()}:${m.lineNumber()})"); return true }
+        }
+        onBackPressedDispatcher.addCallback(this) { web.evaluateJavascript("window.mollaIndietro?mollaIndietro():false") { if (it != "true") finish() } }
+        web.loadUrl(casa + "index.html")
+    }
+
+    /* live: un riconoscitore nuovo a ogni ascolto (riusarlo dà "occupato" dopo due o tre frasi) */
+    private var orecchio: SpeechRecognizer? = null
+    private fun sentito(t: String, err: String) { Log.w("Molla", "sentito: ${t.length} lettere $err"); if (!isDestroyed) web.evaluateJavascript("window.mollaSentito&&mollaSentito(${JSONObject.quote(t)},'$err')", null) }
+    private fun viaOrecchio() { orecchio?.let { try { it.cancel(); it.destroy() } catch (_: Exception) {} }; orecchio = null }
+    private fun conMicrofono(fn: (Boolean) -> Unit) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) fn(true)
+        else { dopoMic = fn; mic.launch(Manifest.permission.RECORD_AUDIO) }
+    }
+    private fun ascolta() = conMicrofono { ok ->
+        // solo per le prove: una frase passata da fuori, detta una volta sola al posto del microfono
+        val prova = intent?.getStringExtra("prova")
+        if (prova != null) { intent?.removeExtra("prova"); sentito(prova, ""); return@conMicrofono }
+        if (!ok) { sentito("", "permesso"); return@conMicrofono }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { sentito("", "manca"); return@conMicrofono }
+        viaOrecchio(); var finito = false
+        val r = SpeechRecognizer.createSpeechRecognizer(this); orecchio = r
+        fun fine(t: String, e: String) { if (finito || orecchio !== r) return; finito = true; web.post { if (orecchio === r) viaOrecchio(); sentito(t, e) } }
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onResults(b: Bundle?) = fine(b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty(), "")
+            override fun onError(e: Int) = fine("", when (e) { SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "no-speech"; SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "permesso"; else -> "errore$e" })
+            override fun onPartialResults(b: Bundle?) {}
+            override fun onReadyForSpeech(p: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(v: Float) {}
+            override fun onBufferReceived(b: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onEvent(t: Int, p: Bundle?) {}
+        })
+        r.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT"))
+        web.postDelayed({ fine("", "no-speech") }, 25000)
+    }
+
+    override fun onPause() { super.onPause(); giro++; tts?.stop(); viaOrecchio(); web.onPause() }
+    override fun onResume() { super.onResume(); web.onResume() }
+    override fun onDestroy() { viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
+
+    private var giro = 0
+    private fun stato(id: String?, q: String) = runOnUiThread { if (id == "m$giro" && !isDestroyed) web.evaluateJavascript("window.mollaVoce&&mollaVoce('$q')", null) }
+    private fun elenco(): List<Voice> = try { tts?.voices.orEmpty().filter { it.locale.language == "it" && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }.sortedBy { it.name } } catch (_: Exception) { emptyList() }
+
+    inner class Ponte {
+        @JavascriptInterface fun voci(): String = JSONArray(this@MainActivity.elenco().map { it.name }).toString()
+        @JavascriptInterface fun condividi(t: String) { runOnUiThread { try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Condividi")) } catch (_: Exception) {} } }
+        @JavascriptInterface fun ascolta() { runOnUiThread { this@MainActivity.ascolta() } }
+        @JavascriptInterface fun nonAscoltare() { runOnUiThread { viaOrecchio() } }
+        @JavascriptInterface fun zitto() { runOnUiThread { giro++; tts?.stop() } }
+        @JavascriptInterface fun parla(t: String, tono: Float, vel: Float, vol: Float, nome: String) { runOnUiThread {
+            giro++
+            val v = elenco(); val m = tts
+            if (!pronto || m == null) { stato("m$giro", "fine"); return@runOnUiThread }
+            /* senza scelta: la prima voce da uomo (itc, itd), poi quella che c'è */
+            (v.find { it.name == nome } ?: v.find { "-itc" in it.name } ?: v.find { "-itd" in it.name } ?: v.firstOrNull())?.let { m.voice = it }
+            m.setPitch(tono); m.setSpeechRate(vel)
+            m.speak(t, TextToSpeech.QUEUE_FLUSH, Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol) }, "m$giro")
+        } }
+    }
+}

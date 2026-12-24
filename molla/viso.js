@@ -67,6 +67,8 @@ function foglioFoto(){foglio.innerHTML=`<h2>Di chi è la faccia?</h2><button cla
  if($('#sistema'))$('#sistema').onclick=async()=>{if(!fotoVista)try{const r=await cassaFoto('foto');fotoVista=await apriFoto(r.f);puntiVisti=r.p}catch(_){di('Scegli di nuovo la foto.');return}aMano()};
  $('#fnome').onsubmit=e=>{e.preventDefault();P.nome=$('#nome2').value.trim()||'Massi';salva();$('#nome2').blur();di(`Piacere, ${P.nome}!`)}}
 {const e=foglioExtra;foglioExtra=function(k){if(k==='foto')foglioFoto();else{e(k);if(k==='capelli'&&mia())foglio.insertAdjacentHTML('beforeend','<p id="aiuto">Con la tua foto i tagli si aggiungono sopra. I colori valgono per ricci, lunghi, ciuffo e cresta.</p>')}}}
+/* selfie dalla fotocamera (Testa a molla ha il suo tasto) */
+{const f=foglioFoto;foglioFoto=function(){f();if(window.TESTA)return;const s=$('#scegli');s.insertAdjacentHTML('beforebegin','<button class="pieno largo" id="selfie">🤳 Fatti un selfie</button>');s.onclick=()=>{fileViso.removeAttribute('capture');fileViso.click()};$('#selfie').onclick=()=>{fileViso.setAttribute('capture','user');fileViso.click()}}}
 /* all'apertura: se c'era una foto tua la rimette, senza far vedere prima la faccia di Massi */
 if(mia()){img.testa=new Image();cassaFoto('testa').then(b=>{if(!b)throw 0;return vesti(b)}).catch(rimettiMassi)}
 /* solo per le prove: dice se la testa è piena e se il 3D la disegna davvero */
