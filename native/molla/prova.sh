@@ -33,7 +33,8 @@ adb logcat -d | grep -E " Molla *:" | grep -iE "live|sentito" | head -5 >> $ESIT
 # chitarra: una canzone condivisa da YouTube (con internet), poi una suonata da lui
 adb shell am force-stop $PKG; adb shell "am start -n $PKG/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Senti https://youtu.be/aqz-KE-bpKQ'" >/dev/null; shot 20-youtube-1 14; shot 20-youtube-2 6; adb logcat -d | grep -iE "youtube" | tail -5 | cut -c1-200 >> $ESITO
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9; adb shell input keyevent KEYCODE_BACK; sleep 1; dump; [ -z "$(trova Menu)" ] && { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
-tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Chitarra" fisso; shot 21-canzoni 1; tap "Jingle Bells" fisso; shot 21-suona 4
+tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Musica" fisso; shot 21-canzoni 1; tap "Jingle Bells" fisso; shot 21-suona 4
+for k in Mandolino Pianoforte Fisarmonica Tamburello Batteria; do tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "$k" fisso; shot 22-$k 4; done
 adb shell am force-stop $PKG
 adb shell svc wifi disable; adb shell svc data disable
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -57,7 +58,7 @@ tap "Menu" fisso; sleep 1; tap "Posto" fisso; sleep 1; tap "Plasma" fisso; shot 
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
 # la faccia di un altro: riconoscimento e ritaglio dentro l'app, senza internet
 adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity --ez provafoto true >/dev/null
-for i in $(seq 40); do adb logcat -d | grep -q "PROVA FOTO" && break; sleep 3; done; adb logcat -d | grep -o "PROVA FOTO.*" | head -1 >> $ESITO; shot 11-fototua 3; adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 11b-riaperta 9
+for i in $(seq 40); do adb logcat -d | grep -q "PROVA FOTO\|testa 3D" && break; sleep 3; done; adb logcat -d | grep -o "PROVA FOTO.*\|testa 3D.*" | head -2 >> $ESITO; shot 11-fototua 9; adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 11b-riaperta 9
 tap "Menu" fisso; sleep 1; tap "Foto" fisso; shot 12-foglio-foto 2; tap "Rimetti Massi" fisso; shot 13-massi 2
 adb logcat -d | grep -E " Molla *:" | tail -20 >> $ESITO
 if adb logcat -d | grep -A1 "FATAL EXCEPTION" | grep -q "Process: $PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
