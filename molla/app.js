@@ -41,7 +41,7 @@ const POSTI=[['Sole','linear-gradient(#ffd166,#f7a13c 72%,#d9772b 72.2%,#c9621f)
 const CAPPELLI=[[null,'Niente'],['natale','Natale'],['corona','Re'],['cuoco','Cuoco']];
 /* ---------- figura ---------- */
 const img={};for(const n of['testa','corpo','natale','corona','cuoco']){img[n]=new Image();img[n].src='img/'+n+'.webp'}
-const c1=$('#c1'),c2=$('#c2'),c3=$('#c3'),x1=c1.getContext('2d'),x3=c3.getContext('2d'),gl=c2.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true});
+let c2=$('#c2');const c1=$('#c1'),c3=$('#c3'),x1=c1.getContext('2d'),x3=c3.getContext('2d'),nuovo3d=()=>c2.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true});let gl=nuovo3d();
 let W,H,D,s,ox,oy;function misura(){D=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const c of[c1,c2,c3]){c.width=W*D;c.height=H*D}const cp=Math.max(P.cap?{natale:150,corona:95,cuoco:165}[P.cap]||0:0,{cresta:P.cap?0:150,ciuffo:P.cap?0:60,ricci:55}[P.capStile]||0);s=Math.min(W*.94/LW,(H-104)/(HH+cp-20));ox=(W-LW*s)/2;oy=H-26-HH*s;if(gl)gl.viewport(0,0,c2.width,c2.height)}misura();addEventListener('resize',misura);
 /* stato della molla: angolo, spostamento, stiramento del viso, occhi, bocca */
 let ora=0,T=0,a=0,va=0,tx=0,ty=0,vx=0,vy=0,bx=0,vbx=0,occ=[0,0],batt=2,bocca=0,strizza=[0,0],piacere=0,dorme=false,ultimo=0,noia=18,presa=null;
@@ -59,7 +59,10 @@ const NX=44,NY=64;let prog,vb,tex,pos;function accendi3d(){tex=null;const sh=(t,
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);let l=gl.getAttribLocation(prog,'t');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);l=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);pos=new Float32Array((NX+1)*(NY+1)*2);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 /* il telefono a volte toglie il 3D (cercando il viso, o tornando dalla galleria): si riaccende, e intanto la testa si disegna piatta */
-if(gl){accendi3d();c2.addEventListener('webglcontextlost',e=>{e.preventDefault();console.warn('3D perso')});c2.addEventListener('webglcontextrestored',()=>{accendi3d();rifare=true;gl.viewport(0,0,c2.width,c2.height);console.warn('3D tornato')})}
+function ascolta3d(){c2.addEventListener('webglcontextlost',e=>{e.preventDefault();console.warn('3D perso')});c2.addEventListener('webglcontextrestored',()=>{accendi3d();rifare=true;gl.viewport(0,0,c2.width,c2.height);console.warn('3D tornato')})}
+if(gl){accendi3d();ascolta3d()}
+/* foglio 3D nuovo di zecca al posto di quello guasto */
+function rifai3d(){const n=c2.cloneNode(false);c2.replaceWith(n);c2=n;gl=nuovo3d();if(!gl)return false;gl.viewport(0,0,c2.width,c2.height);accendi3d();ascolta3d();rifare=true;return true}
 let soloPiatta=false;function testaPiatta(){const im=pelleTesta&&pelleTesta.width>8?pelleTesta:img.testa;if(!im||!(im.naturalWidth||im.width))return;x1.save();x1.translate(ox+(PX+tx+bx)*s,oy+(PY+ty)*s);x1.rotate(a*Math.PI/180);x1.scale(s,s);x1.drawImage(im,-PX,-PY,LW,HT);x1.restore()}
 function testa(){if(!img.testa.complete||!img.testa.naturalWidth)return;if(!gl||soloPiatta||gl.isContextLost()){if(soloPiatta){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}return testaPiatta()}if(!tex||rifare){rifare=false;if(tex)gl.deleteTexture(tex);tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pelleTesta||img.testa);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
  let k=0;for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const[u,v]=piega(i*LW/NX,j*HT/NY),[X,Y]=fuori(u,v);pos[k++]=X/W*2-1;pos[k++]=1-Y/H*2}

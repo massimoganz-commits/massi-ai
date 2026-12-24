@@ -53,7 +53,7 @@ async function daYouTube(id){chiudiFoglio();str=P.str||'chitarra';if(live)spegni
  try{await caricaYT();if(show!==mio)return;mostraYT(true);const q=document.createElement('div');$('#yt .q').append(q);
   lettore=new YT.Player(q,{width:'100%',height:'200',videoId:id,playerVars:{autoplay:1,playsinline:1,rel:0,hl:'it',origin:location.origin},events:{onReady:e=>{try{e.target.setVolume(Math.round(100*Math.max(.05,P.vol)));e.target.playVideo()}catch(_){}},
    onStateChange:e=>{if(show!==mio)return;mio.attesa=e.data!==1;if(e.data===1){let n='';try{n=e.target.getVideoData().title||''}catch(_){}if(n){ricorda(id,n);if(!mio.titolo){mio.titolo=n;scrivi(simbolo()+' '+n)}}}if(e.data===0)basta(true)},
-   onError:e=>{if(show!==mio)return;console.warn('YouTube: '+e.data);basta();ferma();di([101,150].includes(e.data)?'Questa canzone YouTube non me la lascia suonare qui. Provane un\'altra.':'Questa canzone non si apre. Provane un\'altra.')}}})}
+   onError:e=>{if(show!==mio)return;console.error('YouTube: '+e.data);basta();ferma();di([101,150].includes(e.data)?'Questa canzone YouTube non me la lascia suonare qui. Provane un\'altra.':'Questa canzone non si apre. Provane un\'altra.')}}})}
  catch(e){if(show!==mio)return;basta();ferma();di('Per YouTube mi serve internet.')}}
 function ricorda(id,n){P.canzoni=[{id,n:n.slice(0,80)},...P.canzoni.filter(c=>c.id!==id)].slice(0,30);salva()}
 /* un link condiviso da YouTube: "Condividi" e poi questa app */
