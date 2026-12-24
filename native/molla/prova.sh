@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Prova automatica di Molla sul telefono virtuale (24/12).
+set -u
+mkdir -p shots
+ESITO=shots/esito-molla.txt; : > $ESITO
+PKG=com.massi.molla
+adb install -r out/Molla.apk >> $ESITO 2>&1
+for p in RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p; done
+read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
+adb logcat -c
+shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/mo-$1.png"; echo "foto $1" >> $ESITO; }
+dump0(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
+# il telefono virtuale a volte mostra "non risponde" (di Android, non dell'app): premo Wait e vado avanti
+dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/null; then w=$(trova "Wait"); [ -z "$w" ] && w=$(trova "Attendi"); [ -n "$w" ] && adb shell input tap $w; echo "chiuso avviso di sistema" >> $ESITO; sleep 2; dump0; fi; }
+trova(){ python3 - "$1" <<'P'
+import re,sys
+t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
+ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
+hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
+if hit:
+    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+P
+}
+giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
+tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
+cerca(){ dump; grep -q "$1" /tmp/u.xml && echo "OK: $2" >> $ESITO || echo "ERRORE: $2" >> $ESITO; }
+adb shell svc wifi disable; adb shell svc data disable
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+shot 00-avvio 9
+cerca "Capelli" "i tasti ci sono, senza internet"
+adb shell input tap $((W/2)) $((H*36/100)); shot 01-tocco 1
+tap "Capelli" fisso; sleep 1; tap "Cresta" fisso; sleep 1; tap "Verdi" fisso; shot 02-capelli 1
+adb shell input keyevent KEYCODE_BACK; sleep 1; cerca "Vestiti" "indietro chiude il foglio e resta nell'app"; shot 03-cresta 1
+tap "Vestiti" fisso; sleep 1; tap "Rosso" fisso; shot 04-vestiti 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Fai" fisso; sleep 1; tap "Ripeti la mia voce" fisso; sleep 3; tap "Ho finito" fisso; shot 05-ripete 1
+tap "Fai" fisso; sleep 1; tap "Gioco: svelto!" fisso; shot 06-gioco 2; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Fai" fisso; sleep 1; tap "Balla" fisso; shot 07-balla 3; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap "Cambia voce" fisso; sleep 2; dump; grep -oE 'text="(Voce numero|Su questo)[^"]*"' /tmp/u.xml | head -1 >> $ESITO
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
+adb logcat -d | grep -E " Molla *:" | tail -20 >> $ESITO
+if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
+adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
+cat $ESITO
