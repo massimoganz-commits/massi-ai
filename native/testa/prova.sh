@@ -31,6 +31,10 @@ adb shell am start -n $PKG/.MainActivity --es prova "Che\\ cosa\\ ti\\ piace\\ d
 shot 00-primo 3; adb shell input keyevent KEYCODE_BACK; sleep 1
 for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "Live"); [ -n "$b" ] && break; sleep 3; done; [ -n "$b" ] && adb shell input tap $b && echo "live toccata" >> $ESITO; for i in 1 2 3 4 5 6; do shot 10-live-$i 3; done
 adb logcat -d | grep -E " Testa *:" | grep -iE "live|sentito" | head -5 >> $ESITO
+# chitarra: una canzone condivisa da YouTube (con internet), poi una suonata da lui
+adb shell am force-stop $PKG; adb shell "am start -n $PKG/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Senti https://youtu.be/aqz-KE-bpKQ'" >/dev/null; shot 20-youtube-1 14; shot 20-youtube-2 6; adb logcat -d | grep -iE "youtube" | tail -5 | cut -c1-200 >> $ESITO
+adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9; adb shell input keyevent KEYCODE_BACK; sleep 1; dump; [ -z "$(trova Menu)" ] && { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
+tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Chitarra" fisso; shot 21-canzoni 1; tap "Jingle Bells" fisso; shot 21-suona 4
 adb shell am force-stop $PKG
 adb shell svc wifi disable; adb shell svc data disable
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
