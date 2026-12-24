@@ -77,10 +77,17 @@ nav .links a{flex:none}
 .stats b{display:block;font:800 30px "Red Hat Display",sans-serif;color:var(--teal)}
 .stats span{color:var(--mute);font-size:14px}
 .art svg{width:100%;height:auto;display:block}
+.tel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:28px;max-width:460px}
+.tel b{display:block;font:800 19px "Red Hat Display",sans-serif}.tel small{display:block;color:var(--mute);font-size:14px;margin-top:12px}
+.tel a{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:var(--teal);font-size:14px}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="hero band" id="top"><div class="wrap">
 <div>
+<section class="tel" id="telefono" aria-label="Apri Claude Code sul telefono"><b>Apri Claude Code sul telefono</b>
+<small>1. In Termux entra in Ubuntu</small><div class="cmd"><code>proot-distro login ubuntu</code><button class="cp" type="button" data-t="proot-distro login ubuntu" aria-label="Copia proot-distro login ubuntu">Copia</button></div>
+<small>2. Quando vedi il simbolo # avvia Claude</small><div class="cmd"><code>claude</code><button class="cp" type="button" data-t="claude" aria-label="Copia claude">Copia</button></div>
+<a href="#guide" data-tel>Non l'hai ancora installato? Apri la guida</a></section>
 <h1>L'intelligenza artificiale spiegata a chi parte da zero</h1>
 <p>Guide passo passo in italiano, prompt pronti da copiare e video pratici su Claude, Claude Code e gli strumenti AI che si usano davvero, anche dal telefono.</p>
 <div class="cta"><a class="btn p" href="#prompt">Prendi i prompt gratis</a><a class="btn s" href="https://www.youtube.com/@MassiAI-l2w">Guarda il canale</a></div>
@@ -494,12 +501,13 @@ const f=P.filter(x=>(cat==='Tutti'||x.k===cat)&&(!t||(x.t+x.d+x.p).toLowerCase()
 list.innerHTML=f.length?f.map(x=>`<article class="pc"><span class="tag" style="background:${x.c}">${esc(x.k)}</span><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><pre>${esc(x.p)}</pre>${cp(x.p,x.t)}</article>`).join(''):'<p class="empty">Nessun prompt trovato. Prova un\'altra parola.</p>';
 };
 const nG=store.length;
+document.querySelector('[data-tel]').addEventListener('click',()=>{const d=[...document.querySelectorAll('#gList details')].find(x=>x.querySelector('.ic').textContent==='TEL');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60)}});
 draw();
 q.addEventListener('input',draw);
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;draw()}});
 document.querySelectorAll('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
 document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;
-const txt=store[+b.dataset.i];
+const txt=b.dataset.t||store[+b.dataset.i];
 try{await navigator.clipboard.writeText(txt);b.textContent='Copiato';}catch(err){
 const r=document.createRange();const el=b.previousElementSibling;r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selezionato';}
 b.classList.add('ok');setTimeout(()=>{b.textContent='Copia';b.classList.remove('ok')},1600);});
