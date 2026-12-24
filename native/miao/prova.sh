@@ -70,13 +70,13 @@ for g in js("Giochi.tutti.map(g=>g.id)"):
     if not js("!!document.querySelector('#gioco')"): no.append(g+' non si apre')
     js("document.querySelector('#g-via').click()"); time.sleep(.35)
     if js("!!document.querySelector('#gioco')"): no.append(g+' non si chiude')
-ok(not no,'i 33 giochi si aprono e si chiudono con la X',no)
+ok(not no,'tutti i giochi si aprono e si chiudono con la X',no)
 js("Giochi.apri('laser')"); time.sleep(1); sh('input','keyevent','KEYCODE_BACK'); time.sleep(1.5); ok(sh('pidof','com.massi.miao') and not js("!!document.querySelector('#gioco')"),'indietro chiude il gioco e resta in Miao')
 js("document.querySelector('#qPap').click()"); time.sleep(1); ok('ultPap' in sh('cat','/data/data/com.massi.miao/files/miao.json'),'dati copiati per gli avvisi')
 js("SK('Pandoro').pulci=new Date(Date.now()+864e5).toISOString().slice(0,10);save();gatti()"); js("document.querySelector('#scheda').scrollIntoView()"); foto('09-scheda'); ok('Antipulci' in js("document.querySelector('#avv').textContent"),'avviso antipulci')
 js("document.querySelector('#dz').scrollIntoView()"); foto('11-guida'); ok(js("document.querySelectorAll('#dz div').length")==40,'40 segnali',js("document.querySelectorAll('#dz div').length"))
 sh('am','broadcast','-a','CONTROLLA','-n','com.massi.miao/.AvvisiReceiver'); time.sleep(2); ok('antipulci' in sh('dumpsys','notification','--noredact'),'notifica antipulci')
-sh('svc','wifi','disable'); sh('svc','data','disable'); sh('am','force-stop','com.massi.miao'); sh('monkey','-p','com.massi.miao','-c','android.intent.category.LAUNCHER','1'); time.sleep(5); entra(); ok(js("Giochi.tutti.length")==33 and js("S.schede.Pandoro.ultPap>0"),'senza internet si apre e ricorda tutto'); foto('12-senza-internet')
+sh('svc','wifi','disable'); sh('svc','data','disable'); sh('am','force-stop','com.massi.miao'); sh('monkey','-p','com.massi.miao','-c','android.intent.category.LAUNCHER','1'); time.sleep(5); entra(); ok(js("Giochi.tutti.length")==47 and js("S.schede.Pandoro.ultPap>0"),'senza internet si apre e ricorda tutto'); foto('12-senza-internet')
 P
 adb logcat -d | grep -E " Miao *:" | tail -20 >> $ESITO
 if adb logcat -d | grep -A2 "FATAL EXCEPTION" | grep -q "$PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi

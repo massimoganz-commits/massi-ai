@@ -1,4 +1,4 @@
-/* I giochi di Miao: 8 per i gatti (toccano loro lo schermo) e 24 per le persone. Tutto nel telefono, senza internet. */
+/* I giochi di Miao: 8 per i gatti (toccano loro lo schermo) e gli altri per le persone (gli ultimi stanno in giochi2.js). Tutto nel telefono, senza internet. */
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),TAU=Math.PI*2;
 const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -147,7 +147,9 @@ const TESTA=[
  const scambia=(x,y)=>{bl=true;[s[x],s[y]]=[s[y],s[x]];dis();if(file().size){mosse--;inf();k.dopo(150,cascata)}else{S.no();k.dopo(220,()=>{[s[x],s[y]]=[s[y],s[x]];dis();bl=false})}};riempi();dis();inf();k.stato={poss,scambia,get bl(){return bl}}}},
 {id:'conta',n:'Quanti gatti?',e:'🧮',d:'Contali prima che spariscano',f(k){const d=document.createElement('div');d.className='g-conta';k.box.append(d);let liv=0;const giro=()=>{const tot=RI(4+Math.min(7,liv),7+Math.min(10,liv)),q=pick(['pandoro','ultimo']),n=RI(2,tot-1);k.stato={n};k.info('Quante volte vedi '+nome(q)+'?');const c=mix([...Array(20).keys()]).slice(0,tot);d.innerHTML='<div class="campo20">'+Array.from({length:20},(_,i)=>{const j=c.indexOf(i);return`<span>${j<0?'':foto('m_'+(j<n?q:q==='ultimo'?'pandoro':'ultimo'))}</span>`}).join('')+'</div>';k.dopo(Math.max(1100,3100-liv*130),()=>{const o=new Set([n]);while(o.size<4)o.add(Math.max(1,n+RI(-3,3)));d.innerHTML=`<h3>Quante volte c'era ${nome(q)}?</h3><div class="due2">${[...o].sort((a,b)=>a-b).map(x=>`<button data-v="${x}">${x}</button>`).join('')}</div>`;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(k.finito)return;if(+b.dataset.v===n){liv++;k.piu();S.ok();giro()}else k.fine('Erano '+n+'. Livello '+(liv+1),liv>4)})})};giro()}},
 ];
-const TUTTI=[...PERGATTI,...AZIONE.map(g=>({...g,tipo:'azione'})),...TESTA.map(g=>({...g,tipo:'testa'}))];
+const PIU=window.MiaoPiu?window.MiaoPiu({R,RI,pick,mix,clamp,dist,fig,cammina,cielo,cerchio,rett,scritta,striscia,griglia,S,nota,vibra,foto,gatto,nome,FIORI,TAU}):{};
+const con=(t,l)=>(l||[]).map(g=>({...g,tipo:t}));
+const TUTTI=[...PERGATTI,...con('spazio',PIU.spazio),...con('avventura',PIU.avventura),...con('azione',AZIONE.concat(PIU.azione||[])),...con('testa',TESTA.concat(PIU.testa||[]))];
 
 /* ---- apertura, chiusura, elenco ---- */
 let blocco=null;
@@ -164,8 +166,8 @@ function chiudi(){const st=history.state&&history.state.gioco;togli();if(st)hist
 addEventListener('popstate',()=>{if(schermo)togli()});
 window.miaoIndietro=()=>{if(!schermo)return false;chiudi();return true};   // tasto indietro dell'APK
 let filtro='tutti',aperto=false;
-function elenco(){const el=$('#giochi');if(!el)return;const og=TUTTI[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%TUTTI.length];const tasti=[['tutti','Tutti ('+TUTTI.length+')'],['gatto','Per i gatti'],['azione','Azione'],['testa','Con la testa']];
- el.innerHTML=`<button class="g-oggi" data-g="${og.id}"><span>${og.e}</span><div><small>Gioco del giorno</small><b>${og.n}</b>${og.d}</div></button><div class="g-filtri">${tasti.map(([a,b])=>`<button data-f="${a}" aria-pressed="${filtro===a}">${b}</button>`).join('')}</div><div class="g-lista">${TUTTI.filter(g=>filtro==='tutti'?g!==og:g.tipo===filtro).slice(0,aperto||filtro!=='tutti'?99:0).concat(aperto||filtro!=='tutti'?[]:['salta','laser','torre','quiz','forza4','tris3','trova'].map(i=>TUTTI.find(g=>g.id===i)).filter(g=>g&&g!==og).slice(0,6)).map(g=>{const r=REC[g.id];return`<button data-g="${g.id}" class="${g.tipo}"><span>${g.e}</span><b>${g.n}</b><small>${r&&r.r!=null?'🏆 '+etich(g,r.r):g.d}</small></button>`}).join('')}</div>${filtro==='tutti'?`<button class="g-tutti">${aperto?'Mostrane meno':'Mostra tutti i '+TUTTI.length+' giochi'}</button>`:''}`;const tu=$('.g-tutti',el);if(tu)tu.onclick=()=>{aperto=!aperto;elenco()};
+function elenco(){const el=$('#giochi');if(!el)return;const og=TUTTI[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%TUTTI.length];const tasti=[['tutti','Tutti ('+TUTTI.length+')'],['gatto','Per i gatti'],['spazio','Fantascienza'],['avventura','Avventura'],['azione','Azione'],['testa','Rompicapo']];
+ el.innerHTML=`<button class="g-oggi" data-g="${og.id}"><span>${og.e}</span><div><small>Gioco del giorno</small><b>${og.n}</b>${og.d}</div></button><div class="g-filtri">${tasti.map(([a,b])=>`<button data-f="${a}" aria-pressed="${filtro===a}">${b}</button>`).join('')}</div><div class="g-lista">${TUTTI.filter(g=>filtro==='tutti'?g!==og:g.tipo===filtro).slice(0,aperto||filtro!=='tutti'?99:0).concat(aperto||filtro!=='tutti'?[]:['astronave','laser','piramide','versa','storia','salta','tetti'].map(i=>TUTTI.find(g=>g.id===i)).filter(g=>g&&g!==og).slice(0,6)).map(g=>{const r=REC[g.id];return`<button data-g="${g.id}" class="${g.tipo}"><span>${g.e}</span><b>${g.n}</b><small>${r&&r.r!=null?'🏆 '+etich(g,r.r):g.d}</small></button>`}).join('')}</div>${filtro==='tutti'?`<button class="g-tutti">${aperto?'Mostrane meno':'Mostra tutti i '+TUTTI.length+' giochi'}</button>`:''}`;const tu=$('.g-tutti',el);if(tu)tu.onclick=()=>{aperto=!aperto;elenco()};
  el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>avvia(TUTTI.find(g=>g.id===b.dataset.g)));el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;elenco()})}
 window.Giochi={elenco,apri:id=>avvia(TUTTI.find(g=>g.id===id)),chiudi,tutti:TUTTI,get k(){return K},miao:S.miao};
 elenco();

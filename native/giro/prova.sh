@@ -28,7 +28,9 @@ su(){ adb shell input swipe 12 $((H*25/100)) 12 $((H*75/100)) 300; sleep 1; }
 tap(){ for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 premi(){ for i in 1 2 3 4 5 6; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input swipe $b $b 1200; echo "premuto a lungo: $1" >> $ESITO; return 0; fi; giu; done; echo "NON TROVATO: $1" >> $ESITO; }
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
-shot 00-oggi 6
+# il telefono virtuale appena acceso ci mette anche un minuto: si parte solo quando l'app si vede
+for i in $(seq 25); do dump; [ -n "$(trova "Inizia il turno")" ] && break; sleep 3; [ $((i%8)) = 0 ] && adb shell am start -n $PKG/.MainActivity >/dev/null; done
+shot 00-oggi 2
 tap "Inizia il turno" fisso; shot 00b-timer 3
 tap "Giro" fisso; shot 01-avvio 3
 tap "Inizia il giro"; shot 02-giro-iniziato 5
