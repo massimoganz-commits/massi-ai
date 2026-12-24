@@ -220,7 +220,7 @@ fun Opzioni(act: MainActivity) {
             OutlinedTextField(k, { k = it.trim() }, Modifier.fillMaxWidth().padding(top = 6.dp), singleLine = true, placeholder = { Text("AIza…") })
             Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Bottone("Salva chiave") { Store.d.chiave = k; Store.salva(); Ui.toast("Chiave salvata") }
-                Bottone("Prendila gratis") { try { act.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey"))) } catch (_: Exception) {} }
+                Bottone("Prendi la chiave Gemini") { try { act.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey"))) } catch (_: Exception) {} }
             }
             ChiaviRiserva(C.mut)
             if (Gemini.ultimoErrore.isNotBlank()) Text("Ultimo errore: ${Gemini.ultimoErrore}", color = C.mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))

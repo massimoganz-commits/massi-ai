@@ -6,12 +6,11 @@ import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -98,14 +97,19 @@ fun ChiaviRiserva(colore: Color = MaterialTheme.colorScheme.onSurface) {
     Riserve.init(ctx)
     var g by remember { mutableStateOf(Riserve.leggi("groq")) }
     var o by remember { mutableStateOf(Riserve.leggi("router")) }
-    fun apri(u: String) { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Chiavi di riserva (gratuite, facoltative): se Gemini finisce la quota, l'app passa da sola alla successiva. Restano sul telefono.", color = colore, fontSize = 13.sp)
         OutlinedTextField(g, { g = it.trim(); Riserve.salva("groq", g) }, Modifier.fillMaxWidth().semantics { contentDescription = "Chiave Groq" }, label = { Text("Chiave Groq") }, singleLine = true)
+        PrendiChiave("Groq")
         OutlinedTextField(o, { o = it.trim(); Riserve.salva("router", o) }, Modifier.fillMaxWidth().semantics { contentDescription = "Chiave OpenRouter" }, label = { Text("Chiave OpenRouter") }, singleLine = true)
-        Row {
-            TextButton({ apri("https://console.groq.com/keys") }) { Text("Prendi Groq") }
-            TextButton({ apri("https://openrouter.ai/settings/keys") }) { Text("Prendi OpenRouter") }
-        }
+        PrendiChiave("OpenRouter")
     }
+}
+
+/** Il tasto che porta alla pagina giusta per creare la chiave gratis. Va sotto ogni campo dove si incolla una chiave. */
+@Composable
+fun PrendiChiave(chi: String) {
+    val ctx = LocalContext.current
+    val u = mapOf("Gemini" to "https://aistudio.google.com/apikey", "Groq" to "https://console.groq.com/keys", "OpenRouter" to "https://openrouter.ai/settings/keys", "Hugging Face" to "https://huggingface.co/settings/tokens")[chi] ?: return
+    OutlinedButton({ try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }, Modifier.fillMaxWidth()) { Text("Prendi la chiave $chi") }
 }

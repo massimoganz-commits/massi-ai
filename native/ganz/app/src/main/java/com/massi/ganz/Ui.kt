@@ -514,6 +514,7 @@ fun Impostazioni(act: MainActivity) {
         }
         OutlinedTextField(chiave, { chiave = it.replace(Regex("\\s+"), "") }, Modifier.fillMaxWidth(), label = { Text("Chiave Gemini personale (facoltativa)") }, singleLine = true,
             supportingText = { Text("Senza chiave usa il server di Massi. Con la chiave la voce naturale non si esaurisce.", fontSize = 12.sp) })
+        PrendiChiave("Gemini")
         if (chiave != o.gkey) Button({ o.gkey = chiave; o.v = "__gemini"; prova("Ciao Massi, adesso ho la voce nuova.") }, Modifier.fillMaxWidth()) { Text("Salva la chiave") }
         ChiaviRiserva(C.mut)
         Spacer(Modifier.height(4.dp))
