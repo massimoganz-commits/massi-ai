@@ -224,7 +224,7 @@ fun App(act: MainActivity) {
         }
 
         // ---- tasti a destra ----
-        Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).offset(y = (-36).dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Tondo("🗺️", "Cambia mappa", 46) { Store.d.strato = (Store.d.strato + 1) % 4; Store.salva(); Ui.toast(STRATI[Store.d.strato]) }
             Spacer(Modifier.height(8.dp))
             Tondo("+", "Ingrandisci", 46) { Vista.mv?.let { zoomPiu(it) } }
