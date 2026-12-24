@@ -16,7 +16,7 @@ dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdca
 trova(){ python3 - "$1" <<'P'
 import re,sys
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
-ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
+ms=[m for k in ('text','content-desc') for m in re.finditer(r'<node [^>]*? '+k+r'="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)]
 hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
 if hit:
     a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
@@ -47,7 +47,7 @@ tap "Turni" fisso; shot 09b-turni 3
 tap "Giro" fisso; sleep 2
 tap "Nota"; sleep 2; tap "Cosa vuoi ricordare" fisso; adb shell input text "prova"; sleep 1; tap "Salva" fisso; shot 09c-nota 2
 tap "Voce"; sleep 4; tap "Registro"; shot 09d-voce 2
-tap "🅿️ Qui"; shot 09e-parcheggio 2
+tap "Parcheggio qui"; shot 09e-parcheggio 2
 su; su; su; su; tap "Diario" fisso; shot 09f-diario 3; dump; for q in "Nota: prova" "Nota a voce" "Parcheggio"; do [ -n "$(trova "$q")" ] && echo "DIARIO OK: $q" >> $ESITO || echo "DIARIO MANCA: $q" >> $ESITO; done
 tap "Chiudi" fisso; sleep 1; tap "Album" fisso; shot 09g-album 3; tap "Chiudi" fisso; sleep 1
 tap "Fine giro"; sleep 2; tap "Sì" fisso; shot 10-resoconto 3
