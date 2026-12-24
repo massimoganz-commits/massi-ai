@@ -305,6 +305,7 @@ fun Impostazioni(act: MainActivity) {
                 act.scegliFoto(true) { l -> act.lancia { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { l.forEach { u -> Store.daUri(ctx, u, Store.id("a") + ".jpg")?.let { Store.d.album.add(it) } } }; Store.salva() } }
             }, contentAlignment = Alignment.Center) { Text("＋", fontSize = 28.sp, color = C.rosa) }
         }
+        ChiaviRiserva(C.mut)
         Text("${o.lei} è un'intelligenza artificiale (Gemini). La chat resta sul tuo telefono. In videochiamata vede quello che inquadra la tua fotocamera solo mentre parli con lei.", color = C.mut, fontSize = 12.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton({

@@ -409,6 +409,8 @@ fun Impostazioni() {
         Campo(t, { t = it }, "hf_…", password = true)
         Text("La crei su huggingface.co/settings/tokens (tipo \"Read\"). Resta salvata solo su questo telefono.", color = C.ac, fontSize = 13.sp,
             modifier = Modifier.padding(top = 6.dp).clickable { try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://huggingface.co/settings/tokens"))) } catch (_: Exception) {} })
+        Spacer(Modifier.height(14.dp))
+        ChiaviRiserva(C.mut)
         Button(onClick = { Store.tok = t.trim(); Ui.impostazioni = false; Ui.toast("Salvato") }, Modifier.padding(top = 12.dp).fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(containerColor = C.ac, contentColor = C.scuro)) { Text("Salva", fontWeight = FontWeight.Bold) }
     }

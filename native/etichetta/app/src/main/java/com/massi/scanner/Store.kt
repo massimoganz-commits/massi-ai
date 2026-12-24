@@ -50,6 +50,7 @@ object Store {
     private val file get() = File(app.filesDir, "dati.json")
 
     fun init(c: Context) {
+        Riserve.init(c)
         if (::app.isInitialized) return
         app = c.applicationContext
         try { if (file.exists()) d = gson.fromJson(file.readText(), Dati::class.java) ?: Dati() } catch (_: Exception) { d = Dati() }

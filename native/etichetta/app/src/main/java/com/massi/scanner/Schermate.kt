@@ -664,6 +664,11 @@ fun Assistente(act: MainActivity) {
                     if (chat.isNotEmpty()) TextButton({ Ui.chiedi("Cancellare la conversazione?") { chat.clear(); Chat.prodotto = null; Store.salva() } }) { Text("Nuova", color = C.mut) }
                 }
             }
+            item {
+                var chiavi by remember { mutableStateOf(false) }
+                TextButton({ chiavi = !chiavi }) { Text(if (chiavi) "🔑 Chiudi le chiavi" else "🔑 Chiavi AI di riserva", color = C.mut) }
+                if (chiavi) ChiaviRiserva(C.mut)
+            }
             if (chat.isEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Cos'è la farina di insetti?", "Quali additivi evitare?", "Come leggo il Nutri-Score?", "Cos'è la carne coltivata?", "Come conservo il pane più a lungo?")

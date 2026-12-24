@@ -31,7 +31,12 @@ object Gemini {
         "conservazione, spesa e risparmio, ma puoi rispondere anche ad altre domande. Basati su fonti ufficiali (EFSA, Ministero della Salute, IARC). " +
         "Non sei un medico: per problemi di salute consiglia il medico. "
 
-    suspend fun chat(storia: List<Msg>, contesto: String): String? = withContext(Dispatchers.IO) {
+    suspend fun chat(storia: List<Msg>, contesto: String): String? = server(storia, contesto) ?: withContext(Dispatchers.IO) {
+        val msgs = JSONArray(); storia.takeLast(10).forEach { msgs.put(JSONObject().put("role", it.role).put("text", it.text)) }
+        Riserve.chiedi(SYS + contesto, msgs)?.replace("**", "")
+    }
+
+    private suspend fun server(storia: List<Msg>, contesto: String): String? = withContext(Dispatchers.IO) {
         try {
             val msgs = JSONArray(); storia.takeLast(10).forEach { msgs.put(JSONObject().put("role", it.role).put("text", it.text)) }
             val body = JSONObject().put("system", SYS + contesto).put("messages", msgs).toString()

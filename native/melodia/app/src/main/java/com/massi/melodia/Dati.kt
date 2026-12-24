@@ -33,6 +33,7 @@ object Store {
     var songs: MutableList<Song> = mutableListOf()
 
     fun init(c: Context) {
+        Riserve.init(c)
         dir = File(c.filesDir, "canzoni").apply { mkdirs() }
         lista = File(c.filesDir, "canzoni.json")
         p = c.getSharedPreferences("melodia", Context.MODE_PRIVATE)
@@ -145,6 +146,7 @@ object Rete {
                 leggiTesto(j.optString("text"))?.let { return@withContext it }
             } catch (e: Exception) { Log.w("Melodia", "testo: $e") }
         }
+        Riserve.chiedi(system, JSONArray().put(JSONObject().put("role", "user").put("text", "Canzone su: $desc")), true)?.let { leggiTesto(it) }?.let { return@withContext it }
         throw Errore("Non riesco a scrivere il testo adesso: controlla la connessione e riprova.")
     }
 

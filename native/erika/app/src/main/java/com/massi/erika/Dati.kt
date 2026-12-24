@@ -47,6 +47,7 @@ object Store {
     val dir get() = File(app.filesDir, "foto").apply { mkdirs() }
 
     fun init(c: Context) {
+        Riserve.init(c)
         if (::app.isInitialized) return
         app = c.applicationContext
         try { if (file.exists()) d = gson.fromJson(file.readText(), Dati::class.java) ?: Dati() } catch (_: Exception) { d = Dati() }
@@ -176,7 +177,8 @@ object Cervello {
     suspend fun chiedi(testo: String, img: String? = null, live: String? = null, extra: List<Msg> = emptyList()): String? = withContext(Dispatchers.IO) {
         try {
             val msgs = storia(extra); val u = JSONObject().put("role", "user").put("text", testo); if (img != null) u.put("img", img); msgs.put(u)
-            post(JSONObject().put("system", sistema(live)).put("messages", msgs).toString(), 35000).optString("text").trim().trim('"', '“', '”').takeIf { it.isNotBlank() }
+            val t = try { post(JSONObject().put("system", sistema(live)).put("messages", msgs).toString(), 35000).optString("text") } catch (_: Exception) { "" }
+            t.ifBlank { Riserve.chiedi(sistema(live), msgs) ?: "" }.trim().trim('"', '“', '”').takeIf { it.isNotBlank() }
         } catch (_: Exception) { null }
     }
 
