@@ -47,6 +47,7 @@ object Store {
     fun nuovoId() = "f" + System.currentTimeMillis().toString(36) + (Math.random() * 1e8).toLong().toString(36)
 
     fun init(c: Context) {
+        Riserve.init(c)
         if (::app.isInitialized) return
         app = c.applicationContext
         try {

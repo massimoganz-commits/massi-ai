@@ -48,6 +48,7 @@ object Store {
     val dir get() = File(app.filesDir, "foto").apply { mkdirs() }
 
     fun init(c: Context) {
+        Riserve.init(c)
         if (::app.isInitialized) return
         app = c.applicationContext
         try { if (file.exists()) d = gson.fromJson(file.readText(), Dati::class.java) ?: Dati() } catch (_: Exception) { d = Dati() }
@@ -287,7 +288,7 @@ object Cervello {
                 }
             } catch (e: Exception) { android.util.Log.w("Soraya", "server: $e") }
         }
-        null
+        Riserve.chiedi(system, messages)?.let { Risposta(it.replace("**", "").trim(), emptyList()) }
     }
 
     /* ---- ricerca sul web (server di ricerca di Massi) ---- */

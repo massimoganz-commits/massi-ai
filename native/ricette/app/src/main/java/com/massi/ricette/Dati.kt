@@ -50,6 +50,7 @@ object Store {
         "Pizze e pane" to "🍕", "Dolci" to "🍰", "Esteri" to "🌍")
 
     fun init(c: Context) {
+        Riserve.init(c)
         if (::s.isInitialized) return
         ctx = c.applicationContext
         base = gson.fromJson(ctx.assets.open("ricette.json").bufferedReader().readText(), object : TypeToken<List<Ricetta>>() {}.type)
@@ -130,7 +131,10 @@ object Cervello {
 
     fun json(system: String, domanda: String): JSONObject? = chiedi(system, domanda)
 
-    private fun chiedi(system: String, domanda: String): JSONObject? = try {
+    private fun chiedi(system: String, domanda: String): JSONObject? = gemello(system, domanda)
+        ?: Riserve.chiedi(system, JSONArray().put(JSONObject().put("role", "user").put("text", domanda)), true)?.let { errore = ""; limite = false; JSONObject(it) }
+
+    private fun gemello(system: String, domanda: String): JSONObject? = try {
         errore = ""; limite = false
         val k = Store.s.chiave.trim()
         val t = if (k.isBlank()) {

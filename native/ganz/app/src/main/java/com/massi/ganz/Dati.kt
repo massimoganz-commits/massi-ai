@@ -45,6 +45,7 @@ object Store {
     val dir get() = File(app.filesDir, "foto").apply { mkdirs() }
 
     fun init(c: Context) {
+        Riserve.init(c)
         if (::app.isInitialized) return
         app = c.applicationContext
         try { if (file.exists()) d = gson.fromJson(file.readText(), Dati::class.java) ?: Dati() } catch (_: Exception) { d = Dati() }
@@ -198,7 +199,7 @@ object Cervello {
             val t = buildString { if (parts != null) for (i in 0 until parts.length()) append(parts.optJSONObject(i)?.optString("text") ?: "") }.replace("**", "").trim()
             if (t.isNotBlank()) return@withContext Risposta(t, emptyList())
         } catch (_: Exception) {}
-        null
+        Riserve.chiedi(system, messages)?.let { Risposta(it.replace("**", "").trim(), emptyList()) }
     }
 
     /* ---- ricerca sul web (server di ricerca di Massi) ---- */

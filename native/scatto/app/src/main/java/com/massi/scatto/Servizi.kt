@@ -75,7 +75,10 @@ object Gemini {
             val t = JSONObject(post(PONTE, body)).optString("text")
             if (t.isBlank()) throw Exception("nessuna risposta")
             json(t.replace("```json", "").replace("```", ""))
-        } catch (e: Exception) { ultimoErrore = "Server AI: ${e.message}"; null }
+        } catch (e: Exception) {
+            ultimoErrore = "Server AI: ${e.message}"
+            Riserve.chiedi("Sei un fotografo professionista esperto. Rispondi in italiano.", JSONArray().put(JSONObject().put("role", "user").put("text", prompt).put("img", img)), true, 60000)?.also { ultimoErrore = "" }
+        }
     }
 
     suspend fun analizza(b: Bitmap): Ai? = conFoto(PROMPT, Img.base64(b))?.let { try { Gson().fromJson(it, Ai::class.java) } catch (_: Exception) { null } }

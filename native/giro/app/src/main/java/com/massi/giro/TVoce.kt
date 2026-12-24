@@ -92,6 +92,9 @@ Rispondi SOLO con un oggetto JSON con queste chiavi (metti null se non detto, no
             val t = JSONObject(r).optString("text")
             if (t.isNotBlank()) daJson(json(t))?.let { return@withContext it to "Gemini" }
         } catch (_: Exception) {}
+        try {
+            Riserve.chiedi(sys(), JSONArray().put(JSONObject().put("role", "user").put("text", frase)), true)?.let { t -> daJson(json(t))?.let { return@withContext it to "riserva AI" } }
+        } catch (_: Exception) {}
         locale(frase) to "senza internet"
     }
 

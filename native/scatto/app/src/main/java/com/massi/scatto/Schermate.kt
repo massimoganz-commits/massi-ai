@@ -222,6 +222,7 @@ fun Opzioni(act: MainActivity) {
                 Bottone("Salva chiave") { Store.d.chiave = k; Store.salva(); Ui.toast("Chiave salvata") }
                 Bottone("Prendila gratis") { try { act.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey"))) } catch (_: Exception) {} }
             }
+            ChiaviRiserva(C.mut)
             if (Gemini.ultimoErrore.isNotBlank()) Text("Ultimo errore: ${Gemini.ultimoErrore}", color = C.mut, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
         }
         Scheda {

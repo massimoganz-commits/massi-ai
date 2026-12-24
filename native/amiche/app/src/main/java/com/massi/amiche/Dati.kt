@@ -67,6 +67,7 @@ object Store {
     val dir get() = File(app.filesDir, "foto").apply { mkdirs() }
 
     fun init(c: Context) {
+        Riserve.init(c)
         if (::app.isInitialized) return
         app = c.applicationContext
         try { if (gFile.exists()) g = gson.fromJson(gFile.readText(), Generale::class.java) ?: Generale() } catch (_: Exception) { g = Generale() }
@@ -266,6 +267,10 @@ object Cervello {
 
     /* testo: {system, messages:[{role,text,img}]} */
     private fun testo(system: String, msgs: JSONArray, json: Boolean, timeout: Int): String? {
+        try { gemello(system, msgs, json, timeout)?.let { return it } } catch (_: Exception) {}
+        return Riserve.chiedi(system, msgs, json)
+    }
+    private fun gemello(system: String, msgs: JSONArray, json: Boolean, timeout: Int): String? {
         val k = Store.g.chiave.trim()
         if (k.isBlank()) {
             val b = JSONObject().put("system", system).put("messages", msgs); if (json) b.put("json", true)

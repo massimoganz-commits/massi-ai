@@ -515,6 +515,7 @@ fun Impostazioni(act: MainActivity) {
         OutlinedTextField(chiave, { chiave = it.replace(Regex("\\s+"), "") }, Modifier.fillMaxWidth(), label = { Text("Chiave Gemini personale (facoltativa)") }, singleLine = true,
             supportingText = { Text("Senza chiave usa il server di Massi. Con la chiave la voce naturale non si esaurisce.", fontSize = 12.sp) })
         if (chiave != o.gkey) Button({ o.gkey = chiave; o.v = "__gemini"; prova("Ciao Massi, adesso ho la voce nuova.") }, Modifier.fillMaxWidth()) { Text("Salva la chiave") }
+        ChiaviRiserva(C.mut)
         Spacer(Modifier.height(4.dp))
         FilledTonalButton({ Ui.chiedi("Cancellare tutte le chat?") { Store.d.chats.clear(); Store.nuova(); act.pannello.value = false } }, Modifier.fillMaxWidth()) { Text("🗑️ Cancella tutte le chat") }
         Text("Ganz usa Gemini e cerca sul web citando le fonti. Chat, note e compiti restano sul tuo telefono. Promemoria e timer suonano anche ad app chiusa.", color = C.mut, fontSize = 12.sp)

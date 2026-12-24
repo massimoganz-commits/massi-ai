@@ -330,6 +330,7 @@ fun ImpostazioniDialog(onClose: () -> Unit) {
                 if (avvisi) Scelta("Ora del promemoria", oraAv, (6..22).map { it.toString() to "alle $it:00" }) { oraAv = it }
                 Campo("Chiave Gemini personale (facoltativa)", chiave, "senza chiave usa il servizio di Massi") { chiave = it.trim() }
                 Piccolo("Gratis su aistudio.google.com/apikey. Resta solo su questo telefono.")
+                ChiaviRiserva()
                 Titolo2("Copia dei turni")
                 Bottone("⬇️ Salva copia", Modifier.fillMaxWidth()) { bak.launch("turni-copia-${oggiK()}.json") }
                 Bottone("⬆️ Ripristina copia (anche dalla vecchia app Turni)", Modifier.fillMaxWidth()) {

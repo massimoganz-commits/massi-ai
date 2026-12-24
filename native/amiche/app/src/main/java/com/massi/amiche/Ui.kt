@@ -604,6 +604,7 @@ fun Profilo(act: MainActivity) {
             placeholder = { Text("es. lavoro nella raccolta rifiuti, turni da 6:20, ho due gatti Pandoro e Ultimo") })
         OutlinedTextField(chiave, { chiave = it }, Modifier.fillMaxWidth(), label = { Text("Chiave Gemini (facoltativa)") }, singleLine = true,
             supportingText = { Text("Vuota = usa il tuo server. Con la chiave chiama Google direttamente.") })
+        ChiaviRiserva(C.mut)
         val n = Store.elenco().sumOf { Store.chat(it).m.size }
         Text("${Store.elenco().size} chat · $n messaggi · ${Store.rubrica.size + g.extra.size} contatti in rubrica", color = C.mut, fontSize = 13.sp)
         Text("Niente suoni, niente vibrazioni, niente notifiche: i messaggi li vedi aprendo l'app.", color = C.mut, fontSize = 13.sp)

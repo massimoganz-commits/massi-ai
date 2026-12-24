@@ -592,6 +592,7 @@ fun Impostazioni(a: MainActivity) {
             Text("Chiave Gemini gratuita (facoltativa): senza chiave usa il server comune.", color = Grigio, fontSize = 13.sp)
             OutlinedTextField(k, { k = it.trim() }, Modifier.fillMaxWidth().padding(top = 6.dp), singleLine = true, placeholder = { Text("Incolla qui la chiave") })
             TextButton(onClick = { s.chiave = k; Store.salva() }) { Text("Salva chiave", color = Pomodoro) }
+            ChiaviRiserva(Grigio)
             TextButton(onClick = { s.extra.clear(); Store.salva() }) { Text("Cancella gli approfondimenti salvati", color = Grigio) }
         }
         Text("${Store.tutte().size} ricette · ${Store.tutte().count { it.cat == "Dolci" }} dolci", color = Grigio, fontSize = 12.sp)
