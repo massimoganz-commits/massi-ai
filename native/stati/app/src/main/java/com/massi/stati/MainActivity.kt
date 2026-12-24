@@ -254,7 +254,9 @@ private fun Filmato(p: Pezzo) {
     var v by remember(p.uri) { mutableStateOf<VideoView?>(null) }
     LaunchedEffect(v) { while (true) { v?.let { try { if (it.duration > 0) quanto = it.currentPosition / it.duration.toFloat() } catch (_: Exception) {} }; delay(200) } }
     Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { v?.let { if (it.isPlaying) { it.pause(); fermo = true } else { it.start(); fermo = false } } }.semantics { contentDescription = if (fermo) "Fai ripartire il video" else "Ferma il video" }, contentAlignment = Alignment.Center) {
-        AndroidView({ c -> VideoView(c).apply { setOnPreparedListener { it.isLooping = true; start() }; setOnErrorListener { _, _, _ -> errore = true; true }; setVideoURI(p.uri); v = this } }, onRelease = { it.stopPlayback() })
+        // dentro una cornice grande come lo schermo: da solo VideoView resta piccolo quanto il video
+        AndroidView({ c -> val w = VideoView(c).apply { setOnPreparedListener { it.isLooping = true; start() }; setOnErrorListener { _, _, _ -> errore = true; true }; setVideoURI(p.uri) }; v = w
+            android.widget.FrameLayout(c).apply { addView(w, android.widget.FrameLayout.LayoutParams(-1, -1, android.view.Gravity.CENTER)) } }, Modifier.fillMaxSize(), onRelease = { v?.stopPlayback(); v = null })
         if (fermo) Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(80.dp).clip(CircleShape).background(Color.Black.copy(alpha = .5f)))
         if (errore) Text("Questo video non si apre qui. Salvalo e guardalo in galleria.", color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(30.dp))
         LinearProgressIndicator({ quanto.coerceIn(0f, 1f) }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 84.dp).fillMaxWidth().padding(horizontal = 16.dp))
