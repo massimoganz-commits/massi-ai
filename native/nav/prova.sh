@@ -121,6 +121,23 @@ adb logcat -d | grep -E "segnalazion" | tail -4 >> $ESITO
 shot 10-segnalato 1
 tap "Menu" fisso; sleep 1; tap "Segnalazioni"; shot 11-lista-segnalazioni 4
 tap "Indietro" fisso; sleep 1
+echo "--- 24/12: foto del punto e foto nella segnalazione" >> $ESITO
+scatta(){ # passa le schermate iniziali della fotocamera, scatta e conferma
+  for i in $(seq 1 14); do sleep 2; dump; adb shell dumpsys window 2>/dev/null | grep mCurrentFocus | grep -q "$PKG" && [ $i -gt 2 ] && return 0
+    ok=""; for k in "Done" "NEXT" "Next" "While using the app" "Only this time" "Got it" "Deny" "Don" "Shutter"; do b=$(trova "$k"); [ -n "$b" ] && { adb shell input tap $b; echo "fotocamera: $k" >> $ESITO; ok=1; break; }; done
+    [ -z "$ok" ] && adb shell input keyevent 27; done; echo "FOTOCAMERA: ERRORE, non torna" >> $ESITO; adb exec-out screencap -p > shots/37x-fotocamera.png; adb shell input keyevent KEYCODE_BACK; }
+adb logcat -c; tap "Scatta una foto" fisso; shot 37a-fotocamera 5; scatta; shot 37-foto-scattata 6
+adb logcat -d | grep -E "Nav *: foto" | tail -4 >> $ESITO
+dump; grep -q "Manda la foto" /tmp/u.xml && adb logcat -d | grep -q "foto salvata" && echo "FOTO: OK" >> $ESITO || echo "FOTO: ERRORE" >> $ESITO
+tap "Manda la foto" fisso; shot 38-manda-foto 4; adb shell input keyevent KEYCODE_BACK; sleep 2
+tap "Chiudi" fisso; shot 39-foto-su-mappa 3
+adb logcat -c; tap "Segnala" fisso; sleep 1; tap "Scatta anche la foto" fisso; shot 40-segnala-con-foto 1; tap "Segnala Traffico" fisso; scatta; sleep 5
+adb logcat -d | grep -E "Nav *: foto" | tail -4 >> $ESITO
+adb logcat -d | grep "foto salvata" | grep -q "coda" && echo "FOTO SEGNALAZIONE: OK" >> $ESITO || echo "FOTO SEGNALAZIONE: ERRORE" >> $ESITO
+shot 41-foto-segnalazione 1; tap "Chiudi" fisso; sleep 1
+tap "Menu" fisso; sleep 1; tap "Segnalazioni"; shot 42-lista-con-foto 4; tap "Indietro" fisso; sleep 1
+tap "Menu" fisso; sleep 1; tap "Le mie foto"; shot 43-le-mie-foto 3; tap "Indietro" fisso; sleep 1
+tap "La mia posizione" fisso; sleep 1
 echo "--- guida con l'icona del gatto" >> $ESITO
 tap "Cerca un posto" fisso; sleep 1
 dump; b=$(trova "Indirizzo o nome del posto"); [ -n "$b" ] && adb shell input tap $b

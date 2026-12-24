@@ -40,10 +40,18 @@ class MainActivity : ComponentActivity(), LocationListener {
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "it-IT").putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Dove vuoi andare?")) } catch (_: Exception) { Ui.toast("Questo telefono non ha la dettatura") }
     }
 
+    /* foto del punto dove sei: usa la fotocamera del telefono, senza chiedere altri permessi */
+    private val scatto = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r -> Foto.scattata(applicationContext, r.resultCode == RESULT_OK) }
+    fun fotografa(tipo: String?) {
+        val i = Foto.intento(applicationContext, tipo) ?: return
+        try { scatto.launch(i) } catch (e: Exception) { android.util.Log.w("Nav", "fotocamera: $e"); Ui.toast("Non trovo la fotocamera") }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Ui.ctx = applicationContext
         Store.init(this)
+        Foto.init(applicationContext)
         Configuration.getInstance().apply {
             load(this@MainActivity, getSharedPreferences("osm", MODE_PRIVATE))
             userAgentValue = "MassiNav/2.0 (com.massi.nav)"

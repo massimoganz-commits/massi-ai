@@ -124,6 +124,7 @@ fun App(act: MainActivity) {
     val strato = Store.d.strato
     val pref = Store.d.preferiti.toList()
     val segn = Segnala.tutte
+    val foto = Foto.tutte
     val altre = Guida.alternative
     val tappe = Guida.tappe
     val misura = Vista.misura
@@ -183,6 +184,7 @@ fun App(act: MainActivity) {
             for (l in risultati) mv.overlays.add(pin(mv, l.lat, l.lon, l.e, if (l == scelto) 0xFFFDE68A else 0xFFFFFFFF, if (l == scelto) 40 else 32) { Vista.tocco = null; Vista.scelto = l })
             if (scelto != null && scelto !in risultati) mv.overlays.add(pin(mv, scelto.lat, scelto.lon, scelto.e, 0xFFFDE68A, 40))
             tocco?.let { mv.overlays.add(pin(mv, it.latitude, it.longitude, "📌", 0xFFFFFFFF, 36, 0xFFEF4444)) }
+            for (f in foto) mv.overlays.add(pin(mv, f.lat, f.lon, "📷", 0xFFFFFFFF, 32, 0xFFDB5209) { Foto.aperta = f })
             for (x in segn) mv.overlays.add(pin(mv, x.lat, x.lon, x.tipo.e, 0xFFFFFFFF, 34, 0xFFEF4444) {
                 Ui.toast("${x.tipo.e} ${x.tipo.nome} · ${((System.currentTimeMillis() - x.t) / 60000).coerceAtLeast(0)} min fa")
             })
@@ -234,6 +236,8 @@ fun App(act: MainActivity) {
             }
             if (attiva) { Spacer(Modifier.height(8.dp)); Tondo("🧭", "Mappa che gira con te", 46, if (Store.d.gira) Color(0xFFFFE4D3) else Carta) { Store.d.gira = !Store.d.gira; Store.salva(); Ui.toast(if (Store.d.gira) "La mappa gira con te" else "Nord in alto") } }
             Spacer(Modifier.height(16.dp))
+            Tondo("📷", "Scatta una foto", 56) { act.fotografa(null) }
+            Spacer(Modifier.height(8.dp))
             Tondo("⚠️", "Segnala", 56, Color(0xFFFFF1F2)) { Vista.segnala = true }
         }
         // tachimetro durante la guida
@@ -269,10 +273,12 @@ fun App(act: MainActivity) {
             "strati" -> Strati()
             "impostazioni" -> Impostazioni()
             "segnalazioni" -> ListaSegnalazioni()
+            "foto" -> FotoPannello(act)
             "radio" -> RadioPannello()
             "youtube" -> YouTubePannello()
         }
-        if (Vista.segnala) SegnalaDialog()
+        if (Vista.segnala) SegnalaDialog(act)
+        FotoDialog()
         NuovoPrefDialog()
     }
     }
@@ -754,6 +760,7 @@ fun Menu(chiudi: () -> Unit) {
             VoceMenu("⭐", "Preferiti", "${Store.d.preferiti.size} posti salvati", Color(0x33F59E0B)) { chiudi(); Vista.pannello = "preferiti" }
             VoceMenu("〰️", "Percorsi registrati", "${Store.d.tracce.size} percorsi", Color(0x3322C55E)) { chiudi(); Vista.pannello = "percorsi" }
             VoceMenu("⚠️", "Segnalazioni", if (n == 0) "Nessuna qui intorno" else "$n nelle ultime 2 ore", Color(0x33EF4444)) { chiudi(); Vista.pannello = "segnalazioni" }
+            VoceMenu("📷", "Le mie foto", if (Foto.tutte.isEmpty()) "Scatta una foto dove sei" else "${Foto.tutte.size} sulla mappa", Color(0x33DB5209)) { chiudi(); Vista.pannello = "foto" }
             VoceMenu("📻", "Radio", Radio.stazione?.let { (if (Radio.acceso) "In onda: " else "In pausa: ") + it.nome } ?: "Radio italiane in diretta", Color(0x33EC4899)) { chiudi(); Vista.pannello = "radio" }
             VoceMenu("▶️", "YouTube", "Cerca un video e guardalo in NewPipe", Color(0x33EF4444)) { chiudi(); Vista.pannello = "youtube" }
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Carta2)
@@ -859,18 +866,25 @@ fun Impostazioni() {
 
 /* ---------- segnalazioni ---------- */
 @Composable
-fun SegnalaDialog() {
+fun SegnalaDialog(act: MainActivity) {
+    var conFoto by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest = { Vista.segnala = false },
         title = { Text("Cosa c'è qui?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Un tocco e lo vedono subito tutti quelli che usano l'app. Sparisce da solo dopo 1-2 ore.", color = Grigio, fontSize = 13.sp)
                 for (r in TIPI_SEGN.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (t in r) Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Carta2).clickable { Vista.segnala = false; Segnala.manda(t) }
+                    for (t in r) Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Carta2).clickable { Vista.segnala = false; Segnala.manda(t); if (conFoto) act.fotografa(t.k) }
                         .semantics { contentDescription = "Segnala ${t.nome}" }.padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(t.e, fontSize = 34.sp); Text(t.nome, color = Testo, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     }
                 }
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Carta2).clickable { conFoto = !conFoto }
+                    .semantics(mergeDescendants = true) { contentDescription = "Scatta anche la foto" }.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("📷 Scatta anche la foto", color = Testo, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Switch(conFoto, { conFoto = it })
+                }
+                if (conFoto) Text("Adesso tocca cosa c'è. Gli altri vedono la segnalazione, la foto resta a te e la mandi a chi vuoi.", color = Grigio, fontSize = 13.sp)
             }
         },
         confirmButton = { TextButton({ Vista.segnala = false }) { Text("Annulla") } })
@@ -894,7 +908,7 @@ fun ListaSegnalazioni() {
                 val min = ((System.currentTimeMillis() - x.t) / 60000).coerceAtLeast(0)
                 Riga(x.tipo.e, x.tipo.nome, "a ${km(metri(io.latitude, io.longitude, x.lat, x.lon))} · ${if (min < 1) "adesso" else "$min min fa"}", {
                     Vista.pannello = null; Vista.segui = false; Vista.vaiA = GeoPoint(x.lat, x.lon)
-                })
+                }) { Foto.di(x)?.let { f -> Tasto("📷", "Vedi la foto della segnalazione", col = Carta2) { Foto.aperta = f } } }
             }
         }
     }
