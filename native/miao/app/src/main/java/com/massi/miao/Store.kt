@@ -1,7 +1,6 @@
 package com.massi.miao
 
 import android.content.Context
-import androidx.compose.runtime.mutableIntStateOf
 import com.google.gson.Gson
 import java.io.File
 import java.util.Locale
@@ -14,7 +13,7 @@ data class Nota(var g: String = "", var k: String = "a", var e: String = "🐱",
 data class Scheda(
     var cibo: String? = null, var noCibo: String? = null, var pasti: String? = null, var dose: String? = null,
     var lettiera: String? = null, var ogniLet: String? = null, var peso: String? = null, var nascita: String? = null,
-    var vet: String? = null, var vacc: String? = null, var gioco: String? = null, var note: String? = null,
+    var vet: String? = null, var vacc: String? = null, var pulci: String? = null, var gioco: String? = null, var note: String? = null,
     var ultLet: Long? = null, var ultPap: Long? = null,
 )
 
@@ -36,7 +35,6 @@ object Store {
     lateinit var app: Context
     var d = Dati()
     private val gson = Gson()
-    val ver = mutableIntStateOf(0)
     private val file get() = File(app.filesDir, "miao.json")
 
     fun init(c: Context) {
@@ -57,7 +55,6 @@ object Store {
 
     fun salva() {
         try { val t = File(app.filesDir, "miao.tmp"); t.writeText(gson.toJson(d)); t.renameTo(file) } catch (_: Exception) {}
-        ver.intValue++
     }
 
     fun colore(g: String): String = d.col.getOrPut(g) { PAL[(d.gatti.indexOf(g).coerceAtLeast(0)) % PAL.size] }
@@ -82,9 +79,12 @@ object Store {
         salva()
     }
 
+    /* i dati salvati, per la pagina */
+    fun testo(): String = gson.toJson(d)
+
     fun carica(testo: String): Boolean = try {
         val x = gson.fromJson(testo, Dati::class.java)
-        if (x?.gatti.isNullOrEmpty()) false else { d = x; sistema(); salva(); true }
+        if (x?.gatti.isNullOrEmpty()) false else { val a = d.avvisi; d = x; if (x.avvisi == null) d.avvisi = a; sistema(); salva(); true }
     } catch (_: Exception) { false }
 
     /* quanto manca / quanto è passato, detto bene */

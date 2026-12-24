@@ -154,12 +154,12 @@ let blocco=null;
 function avvia(g){carica();if(!schermo){schermo=document.createElement('div');schermo.id='gioco';schermo.setAttribute('role','dialog');document.body.append(schermo);history.pushState({gioco:1},'')}
  schermo.className=g.tipo;schermo.innerHTML=`<div class="g-alto"><button id="g-via" aria-label="Esci dal gioco">‹</button><b>${g.n}</b><span id="g-punti" aria-label="Punti">${g.tipo==='gatto'?'🐾 0':0}</span><button id="g-muto" aria-label="Suoni">${muto?'🔇':'🔊'}</button></div><div id="g-info"></div><div id="g-area"></div><div id="g-fine"></div>`;
  document.documentElement.style.overflow='hidden';const v=$('#g-via');
- v.onclick=()=>chiudi();if(g.tipo==='gatto'){v.textContent='✕';try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(_){}}
+ v.onclick=()=>chiudi();if(g.tipo==='gatto'){v.textContent='✕';try{if(window.Nativo)Nativo.pieno(true);else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(_){}}
  $('#g-muto').onclick=()=>{muto=!muto;$('#g-muto').textContent=muto?'🔇':'🔊';try{localStorage.setItem('miao-muto',muto?'1':'0')}catch(_){}};
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{blocco&&blocco.release().catch(()=>{});blocco=w;if(!schermo){w.release().catch(()=>{});blocco=null}}).catch(()=>{})}catch(_){}
  const x=REC[g.id]||(REC[g.id]={n:0});x.n=(x.n||0)+1;x.u=Date.now();salvaRec();
  K=Scena(g);if(g.tipo==='gatto'){K.info('Metti il telefono a terra, davanti al gatto');const s=K;s.dopo(4500,()=>s.info(''))}g.f(K)}
-function togli(){if(!schermo)return;const g=K&&K.g;if(g&&g.tipo==='gatto'&&K.p>0){const x=REC[g.id];if(!(x.r>=K.p)){x.r=K.p;salvaRec()}}sess++;K=null;schermo.remove();schermo=null;document.documentElement.style.overflow='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(blocco){blocco.release().catch(()=>{});blocco=null}elenco()}
+function togli(){if(!schermo)return;const g=K&&K.g;if(g&&g.tipo==='gatto'&&K.p>0){const x=REC[g.id];if(!(x.r>=K.p)){x.r=K.p;salvaRec()}}sess++;K=null;schermo.remove();schermo=null;document.documentElement.style.overflow='';if(window.Nativo)Nativo.pieno(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(blocco){blocco.release().catch(()=>{});blocco=null}elenco()}
 function chiudi(){const st=history.state&&history.state.gioco;togli();if(st)history.back()}
 addEventListener('popstate',()=>{if(schermo)togli()});
 let filtro='tutti',aperto=false;
