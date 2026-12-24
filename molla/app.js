@@ -1,6 +1,6 @@
 /* Massi a molla: misure in punti della statuina (377 x 1080), testa 377x562, corpo da y 558 */
 const $=s=>document.querySelector(s),LW=377,HT=562,YC=558,HH=1080,PX=176,PY=566;
-let P={voce:true,cap:null,posto:0,capCol:null,capStile:null,magl:null,jeans:null,scar:null,faccia:null,nome:'Massi',vol:1,tono:.72,vel:1.06,voceN:null,vibra:true,chiacchiera:true,sonno:true,passeggia:true,mie:[],record:0};let pelleTesta=null,stoffaCorpo=null,rifare=false;try{P=Object.assign(P,JSON.parse(localStorage.getItem('molla')))}catch(_){}const salva=()=>{try{localStorage.setItem('molla',JSON.stringify(P))}catch(_){}};
+let P={voce:true,cap:null,posto:0,capCol:null,capStile:null,magl:null,jeans:null,scar:null,faccia:null,nome:'Massi',vol:1,tono:.72,vel:1.06,voceN:null,vibra:true,chiacchiera:true,sonno:true,passeggia:true,mie:[],record:0,chiave:''};let pelleTesta=null,stoffaCorpo=null,rifare=false;try{P=Object.assign(P,JSON.parse(localStorage.getItem('molla')))}catch(_){}const salva=()=>{try{localStorage.setItem('molla',JSON.stringify(P))}catch(_){}};
 const R=(a,b)=>a+Math.random()*(b-a),liscio=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---------- cosa dice, zona per zona ---------- */
 const FRASI={
