@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.content.Intent
 import android.graphics.Color
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -119,11 +120,24 @@ class MainActivity : ComponentActivity() {
         web.postDelayed({ fine("", "no-speech") }, 25000)
     }
 
-    override fun onPause() { super.onPause(); tts?.stop(); viaOrecchio(); web.onPause() }
+    override fun onPause() { super.onPause(); giro++; viaDisco(); tts?.stop(); viaOrecchio(); web.onPause() }
     override fun onResume() { super.onResume(); web.onResume() }
-    override fun onDestroy() { viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { viaDisco(); viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
 
     private var giro = 0
+    /* versione privata: frasi già registrate in assets/voce (indice.tsv: file TAB frase). In quella pubblica la cartella non c'è */
+    private var disco: MediaPlayer? = null
+    private fun chiave(t: String) = t.lowercase(Locale.ITALIAN).replace(Regex("[^\\p{L}\\d]+"), " ").trim()
+    private val registrate: Map<String, String> by lazy { try { assets.open("voce/indice.tsv").bufferedReader().readLines().map { it.split("\t") }.filter { it.size >= 2 }.associate { chiave(it[1]) to "voce/${it[0]}.ogg" } } catch (_: Exception) { emptyMap() } }
+    private fun viaDisco() { disco?.let { try { it.release() } catch (_: Exception) {} }; disco = null }
+    private fun registrata(t: String, vol: Float): Boolean {
+        val f = registrate[chiave(t)] ?: return false; val id = "m$giro"; val p = MediaPlayer()
+        return try {
+            assets.openFd(f).use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            p.setVolume(vol, vol); p.setOnCompletionListener { if (disco === p) viaDisco(); stato(id, "fine") }
+            p.prepare(); disco = p; p.start(); stato(id, "inizio"); true
+        } catch (e: Exception) { Log.w("Molla", "registrata: $e"); p.release(); disco = null; false }
+    }
     private fun stato(id: String?, q: String) = runOnUiThread { if (id == "m$giro" && !isDestroyed) web.evaluateJavascript("window.mollaVoce&&mollaVoce('$q')", null) }
     private fun elenco(): List<Voice> = try { tts?.voices.orEmpty().filter { it.locale.language == "it" && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }.sortedBy { it.name } } catch (_: Exception) { emptyList() }
 
@@ -131,9 +145,10 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun voci(): String = JSONArray(this@MainActivity.elenco().map { it.name }).toString()
         @JavascriptInterface fun ascolta() { runOnUiThread { this@MainActivity.ascolta() } }
         @JavascriptInterface fun nonAscoltare() { runOnUiThread { viaOrecchio() } }
-        @JavascriptInterface fun zitto() { runOnUiThread { giro++; tts?.stop() } }
+        @JavascriptInterface fun zitto() { runOnUiThread { giro++; viaDisco(); tts?.stop() } }
         @JavascriptInterface fun parla(t: String, tono: Float, vel: Float, vol: Float, nome: String) { runOnUiThread {
-            giro++
+            giro++; viaDisco()
+            if (registrata(t, vol)) { tts?.stop(); return@runOnUiThread }
             val v = elenco(); val m = tts
             if (!pronto || m == null) { stato("m$giro", "fine"); return@runOnUiThread }
             /* senza scelta: la prima voce da uomo (itc, itd), poi quella che c'è */
