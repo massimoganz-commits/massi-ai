@@ -63,13 +63,13 @@ let pezzi=null,cam=0,meta=null,passo=0,forza=0,poiRecita=null;
 function tagliaCorpo(im){const g=(f,...pp)=>{const c=tela(648,898),x=c.getContext('2d');x.filter=`blur(${f}px)`;pp.forEach(p=>mano(x,p));x.filter='none';x.globalCompositeOperation='source-in';x.drawImage(im,0,0,648,898);return c};
  const sinistra=[[180,352],[303,352],[303,404],[292,470],[279,584],[279,640],[262,668],[222,704],[128,706],[108,672],[116,645],[150,604],[182,572]],destra=[[303,352],[432,352],[424,574],[470,606],[492,652],[490,700],[430,712],[372,688],[326,648],[330,584],[320,470],[303,404]];
  return{su:g(1,[[0,-9],[648,-9],[648,330],[440,352],[420,372],[415,398],[303,406],[196,398],[186,372],[165,352],[0,330]]),sx:g(1,sinistra),dx:g(1,destra)}}
-function palco(x){/* più largo di prima, così c'è posto per camminare */const cx=ox-cam*s+176*s,cy=oy+(YC+392)*s,rx=Math.min(212*s,W/2-10),ry=60*s,h=66*s;
+function palco(x){/* più largo di prima, così c'è posto per camminare */const cx=ox-cam*s+176*s,cy=oy+(YC+392+(window.piuAlto||0))*s,rx=Math.min(212*s,W/2-10),ry=60*s,h=66*s;
  x.fillStyle='#0003';x.beginPath();x.ellipse(cx,cy+h+8*s,rx*1.08,ry*1.02,0,0,7);x.fill();
  let g=x.createLinearGradient(cx-rx,0,cx+rx,0);[[0,'#0b0b0c'],[.13,'#3a3a3d'],[.24,'#161617'],[.6,'#1d1d1f'],[.86,'#2f2f32'],[1,'#09090a']].forEach(([a,b])=>g.addColorStop(a,b));x.fillStyle=g;x.beginPath();x.ellipse(cx,cy+h,rx,ry,0,0,Math.PI);x.lineTo(cx-rx,cy);x.ellipse(cx,cy,rx,ry,0,Math.PI,0,true);x.closePath();x.fill();
  g=x.createLinearGradient(cx-rx*.5,cy-ry,cx+rx*.4,cy+ry);[[0,'#1c1c1e'],[.45,'#34343a'],[.6,'#232326'],[1,'#121213']].forEach(([a,b])=>g.addColorStop(a,b));x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill();x.strokeStyle='#55555c';x.lineWidth=2*s;x.beginPath();x.ellipse(cx,cy,rx-s,ry-s,0,.15,Math.PI-.15);x.stroke()}
 function disegnaCorpo(x){palco(x);if(!pezzi)return;const K=377/648,on=Math.sin(passo),lato=Math.sign(meta==null?1:meta-cam)||1;
  x.save();x.translate(ox,oy);x.scale(s,s);
- x.fillStyle='#0006';x.beginPath();x.ellipse(176,YC+386,112,20,0,0,7);x.fill();
+ if(window.corpoY){x.translate(0,COLLO_Y*(1-P.mAlto));x.scale(1,P.mAlto)}x.fillStyle='#0006';x.beginPath();x.ellipse(176,YC+386,112,20,0,0,7);x.fill();
  x.transform(1,0,-bx/500,1,bx*1080/500,0);
  for(const[c,px,q]of[[pezzi.sx,142,on],[pezzi.dx,210,-on]]){const alza=Math.max(0,q)*forza,gira=(q>0?-1:1)*Math.cos(passo)*.0+lato*q*-.1*forza;x.save();x.translate(px,YC+215);x.rotate(gira);x.scale(1,1-alza*.09);x.translate(-px,-YC-215);x.drawImage(c,0,YC-alza*5,648*K,898*K);x.restore()}
  x.save();x.translate(176,YC+230);x.rotate(on*.022*forza);x.translate(-176,-YC-230);x.drawImage(window.giroGesti&&braccio>.01?bustoSenzaBraccio():pezzi.su,0,YC-Math.abs(on)*4*forza,648*K,898*K);x.restore();x.restore()}

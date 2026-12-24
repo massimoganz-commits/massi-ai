@@ -35,5 +35,5 @@ async function custodia(){const ora1=JSON.stringify(CHI.map(k=>P[k]||''));if(ora
 cassaFoto('chiavi').then(c=>{if(c&&!CHI.some(k=>P[k])&&CHI.some(k=>c[k])){Object.assign(P,c);salva();console.log('chiavi rimesse dalla copia')}}).catch(()=>{}).finally(()=>{custodia();setInterval(custodia,1500)});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 /* ---------- in cima a Opzioni: la foto, e in fondo la versione ---------- */
-const VERSIONE='24 dicembre, ore 7:20';
+const VERSIONE='24 dicembre, ore 8:00';
 {const g=regola;regola=function(){g();foglio.insertAdjacentHTML('afterbegin','<button class="pieno largo" id="fotoreg" style="margin:0 0 12px">📷 Cambia foto</button>');$('#fotoreg').onclick=()=>{audio();foglioFoto()};foglio.insertAdjacentHTML('beforeend',`<p id="aiuto">Versione del ${VERSIONE}</p>`)}}

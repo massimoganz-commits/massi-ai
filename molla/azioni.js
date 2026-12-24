@@ -11,11 +11,11 @@ const pescaAz=pesca,visoSuo=visoPiega;visoPiega=function(x,y,u,v){[u,v]=visoSuo(
 function boccaSbadiglio(x){const q=largoS();if(q<.04)return;const[X,Y]=fuori(175,438),k=s,h=(8+34*q)*k,w=(30+4*q)*k;x.save();x.translate(X,Y);x.rotate(a*Math.PI/180);x.globalAlpha=liscio(.03,.3,q);cerotto(x,k,78,34);x.translate(0,14*q*k);x.beginPath();x.ellipse(0,0,w,h,0,0,7);x.fillStyle='#3a0f0d';x.fill();x.save();x.clip();x.fillStyle='#fff';x.fillRect(-w*.7,-h,w*1.4,7*k);x.fillStyle='#c4605f';x.beginPath();x.ellipse(0,h*.8,w*.8,h*.55,0,0,7);x.fill();x.restore();x.beginPath();x.ellipse(0,0,w,h,0,0,7);x.strokeStyle='#b5625a';x.lineWidth=8*k;x.stroke();x.strokeStyle='#dc978c';x.lineWidth=2.4*k;x.stroke();x.restore()}
 /* ---------- punti: dove va la mano ---------- */
 const SP=(x,y)=>{const[X,Y]=fuori(x,y);return[(X-ox)/s-bx*.4,(Y-oy)/s]};
-const TASCA=()=>[240,YC+182],MM={natale:[205,-22,330,.05],corona:[186,-22,230,0],cuoco:[186,-62,300,0]};
+const TASCA=()=>[corpoX(240,YC+182),corpoY(YC+182)],MM={natale:[205,-22,330,.05],corona:[186,-22,230,0],cuoco:[186,-62,300,0]};
 const alt=c=>img[c].naturalHeight/img[c].naturalWidth;
 const GANCI={natale:[322,YC+66],cuoco:[366,YC+76],corona:[344,YC+118]},LG={natale:74,cuoco:66,corona:58};
 const presaCap=c=>{const[u,v,w]=MM[c];return SP(u+w*.4,v+w*alt(c)*.3)};
-const B=(dx=0,dy=0)=>()=>{const[x,y]=SP(175,432);return[x+dx,y+dy]},PT=(x,y)=>()=>[x,y],TV=[322,YC+196],PIATTO=[176,YC+216];
+const B=(dx=0,dy=0)=>()=>{const[x,y]=SP(175,432);return[x+dx,y+dy]},PT=(x,y)=>()=>[x,corpoY(y)],TV=[322,YC+196],PIATTO=[176,YC+216];
 /* passi: [secondo, punto, inclinazione dell'oggetto, cosa succede quando ci arriva] */
 const prende=o=>()=>{az.o=o;suono(620,380,.07,'sine',.12)},posaGiu=()=>{az.o=null;suono(380,240,.08,'sine',.14)},gnam=()=>{az.mastica=T+1.15;suono(170,90,.12,'square',.08);if(az.morso!=null)az.morso++},sorso=()=>{az.beve=T+.95;suono(300,520,.5,'sawtooth',.035,14)};
 const AZIONI={
@@ -47,13 +47,13 @@ function capAz(k,c){const old=P.cap,p=[[0,TASCA]];let t=.6;const g=x=>PT(GANCI[x
  if(old)p.push([t+=.4,()=>presaCap(old)],[t+=.15,()=>presaCap(old),0,()=>{P.cap=null;az.o='cap';az.c=old;az.k0=1;az.k1=1}],[t+=.25,()=>{const[x,y]=presaCap(old);return[x+16,y-46]},0,()=>{az.k1=LG[old]/MM[old][2];az.tk=T}],[t+=1,g(old),0,()=>{az.o=null;az.c=null;suono(320,200,.08,'sine',.15)}]);
  if(k==='metti')p.push([t+=.5,g(c)],[t+=.15,g(c),0,()=>{az.o='cap';az.c=c;az.k0=LG[c]/MM[c][2];az.k1=1;az.tk=T;suono(420,620,.08,'sine',.14)}],[t+=1.05,()=>{const[x,y]=presaCap(c);return[x+10,y-70]}],[t+=.35,()=>presaCap(c),0,()=>{az.o=null;az.c=null;P.cap=c;salva();vy+=210;FX.pof()}]);else salva();
  p.push([t+.85,TASCA]);return{scena:'appendi',p,cap:true,zoom:c||null}}
-function zoomCap(c){const s0=s,o=P.cap;P.cap=c;misura();P.cap=o;zoom={da:s0,a:s,t:T};s=s0;oy=H-26-HH*s}
+function zoomCap(c){const s0=s,o=P.cap;P.cap=c;misura();P.cap=o;zoom={da:s0,a:s,t:T};s=s0;oy=H-26-(HH+(window.piuAlto||0))*s}
 const misuraSua=misura;removeEventListener('resize',misura);misura=function(){zoom=null;misuraSua()};addEventListener('resize',()=>misura());
 const fermaSua=ferma;ferma=function(){if(az&&!tieni){const z=az;az=null;if(z.A.cap){P.cap=z.cap||null;salva()}if(z.k==='taglio'&&P.capStile!==z.cap){P.capStile=z.cap;salva();rifai()}if(z.k==='lenti'&&P.faccia!==z.cap){P.faccia=z.cap;salva();rifaiFaccia()}zoomCap(P.cap)}fermaSua()};
 /* dove si trova la mano adesso */
 function mano0(e){const p=az.A.p;let i=1;while(i<p.length-1&&e>p[i][0])i++;const A=p[i-1],C=p[i],q=liscio(0,1,(e-A[0])/(C[0]-A[0])),u=A[1](),v=C[1](),L=Math.hypot(v[0]-u[0],v[1]-u[1]);const g=Math.sin(q*Math.PI)*Math.min(26,L*.12);return[u[0]+(v[0]-u[0])*q+g,u[1]+(v[1]-u[1])*q,(A[2]||0)+((C[2]||0)-(A[2]||0))*q]}
 const fumi2=[];
-const giroSuo=giroGesti;giroGesti=function(d){if(zoom){const q=liscio(0,.5,T-zoom.t);s=zoom.da+(zoom.a-zoom.da)*q;oy=H-26-HH*s;ox=(W-LW*s)/2+cam*s;if(q>=1)zoom=null}
+const giroSuo=giroGesti;giroGesti=function(d){if(zoom){const q=liscio(0,.5,T-zoom.t);s=zoom.da+(zoom.a-zoom.da)*q;oy=H-26-(HH+(window.piuAlto||0))*s;ox=(W-LW*s)/2+cam*s;if(q>=1)zoom=null}
  giroSuo(d);if(largoS()>.1){piacere=.06;va+=(-5-a)*30*d}
  for(let i=fumi2.length-1;i>=0;i--){const f=fumi2[i];f.t+=d;f.x+=f.vx*d;f.y+=f.vy*d;f.vx*=1-d;if(f.t>f.v)fumi2.splice(i,1)}
  if(!az)return;if(!piove()){ultimo=T;if(live)live.dopo=T+.5}const e=T-az.t,p=az.A.p;while(az&&az.n<p.length&&e>=p[az.n][0]){const f=p[az.n++][3];if(f)f()}if(!az)return;
@@ -85,7 +85,7 @@ const OGG={
  spazzolino(x){seg(x,'#2a9fd6',7,14,2,-40,-2);seg(x,'#8fdcff',2.4,12,0,-38,-4);x.fillStyle='#fff';x.fillRect(-48,-12,17,9);x.fillStyle='#4fd0a5';x.fillRect(-48,-15,17,4)},
  cap(x){const c=az.c,q=az.tk?liscio(0,1,(T-az.tk)/1.05):1,k=az.k0+(az.k1-az.k0)*q,w=MM[c][2]*k,h=w*alt(c);x.save();x.rotate(MM[c][3]+a*Math.PI/180*(az.k1===1?q:1-q));x.drawImage(img[c],-w*.9,-h*.8,w,h);x.restore()}};
 let w0r=0;
-function scenaAz(x,e){const k=az.A.scena;if(!k)return;const q=liscio(0,.55,e)*(1-liscio(az.fine-.55,az.fine,e)),d=(1-q)*(k==='tavolo'?340:150);x.save();x.translate(d,0);
+function scenaAz(x,e){const k=az.A.scena;if(!k)return;const q=liscio(0,.55,e)*(1-liscio(az.fine-.55,az.fine,e)),d=(1-q)*(k==='tavolo'?340:150);x.save();x.translate(d,COLLO_Y*(1-P.mAlto));x.scale(1,P.mAlto);
  if(k==='appendi'){ov(x,'#0005',345,YC+412,38,9);for(const g of[-1,0,1])seg(x,'#5d3a1e',7,345,YC+380,345+g*28,YC+410);seg(x,'#4a2c15',10,345,YC+396,345,YC+34);seg(x,'#9a6636',4,343,YC+394,343,YC+36);ov(x,'#8a5a2e',345,YC+30,8,8);for(const[X,Y]of[[320,YC+42],[368,YC+50],[330,YC+100]]){seg(x,'#4a2c15',6,345,Y+20,X,Y);ov(x,'#c08a4d',X,Y,4.5,4.5)}
   for(const c in GANCI){if(az.c===c||P.cap===c)continue;const[u,v]=GANCI[c],w=LG[c],h=w*alt(c);x.drawImage(img[c],u-w/2,v-h*.35,w,h)}}
  if(k==='tavolino'){const X=330,Y=YC+216;ov(x,'#0005',X,YC+410,34,8);seg(x,'#5d3a1e',8,X,Y,X,YC+404);seg(x,'#5d3a1e',7,X-24,YC+408,X,YC+392,X+24,YC+408);ov(x,'#5a3417',X,Y+6,46,12);ov(x,'#9c6433',X,Y,46,12);ov(x,'#b87b45',X-6,Y-2,34,7);
@@ -97,7 +97,7 @@ const braccioSuo=disegnaBraccio;disegnaBraccio=function(x){if(!az)return braccio
  if(az.inBocca){const[X,Y]=SP(178,434);x.save();x.translate(X,Y);x.rotate(a*Math.PI/180+.22);cicca(x,46,az.accesa);x.restore()}
  if(az.schiuma){const[X,Y]=SP(175,440);for(let i=0;i<11;i++)ov(x,i%2?'#fff':'#e9f7ff',X-34+i*6.6+Math.sin(T*8+i)*2,Y+Math.sin(i*1.9)*7,6+i%3*2,6+i%2*2)}
  if(az.lecca>T){const q=liscio(0,.2,az.lecca-T),[X,Y]=SP(180,436);x.save();x.translate(X,Y);x.fillStyle='#e0727a';x.beginPath();x.ellipse(2,12*q,12,17*q+1,0,0,7);x.fill();x.restore()}
- const sp=[256,YC+72],dir=Math.atan2(G[1]-sp[1],G[0]-sp[0]),alza=G[1]<YC+120,hd=alza?Math.atan2(Math.sin(dir)*.8-.35,Math.cos(dir)):dir,w=[G[0]-Math.cos(hd)*20,G[1]-Math.sin(hd)*20],dx=w[0]-sp[0],dy=w[1]-sp[1],D1=Math.max(12,Math.hypot(dx,dy)),l=Math.max(73,D1*.54),an=Math.atan2(dy,dx),co=Math.acos(lim(D1/(2*l),-1,1)),E1=[sp[0]+Math.cos(an+co)*l,sp[1]+Math.sin(an+co)*l],E2=[sp[0]+Math.cos(an-co)*l,sp[1]+Math.sin(an-co)*l],el=E1[0]>E2[0]?E1:E2,st=lim(146/(l*2),.72,1);
+ const sp=[corpoX(256,YC+72),corpoY(YC+72)],dir=Math.atan2(G[1]-sp[1],G[0]-sp[0]),alza=G[1]<YC+120,hd=alza?Math.atan2(Math.sin(dir)*.8-.35,Math.cos(dir)):dir,w=[G[0]-Math.cos(hd)*20,G[1]-Math.sin(hd)*20],dx=w[0]-sp[0],dy=w[1]-sp[1],D1=Math.max(12,Math.hypot(dx,dy)),l=Math.max(73,D1*.54),an=Math.atan2(dy,dx),co=Math.acos(lim(D1/(2*l),-1,1)),E1=[sp[0]+Math.cos(an+co)*l,sp[1]+Math.sin(an+co)*l],E2=[sp[0]+Math.cos(an-co)*l,sp[1]+Math.sin(an-co)*l],el=E1[0]>E2[0]?E1:E2,st=lim(146/(l*2),.72,1);
  tubo(x,sp,el,25,22*st);tubo(x,el,w,22*st,15);
  const n=Math.atan2(w[1]-el[1],w[0]-el[0]);x.save();x.translate(...w);x.rotate(n+Math.PI/2);x.fillStyle='#0005';x.fillRect(-15,-3,30,9);x.restore();
  const apre=!az.o&&['gratta','saluta'].includes(az.k);x.save();x.translate(...w);x.rotate((az.k==='saluta'?-Math.PI/2+Math.sin(T*11)*.3:Math.atan2(G[1]-w[1],G[0]-w[0]))+Math.PI/2);x.scale(1.22,1.22);
