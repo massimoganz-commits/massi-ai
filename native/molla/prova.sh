@@ -24,11 +24,17 @@ P
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
 tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 cerca(){ dump; grep -q "$1" /tmp/u.xml && echo "OK: $2" >> $ESITO || echo "ERRORE: $2" >> $ESITO; }
+# live con internet: la frase arriva da fuori al posto del microfono
+adb shell am start -n $PKG/.MainActivity --es prova "Che\\ cosa\\ ti\\ piace\\ di\\ piu\\ del\\ Natale" >/dev/null; sleep 9
+tap "Live" fisso; for i in 1 2 3 4 5 6; do shot 10-live-$i 3; done
+adb logcat -d | grep -E " Molla *:" | grep -iE "live|sentito" | head -5 >> $ESITO
+adb shell am force-stop $PKG
 adb shell svc wifi disable; adb shell svc data disable
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-avvio 9
 cerca "Capelli" "i tasti ci sono, senza internet"
 adb shell input tap $((W/2)) $((H*36/100)); shot 01-tocco 1
+tap "Linguaccia" fisso; shot 01-lingua 0; sleep 3; tap "Bacio" fisso; shot 01-bacio 0; sleep 3
 tap "Capelli" fisso; sleep 1; tap "Cresta" fisso; sleep 1; tap "Verdi" fisso; shot 02-capelli 1
 adb shell input keyevent KEYCODE_BACK; sleep 1; cerca "Vestiti" "indietro chiude il foglio e resta nell'app"; shot 03-cresta 1
 tap "Vestiti" fisso; sleep 1; tap "Rosso" fisso; shot 04-vestiti 1; adb shell input keyevent KEYCODE_BACK; sleep 1

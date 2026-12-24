@@ -49,7 +49,7 @@ const tira={x:0,y:0,r:50,dx:0,dy:0,vx:0,vy:0};const cuori=[],fumi=[];
 const OCCHI=[[101,257,273],[252,260,276]];
 function piega(x,y){let u=x,v=y;OCCHI.forEach(([cx,su,giu],i)=>{const lato=1-liscio(26,42,Math.abs(x-cx));if(lato>0&&y>su-20&&y<giu+2){const ar=giu-1;v+=occ[i]*lato*(y<su?(ar-su)*liscio(su-20,su,y):Math.max(0,ar-y))}});
  if(y>428){const l=62+(y-428)*.9;v+=bocca*liscio(430,442,y)*Math.exp(-((x-175)**2)/(2*l*l))}
- if(tira.dx||tira.dy){const q=Math.exp(-((x-tira.x)**2+(y-tira.y)**2)/(2*tira.r*tira.r));u+=tira.dx*q;v+=tira.dy*q}return[u,v]}
+ if(tira.dx||tira.dy){const q=Math.exp(-((x-tira.x)**2+(y-tira.y)**2)/(2*tira.r*tira.r));u+=tira.dx*q;v+=tira.dy*q}return window.smorfiaPiega?smorfiaPiega(x,y,u,v):[u,v]}
 /* dalla testa allo schermo e ritorno */
 const fuori=(x,y)=>{const r=a*Math.PI/180,c=Math.cos(r),n=Math.sin(r),dx=x-PX,dy=y-PY;return[ox+(PX+dx*c-dy*n+tx+bx)*s,oy+(PY+dx*n+dy*c+ty)*s]};
 const dentro=(X,Y)=>{const r=-a*Math.PI/180,c=Math.cos(r),n=Math.sin(r),dx=(X-ox)/s-PX-tx-bx,dy=(Y-oy)/s-PY-ty;return[PX+dx*c-dy*n,PY+dx*n+dy*c]};
@@ -86,8 +86,8 @@ function zona(X,Y){let[x,y]=dentro(X,Y);if(y<HT-4&&y>-60&&x>-16&&x<LW+16){const 
    if((x<26||x>340)&&y>250&&y<420)return['orecchie',x,y];if(dx>lar+14)return null;if(y<100)return['capelli',x,y];if(y<215)return['fronte',x,y];if(y<292&&(Math.abs(x-101)<48||Math.abs(x-252)<48))return['occhi',x,y];if(Math.abs(x-176)<46&&y>215&&y<368)return['naso',x,y];if(y>395&&y<458&&Math.abs(x-175)<72)return['bocca',x,y];if(y>=440)return['barba',x,y];return['guance',x,y]}
   x=(X-ox)/s;y=(Y-oy)/s;if(x>120&&x<235&&y>548&&y<606)return['molla',x,y];if(x>40&&x<330&&y>590&&y<735)return['maglione',x,y];if(y>=715&&y<775&&(Math.abs(x-108)<38||Math.abs(x-226)<38))return['mani',x,y];if(y>=735&&y<900&&x>85&&x<255)return['jeans',x,y];if(y>=880&&y<970&&x>50&&x<290)return['scarpe',x,y];if(y>=895&&x>15&&x<340)return['base',x,y];return null}
 let raffica=[];
-function reagisci(z,x,y,X,Y){const l=x<176?1:-1;ultimo=T;noia=18;raffica=raffica.filter(t=>T-t<2.6);raffica.push(T);if(P.vibra&&navigator.vibrate)try{navigator.vibrate(18)}catch(_){}
- if(raffica.length>8){raffica=[];va+=l*260;vy-=260;FX.boing();di(pesca('troppo'));return}
+function reagisci(z,x,y,X,Y){const l=x<176?1:-1;ultimo=T;noia=18;raffica=raffica.filter(t=>T-t<2.6);raffica.push(T);const pesto=window.colpo&&colpo(z,x,y);if(P.vibra&&navigator.vibrate)try{navigator.vibrate(18)}catch(_){}
+ if(pesto){raffica=[];if(P.vibra&&navigator.vibrate)try{navigator.vibrate([40,30,60])}catch(_){}di(pesca('livido'));return}if(raffica.length>8){raffica=[];va+=l*260;vy-=260;FX.boing();di(pesca('troppo'));return}
  ({capelli(){vy+=150;va+=l*70;FX.pof()},fronte(){vy+=230;va+=l*120;FX.toc();lancia('💡',X,Y-30)},occhi(){strizza[x<176?0:1]=1.1;va+=l*150;FX.pof()},naso(){Object.assign(tira,{x:176,y:330,r:46,dx:0,dy:-16});va+=l*40;FX.peep()},guance(){Object.assign(tira,{x,y,r:55,dx:l*16,dy:0});va+=l*160;FX.gomma()},bocca(){vy+=90;FX.pof()},barba(){vy-=190;va+=l*60;FX.pof()},orecchie(){Object.assign(tira,{x,y,r:44,dx:l*14,dy:4});va+=l*200;FX.pof()},molla(){vy-=520;va+=R(-160,160);FX.boing()},maglione(){vbx+=l*160;va+=l*170;FX.gomma();lancia('😂',X,Y-20,28)},mani(){vbx+=l*70},jeans(){vbx+=l*220;va-=l*120;FX.pof()},scarpe(){vy-=230;vbx+=l*90;FX.pof()},base(){vbx+=l*320;va-=l*220;vy-=200;FX.boing()}})[z]();
  di(pesca(z))}
 const area=$('#tocco');

@@ -21,11 +21,15 @@ form{display:flex;gap:8px}input{flex:1;min-width:0;font:500 18px RHD,system-ui,s
 .riga{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;background:none;font:500 17px RHD,system-ui,sans-serif;text-align:left;padding:0}.riga input{flex:0 0 52%;padding:0;border:0;height:40px;accent-color:#c9621f;background:none}
 .sw b{flex:none;width:54px;height:32px;border-radius:16px;background:#cdbfae;position:relative}.sw b::after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked=true] b{background:#2f8f4e}.sw[aria-checked=true] b::after{left:26px}
 .largo{width:100%;min-height:50px;margin-top:6px;border-radius:18px}.rosso{background:#c9252d}.piano{background:#fbe9c9;margin-top:14px}.mia{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;font-weight:500}.mia span{overflow-wrap:anywhere}.mia button{background:#fbe9c9;border-radius:14px;padding:10px 14px}
+#live{position:absolute;right:12px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:6;background:#c9252d;color:#fff;border-radius:20px;height:46px;padding:0 14px;display:flex;align-items:center;gap:6px;font-size:15px}#live.accesa{background:#2b1a10}
+#smorfie{position:absolute;left:12px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;gap:8px}#smorfie button{width:48px;height:48px;border-radius:18px;background:#fff;font-size:25px;line-height:1;padding:0}
 #inst{width:100%;margin-top:10px;display:none}#aiuto{margin:10px 0 0;font-size:15px;line-height:1.35;font-weight:500}
 </style></head><body>
 <div id="scena"><canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c3"></canvas><div id="tocco" role="button" aria-label="Massi a molla: tocca il viso, i capelli, il naso, la pancia o le scarpe"></div>
 <div id="nuvola"><div id="frase" role="status"></div></div>
 <div id="conto" role="status"></div>
+<div id="smorfie"><button data-m="occhiolino" aria-label="Occhiolino">😉</button><button data-m="bacio" aria-label="Bacio">😘</button><button data-m="lingua" aria-label="Linguaccia">😜</button></div>
+<button id="live"><span>🎙️</span>Live</button>
 <div id="foglio"></div>
 <div id="barra"><button data-b="dillo"><span>💬</span>Fagli dire</button><button data-b="cappello"><span>🎩</span>Cappello</button><button data-b="posto"><span>🌆</span>Posto</button><button data-b="voce"><span>🔊</span>Audio</button><button data-b="capelli"><span>💇</span>Capelli</button><button data-b="vestiti"><span>👕</span>Vestiti</button><button data-b="fai"><span>🎭</span>Fai</button><button data-b="regola"><span>⚙️</span>Opzioni</button></div></div>
 <script src="app.js"></script><script src="extra.js"></script></body></html>
