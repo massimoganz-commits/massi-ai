@@ -217,7 +217,7 @@ fun Opzioni(act: MainActivity) {
             }
             Spacer(Modifier.height(8.dp))
             Text("Chiave Gemini gratuita (facoltativa): con la tua chiave l'AI vede la foto direttamente e senza limiti del server comune.", color = C.mut, fontSize = 13.sp)
-            OutlinedTextField(k, { k = it.trim() }, Modifier.fillMaxWidth().padding(top = 6.dp), singleLine = true, placeholder = { Text("AIza…") })
+            OutlinedTextField(k, { k = it.trim() }, Modifier.fillMaxWidth().padding(top = 6.dp), singleLine = true, placeholder = { Text("AIza…") }, visualTransformation = Nascosta)
             Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Bottone("Salva chiave") { Store.d.chiave = k; Store.salva(); Ui.toast("Chiave salvata") }
                 Bottone("Prendi la chiave Gemini") { try { act.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey"))) } catch (_: Exception) {} }

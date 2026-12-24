@@ -168,11 +168,12 @@ fun Bottone(t: String, mod: Modifier = Modifier, col: Color = MaterialTheme.colo
 }
 
 @Composable
-fun Campo(label: String, v: String, ph: String = "", mod: Modifier = Modifier, righe: Int = 1, onChange: (String) -> Unit) {
+fun Campo(label: String, v: String, ph: String = "", mod: Modifier = Modifier, righe: Int = 1, coperto: Boolean = false, onChange: (String) -> Unit) {
     OutlinedTextField(
         v, onChange, mod.fillMaxWidth(), label = { Text(label) },
         placeholder = { if (ph.isNotEmpty()) Text(ph) },
         singleLine = righe == 1, minLines = righe, shape = RoundedCornerShape(12.dp),
+        visualTransformation = if (coperto) Nascosta else androidx.compose.ui.text.input.VisualTransformation.None,
     )
 }
 

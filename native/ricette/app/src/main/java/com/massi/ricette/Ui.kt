@@ -590,7 +590,7 @@ fun Impostazioni(a: MainActivity) {
         }
         Riquadro("✨ Intelligenza artificiale") {
             Text("Chiave Gemini gratuita (facoltativa): senza chiave usa il server comune.", color = Grigio, fontSize = 13.sp)
-            OutlinedTextField(k, { k = it.trim() }, Modifier.fillMaxWidth().padding(top = 6.dp), singleLine = true, placeholder = { Text("Incolla qui la chiave") })
+            OutlinedTextField(k, { k = it.trim() }, Modifier.fillMaxWidth().padding(top = 6.dp), singleLine = true, placeholder = { Text("Incolla qui la chiave") }, visualTransformation = Nascosta)
             PrendiChiave("Gemini")
             TextButton(onClick = { s.chiave = k; Store.salva() }) { Text("Salva chiave", color = Pomodoro) }
             ChiaviRiserva(Grigio)

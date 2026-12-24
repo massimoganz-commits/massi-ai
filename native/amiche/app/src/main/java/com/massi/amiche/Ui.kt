@@ -602,7 +602,7 @@ fun Profilo(act: MainActivity) {
         OutlinedTextField(io, { io = it.take(20) }, Modifier.fillMaxWidth(), label = { Text("Il tuo nome") }, singleLine = true)
         OutlinedTextField(info, { info = it.take(600) }, Modifier.fillMaxWidth(), label = { Text("Cose che sanno di te (tutte)") }, minLines = 3,
             placeholder = { Text("es. lavoro nella raccolta rifiuti, turni da 6:20, ho due gatti Pandoro e Ultimo") })
-        OutlinedTextField(chiave, { chiave = it }, Modifier.fillMaxWidth(), label = { Text("Chiave Gemini (facoltativa)") }, singleLine = true,
+        OutlinedTextField(chiave, { chiave = it }, Modifier.fillMaxWidth(), label = { Text("Chiave Gemini (facoltativa)") }, singleLine = true, visualTransformation = Nascosta,
             supportingText = { Text("Vuota = usa il tuo server. Con la chiave chiama Google direttamente.") })
         PrendiChiave("Gemini")
         ChiaviRiserva(C.mut)

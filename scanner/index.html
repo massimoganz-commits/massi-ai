@@ -892,7 +892,7 @@ function trafPanel(){
   $('#mapSug').innerHTML=`<div style="padding:14px"><b>🚦 Traffico in tempo reale</b>
    ${k?`<div class="sw" style="border:0;padding:8px 0"><span>Mostra il traffico sulla mappa</span><input type="checkbox" id="trafChk" ${trafOn?'checked':''}></div>`:''}
    <div class="muted" style="font-size:.88rem;margin:6px 0">Usa i dati TomTom, aggiornati ogni minuto. Serve una chiave gratuita, una volta sola:<br>1. Vai su <a href="https://developer.tomtom.com/user/register" target="_blank" rel="noopener">developer.tomtom.com</a> e registrati (gratis, senza carta).<br>2. Copia la chiave "API Key" e incollala qui.</div>
-   <form id="ttF" class="web"><input id="ttI" placeholder="Incolla la chiave TomTom" value="${esc(k)}" autocomplete="off"><button class="btn pri">Salva</button></form>
+   <form id="ttF" class="web"><input id="ttI" type="password" placeholder="Incolla la chiave TomTom" value="${esc(k)}" autocomplete="off"><button class="btn pri">Salva</button></form>
    <div class="muted" style="font-size:.8rem;margin-top:6px">Gratis fino a 50.000 immagini di mappa e 2.500 percorsi al giorno.</div></div>`;
   $('#mapSug').hidden=false;
   const c=$('#trafChk');if(c)c.onchange=()=>{trafOn=c.checked;store.set('ec_traf',trafOn);trafLayers()};

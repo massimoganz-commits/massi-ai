@@ -512,7 +512,7 @@ fun Impostazioni(act: MainActivity) {
                 listOf(.85f to "Lenta", 1f to "Normale", 1.2f to "Veloce").forEach { (k, n) -> Scelta(n, o.rate == k) { o.rate = k; prova("Ciao Massi, parlo così.") } }
             }
         }
-        OutlinedTextField(chiave, { chiave = it.replace(Regex("\\s+"), "") }, Modifier.fillMaxWidth(), label = { Text("Chiave Gemini personale (facoltativa)") }, singleLine = true,
+        OutlinedTextField(chiave, { chiave = it.replace(Regex("\\s+"), "") }, Modifier.fillMaxWidth(), label = { Text("Chiave Gemini personale (facoltativa)") }, singleLine = true, visualTransformation = Nascosta,
             supportingText = { Text("Senza chiave usa il server di Massi. Con la chiave la voce naturale non si esaurisce.", fontSize = 12.sp) })
         PrendiChiave("Gemini")
         if (chiave != o.gkey) Button({ o.gkey = chiave; o.v = "__gemini"; prova("Ciao Massi, adesso ho la voce nuova.") }, Modifier.fillMaxWidth()) { Text("Salva la chiave") }
