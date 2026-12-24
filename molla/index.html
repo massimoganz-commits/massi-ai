@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Massi a molla</title><meta name="description" content="Toccalo, accarezzalo, tiragli il naso: Massi a molla risponde.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#f7b733">
+<style>
+@font-face{font-family:RHD;src:url(font/800.woff2);font-weight:800}@font-face{font-family:RHD;src:url(font/700.woff2);font-weight:500}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;font-family:RHD,system-ui,sans-serif;color:#2b1a10;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#scena{position:fixed;inset:0;overflow:hidden;transition:background .5s}#scena canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#tocco{position:absolute;inset:0;touch-action:none}
+#nuvola{position:absolute;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top));display:flex;justify-content:center;pointer-events:none;z-index:5}
+#frase{position:relative;background:#fff;border-radius:26px;padding:14px 20px;font-weight:800;font-size:clamp(20px,6vw,27px);line-height:1.18;text-align:center;max-width:420px;text-wrap:balance;transform:scale(.6);opacity:0;transform-origin:50% 120%;transition:transform .22s cubic-bezier(.3,1.7,.5,1),opacity .15s}
+#frase.su{transform:none;opacity:1}#frase::after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top-color:#fff}
+#barra{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6;max-width:460px;margin:0 auto}
+button{font:800 16px RHD,system-ui,sans-serif;color:#2b1a10;border:0;cursor:pointer}#barra>button{flex:1;height:58px;border-radius:20px;background:#fff;display:grid;place-items:center;align-content:center;gap:1px;font-size:13px}#barra span{font-size:22px;line-height:1}
+button:focus-visible,input:focus-visible{outline:3px solid #2b1a10;outline-offset:2px}
+#foglio{position:absolute;inset:auto 12px calc(80px + env(safe-area-inset-bottom)) 12px;background:#fff;border-radius:26px;padding:16px;z-index:7;display:none;max-width:460px;margin:0 auto}#foglio.su{display:block}#foglio h2{margin:0 0 10px;font-size:20px}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.gr button{border-radius:18px;background:#fbe9c9;padding:10px 4px;min-height:78px;font-size:13px;display:grid;place-items:center;gap:4px}.gr img{height:36px}.gr i{width:40px;height:36px;border-radius:12px;display:block}.gr [aria-pressed=true]{background:#2b1a10;color:#fff}
+form{display:flex;gap:8px}input{flex:1;min-width:0;font:500 18px RHD,system-ui,sans-serif;border:2px solid #2b1a10;border-radius:18px;padding:12px 14px;color:#2b1a10;background:#fff}form button,.pieno{background:#2b1a10;color:#fff;border-radius:18px;padding:0 18px;min-height:48px}
+#inst{width:100%;margin-top:10px;display:none}#aiuto{margin:10px 0 0;font-size:15px;line-height:1.35;font-weight:500}
+</style></head><body>
+<div id="scena"><canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c3"></canvas><div id="tocco" role="button" aria-label="Massi a molla: tocca il viso, i capelli, il naso, la pancia o le scarpe"></div>
+<div id="nuvola"><div id="frase" role="status"></div></div>
+<div id="foglio"></div>
+<div id="barra"><button data-b="dillo"><span>💬</span>Parla</button><button data-b="cappello"><span>🎩</span>Cappello</button><button data-b="posto"><span>🌆</span>Posto</button><button data-b="voce"><span>🔊</span>Voce</button></div></div>
+<script src="app.js"></script></body></html>
