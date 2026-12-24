@@ -34,7 +34,6 @@ import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 import java.io.File
@@ -44,7 +43,6 @@ import java.io.File
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private lateinit var fondo: FrameLayout
-    private var pieno = false
     private var dopoFoto: ValueCallback<Array<Uri>>? = null
     private var dopoMic: ((Boolean) -> Unit)? = null
     private var fotoUri: Uri? = null
@@ -153,11 +151,9 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun condividi(t: String) { runOnUiThread { try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Condividi")) } catch (_: Exception) {} } }
         @JavascriptInterface fun trascrivi(b64: String) { val b = Base64.decode(b64, Base64.DEFAULT); runOnUiThread { try { this@MainActivity.trascrivi(b) } catch (e: Exception) { Log.w("Miao", "vocale: $e"); testo("") } } }
         @JavascriptInterface fun detta() { runOnUiThread { try { dettatura.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT").putExtra(RecognizerIntent.EXTRA_PROMPT, "Racconta com'è andata")) } catch (_: Exception) { testo("") } } }
-        /* giochi per i gatti: niente barre e schermo sempre acceso */
+        /* giochi per i gatti: schermo sempre acceso. Niente schermo intero: l'avviso di Android copriva la X (24/12) */
         @JavascriptInterface fun pieno(si: Boolean) { runOnUiThread {
-            if (pieno == si) return@runOnUiThread; pieno = si
-            val c = WindowInsetsControllerCompat(window, web); c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            if (si) { c.hide(WindowInsetsCompat.Type.systemBars()); window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } else { c.show(WindowInsetsCompat.Type.systemBars()); window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+            if (si) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } }
     }
 }

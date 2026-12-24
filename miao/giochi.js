@@ -154,7 +154,7 @@ let blocco=null;
 function avvia(g){carica();if(!schermo){schermo=document.createElement('div');schermo.id='gioco';schermo.setAttribute('role','dialog');document.body.append(schermo);history.pushState({gioco:1},'')}
  schermo.className=g.tipo;schermo.innerHTML=`<div class="g-alto"><button id="g-via" aria-label="Esci dal gioco">‹</button><b>${g.n}</b><span id="g-punti" aria-label="Punti">${g.tipo==='gatto'?'🐾 0':0}</span><button id="g-muto" aria-label="Suoni">${muto?'🔇':'🔊'}</button></div><div id="g-info"></div><div id="g-area"></div><div id="g-fine"></div>`;
  document.documentElement.style.overflow='hidden';const v=$('#g-via');
- v.onclick=()=>chiudi();if(g.tipo==='gatto'){v.textContent='✕';try{if(window.Nativo)Nativo.pieno(true);else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(_){}}
+ v.onclick=()=>chiudi();if(g.tipo==='gatto'){v.textContent='✕';if(window.Nativo)Nativo.pieno(true)}
  $('#g-muto').onclick=()=>{muto=!muto;$('#g-muto').textContent=muto?'🔇':'🔊';try{localStorage.setItem('miao-muto',muto?'1':'0')}catch(_){}};
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{blocco&&blocco.release().catch(()=>{});blocco=w;if(!schermo){w.release().catch(()=>{});blocco=null}}).catch(()=>{})}catch(_){}
  const x=REC[g.id]||(REC[g.id]={n:0});x.n=(x.n||0)+1;x.u=Date.now();salvaRec();
