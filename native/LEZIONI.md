@@ -79,3 +79,9 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - **APK creati sul telefono (Codice)**: nome e pacchetto si cambiano riscrivendo la tabella delle stringhe del manifest binario (`Manifesto.kt`, provato con `aapt2 dump`). Firma con apksig e una chiave RSA dell'`AndroidKeyStore`: funziona, e nessuna chiave finisce nel repo.
 - **Password nel repo**: per le app nuove la password del keystore si legge da `massiKsPass` (~/.gradle/gradle.properties) o dal segreto GitHub `MASSI_KS_PASS`, mai scritta nel build.gradle.kts.
 - **App che si chiude da sola senza errore**: nel logcat "Killing …: depends on provider com.google.android.gms/.fonts.provider.FontsProvider": Compose carica gli emoji da Google Play Services e, quando questi si riavviano, Android chiude anche l`app. Nel manifest va tolto `EmojiCompatInitializer` (blocco `InitializationProvider` con tools:node="remove").
+
+## Aggiunte del 24/12 (Massi Nav, Miao)
+- **Indirizzi**: Nominatim e Photon hanno pochi civici in Italia; il `Geocoder` di Android (telefoni con Google) li trova. Usarli insieme, e distinguere "non c'è" da "il servizio non risponde".
+- **Pagina dentro l'APK (WebView)**: per il microfono serve anche `MODIFY_AUDIO_SETTINGS`; `speechSynthesis` e `SpeechRecognition` non esistono, vanno passati dal ponte `Nativo`. Niente service worker dentro l'APK.
+- **Vocale e scrittura insieme** si contendono il microfono: registrare, poi passare il file a `SpeechRecognizer` con `EXTRA_AUDIO_SOURCE` (Android 13+).
+- **Prove**: spegnere sempre il launcher del telefono virtuale (`pm disable-user com.google.android.apps.nexuslauncher`), altrimenti "Pixel Launcher isn't responding" copre tutto.

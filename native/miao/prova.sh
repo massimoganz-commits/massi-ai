@@ -5,6 +5,7 @@ mkdir -p shots
 ESITO=shots/esito-miao.txt; : > $ESITO
 PKG=com.massi.miao
 adb install -r out/Miao.apk >> $ESITO 2>&1
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true; adb shell settings put global anr_show_background 0 >/dev/null 2>&1 || true
 for p in POST_NOTIFICATIONS RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p; done
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 adb logcat -c
