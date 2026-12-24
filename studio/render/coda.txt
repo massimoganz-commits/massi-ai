@@ -1,1 +1,1 @@
-studio/render/fiaba-ultimo.voci
+studio/render/pandoro-08-padre-figlio.json
