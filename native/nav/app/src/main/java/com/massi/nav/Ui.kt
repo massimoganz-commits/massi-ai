@@ -256,7 +256,7 @@ fun App(act: MainActivity) {
                 misura != null -> SchedaMisura(misura)
                 scelto != null -> SchedaPosto(scelto)
                 tocco != null -> SchedaPunto(tocco)
-                else -> { FoglioCasa(); BarraPrincipale(act) }
+                else -> { if (Store.d.cur == null) FoglioCasa(); BarraPrincipale(act) }
             }
         }
 

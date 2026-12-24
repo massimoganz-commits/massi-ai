@@ -45,7 +45,6 @@ data class Dati(
     var tema: String = "auto",          // auto, chiaro, scuro
     var unita: String = "km",           // km, mi
     var gira: Boolean = false,          // mappa che gira con te durante la guida (24/12)
-    var noAutostrada: Boolean = false,  // percorsi in auto senza autostrada (24/12)
     var mappaAvvio: Int = 0,            // mappa con cui si apre l'app
     var icona: String = "freccia",      // icona che si muove durante la guida (MEZZI/ANIMALI in Mappa.kt)
     var cronologia: MutableList<String> = mutableListOf(),   // ultime ricerche scritte

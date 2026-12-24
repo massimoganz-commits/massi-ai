@@ -48,7 +48,7 @@ fun FoglioCasa() {
     // la via si richiede solo se ti sei spostato di 150 metri
     val vicino = pos != null && viaDi != null && metri(pos.latitude, pos.longitude, viaDi!!.latitude, viaDi!!.longitude) < 150
     LaunchedEffect(pos != null, vicino) {
-        if (pos != null && !vicino) { delay(1500); viaDi = pos; Rete.via(pos.latitude, pos.longitude)?.let { via = it } }
+        while (pos != null && !vicino) { delay(1500); val v0 = Rete.via(pos.latitude, pos.longitude); if (v0 != null) { via = v0; viaDi = pos; break }; delay(30000) }
     }
     LaunchedEffect(pos != null) { while (true) { val p = Store.pos ?: GeoPoint(Store.d.ultimaLat, Store.d.ultimaLon); Meteo.carica(p.latitude, p.longitude); delay(5 * 60000) } }
     val m = Meteo.ora

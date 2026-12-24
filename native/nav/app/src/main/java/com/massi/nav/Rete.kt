@@ -291,8 +291,6 @@ object Rete {
             val r = JsonParser.parseString(get(url, 20000)).asJsonObject
             return r.getAsJsonArray("routes").map { leggiStrada(it.asJsonObject, modo, tappe) }
         }
-        if (modo == "auto" && Store.d.noAutostrada) try { return@withContext chiedi("$base&exclude=motorway").also { Log.w("Nav", "percorso senza autostrada: ok") } }
-            catch (e: Exception) { Log.w("Nav", "percorso senza autostrada: $e"); withContext(Dispatchers.Main) { Ui.toast("Adesso non riesco a evitare l'autostrada: ti do la strada normale") } }
         try { chiedi(base).ifEmpty { null }.also { Log.w("Nav", "percorsi: ${it?.size} strade, ${tappe.size} tappe") } } catch (e: Exception) { Log.w("Nav", "percorso: $e"); null }
     }
 

@@ -94,9 +94,6 @@ fun StradeETappe() {
     if (ante != null) Row(Modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (tappe.size < 8) Tasto("🚩 Aggiungi tappa", "Aggiungi una tappa") { Vista.tappa = true; Vista.pannello = "cerca" }
         Tasto("📋 Tutte le svolte", "Tutte le svolte") { Vista.pannello = "svolte" }
-        if (Store.d.modo == "auto") Tasto(if (Store.d.noAutostrada) "🛣️ Senza autostrada ✓" else "🛣️ Evita l'autostrada", "Evita l'autostrada") {
-            Store.d.noAutostrada = !Store.d.noAutostrada; Store.salva(); Guida.meta?.let { Guida.calcola(it) }
-        }
     }
 }
 
