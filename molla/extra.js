@@ -95,7 +95,7 @@ const NUM=['mezzanotte','l\'una','le due','le tre','le quattro','le cinque','le 
 function ore(){sveglialo();ferma();const g=new Date(),h=g.getHours(),m=g.getMinutes(),n=NUM[h===12?12:h%12]||'',una=h%12<=1&&h!==0||h===0;di((h===0||h===12||h%12===1?'È ':'Sono ')+n+(m?` e ${m===1?'un minuto':m===30?'mezza':m===15?'un quarto':m}`:' in punto')+'. '+(h<6?'Ma tu non dormi mai?':h<12?'Il caffè l\'hai preso?':h<15?'Hai mangiato?':h<20?'Come passa il tempo!':'Tra poco si dorme.'))}
 function oracolo(){sveglialo();ferma();va+=260;vy-=200;FX.boing();di('Fammi una domanda, a voce o in testa.');foglio.innerHTML='<h2>Pensa a una domanda da sì o no</h2><button class="pieno largo" id="risp">Rispondi, molla!</button>';foglio.classList.add('su');quale='oracolo';$('#risp').onclick=()=>{chiudiFoglio();va+=R(0,1)<.5?-300:300;vy-=300;FX.boing();setTimeout(()=>di(pesca('oracolo')),700)}}
 /* ripete quello che dici, con la voce buffa */
-async function ripeti(){spegniLive();sveglialo();ferma();try{speechSynthesis.cancel()}catch(_){}if(window.Nativo)Nativo.zitto();
+async function ripeti(){spegniLive();sveglialo();ferma();zittaRegistrata();try{speechSynthesis.cancel()}catch(_){}if(window.Nativo)Nativo.zitto();
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(_){di('Mi serve il microfono, se no non ti sento.');return}
  const mr=new MediaRecorder(st),pz=[];let via=false;const fine=()=>{clearTimeout(tm);if(mr.state!=='inactive')mr.stop()};rec={butta(){via=true;fine()}};mr.ondataavailable=e=>pz.push(e.data);
  mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());rec=null;if(quale==='ripeti')chiudiFoglio();if(via)return;try{const b=await audio().decodeAudioData(await new Blob(pz).arrayBuffer()),o=ac.createBufferSource(),g=ac.createGain(),v=1.38;o.buffer=b;o.playbackRate.value=v;g.gain.value=1.6*P.vol;o.connect(g).connect(ac.destination);$('#frase').classList.remove('su');sess++;parlaFino=T+b.duration/v;o.start();ultimo=T}catch(_){di('Non ho sentito niente. Riprova.')}};
@@ -133,8 +133,17 @@ function regola(){const lev=(k,n,a,b,p)=>`<label class="riga">${n}<input type="r
  $('#fk').onsubmit=e=>{e.preventDefault();const k=$('#chi').value.trim();if(!k)return;P.chiave=k;salva();$('#chi').blur();regola();di('Chiave salvata. Adesso possiamo chiacchierare!')};if($('#viak'))$('#viak').onclick=()=>{P.chiave='';salva();regola();di('Chiave tolta.')};
  foglio.querySelectorAll('[data-r]').forEach(r=>r.onchange=()=>{P[r.dataset.r]=+r.value;salva();di('Così va bene?')});
  foglio.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;P[k]=!P[k];salva();b.setAttribute('aria-checked',P[k]);if(k==='vibra'&&P[k]&&navigator.vibrate)navigator.vibrate(40)});
- $('#cv').onclick=()=>{const l=elencoVoci();if(l.length<2){di('Su questo telefono ho solo questa voce.');return}P.voceN=l[(l.indexOf(P.voceN)+1)%l.length];salva();scegliVoce();di(`Voce numero ${l.indexOf(P.voceN)+1} di ${l.length}. Ti piace?`)};
+ $('#cv').onclick=()=>{const l=[...(indice?[null]:[]),...elencoVoci()];if(l.length<2){di('Su questo telefono ho solo questa voce.');return}const i=(l.indexOf(P.voceN)+1)%l.length;P.voceN=l[i];salva();scegliVoce();di(l[i]===null?'Questa è la mia voce migliore. Ti piace?':`Voce del telefono, numero ${i+(indice?0:1)}. Ti piace?`)};
  let certo=false;$('#zero').onclick=e=>{if(!certo){certo=true;e.target.textContent='Sicuro? Tocca ancora';return}Object.assign(P,{voce:true,cap:null,posto:0,capCol:null,capStile:null,magl:null,jeans:null,scar:null,faccia:null,nome:'Massi',vol:1,tono:.72,vel:1.06,voceN:null,vibra:true,chiacchiera:true,sonno:true,passeggia:true});salva();posto();vocet();scegliVoce();rifai();chiudiFoglio();di('Eccomi, come nuovo!')}}
+/* ---------- voce registrata: le frasi fisse sono file audio; quelle libere le dice la voce del telefono ---------- */
+let indice=null,discoV=null;fetch('voce/indice.json').then(r=>r.ok?r.json():null).then(j=>{if(j)indice=new Set(j)}).catch(()=>{});
+const chiaveV=t=>t.toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim(),siglaV=t=>{let h=2166136261;for(const b of new TextEncoder().encode(chiaveV(t))){h^=b;h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')};
+function zittaRegistrata(){if(discoV){const d=discoV;discoV=null;d.onended=d.onplaying=d.onerror=null;try{d.pause();d.removeAttribute('src')}catch(_){}}}
+/* torna false se la frase non è registrata o se in Opzioni è scelta una voce del telefono */
+function registrata(t,inizio,fine,male){if(P.voceN||!indice)return false;const f=siglaV(t);if(!indice.has(f))return false;const d=discoV=new Audio('voce/'+f+'.mp3');try{speechSynthesis.cancel()}catch(_){}if(window.Nativo)Nativo.zitto();
+ d.volume=P.vol;const piatto=Math.abs(P.tono-.72)<.03;d.preservesPitch=piatto;d.playbackRate=lim(P.vel/1.06*(piatto?1:Math.pow(P.tono/.72,.45)),.5,2);
+ let ok=false;const ko=()=>{if(discoV===d&&!ok){discoV=null;male()}};d.onplaying=()=>{ok=true;inizio()};d.onended=()=>{if(discoV===d)discoV=null;fine()};d.onerror=ko;const q=d.play();if(q)q.catch(ko);return true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)zittaRegistrata()});
 /* ---------- smorfie: occhiolino, bacio, linguaccia ---------- */
 let smorfia=null;
 function fai(k){sveglialo();ferma();$('#frase').classList.remove('su');parlaFino=T;smorfia={k,t:T,fine:T+(k==='bacio'?1.5:k==='lingua'?1.9:1.2),fatto:false};if(k==='occhiolino'){strizza[1]=1;va+=150;FX.pof()}if(k==='lingua'){va-=130;setTimeout(()=>{if(smorfia&&smorfia.k==='lingua'&&P.voce)suono(150,85,.7,'sawtooth',.1,26)},280)}

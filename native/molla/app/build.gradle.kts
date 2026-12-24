@@ -28,7 +28,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     // la pagina è quella di massi-ai/molla: una sola copia per il sito e per l'APK
     sourceSets { getByName("main") { assets.srcDir("../../../molla") } }
-    androidResources { noCompress += listOf("ogg", "webp", "woff2") }
+    androidResources { noCompress += listOf("mp3", "ogg", "webp", "woff2") }
 }
 dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
