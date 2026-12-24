@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
             }
             override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean { if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) Log.w("Miao", "pagina: ${m.message()} (${m.sourceId()}:${m.lineNumber()})"); return true }
         }
-        onBackPressedDispatcher.addCallback(this) { if (web.canGoBack()) web.goBack() else finish() }
+        onBackPressedDispatcher.addCallback(this) { web.evaluateJavascript("!!(window.miaoIndietro&&miaoIndietro())") { r -> if (r != "true") finish() } }   // chiude il gioco aperto, altrimenti esce
         web.loadUrl(casa + "index.html")
         Avvisi.programma()
         if (Build.VERSION.SDK_INT >= 33 && !Avvisi.permesso()) notif.launch(Manifest.permission.POST_NOTIFICATIONS)
