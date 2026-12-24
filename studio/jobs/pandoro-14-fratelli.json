@@ -1,0 +1,43 @@
+{
+ "file": "pandoro-ultimo-fratelli",
+ "channel": "Pandoro e Ultimo",
+ "accent": "#ffb36b",
+ "title": "Uno è entrato dalla pioggia: indovina chi",
+ "words": 5,
+ "outro": 2.5,
+ "outroText": "Il tuo gatto quanto ci ha messo a fidarsi?",
+ "hook": "Indovina chi dei due",
+ "scenes": [
+  {
+   "say": "Uno di questi due fratelli è entrato in casa con la pioggia. Indovina chi.",
+   "pan": 1,
+   "local": "gatti/g13.jpg"
+  },
+  {
+   "say": "Maggio 2018. Pioveva, e Pandoro era piccolo piccolo quando è arrivato.",
+   "pan": -1,
+   "local": "gatti/g01.jpg"
+  },
+  {
+   "say": "Circa un anno dopo, la sorpresa: è nato Ultimo, suo fratello.",
+   "pan": 1,
+   "local": "gatti/g04.jpg"
+  },
+  {
+   "say": "Per anni sono rimasti selvatici. Guai a toccarli.",
+   "pan": -1,
+   "local": "gatti/g12.jpg"
+  },
+  {
+   "say": "Oggi si fanno accarezzare tutti e due. Bastava avere pazienza.",
+   "pan": 1,
+   "local": "gatti/g14.jpg"
+  },
+  {
+   "say": "Pazienza la mia. Da sette anni mio fratello mi ruba il posto sul tavolo.",
+   "speaker": "Pandoro",
+   "pan": -1,
+   "local": "gatti/g06.jpg"
+  }
+ ]
+}
