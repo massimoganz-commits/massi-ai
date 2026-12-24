@@ -8,7 +8,7 @@ e156676e	Musica, maestro!
 a2389a9f	Mi serve il microfono, se no non ti sento.
 4832c203	Non ho sentito niente. Riprova.
 e3db2f08	Chiave salvata. Adesso possiamo chiacchierare!
-654098f5	Chiave tolta.
+2e9c82c5	Chiavi tolte.
 aa822c64	Così va bene?
 6de44ec0	Su questo telefono ho solo questa voce.
 d394b543	Questa è la mia voce migliore. Ti piace?
@@ -17,7 +17,9 @@ ac97d5ac	Qui non posso ascoltarti. Aprimi con Chrome, o usa l'app.
 7ba02abf	Eccomi in diretta! Parlami.
 bdd3c55e	Va bene, a presto!
 45bdce37	Non riesco ad ascoltare. Riprova tra un attimo.
-f2ff22b8	Per chiacchierare mi serve la tua chiave Gemini: è gratis, la metti in Opzioni.
+25803751	Per chiacchierare mi serve una tua chiave, Gemini o Groq: è gratis, la metti in Opzioni.
+192ae882	Questo video è troppo pesante per me. Provane uno più corto.
+fd83b072	Non riesco a tenerlo. Prova con un altro.
 b89954cb	Che bel sole!
 a4c46bb8	Buonanotte, luna.
 4c7ca267	Al mare col maglione, bravo.
@@ -27,7 +29,8 @@ ae9a9c69	Sto zitto, ma parlo lo stesso.
 404d0557	Piacere, Massi!
 ad58f616	Mi si è inceppata la molla. Me lo ridici?
 75fdad1c	Senza internet la testa mi gira a vuoto.
-7948f28d	La tua chiave non funziona: controllala in Opzioni.
+ff0e9f96	La tua chiave Gemini non funziona: controllala in Opzioni.
+d268fb94	La tua chiave Groq non funziona: controllala in Opzioni.
 23efe027	Per ora la tua quota gratis è finita. Riprova più tardi.
 efd0d3f6	Piano, che mi spettini!
 2574c25f	Li ho sistemati adesso.
@@ -223,6 +226,27 @@ be619e6d	Chiamo l'avvocato!
 fe6c63b6	Passato! Sono di plastica buona.
 df8d3efc	Ecco, come nuovo.
 c4336249	Guarito. La molla fa miracoli.
+ef190728	Uffa, mi hai fatto piangere!
+6dce235a	Passami un fazzoletto.
+3b21ca1c	E adesso chi mi consola?
+796337d4	Ah ah ah! Non ce la faccio più!
+fd4dba57	Ah ah ah! Basta, mi fa male la molla!
+b2a72dd2	Ah ah ah! Mi lacrimano gli occhi!
+2f97b168	Oggi sono un po' giù di molla.
+78b7e015	Mi fai una carezza?
+3633f0ec	Nessuno mi capisce.
+eec7fd50	Oh! Non me l'aspettavo!
+af72376a	Ma davvero?
+a64636ff	Ooh! Che roba!
+3f7ab822	Mmm, fammi pensare.
+42195a8a	Ci sono! No, niente.
+63dcbdf6	Essere o non essere? Boh.
+c652fbdf	Tutto ok!
+a5c5e263	Perfetto, capo!
+6c310ea4	Ricevuto!
+86562cf1	Che bello questo posto!
+4821d49c	Qui sì che si sta bene.
+4705bdb6	Mi piace, restiamo qui.
 2a12488b	Toccami il naso!
 0eafdb0e	Toccami la bocca!
 9bc00b26	Toccami la barba!

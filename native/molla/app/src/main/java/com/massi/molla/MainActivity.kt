@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -16,6 +17,7 @@ import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -24,6 +26,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -42,6 +45,8 @@ class MainActivity : ComponentActivity() {
     private var pronto = false
     private var dopoMic: ((Boolean) -> Unit)? = null
     private val mic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> dopoMic?.invoke(ok); dopoMic = null }
+    private var dopoFoto: ValueCallback<Array<Uri>>? = null
+    private val galleria = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> dopoFoto?.onReceiveValue(if (u == null) null else arrayOf(u)); dopoFoto = null }
     private val casa = "https://massimoganz-commits.github.io/massi-ai/molla/"
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -85,6 +90,10 @@ class MainActivity : ComponentActivity() {
                 if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) poi(true)
                 else { dopoMic = poi; mic.launch(Manifest.permission.RECORD_AUDIO) }
             } }
+            override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                dopoFoto?.onReceiveValue(null); dopoFoto = cb
+                galleria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)); return true
+            }
             override fun onConsoleMessage(m: ConsoleMessage): Boolean { if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) Log.w("Molla", "ERRORE pagina: ${m.message()} (${m.sourceId()}:${m.lineNumber()})"); return true }
         }
         onBackPressedDispatcher.addCallback(this) { web.evaluateJavascript("window.mollaIndietro?mollaIndietro():false") { if (it != "true") finish() } }

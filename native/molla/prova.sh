@@ -32,18 +32,19 @@ adb shell am force-stop $PKG
 adb shell svc wifi disable; adb shell svc data disable
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-avvio 9
-for i in 1 2 3 4 5; do dump; [ -n "$(trova Capelli)" ] && break; sleep 3; done; cerca "Capelli" "i tasti ci sono, senza internet"
+for i in 1 2 3 4 5; do dump; [ -n "$(trova Menu)" ] && break; sleep 3; done; cerca "Menu" "i tasti ci sono, senza internet"
 adb shell input tap $((W/2)) $((H*36/100)); shot 01-tocco 1
-tap "Linguaccia" fisso; shot 01-lingua 0; sleep 3; tap "Bacio" fisso; shot 01-bacio 0; sleep 3
-tap "Capelli" fisso; sleep 1; tap "Cresta" fisso; sleep 1; tap "Verdi" fisso; shot 02-capelli 1
-adb shell input keyevent KEYCODE_BACK; sleep 1; cerca "Vestiti" "indietro chiude il foglio e resta nell'app"; shot 03-cresta 1
-tap "Vestiti" fisso; sleep 1; tap "Rosso" fisso; shot 04-vestiti 1; adb shell input keyevent KEYCODE_BACK; sleep 1
-tap "Fai" fisso; sleep 1; tap "Ripeti la mia voce" fisso; sleep 3; tap "Ho finito" fisso; shot 05-ripete 1
-tap "Fai" fisso; sleep 1; tap "Gioco: svelto!" fisso; shot 06-gioco 2; adb shell input keyevent KEYCODE_BACK; sleep 1
-tap "Fai" fisso; sleep 1; tap "Balla" fisso; shot 07-balla 3; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Faccine" fisso; sleep 1; tap "Linguaccia" fisso; shot 01-lingua 0; sleep 3; tap "Bacio" fisso; shot 01-bacio 0; sleep 3; tap "Ok con la mano" fisso; shot 01-ok 0; sleep 3; tap "Faccine" fisso
+tap "Menu" fisso; sleep 1; tap "Capelli" fisso; sleep 1; tap "Cresta" fisso; sleep 1; tap "Verdi" fisso; shot 02-capelli 1
+adb shell input keyevent KEYCODE_BACK; sleep 1; cerca "Menu" "indietro chiude il foglio e resta nell'app"; shot 03-cresta 1
+tap "Menu" fisso; sleep 1; tap "Vestiti" fisso; sleep 1; tap "Rosso" fisso; shot 04-vestiti 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Menu" fisso; sleep 1; tap "Fai" fisso; sleep 1; tap "Ripeti la mia voce" fisso; sleep 3; tap "Ho finito" fisso; shot 05-ripete 1
+tap "Menu" fisso; sleep 1; tap "Fai" fisso; sleep 1; tap "Gioco: svelto!" fisso; shot 06-gioco 2; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Menu" fisso; sleep 1; tap "Fai" fisso; sleep 1; tap "Balla" fisso; shot 07-balla 3; adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "Frasi" fisso; shot 08-frasi 2; tap "Condividi" fisso; shot 08-condividi 3; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
-tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap "Cambia voce" fisso; sleep 2; dump; grep -oE 'text="(Voce del telefono|Su questo)[^"]*"' /tmp/u.xml | head -1 >> $ESITO
+tap "Menu" fisso; sleep 1; tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap "Cambia voce" fisso; sleep 2; dump; grep -oE 'text="(Voce del telefono|Su questo)[^"]*"' /tmp/u.xml | head -1 >> $ESITO
 adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Menu" fisso; sleep 1; tap "Posto" fisso; sleep 1; tap "Plasma" fisso; shot 08-plasma 2
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
 adb logcat -d | grep -E " Molla *:" | tail -20 >> $ESITO
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
