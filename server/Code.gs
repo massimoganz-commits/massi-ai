@@ -91,6 +91,8 @@ function doPost(e) {
       const ruolo = m.role === 'user' ? 'user' : 'model';
       const parti = [];
       if (m.img && String(m.img).length < 4000000) parti.push({ inline_data: { mime_type: 'image/jpeg', data: String(m.img) } });
+      // vocali (diario di Miao): solo formati audio, massimo circa 90 secondi in wav 16 kHz
+      if (m.audio && String(m.audio).length < 4200000 && /^audio\/(wav|mp3|mpeg|ogg|aac|flac|mp4)$/.test(String(m.mime || ''))) parti.push({ inline_data: { mime_type: String(m.mime), data: String(m.audio) } });
       const t = String(m.text || '').slice(0, tettoMessaggio);
       if (t) parti.push({ text: t });
       if (!parti.length) return;

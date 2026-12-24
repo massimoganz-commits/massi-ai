@@ -83,6 +83,56 @@ section{margin-top:28px}h2{font-size:20px;font-weight:500;margin:0 0 10px}
 .due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .salvato{font-size:12.5px;color:var(--occhi);height:18px;text-align:right}
 .nota{color:var(--mut);font-size:12.5px;margin-top:22px}
+/* foto vere */
+.av .fotina{width:54px;height:54px;border-radius:50%;background:var(--viola) center 18%/118% no-repeat;border:3px solid transparent;display:block;transition:border-color .2s}
+.av .fotina.sua{background-size:cover;background-position:center}.av.on .fotina{border-color:var(--occhi)}
+#musoFoto{position:absolute;inset:-4px;display:none}#rec.vera #musoFoto{display:block}#rec.vera #muso{visibility:hidden}#rec.vera.muso{border-radius:0}
+#musoFoto img{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%);transition:opacity .08s;-webkit-user-drag:none}
+#musoFoto .ch,#musoFoto .mi,#rec.miao #musoFoto .no,#rec.occhi #musoFoto .no{opacity:0}#rec.miao #musoFoto .mi,#rec.occhi:not(.miao) #musoFoto .ch{opacity:1}#rec.miao #musoFoto .ch{opacity:0}
+#musoFoto .sua{width:220px;height:220px;object-fit:cover;border-radius:50%;bottom:9px;border:4px solid var(--viola)}
+#rec.rec #musoFoto{animation:ascolta .7s ease-in-out infinite alternate}@keyframes ascolta{to{transform:rotate(3deg) scale(1.03)}}
+#cambia{background:none;border:0;color:var(--lilla);font-size:13.5px;padding:8px;margin-top:2px;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){#rec.rec #musoFoto{animation:none}}
+.fotob{gap:10px;flex-wrap:wrap}.fotob .due3{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.fotob .due3 button{background:var(--occhi);color:#1d1a3d;border:0;border-radius:24px;padding:13px 10px;font:600 17px Fredoka,sans-serif}
+/* diario a voce */
+.dv{background:var(--notte2);border-radius:24px;padding:16px;display:grid;grid-template-columns:76px 1fr;gap:4px 14px;align-items:center}
+#dvBtn{--l:0;width:76px;height:76px;border-radius:50%;border:0;background:var(--occhi);display:grid;place-items:center;grid-row:span 2;box-shadow:0 0 0 calc(var(--l)*14px) #ff8fab66;transition:box-shadow .1s}#dvBtn svg{width:34px;height:34px}
+#dvBtn.rec{background:var(--naso)}#dvBtn .q{display:none}#dvBtn.rec .m{display:none}#dvBtn.rec .q{display:block}#dvBtn:disabled{opacity:.6}
+#dvTit{font:500 18px Fredoka,sans-serif;align-self:end}#dvStato{font-size:13.5px;color:var(--mut);align-self:start}#dvTesto{grid-column:1/-1;font-size:17px;margin-top:6px}#dvTesto:empty{display:none}
+#note h3{font:500 15px Fredoka,sans-serif;color:var(--occhi);margin:18px 0 8px}#note h3::first-letter{text-transform:uppercase}
+.nt{background:var(--notte2);border-radius:20px;padding:12px 14px;margin-bottom:10px}.nt-su{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.nt p{margin:6px 0;font-size:16.5px;overflow-wrap:anywhere}
+.nt-play{width:44px;height:44px;border-radius:50%;border:0;background:var(--viola);font-size:15px;flex:none}.nt-f{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.nt-f span{background:#ffd23f22;color:var(--occhi);border-radius:12px;padding:4px 10px;font-size:13.5px}
+.nt-az{display:flex;flex-wrap:wrap;gap:2px 16px}.nt-az button,.altre{background:none;border:0;color:var(--lilla);font-size:13.5px;padding:8px 0}.nt-az .rosso{color:var(--naso);font-weight:600}
+.nt textarea{font:inherit;width:100%;min-height:80px;margin:8px 0;background:var(--notte);color:var(--latte);border:1.5px solid var(--lilla);border-radius:14px;padding:10px}
+/* giochi: elenco */
+.g-oggi{width:100%;display:flex;gap:14px;align-items:center;text-align:left;border:0;border-radius:24px;padding:16px;background:linear-gradient(120deg,#ffd23f,#ff9f6b);color:#2a2346;font-size:14px}.g-oggi span{font-size:44px;line-height:1}.g-oggi small,.g-oggi b{display:block}.g-oggi b{font:600 21px/1.2 Fredoka,sans-serif}
+.g-filtri{display:flex;gap:8px;overflow-x:auto;margin:12px -16px;padding:0 16px;scrollbar-width:none}.g-filtri button{flex:none;background:transparent;border:1.5px solid var(--viola);border-radius:20px;padding:9px 14px;font-size:14px}.g-filtri [aria-pressed=true]{background:var(--latte);color:#1d1a3d;border-color:var(--latte)}
+.g-lista{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g-lista button{border:0;border-radius:20px;padding:14px;text-align:left;background:var(--viola);display:flex;flex-direction:column;gap:2px;min-height:122px}.g-lista .gatto{background:#25605e}.g-lista .azione{background:#6d3557}
+.g-tutti{display:block;width:100%;margin-top:10px;background:none;border:1.5px solid var(--lilla);color:var(--lilla);border-radius:20px;padding:12px;font-size:15px}.g-lista span{font-size:32px;line-height:1.2}.g-lista b{font:500 16.5px/1.2 Fredoka,sans-serif}.g-lista small{font-size:13px;line-height:1.3;color:#e6e1ff}
+/* giochi: schermo */
+#gioco{position:fixed;inset:0;z-index:50;background:var(--notte);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.g-alto{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}.g-alto b{font:500 18px Fredoka,sans-serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g-alto button{width:44px;height:44px;border:0;border-radius:50%;background:var(--viola);font-size:20px;flex:none}#g-via{font-size:28px;line-height:1}
+#g-via.tieni{font-size:18px;transition:box-shadow .2s;touch-action:none}#g-via.ora{box-shadow:0 0 0 24px #ffd23f55;transition:box-shadow 1.2s linear}#g-punti{font:600 22px Fredoka,sans-serif;color:var(--occhi);font-variant-numeric:tabular-nums}
+#g-info{text-align:center;font-size:15px;line-height:22px;height:30px;padding:0 10px 8px;white-space:nowrap}#g-area{flex:1;position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;touch-action:none;padding:0 0 env(safe-area-inset-bottom)}
+.g-tela{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:1;touch-action:none}#g-area img{max-width:100%;pointer-events:none}
+#g-fine{position:absolute;inset:0;display:none;place-items:center;background:#1d1a3dd9;padding:20px}.g-carta{background:var(--latte);color:#2a2346;border-radius:28px;padding:20px;width:min(320px,100%);text-align:center;display:grid;gap:10px}.g-carta img{height:130px;margin:0 auto}.g-carta h3{font:600 23px/1.2 Fredoka,sans-serif;margin:0}.g-carta p{margin:0}
+.g-carta button,#g-area .prim,.g-tasto{border:0;border-radius:22px;padding:14px;font:500 17px Fredoka,sans-serif;background:#ddd7ff;color:#2a2346}.g-carta .prim,#g-area .prim{background:#3a3478;color:var(--latte)}#g-area .prim{background:var(--occhi);color:#1d1a3d;padding:14px 28px}
+.g-gr{display:grid;gap:6px;width:min(calc(100vw - 20px),500px,calc((100dvh - 190px)*var(--n)/var(--m)));touch-action:none}.g-gr>*{border:0;border-radius:12px;background:var(--viola);aspect-ratio:1;padding:0;display:grid;place-items:center;overflow:hidden;font:600 22px Fredoka,sans-serif;position:relative;min-width:0;touch-action:none}.g-gr img{width:92%;height:92%;object-fit:contain}
+.buchi{gap:12px}.buchi>*{border-radius:50%;background:radial-gradient(#0c0a20 55%,#5b3d2a 58%)}.buchi span{display:grid;place-items:center;width:100%;height:100%;transform:translateY(110%);transition:transform .12s}.buchi .su span{transform:none}.buchi img{width:74%;height:74%}
+.memo i{font-style:normal;font-size:28px;opacity:.6}.memo img{position:absolute;inset:4%;opacity:0}.memo .su{background:var(--latte)}.memo .su img{opacity:1}.memo .su i{opacity:0}.memo .ok{background:#a9e8c0}
+.tris{width:min(calc(100vw - 40px),400px)}.tris .ok,.forza .ok{box-shadow:inset 0 0 0 5px var(--occhi)}.forza>*{border-radius:50%;background:#120f2c}.forza{background:#3459b8;padding:8px;border-radius:18px}.forza .g1{background:#ffd23f}.forza .g2{background:#ff6b8a}
+.g2048>*{align-content:center;gap:2px;border-radius:16px}.g2048 b{font-size:32px;line-height:1.1}.g2048 small{font-size:17px}
+.puz{gap:3px;width:min(calc(100vw - 30px),440px,calc(100dvh - 320px))}.puz>*{background-size:300% 300%;background-color:#6a5fb0;border-radius:8px}.puz .vuoto{background-color:transparent}.g-mini{display:grid;justify-items:center;font-size:13px;color:var(--mut);gap:4px}.g-mini img{height:84px;width:84px;background:linear-gradient(135deg,#6a5fb0,#ff8fab);border-radius:10px;object-fit:fill}
+.mine{gap:3px;width:min(calc(100vw - 16px),460px,calc((100dvh - 230px)*.8))}.mine>*{border-radius:7px;background:#3f8a4f;font-size:19px}.mine .ap{background:#d9c9a3;color:#24487a}.mine [data-n="2"]{color:#22693a}.mine [data-n="3"]{color:#b3261e}.mine [data-n="4"],.mine [data-n="5"],.mine [data-n="6"]{color:#6a1b7a}.g-tasto{background:var(--occhi);min-width:230px}
+.simon{gap:14px;width:min(calc(100vw - 30px),420px)}.simon>*{border-radius:30px;opacity:.55;transition:opacity .08s,transform .08s}.simon .s0{background:#d65a5a}.simon .s1{background:#3f7fd6}.simon .s2{background:#3fa866}.simon .s3{background:#c9a227}.simon .su{opacity:1;transform:scale(1.05)}
+.g-quiz,.g-par,.g-conta{width:min(100%,460px);padding:0 16px;text-align:center;display:grid;gap:10px;justify-items:center}.g-quiz img,.g-par>img{height:120px}.g-quiz h3,.g-conta h3{font:500 21px/1.3 Fredoka,sans-serif;margin:0}.g-quiz>div{display:grid;gap:10px;width:100%}.g-quiz>div button{border:0;border-radius:18px;padding:14px;background:var(--viola);font-size:16.5px}.g-quiz .ok{background:#2c8a57!important}.g-quiz .no{background:#a83a4c!important}.g-quiz p{margin:0;min-height:24px;color:var(--mut)}
+.g-chi{display:grid;gap:16px;justify-items:center;width:100%}.lente{width:220px;height:220px;border-radius:50%;border:8px solid var(--occhi);background-color:var(--viola);background-repeat:no-repeat}.tempo{width:220px;height:8px;border-radius:4px;background:var(--viola);overflow:hidden}.tempo i{display:block;height:100%;background:var(--naso)}
+.due2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,360px);padding:0 10px}.due2 button{border:0;border-radius:24px;background:var(--viola);padding:14px;font:500 20px Fredoka,sans-serif;display:grid;justify-items:center;gap:4px}.due2 img{height:90px}
+.g-centro{text-align:center;padding:0 20px}.g-centro .muso{background:none;border:0;padding:0;touch-action:none}.g-centro img{height:min(46dvh,320px)}.g-centro p{font-size:18px;min-height:56px}
+.g-par p{font-size:18px;margin:0}.g-par .let{display:flex;gap:4px;justify-content:center;width:100%}.g-par .let span{flex:0 1 30px;min-width:0;height:38px;border-bottom:3px solid var(--occhi);font:600 25px Fredoka,sans-serif;text-transform:uppercase}.g-par .tas{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%}.g-par .tas button{height:46px;border:0;border-radius:12px;background:var(--viola);font:500 20px Fredoka,sans-serif;text-transform:uppercase}.g-par .ok{background:#2c8a57!important}.g-par .no{opacity:.3}
+.g-trova{display:grid;gap:4px;width:min(calc(100vw - 16px),480px,calc(100dvh - 160px))}.g-trova button{border:0;border-radius:12px;background:var(--viola);padding:2px;aspect-ratio:1;min-width:0;touch-action:none}.g-trova img{width:100%;height:100%;object-fit:contain}
+.luci>*{background:#0f0d25}.luci img{opacity:.35}.luci .su{background:var(--occhi)}.luci .su img{opacity:1}.pappa{gap:4px}.pappa>*{font-size:min(8vw,36px);line-height:1}.pappa .su{background:var(--occhi)}.pappa .via{transform:scale(.2);transition:transform .2s}
+.campo20{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%}.campo20 span{height:min(13dvh,90px);display:grid;place-items:center}.campo20 img{height:100%}
 </style></head><body>
 <header><h1>Miao</h1><button id="inst">Installa</button></header>
 <div class="gatti" id="gatti"></div>
@@ -101,17 +151,25 @@ section{margin-top:28px}h2{font-size:20px;font-weight:500;margin:0 0 10px}
    <path d="M115 162 q-10 14 -22 6 M115 162 q10 14 22 6" stroke="#2a2346" stroke-width="3" fill="none" stroke-linecap="round"/>
    <g stroke="#fff8e7" stroke-width="2.5" stroke-linecap="round" opacity=".8"><path d="M70 160 L22 152 M70 168 L24 172"/><path d="M160 160 L208 152 M160 168 L206 172"/></g>
   </svg>
+ <span id="musoFoto" aria-hidden="true"></span>
  </button>
  <p class="hint" id="hint">Tocca il muso<small>e avvicina il telefono mentre <span class="nm"></span> miagola</small></p>
  <canvas id="cv" width="400" height="80"></canvas>
+ <button id="cambia">Cambia la foto di <span class="nm"></span></button><input type="file" id="cIn" accept="image/*" hidden>
 </div>
 <div class="res" id="rA"></div>
 
-<div class="fotob"><button id="fBtn">📷 Leggi il corpo da una foto</button></div>
+<div class="fotob"><div class="due3"><button id="vaiDiario">🎤 Racconta</button><button id="vaiGiochi">🎮 Giochi</button></div><button id="fBtn">📷 Leggi il corpo da una foto</button></div>
 <input type="file" id="fIn" accept="image/*" capture="environment" hidden>
 <img class="foto" id="fImg" alt="Foto del gatto">
 <div class="res" id="rF"></div>
 
+<section id="sDiario"><h2>Il diario di <span class="nm"></span></h2>
+ <div class="dv"><button id="dvBtn" aria-label="Registra una nota nel diario"><svg class="m" viewBox="0 0 24 24" fill="none" stroke="#1d1a3d" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#1d1a3d"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><svg class="q" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="#1d1a3d"/></svg></button>
+  <div id="dvTit">Racconta com'è andata</div><div id="dvStato" role="status">Salvo il vocale, lo scrivo e aggiorno la scheda.</div><div id="dvTesto"></div></div>
+ <div id="note"></div>
+</section>
+<section id="sGiochi"><h2>Giochi</h2><div id="giochi"></div></section>
 <section><h2>La scheda di <span class="nm"></span></h2>
  <div class="rapidi">
   <button id="qLet"><span class="ic">🧺</span><b>Ho pulito la lettiera</b><small id="sLet">mai segnato</small></button>
@@ -121,7 +179,7 @@ section{margin-top:28px}h2{font-size:20px;font-weight:500;margin:0 0 10px}
 </section>
 <section><h2>Cosa ha detto <span id="dNome"></span></h2><div id="diario"></div></section>
 <section><h2>Come parlano i gatti</h2><div class="dz" id="dz"></div></section>
-<p class="nota">Miao usa quello che dicono gli studi sui gatti: tono che sale o scende, durata, fusa, soffio. È un aiuto per capirli, non una traduzione parola per parola. Il miagolio resta sul telefono; la foto viene letta da Gemini.</p>
+<p class="nota">Miao usa quello che dicono gli studi sui gatti: tono che sale o scende, durata, fusa, soffio. È un aiuto per capirli, non una traduzione parola per parola. Il miagolio resta sul telefono; la foto viene letta da Gemini. I vocali del diario restano sul telefono; per scriverli uso il riconoscimento vocale del telefono e, se non basta, Gemini.</p>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -131,6 +189,9 @@ try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.gatti)S=Object.assign(
 S.col=Object.assign({Pandoro:'#f0a63a',Ultimo:'#8a8fa8'},S.col||{});
 const PAL=['#e8835a','#4a4a5e','#d9c3a5','#f2ece0','#a0714f','#c9a0dc'];const colore=g=>S.col[g]||(S.col[g]=PAL[S.gatti.indexOf(g)%PAL.length]);
 const mini=c=>`<svg viewBox="0 0 60 60"><path d="M12 26 L15 6 L28 17 Z M48 26 L45 6 L32 17 Z" fill="${c}"/><ellipse cx="30" cy="34" rx="22" ry="19" fill="${c}"/><circle cx="22" cy="32" r="4" fill="#ffd23f"/><circle cx="38" cy="32" r="4" fill="#ffd23f"/><path d="M28 40h4l-2 2z" fill="#ff8fab"/></svg>`;
+/* foto vere: Pandoro e Ultimo ce l'hanno già, per gli altri (o per cambiarla) la sceglie chi usa l'app */
+const VERI={Pandoro:'pandoro',Ultimo:'ultimo'};const faccia=g=>{const f=(S.foto||{})[g];return f?`<i class="fotina sua" style="background-image:url(${f})"></i>`:VERI[g]?`<i class="fotina" style="background-image:url(foto/m_${VERI[g]}.webp)"></i>`:mini(colore(g))};
+function musoVero(){const f=(S.foto||{})[S.sel],v=VERI[S.sel],m=$('#musoFoto');$('#rec').classList.toggle('vera',!!(f||v));m.innerHTML=f?`<img class="sua" src="${f}" alt="">`:v?`<img class="no" src="foto/m_${v}.webp" alt=""><img class="ch" src="foto/m_${v}_chiuso.webp" alt=""><img class="mi" src="foto/m_${v}_miao.webp" alt="">`:''}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -148,10 +209,10 @@ const SIG={
 const DIZ=[['Miagolio che sale ↗','Richiesta: cibo, attenzione, apri la porta'],['Miagolio che scende ↘','Fastidio, disagio, "non mi va"'],['Trillo corto "brrrp"','Saluto amichevole, "seguimi"'],['Fusa','Contentezza (o si sta calmando)'],['Soffio / ringhio','Paura, difesa: dagli spazio'],['Versi veloci alla finestra','Eccitazione per una preda'],['Coda dritta in su','Felice di vederti'],['Coda gonfia','Spavento'],['Orecchie indietro e piatte','Paura o rabbia'],['Occhi socchiusi, battito lento','Fiducia: è il "bacio" dei gatti'],['Pancia all\'aria','Si fida, ma non sempre vuole carezze lì'],['Impastare con le zampe','Si sente al sicuro, come da cucciolo']];
 $('#dz').innerHTML=DIZ.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
 
-function gatti(){$('#gatti').innerHTML=S.gatti.map(g=>`<button class="av${g===S.sel?' on':''}" data-g="${esc(g)}">${mini(colore(g))}<span>${esc(g)}</span></button>`).join('')+`<button class="av add" id="add"><svg viewBox="0 0 60 60"><path d="M30 18v24M18 30h24" stroke="#bdb7e6" stroke-width="4" stroke-linecap="round"/></svg><span>Aggiungi</span></button>`;
+function gatti(){$('#gatti').innerHTML=S.gatti.map(g=>`<button class="av${g===S.sel?' on':''}" data-g="${esc(g)}">${faccia(g)}<span>${esc(g)}</span></button>`).join('')+`<button class="av add" id="add"><svg viewBox="0 0 60 60"><path d="M30 18v24M18 30h24" stroke="#bdb7e6" stroke-width="4" stroke-linecap="round"/></svg><span>Aggiungi</span></button>`;
  $('#gatti').querySelectorAll('.av').forEach(b=>b.onclick=()=>{if(b.id==='add'){b.outerHTML='<input id="nuovo" placeholder="Nome, poi Invio" aria-label="Nome del nuovo gatto">';const n=$('#nuovo');n.focus();
   const ok=()=>{const v=n.value.trim();if(v&&!S.gatti.includes(v)){S.gatti.push(v);S.sel=v;colore(v);save()}gatti();diario()};n.onkeydown=e=>{if(e.key==='Enter')n.blur()};n.onblur=ok;return}S.sel=b.dataset.g;save();gatti();diario()});
- document.documentElement.style.setProperty('--gatto',colore(S.sel));$('#dNome').textContent=S.sel;document.querySelectorAll('.nm').forEach(x=>x.textContent=S.sel);save();if(window.scheda&&$('#scheda'))scheda()}
+ document.documentElement.style.setProperty('--gatto',colore(S.sel));$('#dNome').textContent=S.sel;document.querySelectorAll('.nm').forEach(x=>x.textContent=S.sel);save();if(window.scheda&&$('#scheda'))scheda();musoVero();if(window.Diario)Diario.disegna()}
 function diario(){const l=S.diario.filter(d=>d.g===S.sel).slice(-15).reverse();
  $('#diario').innerHTML=l.length?l.map(d=>`<div class="voce"><div class="e">${d.e}</div><div class="b"><div class="fr">“${esc(d.f)}”</div><div class="q">${esc(d.t)}, ${d.k==='f'?'dalla foto':'dal miagolio'}, ${new Date(d.ts).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join(''):'<p class="vuoto">Ancora niente: tocca il muso qui sopra quando '+esc(S.sel)+' miagola.</p>'}
 const CAMPI=[
@@ -182,7 +243,12 @@ $('#qLet').onclick=()=>{SK(S.sel).ultLet=Date.now();save();rapidi();$('#qLet').c
 $('#qPap').onclick=()=>{SK(S.sel).ultPap=Date.now();save();rapidi();$('#qPap').classList.remove('ok');void $('#qPap').offsetWidth;$('#qPap').classList.add('ok')};
 setInterval(()=>rapidi(),60000);
 function annota(k,e,t,f){S.diario.push({g:S.sel,k,e,t,f,ts:Date.now()});if(S.diario.length>300)S.diario=S.diario.slice(-300);save();diario()}
-function parla(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
+function parla(t){try{bocca(t);const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
+/* occhi che si chiudono ogni tanto, bocca che si apre mentre parla */
+let bT;function bocca(t){clearInterval(bT);const r=$('#rec');let n=Math.min(40,Math.ceil(t.length/4));r.classList.add('miao');bT=setInterval(()=>{r.classList.toggle('miao');if(--n<=0){clearInterval(bT);r.classList.remove('miao')}},170)}
+setInterval(()=>{const r=$('#rec');r.classList.add('occhi');setTimeout(()=>r.classList.remove('occhi'),170)},4300);
+$('#cambia').onclick=()=>$('#cIn').click();
+$('#cIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),l=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=360;c.getContext('2d').drawImage(b,(b.width-l)/2,(b.height-l)/2,l,l,0,0,360,360);(S.foto||(S.foto={}))[S.sel]=c.toDataURL('image/jpeg',.82);save();gatti()}catch(_){$('#hint').innerHTML='Questa foto non si apre<small>provane un\'altra</small>'}};
 async function gemini(text,img,system){const ctl=new AbortController();setTimeout(()=>ctl.abort(),25000);
  const r=await fetch(API,{method:'POST',body:JSON.stringify({messages:[{role:'user',text,img}],system,json:true}),signal:ctl.signal});const j=await r.json();if(!j.text)throw new Error(j.error||'vuoto');
  return JSON.parse(j.text.replace(/^```json|```$/g,'').trim())}
@@ -268,5 +334,7 @@ function guidaInst(){let g=document.getElementById('guida');if(!g){g=document.cr
  g.querySelector('button').onclick=()=>g.remove()}
 $('#inst').onclick=async()=>{if(dp){try{dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted'){$('#inst').style.display='none';return}}catch(_){} }guidaInst()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-gatti();diario();
-</script></body></html>
+window.miaoGatto=()=>S.sel;gatti();diario();
+</script>
+<script src="diario.js"></script>
+<script src="giochi.js"></script></body></html>
