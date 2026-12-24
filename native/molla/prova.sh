@@ -30,15 +30,6 @@ P
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
 tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 cerca(){ dump; grep -q "$1" /tmp/u.xml && echo "OK: $2" >> $ESITO || echo "ERRORE: $2" >> $ESITO; }
-# live con internet: la frase arriva da fuori al posto del microfono
-adb shell am start -n $PKG/.MainActivity --es prova "Che\\ cosa\\ ti\\ piace\\ di\\ piu\\ del\\ Natale" >/dev/null; sleep 9
-for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "Live"); [ -n "$b" ] && break; sleep 3; done; [ -n "$b" ] && adb shell input tap $b && echo "live toccata" >> $ESITO; for i in 1 2 3 4 5 6; do shot 10-live-$i 3; done
-adb logcat -d | grep -E " Molla *:" | grep -iE "live|sentito" | head -5 >> $ESITO
-acceso "dopo la live"
-# chitarra: una canzone condivisa da YouTube (con internet), poi una suonata da lui
-adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9; adb shell input keyevent KEYCODE_BACK; sleep 1; dump; [ -z "$(trova Menu)" ] && { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
-tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Musica" fisso; shot 21-canzoni 1; tap "Jingle Bells" fisso; shot 21-suona 4
-for k in Mandolino Pianoforte Fisarmonica Tamburello Batteria; do tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "$k" fisso; shot 22-$k 4; done
 adb shell am force-stop $PKG
 adb shell svc wifi disable; adb shell svc data disable
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -69,11 +60,11 @@ adb logcat -d | grep -E " Molla *:" | tail -20 >> $ESITO
 if adb logcat -d | grep -A1 "FATAL EXCEPTION" | grep -q "Process: $PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 adb get-state >/dev/null 2>&1 && echo "TUTTO IL RESTO PROVATO, adesso YouTube" >> $ESITO
-acceso "prima delle voci"
-adb shell svc wifi enable; adb shell svc data enable; sleep 10; adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9
-# voci da scegliere (Microsoft, con internet)
-for k in "Diego profondo" "Giuseppe simpatico"; do tap "Menu" fisso; sleep 1; tap "Voci"; sleep 1; tap "$k"; shot "23-voce" 7; done; tap "La voce di sempre"; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
-adb logcat -d | grep -o "voce da internet.*" | head -8 >> $ESITO
+# chitarra: una suonata da lui
+adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9; adb shell input keyevent KEYCODE_BACK; sleep 1; dump; [ -z "$(trova Menu)" ] && { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
+tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Musica" fisso; shot 21-canzoni 1; tap "Jingle Bells" fisso; shot 21-suona 4
+for k in Mandolino Pianoforte Fisarmonica Tamburello Batteria; do tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "$k" fisso; shot 22-$k 4; done
+acceso "dopo gli strumenti"
 # i video dopo tutte le altre prove: se il telefono virtuale si spegne non si perde il resto
 # registra (24/12): parla e poi balla; il video si guarda sul computer. Schermo piccolo: il telefono virtuale disegna tutto col processore e a schermo pieno si spegneva
 command -v ffprobe >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1
@@ -86,6 +77,18 @@ film(){ adb shell input tap $REGX $REGY; shot $1-registra 2; if [ $1 = 30 ]; the
  rm -rf /tmp/video; adb pull "/sdcard/Movies/Massi a molla" /tmp/video >/dev/null 2>&1; for v in /tmp/video/*; do [ -f "$v" ] || continue; echo "video $(basename "$v")" >> $ESITO; ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames -of compact "$v" >> $ESITO 2>&1; ffmpeg -v info -i "$v" -af volumedetect -vn -f null - 2>&1 | grep max_volume >> $ESITO; ffmpeg -v error -y -ss 3 -i "$v" -frames:v 1 shots/mo-$1-fotogramma.png; done; adb logcat -d | grep -E " Molla *:" | grep -iE "REGISTRATO|registra|video|film|mp4" | tail -4 >> $ESITO; }
 film 30; tap "Condividi" fisso; shot 34-condividi 4; adb shell input keyevent KEYCODE_BACK; sleep 1; tap "Chiudi" fisso; sleep 1; film 35
 adb shell am force-stop $PKG; true; sleep 3; vivo "dopo i video"
+# da qui serve internet: ripartendo con internet il telefono virtuale a volte si spegne, quindi sta tutto in fondo
+adb logcat -d | grep -A1 "FATAL EXCEPTION" | grep -q "Process: $PKG" && echo "CRASH" >> $ESITO || echo "NESSUN CRASH prima di internet" >> $ESITO
+acceso "prima delle voci"
+adb shell svc wifi enable; adb shell svc data enable; sleep 10; adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9
+# voci da scegliere (Microsoft, con internet)
+for k in "Diego profondo" "Giuseppe simpatico"; do tap "Menu" fisso; sleep 1; tap "Voci"; sleep 1; tap "$k"; shot "23-voce" 7; done; tap "La voce di sempre"; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb logcat -d | grep -o "voce da internet.*" | head -8 >> $ESITO
+# live con internet: la frase arriva da fuori al posto del microfono
+adb shell am start -n $PKG/.MainActivity --es prova "Che\\ cosa\\ ti\\ piace\\ di\\ piu\\ del\\ Natale" >/dev/null; sleep 9
+for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "Live"); [ -n "$b" ] && break; sleep 3; done; [ -n "$b" ] && adb shell input tap $b && echo "live toccata" >> $ESITO; for i in 1 2 3 4 5 6; do shot 10-live-$i 3; done
+adb logcat -d | grep -E " Molla *:" | grep -iE "live|sentito" | head -5 >> $ESITO
+acceso "dopo la live"
 # YouTube per ultimo: sul telefono virtuale può spegnere tutto, e prima si perdevano le altre prove
 adb shell svc wifi enable; adb shell svc data enable; sleep 12
 adb shell am force-stop $PKG; adb shell "am start -n $PKG/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Senti https://youtu.be/aqz-KE-bpKQ'" >/dev/null; shot 20-youtube-1 14; shot 20-youtube-2 6; adb logcat -d | grep -iE "youtube" | tail -5 | cut -c1-200 >> $ESITO
