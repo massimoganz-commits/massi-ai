@@ -49,6 +49,15 @@ class MainActivity : ComponentActivity() {
     private val galleria = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> dopoFoto?.onReceiveValue(if (u == null) null else arrayOf(u)); dopoFoto = null }
     private val casa = "https://massimoganz-commits.github.io/massi-ai/molla/"
 
+    /* "Condividi" da YouTube o YouTube Music: la canzone arriva qui */
+    private fun canzone(i: Intent?) {
+        if (i?.action != Intent.ACTION_SEND) return
+        val t = i.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        i.action = Intent.ACTION_MAIN
+        web.postDelayed({ if (!isDestroyed) web.evaluateJavascript("window.mollaCanzone&&mollaCanzone(${JSONObject.quote(t.take(2000))})", null) }, 1500)
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); canzone(intent) }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,12 +87,13 @@ class MainActivity : ComponentActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = dentro.shouldInterceptRequest(r.url)
             override fun onPageFinished(v: WebView, u: String) {
+                canzone(intent)
                 // solo per le prove: mette la faccia dell'icona, così si vede se il riconoscimento gira anche dentro l'app
                 if (intent?.getBooleanExtra("provafoto", false) == true) { intent?.removeExtra("provafoto")
                     v.evaluateJavascript("(async()=>{const c=await apriFoto(await(await fetch('icon-512.png')).blob()),p=await trovaViso(c);if(!p)throw new Error('viso non trovato');await usa(c,p);const z=await sagoma(c,{x:0,y:0,l:512});console.error('PROVA FOTO ok '+z.width+' '+img.testa.naturalWidth+' '+await provaTesta())})().catch(e=>console.error('PROVA FOTO KO '+e.message))", null) }
             }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
-                if (r.url.toString().startsWith(casa)) return false
+                if (!r.isForMainFrame || r.url.toString().startsWith(casa)) return false   // il lettore di YouTube sta in un riquadro
                 if (r.url.scheme == "https") try { startActivity(Intent(Intent.ACTION_VIEW, r.url)) } catch (_: Exception) {}
                 return true
             }
