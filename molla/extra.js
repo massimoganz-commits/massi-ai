@@ -63,21 +63,34 @@ let pezzi=null,cam=0,meta=null,passo=0,forza=0,poiRecita=null;
 function tagliaCorpo(im){const g=(f,...pp)=>{const c=tela(648,898),x=c.getContext('2d');x.filter=`blur(${f}px)`;pp.forEach(p=>mano(x,p));x.filter='none';x.globalCompositeOperation='source-in';x.drawImage(im,0,0,648,898);return c};
  const sinistra=[[180,352],[303,352],[303,404],[292,470],[279,584],[279,640],[262,668],[222,704],[128,706],[108,672],[116,645],[150,604],[182,572]],destra=[[303,352],[432,352],[424,574],[470,606],[492,652],[490,700],[430,712],[372,688],[326,648],[330,584],[320,470],[303,404]];
  return{su:g(1,[[0,-9],[648,-9],[648,330],[440,352],[420,372],[415,398],[303,406],[196,398],[186,372],[165,352],[0,330]]),sx:g(1,sinistra),dx:g(1,destra)}}
-function palco(x){/* più largo di prima, così c'è posto per camminare */const cx=ox-cam*s+176*s,cy=oy+(YC+392+(window.piuAlto||0))*s,rx=Math.min(212*s,W/2-10),ry=60*s,h=66*s;
- x.fillStyle='#0003';x.beginPath();x.ellipse(cx,cy+h+8*s,rx*1.08,ry*1.02,0,0,7);x.fill();
- let g=x.createLinearGradient(cx-rx,0,cx+rx,0);[[0,'#0b0b0c'],[.13,'#3a3a3d'],[.24,'#161617'],[.6,'#1d1d1f'],[.86,'#2f2f32'],[1,'#09090a']].forEach(([a,b])=>g.addColorStop(a,b));x.fillStyle=g;x.beginPath();x.ellipse(cx,cy+h,rx,ry,0,0,Math.PI);x.lineTo(cx-rx,cy);x.ellipse(cx,cy,rx,ry,0,Math.PI,0,true);x.closePath();x.fill();
- g=x.createLinearGradient(cx-rx*.5,cy-ry,cx+rx*.4,cy+ry);[[0,'#1c1c1e'],[.45,'#34343a'],[.6,'#232326'],[1,'#121213']].forEach(([a,b])=>g.addColorStop(a,b));x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill();x.strokeStyle='#55555c';x.lineWidth=2*s;x.beginPath();x.ellipse(cx,cy,rx-s,ry-s,0,.15,Math.PI-.15);x.stroke()}
-function disegnaCorpo(x){palco(x);if(!pezzi)return;const K=377/648,on=Math.sin(passo),lato=Math.sign(meta==null?1:meta-cam)||1;
+/* il palco sta fermo: si disegna una volta sola e si riusa. Nel giro sul palco (cerchio) resta grande e fermo mentre il pupazzo va dietro e torna davanti */
+let palcoImg=null,palcoChiave='';
+function palco(x){const z=cerchio?cerchio.s:s,oz=cerchio?cerchio.oy:oy,cx=(W-LW*z)/2+176*z,cy=oz+(YC+392+(window.piuAlto||0))*z,rx=Math.min(212*z,W/2-10),ry=60*z,h=66*z,larg=rx*2.16+20,alt=h+ry*2.1+20,chiave=[z.toFixed(4),W,D].join('/');
+ if(chiave!==palcoChiave){palcoChiave=chiave;palcoImg=palcoImg||document.createElement('canvas');palcoImg.width=Math.ceil(larg*D);palcoImg.height=Math.ceil(alt*D);const y=palcoImg.getContext('2d');y.scale(D,D);y.translate(larg/2,10+ry);
+  y.fillStyle='#0003';y.beginPath();y.ellipse(0,h+8*z,rx*1.08,ry*1.02,0,0,7);y.fill();
+  let g=y.createLinearGradient(-rx,0,rx,0);[[0,'#0b0b0c'],[.13,'#3a3a3d'],[.24,'#161617'],[.6,'#1d1d1f'],[.86,'#2f2f32'],[1,'#09090a']].forEach(([a,b])=>g.addColorStop(a,b));y.fillStyle=g;y.beginPath();y.ellipse(0,h,rx,ry,0,0,Math.PI);y.lineTo(-rx,0);y.ellipse(0,0,rx,ry,0,Math.PI,0,true);y.closePath();y.fill();
+  g=y.createLinearGradient(-rx*.5,-ry,rx*.4,ry);[[0,'#1c1c1e'],[.45,'#34343a'],[.6,'#232326'],[1,'#121213']].forEach(([a,b])=>g.addColorStop(a,b));y.fillStyle=g;y.beginPath();y.ellipse(0,0,rx,ry,0,0,7);y.fill();y.strokeStyle='#55555c';y.lineWidth=2*z;y.beginPath();y.ellipse(0,0,rx-z,ry-z,0,.15,Math.PI-.15);y.stroke()}
+ x.drawImage(palcoImg,cx-larg/2,cy-10-ry,palcoImg.width/D,palcoImg.height/D)}
+function disegnaCorpo(x){palco(x);if(!pezzi)return;const K=377/648,on=Math.sin(passo),lato=cerchio&&!cerchio.via?(Math.sin(cerchio.g)>0?-1:1):Math.sign(meta==null?1:meta-cam)||1;
  x.save();x.translate(ox,oy);x.scale(s,s);
  if(window.corpoY){x.translate(0,COLLO_Y*(1-P.mAlto));x.scale(1,P.mAlto)}x.fillStyle='#0006';x.beginPath();x.ellipse(176,YC+386,112,20,0,0,7);x.fill();
  x.transform(1,0,-bx/500,1,bx*1080/500,0);
  for(const[c,px,q]of[[pezzi.sx,142,on],[pezzi.dx,210,-on]]){const alza=Math.max(0,q)*forza,gira=(q>0?-1:1)*Math.cos(passo)*.0+lato*q*-.1*forza;x.save();x.translate(px,YC+215);x.rotate(gira);x.scale(1,1-alza*.09);x.translate(-px,-YC-215);x.drawImage(c,0,YC-alza*5,648*K,898*K);x.restore()}
  x.save();x.translate(176,YC+230);x.rotate(on*.022*forza);x.translate(-176,-YC-230);x.drawImage(window.giroGesti&&braccio>.01?bustoSenzaBraccio():pezzi.su,0,YC-Math.abs(on)*4*forza,648*K,898*K);x.restore();x.restore()}
 /* chiamato a ogni fotogramma da app.js */
-function cammina(d){const fermo=presa||dorme||ballo>T||gioco||rec;if(meta!=null&&!fermo){const v=lim((meta-cam)*3,-52,52);cam+=v*d;passo+=d*9.5;forza+=(1-forza)*Math.min(1,d*7);va+=Math.sin(passo)*62*d;vy+=Math.abs(Math.cos(passo))*-60*d;ultimo=Math.max(ultimo,T-noia+1);if(Math.floor(passo/Math.PI)!==Math.floor((passo-d*9.5)/Math.PI))suono(95,60,.06,'sine',.12);if(Math.abs(meta-cam)<3){meta=null;const f=poiRecita;poiRecita=null;if(f)f()}}else{forza*=Math.max(0,1-d*8);if(forza<.02){forza=0;passo=0}}
+/* giro sul palco (24/12, idea di Muse rifatta): cammina in tondo sul cerchio, dietro è più piccolo e più in alto, davanti torna com'era. Il palco resta fermo */
+let cerchio=null;
+function viaCerchio(){cerchio=null}/* misure nuove (schermo girato, cappello): si riparte da quelle */
+function fermaCerchio(){if(cerchio)cerchio.via=true}
+function camminaSulCerchio(){sveglialo();ferma();if(cerchio){s=cerchio.s;oy=cerchio.oy;cerchio=null}cerchio={g:Math.acos(lim(cam/(largo()*.92),-1,1)),fatto:0,k:0,s,oy,via:false};di('Giro sul palco, guardami!')}
+function giroCerchio(d,fermo){const c=cerchio,passi=!c.via&&!fermo;if(passi){c.g+=d*.85;c.fatto+=d*.85;if(c.fatto>Math.PI*4-.6){c.via=true;di('Ecco, due giri di palco!')}}
+ c.k+=((c.via?0:1)-c.k)*Math.min(1,d*(c.via?5:2.5));const pr=Math.sin(c.g),q=1+c.k*.075*(pr-1),piedi=YC+386+(window.piuAlto||0),x0=cam*s;s=c.s*q;oy=c.oy+piedi*c.s+c.k*pr*24*c.s-piedi*s;
+ if(passi)cam=Math.cos(c.g)*largo(c.s)*.92*c.s/s;else if(meta==null)cam=x0/s;
+ if(c.via&&c.k<.01){s=c.s;oy=c.oy;cerchio=null}}
+function cammina(d){const fermo=presa||dorme||ballo>T||gioco||rec;if(cerchio)giroCerchio(d,fermo);if((meta!=null||cerchio&&!cerchio.via)&&!fermo){if(meta!=null)cam+=lim((meta-cam)*3,-52,52)*d;passo+=d*9.5;forza+=(1-forza)*Math.min(1,d*7);va+=Math.sin(passo)*62*d;vy+=Math.abs(Math.cos(passo))*-60*d;ultimo=Math.max(ultimo,T-noia+1);if(Math.floor(passo/Math.PI)!==Math.floor((passo-d*9.5)/Math.PI))suono(95,60,.06,'sine',.12);if(meta!=null&&Math.abs(meta-cam)<3){meta=null;const f=poiRecita;poiRecita=null;if(f)f()}}else{forza*=Math.max(0,1-d*8);if(forza<.02){forza=0;passo=0}}
  ox=(W-LW*s)/2+cam*s;giroSmorfie();if(window.giroGesti){giroGesti(d);giroSfondo(d)}giroLive()}
-const largo=()=>Math.min(90,Math.max(20,(W/2-10)/s-125));
-function vaiA(x,f){sveglialo();meta=lim(x,-largo(),largo());poiRecita=f||null}
+const largo=(z=s)=>Math.min(90,Math.max(20,(W/2-10)/z-125));
+function vaiA(x,f){sveglialo();fermaCerchio();meta=lim(x,-largo(),largo());poiRecita=f||null}
 const altrove=()=>(cam>0?-1:1)*R(.45,1)*largo();
 function recita(){va+=R(-120,120);vy-=120;ultimo=T;di(pesca('teatro'))}
 function spettacolo(){sveglialo();ferma();let n=0;const v=()=>vaiA(n===3?0:(n%2?1:-1)*largo(),()=>{if(n++<3){recita();const q=setInterval(()=>{if(poiRecita||meta!=null||!atto){clearInterval(q);return}if(T>parlaFino+.7){clearInterval(q);v()}},200)}else{atto=false;di('Grazie, pubblico! Troppo buoni!');for(let i=0;i<8;i++)lancia(['🌹','👏','⭐'][i%3],R(30,W-30),H*.55,30)}});atto=true;v()}
@@ -85,7 +98,7 @@ let atto=false;
 FRASI.teatro=['Essere o non essere, questo è il problema!','O Romeo, Romeo! Perché sei tu, Romeo? Ah no, sono Massi.','Signori, la vita è un palcoscenico. Il mio è piccolo, ma è mio.','Un cavallo! Un cavallo! Il mio regno per un caffè!','Nel mezzo del cammin di nostra vita, mi ritrovai su una molla.','Silenzio in sala! Adesso viene il pezzo forte.','E lei mi disse: resta. E io restai, tanto sono di plastica.','Tutto il mondo è teatro, e io ho la testa che balla.'];
 /* ---------- quello che sa fare ---------- */
 let ballo=0,canto=null,gioco=null,rec=null,pTocco=0;
-let smetti=()=>{atto=false;meta=null;poiRecita=null},sveglialo=()=>{dorme=false;ultimo=T;noia=18},ferma=()=>{smetti();ballo=0;clearInterval(canto);canto=null;if(gioco)finisci(true);if(rec)rec.butta()};
+let smetti=()=>{atto=false;meta=null;poiRecita=null;fermaCerchio()},sveglialo=()=>{dorme=false;ultimo=T;noia=18},ferma=()=>{smetti();ballo=0;clearInterval(canto);canto=null;if(gioco)finisci(true);if(rec)rec.butta()};
 const nota=(f,d,v=.12,t='triangle')=>suono(f,f*.995,d,t,v);
 function balla(){sveglialo();ferma();ballo=T+11;let n=0;const B=[196,0,196,247,294,0,247,196,220,0,220,262,330,0,294,247];canto=setInterval(()=>{if(T>ballo||document.hidden){clearInterval(canto);canto=null;ballo=0;if(!document.hidden)di('Uff, che balletto!');return}if(n%2===0)suono(130,48,.13,'sine',.3);if(n%4===2)suono(1900,900,.05,'square',.03);const f=B[n%16];if(f)nota(f*2,.16,.07,'square');n++;if(n%8===4)lancia('🎵',R(40,W-40),H*.45,30)},210);di('Musica, maestro!',true);(function g(){if(T>=ballo)return;const b=T*Math.PI*2/.84;va+=Math.sin(b)*26;vbx+=Math.cos(b)*42;vy+=Math.sin(b*2)*34;requestAnimationFrame(g)})()}
 function canta(){sveglialo();ferma();/* Jingle Bells, Pierpont 1857 */const N=[[330,1],[330,1],[330,2],[330,1],[330,1],[330,2],[330,1],[392,1],[262,1.5],[294,.5],[330,4],[349,1],[349,1],[349,1.5],[349,.5],[349,1],[330,1],[330,1],[330,.5],[330,.5],[330,1],[294,1],[294,1],[330,1],[294,2],[392,2]];let t=0;const id=canto=setInterval(()=>{},1e6),q=250;di('La la la, la la la!',true);parlaFino=T+N.reduce((a,b)=>a+b[1],0)*q/1000;for(const[f,l]of N){setTimeout(()=>{if(canto!==id||document.hidden)return;nota(f,l*q/1000*.95,.2,'sawtooth');va+=R(-50,50);lancia('🎶',W/2+R(-90,90),H*.4)},t);t+=l*q}setTimeout(()=>{if(canto===id){canto=null;di('Grazie, grazie! Troppo buoni.')}},t+200)}
@@ -107,7 +120,8 @@ function giocaSvelto(){sveglialo();ferma();gioco={p:0,fine:T+30.5,z:null};conto.
 function prossimo(){const k=Object.keys(BERSAGLI).filter(z=>z!==gioco.z);gioco.z=k[Math.floor(Math.random()*k.length)];di('Toccami '+BERSAGLI[gioco.z]+'!')}
 function finisci(zitto){const p=gioco.p;gioco=null;conto.style.display='none';if(zitto===true)return;const rec=p>P.record;if(rec){P.record=p;salva()}va+=300;vy-=400;FX.boing();if(rec)for(let i=0;i<10;i++)lancia('🎉',R(30,W-30),H*.5+R(-80,80),30);di(rec&&p?`Tempo! ${p} punti, è il tuo record!`:`Tempo! ${p} ${p===1?'punto':'punti'}. Il record è ${P.record}.`)}
 function toccoGioco(z,X,Y){if(z===gioco.z){gioco.p++;FX.gomma();lancia('⭐',X,Y-20,34);va+=R(-120,120);prossimo()}else{suono(170,110,.25,'sawtooth',.1);va+=R(-60,60);lancia('❌',X,Y-20,26)}if(P.vibra&&navigator.vibrate)try{navigator.vibrate(18)}catch(_){}}
-const COSE=[['Cammina e recita','🎭',spettacolo],['Balla','💃',balla],['Canta','🎄',canta],['Ripeti la mia voce','🎤',ripeti],['Gioco: svelto!','🎯',giocaSvelto],['Barzelletta','😂',()=>{sveglialo();ferma();di(pesca('barza'));setTimeout(()=>{for(let i=0;i<4;i++)lancia('😂',W/2+R(-90,90),H*.4,30)},2600)}],['Sì o no?','🔮',oracolo],['Salta','🦘',salta],['Starnuto','🤧',starnuto],['Che ore sono?','⏰',ore],['Dormi','😴',()=>{ferma();$('#frase').classList.remove('su');parlaFino=T;dorme=true;lancia('💤',W*.7,H*.3)}]];
+function piroetta(){sveglialo();ferma();const t0=T;di('Piroetta!',true);(function g(){const q=(T-t0)/1.25;if(q>=1)return;va=Math.sin(q*Math.PI*2)*520*(1-q*.4);vy-=Math.sin(q*Math.PI)*26;vbx+=Math.cos(q*Math.PI*2)*30;if(q>.45&&q<.55)lancia('⭐',W/2+R(-70,70),H*.35,28);requestAnimationFrame(g)})()}
+const COSE=[['Cammina e recita','🎭',spettacolo],['Giro sul palco','🎪',camminaSulCerchio],['Piroetta','🌀',piroetta],['Balla','💃',balla],['Canta','🎄',canta],['Ripeti la mia voce','🎤',ripeti],['Gioco: svelto!','🎯',giocaSvelto],['Barzelletta','😂',()=>{sveglialo();ferma();di(pesca('barza'));setTimeout(()=>{for(let i=0;i<4;i++)lancia('😂',W/2+R(-90,90),H*.4,30)},2600)}],['Sì o no?','🔮',oracolo],['Salta','🦘',salta],['Starnuto','🤧',starnuto],['Che ore sono?','⏰',ore],['Dormi','😴',()=>{ferma();$('#frase').classList.remove('su');parlaFino=T;dorme=true;lancia('💤',W*.7,H*.3)}]];
 /* ---------- fogli nuovi ---------- */
 const griglia=(k,l,att,fn)=>`<div class="gr">${l.map(([v,n,x],i)=>`<button data-k="${k}" data-i="${i}" aria-pressed="${(att||null)===v}">${fn(x,v)}${n}</button>`).join('')}</div>`;
 const pallino=(x)=>`<i style="background:${x||'linear-gradient(90deg,#e33,#fa0,#3b5,#37f,#a3d)'}"></i>`,faccina=x=>`<span style="font-size:28px">${x}</span>`;
@@ -159,7 +173,7 @@ function listaStorico(){const l=storia.filter(x=>!soloSalvate||x.s);foglio.inner
 $('#sto').onclick=()=>{audio();storico()};
 /* ---------- smorfie: occhiolino, bacio, linguaccia ---------- */
 let smorfia=null;
-function fai(k){sveglialo();ferma();$('#frase').classList.remove('su');parlaFino=T;smorfia={k,t:T,fine:T+DURATA[k],fatto:false};if(k==='occhiolino'){strizza[1]=1;va+=150;FX.pof()}if(k==='lingua'){va-=130;setTimeout(()=>{if(smorfia&&smorfia.k==='lingua'&&P.voce)suono(150,85,.7,'sawtooth',.1,26)},280)}
+function fai(k){sveglialo();ferma();$('#frase').classList.remove('su');parlaFino=T;smorfia={k,t:T,fine:T+DURATA[k],fatto:false};window.smorfiaOn=true;if(k==='occhiolino'){strizza[1]=1;va+=150;FX.pof()}if(k==='lingua'){va-=130;setTimeout(()=>{if(smorfia&&smorfia.k==='lingua'&&P.voce)suono(150,85,.7,'sawtooth',.1,26)},280)}
  setTimeout(()=>di(pesca('s_'+k)),k==='occhiolino'?1150:k==='bacio'?1500:k==='lingua'?1900:k==='pianto'?3600:k==='risata'?450:k==='pensa'?900:k==='ok'?700:k==='sorpreso'?500:1700)}
 Object.assign(FRASI,{s_occhiolino:['Ci siamo capiti.','Questo è solo per te.','Ehi, bellezza!'],s_bacio:['Un bacione!','Questo è per te.','Acchiappalo al volo!'],s_lingua:['Tiè!','Marameo!','E adesso? Che mi fai?'],
  livido:['Ahia! Mi hai fatto un livido!','Oh, ma sei un pugile?','Basta botte! Guarda che bernoccolo!','Chiamo l\'avvocato!'],guarito:['Passato! Sono di plastica buona.','Ecco, come nuovo.','Guarito. La molla fa miracoli.']});
@@ -168,7 +182,7 @@ const quanta=()=>{const m=smorfia;if(!m)return 0;return liscio(0,.22,T-m.t)*(1-l
 /* bacio: la bocca si stringe e viene in avanti (dentro la rete elastica del viso) */
 function smorfiaPiega(x,y,u,v){const m=smorfia;if(!m)return[u,v];const q=quanta();if(m.k==='bacio'){const g=Math.exp(-((x-175)**2/(2*62*62)+(y-428)**2/(2*30*30)));u+=(175-x)*.62*g*q;v+=((y-428)*.55-3)*g*q}
  if(m.k==='occhiolino'){const g=Math.exp(-((x-238)**2/(2*34*34)+(y-420)**2/(2*30*30)));u+=9*g*q;v-=15*g*q}return[u,v]}
-function giroSmorfie(){const m=smorfia;if(!m)return;const q=quanta();if(m.k==='lingua')bocca+=(26*q-bocca)*.5;if(m.k==='occhiolino')strizza[1]=Math.max(strizza[1],T<m.fine-.2?.05:0);
+function giroSmorfie(){const m=smorfia;window.smorfiaOn=!!m;if(!m)return;const q=quanta();if(m.k==='lingua')bocca+=(26*q-bocca)*.5;if(m.k==='occhiolino')strizza[1]=Math.max(strizza[1],T<m.fine-.2?.05:0);
  if(m.k==='bacio'){piacere=Math.max(piacere,q>.6?.05:0);if(!m.fatto&&T-m.t>.62){m.fatto=true;suono(500,1500,.13,'sine',.2);va+=60;vy-=130;const[X,Y]=fuori(175,425);baci.push({x:X,y:Y,t:0,f:R(0,1)<.5?-1:1});for(let i=0;i<5;i++)setTimeout(()=>{if(!document.hidden)lancia('❤️',X+R(-60,60),Y+R(-20,20),R(20,34))},i*110)}}
  if(T>m.fine)smorfia=null}
 const baci=[];
@@ -179,7 +193,7 @@ function disegnaSmorfie(x){const m=smorfia,q=quanta(),g=a*Math.PI/180;
  z=x.createLinearGradient(0,-20*k,0,0);z.addColorStop(0,'#c98177');z.addColorStop(1,'#a4524e');x.fillStyle=z;x.beginPath();x.moveTo(-30*k,1*k);x.bezierCurveTo(-22*k,-11*k,-12*k,-20*k,-6*k,-17*k);x.quadraticCurveTo(0,-13*k,6*k,-17*k);x.bezierCurveTo(12*k,-20*k,22*k,-11*k,30*k,1*k);x.quadraticCurveTo(0,8*k,-30*k,1*k);x.fill();
  z=x.createLinearGradient(0,0,0,24*k);z.addColorStop(0,'#b7625c');z.addColorStop(.5,'#d98f85');z.addColorStop(1,'#bb7466');x.fillStyle=z;x.beginPath();x.moveTo(-28*k,1*k);x.quadraticCurveTo(0,7*k,28*k,1*k);x.bezierCurveTo(22*k,17*k,11*k,24*k,0,24*k);x.bezierCurveTo(-11*k,24*k,-22*k,17*k,-28*k,1*k);x.fill();
  x.strokeStyle='#6d2f2d';x.lineWidth=2.6*k;x.lineCap='round';x.beginPath();x.moveTo(-28*k,1*k);x.quadraticCurveTo(-12*k,6*k,0,3*k);x.quadraticCurveTo(12*k,6*k,28*k,1*k);x.stroke();x.fillStyle='#ffffff55';x.beginPath();x.ellipse(-8*k,13*k,8*k,3*k,-.1,0,7);x.fill();x.restore()}
- for(let i=baci.length-1;i>=0;i--){const b=baci[i];b.t+=.017;if(b.t>1.1){baci.splice(i,1);continue}const k=1+b.t*6;x.save();x.globalAlpha=1-liscio(.7,1.1,b.t);x.font=`${30*k*Math.max(.6,s)}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('💋',b.x+b.f*70*b.t,b.y-60*b.t);x.restore()}x.textBaseline='alphabetic'}
+ for(let i=baci.length-1;i>=0;i--){const b=baci[i];b.t+=Math.min(.05,window.dFotogramma||.017);if(b.t>1.1){baci.splice(i,1);continue}const k=1+b.t*6;x.save();x.globalAlpha=1-liscio(.7,1.1,b.t);x.font=`${30*k*Math.max(.6,s)}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('💋',b.x+b.f*70*b.t,b.y-60*b.t);x.restore()}x.textBaseline='alphabetic'}
 /* ---------- livido: tanti colpi sulla faccia, viene viola e dopo 3 secondi sparisce ---------- */
 let colpi=[],lividi=[];const VISO=['fronte','occhi','naso','guance','bocca','barba','orecchie'];
 function colpo(z,x,y){if(!VISO.includes(z))return false;colpi=colpi.filter(c=>T-c.t<2.4);colpi.push({t:T,x,y});const v=lividi.find(l=>T<l.via&&Math.hypot(l.x-x,l.y-y)<70);if(v){v.via=T+3;v.forza=Math.min(1.25,v.forza+.12);return false}
