@@ -8,6 +8,8 @@ adb install -r out/Molla.apk >> $ESITO 2>&1
 for p in RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p; done
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 adb logcat -c; adb shell settings put global hide_error_dialogs 1
+trap 'find shots -type f -empty -delete' EXIT   # le foto vuote bloccano il caricamento
+acceso(){ [ "$(adb get-state 2>/dev/null)" = device ] || { echo "TELEFONO VIRTUALE SPENTO ($1): il resto non è provato" >> $ESITO; exit 0; }; }
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/mo-$1.png"; echo "foto $1" >> $ESITO; }
 dump0(){ rm -f /tmp/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
 # il telefono virtuale a volte mostra "non risponde" (di Android, non dell'app): premo Wait e vado avanti
@@ -30,9 +32,7 @@ cerca(){ dump; grep -q "$1" /tmp/u.xml && echo "OK: $2" >> $ESITO || echo "ERROR
 adb shell am start -n $PKG/.MainActivity --es prova "Che\\ cosa\\ ti\\ piace\\ di\\ piu\\ del\\ Natale" >/dev/null; sleep 9
 for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "Live"); [ -n "$b" ] && break; sleep 3; done; [ -n "$b" ] && adb shell input tap $b && echo "live toccata" >> $ESITO; for i in 1 2 3 4 5 6; do shot 10-live-$i 3; done
 adb logcat -d | grep -E " Molla *:" | grep -iE "live|sentito" | head -5 >> $ESITO
-# voci da scegliere (Microsoft, con internet)
-for k in "Diego profondo" "Giuseppe simpatico"; do tap "Menu" fisso; sleep 1; tap "Voci"; sleep 1; tap "$k"; shot "23-voce" 7; done; tap "La voce di sempre"; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
-adb logcat -d | grep -o "voce da internet.*" | head -8 >> $ESITO
+acceso "dopo la live"
 # chitarra: una canzone condivisa da YouTube (con internet), poi una suonata da lui
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9; adb shell input keyevent KEYCODE_BACK; sleep 1; dump; [ -z "$(trova Menu)" ] && { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
 tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Musica" fisso; shot 21-canzoni 1; tap "Jingle Bells" fisso; shot 21-suona 4
@@ -40,7 +40,7 @@ for k in Mandolino Pianoforte Fisarmonica Tamburello Batteria; do tap "Menu" fis
 adb shell am force-stop $PKG
 adb shell svc wifi disable; adb shell svc data disable
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
-shot 00-avvio 9
+shot 00-avvio 9; acceso "avvio senza internet"
 for i in 1 2 3 4 5; do dump; [ -n "$(trova Menu)" ] && break; sleep 3; done; cerca "Menu" "i tasti ci sono, senza internet"
 adb shell input tap $((W/2)) $((H*36/100)); shot 01-tocco 1
 tap "Faccine" fisso; sleep 1; tap "Linguaccia" fisso; shot 01-lingua 0; sleep 3; tap "Bacio" fisso; shot 01-bacio 0; sleep 3; tap "Ok con la mano" fisso; shot 01-ok 0; sleep 3; tap "Faccine" fisso
@@ -58,6 +58,7 @@ tap "Menu" fisso; sleep 1; tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap 
 adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "Menu" fisso; sleep 1; tap "Posto" fisso; sleep 1; tap "Plasma" fisso; shot 08-plasma 2
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
+acceso "dopo i menu"
 # la faccia di un altro: riconoscimento e ritaglio dentro l'app, senza internet
 adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity --ez provafoto true >/dev/null
 for i in $(seq 40); do adb logcat -d | grep -q "PROVA FOTO\|testa 3D" && break; sleep 3; done; adb logcat -d | grep -o "PROVA FOTO.*\|testa 3D.*" | head -2 >> $ESITO; shot 11-fototua 9; adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 11b-riaperta 9
@@ -66,6 +67,11 @@ adb logcat -d | grep -E " Molla *:" | tail -20 >> $ESITO
 if adb logcat -d | grep -A1 "FATAL EXCEPTION" | grep -q "Process: $PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 adb get-state >/dev/null 2>&1 && echo "TUTTO IL RESTO PROVATO, adesso YouTube" >> $ESITO
+acceso "prima delle voci"
+adb shell svc wifi enable; adb shell svc data enable; sleep 10; adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9
+# voci da scegliere (Microsoft, con internet)
+for k in "Diego profondo" "Giuseppe simpatico"; do tap "Menu" fisso; sleep 1; tap "Voci"; sleep 1; tap "$k"; shot "23-voce" 7; done; tap "La voce di sempre"; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb logcat -d | grep -o "voce da internet.*" | head -8 >> $ESITO
 # i video dopo tutte le altre prove: se il telefono virtuale si spegne non si perde il resto
 # registra (24/12): parla e poi balla; il video si guarda sul computer. Schermo piccolo: il telefono virtuale disegna tutto col processore e a schermo pieno si spegneva
 command -v ffprobe >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1
