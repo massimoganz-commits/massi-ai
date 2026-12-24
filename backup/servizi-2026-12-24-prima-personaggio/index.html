@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Massi AI per la tua attività</title>
+<meta name="description" content="Siti, app e assistenti con l'intelligenza artificiale per negozi, bar e ristoranti di Casteggio, Voghera e dell'Oltrepò. Esempi da provare e prezzi chiari.">
+<meta name="theme-color" content="#0b1433">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#101c45;--card:#16245a;--line:#26357a;--ink:#eef1ff;--mute:#aab4e0;--blu:#3b4fd8;--teal:#4fc1c6;--sun:#f7e463;--green:#34d399}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--teal)}
+.wrap{max-width:980px;margin:0 auto;padding-inline:max(4vw,16px)}
+nav{border-bottom:1px solid var(--line);padding:14px 0}
+nav .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav a{font-weight:700;text-decoration:none}
+header{padding:52px 0 34px;background:radial-gradient(ellipse at 80% 0%,#25358a 0,transparent 60%)}
+.tag{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--teal);margin-bottom:14px}
+h1{font-size:clamp(34px,6.4vw,60px)}
+h1 span{color:var(--sun)}
+.lead{color:var(--mute);font-size:18px;max-width:62ch;margin:16px 0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;font-weight:700;text-decoration:none;border:0;font-size:16px;cursor:pointer;font-family:inherit}
+.p{background:var(--sun);color:#0b1433}.s{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{padding:38px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(25px,4vw,36px);margin-bottom:8px}
+.sub{color:var(--mute);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card .ico{font-size:34px}
+.card h3{font-size:20px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.card .row{margin-top:auto;padding-top:8px}
+.card .btn{min-height:42px;font-size:15px;padding:0 14px}
+.price{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px;position:relative}
+.price.top{border:2px solid var(--sun)}
+.price .badge{position:absolute;top:-12px;right:16px;background:var(--sun);color:#0b1433;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
+.price .eur{font-family:"Red Hat Display",system-ui,sans-serif;font-size:40px;font-weight:800;color:var(--sun)}
+.price .eur small{font-size:16px;color:var(--mute);font-weight:500}
+.price ul{margin:6px 0 0;padding-left:20px;color:var(--ink);font-size:15px}
+.price li{margin-bottom:4px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blu);font-weight:800;margin-bottom:8px}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+form{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px;max-width:620px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:100px}
+label{font-weight:700;font-size:14px}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media print{
+ :root{--bg:#fff;--bg2:#fff;--card:#fff;--ink:#111;--mute:#444;--line:#bbb;--sun:#8a6d00;--teal:#0b5f63}
+ nav,.noprint,form,#esempi,#come{display:none}
+ header{padding:0 0 10px;background:none}
+ section{padding:14px 0;break-inside:avoid}
+ .price{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="../">← Massi AI</a><a href="#listino">Prezzi</a></div></nav>
+
+<header><div class="wrap">
+<span class="tag">📍 Casteggio · Voghera · Oltrepò Pavese</span>
+<h1>La tua attività, <span>più moderna</span> con l'intelligenza artificiale</h1>
+<p class="lead">Siti, app per il locale e assistenti che rispondono ai clienti al posto tuo, anche di notte. Li faccio io, Massi, qui in zona: ti spiego tutto a voce, senza paroloni, e ti seguo anche dopo.</p>
+<div class="row noprint">
+<a class="btn p" href="#preventivo">✍️ Preventivo gratis</a>
+<a class="btn s" href="#esempi">👀 Guarda gli esempi</a>
+</div>
+</div></header>
+
+<section id="esempi"><div class="wrap">
+<h2>Provali adesso</h2>
+<p class="sub">Esempi veri, già funzionanti. Aprili dal telefono: è proprio quello che avranno i tuoi clienti.</p>
+<div class="grid">
+ <div class="card"><div class="ico">🍽️</div><h3>App per il ristorante</h3><p>Tavoli, menu, comande, conto diviso e storico incassi. Tutto dal telefono o dal tablet del locale.</p><div class="row"><a class="btn s" href="../ristorante/">Prova Tavola</a></div></div>
+ <div class="card"><div class="ico">🤖</div><h3>Assistente che risponde ai clienti</h3><p>Risponde subito a orari, prezzi e prenotazioni, a voce o per scritto, 24 ore su 24. Chi vuole parlare con te lo passa a te.</p><div class="row"><a class="btn s" href="../#contatti">Parlaci ora</a></div></div>
+ <div class="card"><div class="ico">🌐</div><h3>Sito vetrina</h3><p>Bello sul telefono, veloce, con mappa, orari, foto e modulo contatti. Si apre anche come app sul telefono dei clienti.</p><div class="row"><a class="btn s" href="../">Guarda il sito Massi AI</a></div></div>
+ <div class="card"><div class="ico">📖</div><h3>App di ricette e menu</h3><p>Piatti con foto, costi per porzione e calorie. Ideale per ristoranti, gastronomie e scuole di cucina.</p><div class="row"><a class="btn s" href="https://github.com/massimoganz-commits/massi-ai/releases/tag/app">Scarica Ricette (Android)</a></div></div>
+ <div class="card"><div class="ico">🗺️</div><h3>App con mappa e segnalazioni</h3><p>Mappa, percorsi GPS, foto e segnalazioni dei cittadini. Per comuni, associazioni e aziende di servizi.</p><div class="row"><a class="btn s" href="../differenziata/">Prova Casteggio Pulita</a></div></div>
+ <div class="card"><div class="ico">📸</div><h3>Foto e video professionali</h3><p>Con il fotografo e videomaker The Francy: servizi per locali, eventi e prodotti, più video brevi per Instagram e TikTok.</p><div class="row"><a class="btn s" href="https://www.instagram.com/francib.73/">Vedi i lavori</a></div></div>
+</div>
+</div></section>
+
+<section id="listino"><div class="wrap">
+<h2>Prezzi chiari</h2>
+<p class="sub">Prezzi di lancio per le attività della zona. Niente sorprese: prima ti faccio vedere una bozza, paghi solo se ti piace.</p>
+<div class="grid">
+ <div class="price"><h3>🌐 Sito vetrina</h3><div class="eur">290 €<small> una volta</small></div><ul><li>Fino a 5 pagine, perfetto sul telefono</li><li>Orari, mappa, foto, contatti e WhatsApp</li><li>Si installa come app</li><li>Pubblicazione gratuita (dominio tuo a parte)</li></ul></div>
+ <div class="price top"><span class="badge">Il più scelto</span><h3>🤖 Assistente AI</h3><div class="eur">190 €<small> + 19 €/mese</small></div><ul><li>Risponde ai clienti sul sito, giorno e notte</li><li>Sa orari, prezzi, menu e regole che decidi tu</li><li>Raccoglie prenotazioni e richieste</li><li>Ogni mese lo aggiorno io</li></ul></div>
+ <div class="price"><h3>📱 App per il locale</h3><div class="eur">490 €<small> una volta</small></div><ul><li>Menu digitale, ordini o prenotazioni</li><li>Per Android, anche da installare</li><li>Fatta su misura per il tuo lavoro</li><li>Un mese di modifiche gratis</li></ul></div>
+ <div class="price"><h3>🚀 Pacchetto completo</h3><div class="eur">790 €<small> + 19 €/mese</small></div><ul><li>Sito + assistente AI + app</li><li>Tutto collegato e con lo stesso stile</li><li>Biglietti da visita col QR code</li><li>Risparmi 170 €</li></ul></div>
+</div>
+<div class="grid" style="margin-top:14px">
+ <div class="card"><h3>🔧 Aggiornamenti</h3><p><b style="color:var(--ink)">29 €/mese</b> — cambio prezzi, foto, orari e piatti quando vuoi, ti basta un messaggio.</p></div>
+ <div class="card"><h3>📸 Foto e video</h3><p><b style="color:var(--ink)">Su preventivo</b> — con The Francy, fotografo e videomaker professionista di Voghera.</p></div>
+ <div class="card"><h3>🎓 Lezioni di AI</h3><p><b style="color:var(--ink)">25 € l'ora</b> — ti insegno a usare ChatGPT, Gemini e Claude per il tuo lavoro.</p></div>
+</div>
+<p class="note">Prezzi indicativi, da confermare nel preventivo in base a cosa ti serve.</p>
+</div></section>
+
+<section id="come"><div class="wrap">
+<h2>Come lavoriamo</h2>
+<div class="steps">
+ <div class="step"><b>Due chiacchiere</b><br><span style="color:var(--mute)">Passo io da te o ci sentiamo al telefono: mi dici cosa ti serve.</span></div>
+ <div class="step"><b>Bozza gratis</b><br><span style="color:var(--mute)">In pochi giorni ti mostro una prima versione sul tuo telefono.</span></div>
+ <div class="step"><b>Ritocchi</b><br><span style="color:var(--mute)">Cambiamo insieme quello che non ti convince.</span></div>
+ <div class="step"><b>Online!</b><br><span style="color:var(--mute)">Paghi solo a lavoro finito e ti resto vicino anche dopo.</span></div>
+</div>
+</div></section>
+
+<section id="preventivo"><div class="wrap">
+<h2>Chiedi un preventivo</h2>
+<p class="sub">Gratis e senza impegno. Ti rispondo io, Massi, di persona.</p>
+<form method="POST" action="https://formsubmit.co/d390c3135fa1e8b48659df37ad3d1357">
+<input type="hidden" name="_subject" value="Richiesta preventivo dalla vetrina Massi AI">
+<input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_next" value="https://massimoganz-commits.github.io/massi-ai/servizi/?inviato=1#preventivo">
+<label for="n">Nome e attività</label><input id="n" name="nome" required placeholder="Es. Mario, Bar Centrale Casteggio">
+<label for="t">Telefono o email</label><input id="t" name="contatto" required placeholder="Come ti richiamo?">
+<label for="c">Cosa ti interessa</label>
+<select id="c" name="servizio"><option>Sito vetrina</option><option>Assistente AI</option><option>App per il locale</option><option>Pacchetto completo</option><option>Foto e video</option><option>Lezioni di AI</option><option>Non lo so, consigliami tu</option></select>
+<label for="m">Due righe sulla tua attività</label><textarea id="m" name="messaggio" placeholder="Che lavoro fai, cosa vorresti migliorare…"></textarea>
+<button class="btn p" type="submit">📩 Invia richiesta</button>
+<p id="ok" class="note" hidden>✅ Richiesta inviata! Ti ricontatto al più presto.</p>
+</form>
+</div></section>
+
+<footer><div class="wrap">Massi AI · intelligenza artificiale, app, siti, foto e video · Casteggio (PV)<br><a href="../">Torna al sito</a> · <a href="#" onclick="print();return false" class="noprint">🖨️ Stampa il listino</a></div></footer>
+<script>if(location.search.includes('inviato=1'))document.getElementById('ok').hidden=false</script>
+</body>
+</html>
