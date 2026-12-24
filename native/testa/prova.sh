@@ -7,7 +7,7 @@ PKG=com.massi.testamolla
 adb install -r out/Testa.apk >> $ESITO 2>&1
 for p in RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p; done
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
-adb logcat -c
+adb logcat -c; adb shell settings put global hide_error_dialogs 1
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/te-$1.png"; echo "foto $1" >> $ESITO; }
 dump0(){ rm -f /tmp/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1; }
 # il telefono virtuale a volte mostra "non risponde" (di Android, non dell'app): premo Wait e vado avanti
@@ -32,7 +32,6 @@ shot 00-primo 3; adb shell input keyevent KEYCODE_BACK; sleep 1
 for i in 1 2 3 4 5 6 7 8; do dump; b=$(trova "Live"); [ -n "$b" ] && break; sleep 3; done; [ -n "$b" ] && adb shell input tap $b && echo "live toccata" >> $ESITO; for i in 1 2 3 4 5 6; do shot 10-live-$i 3; done
 adb logcat -d | grep -E " Testa *:" | grep -iE "live|sentito" | head -5 >> $ESITO
 # chitarra: una canzone condivisa da YouTube (con internet), poi una suonata da lui
-adb shell am force-stop $PKG; adb shell "am start -n $PKG/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Senti https://youtu.be/aqz-KE-bpKQ'" >/dev/null; shot 20-youtube-1 14; shot 20-youtube-2 6; adb logcat -d | grep -iE "youtube" | tail -5 | cut -c1-200 >> $ESITO
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9; adb shell input keyevent KEYCODE_BACK; sleep 1; dump; [ -z "$(trova Menu)" ] && { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
 tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Musica" fisso; shot 21-canzoni 1; tap "Jingle Bells" fisso; shot 21-suona 4
 for k in Mandolino Pianoforte Fisarmonica Tamburello Batteria; do tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "$k" fisso; shot 22-$k 4; done
@@ -66,6 +65,10 @@ tap "Menu" fisso; sleep 1; tap "Foto" fisso; sleep 1; tap "Fatti un selfie" fiss
 adb logcat -d | grep -E " Testa *:" | tail -20 >> $ESITO
 if adb logcat -d | grep -A1 "FATAL EXCEPTION" | grep -q "Process: $PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
+adb get-state >/dev/null 2>&1 && echo "TUTTO IL RESTO PROVATO, adesso YouTube" >> $ESITO
+# YouTube per ultimo: sul telefono virtuale può spegnere tutto, e prima si perdevano le altre prove
+adb shell svc wifi enable; adb shell svc data enable; sleep 12
+adb shell am force-stop $PKG; adb shell "am start -n $PKG/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Senti https://youtu.be/aqz-KE-bpKQ'" >/dev/null; shot 20-youtube-1 14; shot 20-youtube-2 6; adb logcat -d | grep -iE "youtube" | tail -5 | cut -c1-200 >> $ESITO
 adb get-state >/dev/null 2>&1 || echo "TELEFONO VIRTUALE SPENTO: prova non valida" >> $ESITO
 find shots -type f -empty -delete   # le foto vuote bloccano il caricamento
 cat $ESITO
