@@ -63,7 +63,7 @@ r=[tuple(map(int,m.groups())) for m in re.finditer(r'<node [^>]*?text="Elimina"[
 if r: a,b,c,d=min(r,key=lambda x:x[1]); print((a+c)//2,(b+d)//2)
 P
 ); [ -n "$b" ] && adb shell input tap $b; sleep 3; vale "$(conta Pictures jpg)" 1 "eliminata solo una foto"
-tap "Stati" fisso; tap "Menu" fisso; sleep 1; shot 11-menu 1; tap "Salva da solo" fisso; sleep 4; vale "$(conta Pictures jpg)" 2 "salva da solo"
+tap "WhatsApp" fisso; tap "Menu" fisso; sleep 1; shot 11-menu 1; tap "Salva da solo" fisso; sleep 4; vale "$(conta Pictures jpg)" 2 "salva da solo"
 adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 12-riaperta 5; dump; [ -n "$(trova 'Dai il permesso')" ] && echo "NON FUNZIONA permesso perso" >> $ESITO || echo "OK permesso ricordato" >> $ESITO
 adb shell cmd uimode night yes; shot 13-scuro 4
