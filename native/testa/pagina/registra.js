@@ -4,8 +4,8 @@
 $('#sto').insertAdjacentHTML('beforebegin','<style>#reg{position:absolute;right:12px;bottom:calc(176px + env(safe-area-inset-bottom));z-index:6;background:#fff;border-radius:18px;height:46px;padding:0 14px;display:flex;align-items:center;gap:8px;font-size:15px;font-variant-numeric:tabular-nums}#reg i{width:14px;height:14px;border-radius:50%;background:#c9252d}#reg.va{background:#c9252d;color:#fff}#reg.va i{border-radius:3px;background:#fff}#vreg{display:block;width:100%;max-height:34vh;border-radius:18px;background:#2b1a10;margin-bottom:8px}</style><button id="reg"><i></i><b>Registra</b></button>');
 const MAXREG=180;let reg=null,filmato=null;
 /* ---------- audio: tutto quello che esce dall'app va anche nel video ---------- */
-const presa1=new WeakMap(),collega=AudioNode.prototype.connect,presaDi=c=>{if(!presa1.has(c))presa1.set(c,c.createMediaStreamDestination());return presa1.get(c)};
-AudioNode.prototype.connect=function(a,...r){if(a instanceof AudioDestinationNode)try{collega.call(this,presaDi(this.context))}catch(_){}return collega.call(this,a,...r)};
+const canali=new WeakMap(),collega=AudioNode.prototype.connect,canale=c=>{if(!canali.has(c)){const g=c.createGain();collega.call(g,c.destination);canali.set(c,g)}return canali.get(c)};
+AudioNode.prototype.connect=function(a,...r){return a instanceof AudioDestinationNode?(collega.call(this,canale(this.context)),a):collega.call(this,a,...r)};
 const agganciati=new WeakSet(),aggancia=d=>{if(agganciati.has(d)||!audio())return;try{const n=ac.createMediaElementSource(d);agganciati.add(d);n.connect(ac.destination)}catch(e){console.warn('audio non agganciato '+e.message)}};
 const suonaSuo=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(reg&&this instanceof HTMLAudioElement)aggancia(this);return suonaSuo.call(this)};
 /* la voce del telefono parla fuori dalla pagina: mentre si registra arriva come file e la suona la pagina */
@@ -29,13 +29,13 @@ const tipoReg=()=>['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.6400
 const minuti=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function registra(){if(reg)return;if(!window.MediaRecorder||!tipoReg()||!audio())return di('Su questo telefono non riesco a registrare. Aggiorna Android System WebView.');
  if(foglio.classList.contains('su'))chiudiFoglio();const w=720;tr.width=w;tr.height=Math.round(w*H/W/2)*2;fondoDa='';fondoImg=null;ultimo=T;
- const st=tr.captureStream(30);presaDi(ac).stream.getAudioTracks().forEach(t=>st.addTrack(t));const pezzi=[],tipo=tipoReg();let m;
- try{m=new MediaRecorder(st,{mimeType:tipo,videoBitsPerSecond:4e6,audioBitsPerSecond:128e3})}catch(e){console.error('registra: '+e.message);return di('Non riesco a registrare. Riprova tra poco.')}
- const mio=reg={m,via:true,da:performance.now()};if(window.Nativo&&Nativo.voceFile)window.parlaReg=parlaFile;if(discoV)aggancia(discoV);
+ const st=tr.captureStream(30);const presa=ac.createMediaStreamDestination();collega.call(canale(ac),presa);presa.stream.getAudioTracks().forEach(t=>st.addTrack(t));const pezzi=[],tipo=tipoReg();let m;
+ try{m=new MediaRecorder(st,{mimeType:tipo,videoBitsPerSecond:4e6,audioBitsPerSecond:128e3})}catch(e){console.error('registra: '+e.message);canale(ac).disconnect(presa);return di('Non riesco a registrare. Riprova tra poco.')}
+ const mio=reg={m,presa,via:true,da:performance.now()};if(window.Nativo&&Nativo.voceFile)window.parlaReg=parlaFile;if(discoV)aggancia(discoV);
  m.ondataavailable=e=>{if(e.data.size)pezzi.push(e.data)};m.onerror=e=>{console.error('registra: '+(e.error&&e.error.message));ferma2()};
  m.onstop=()=>{st.getVideoTracks().forEach(t=>t.stop());spenta(mio);const b=new Blob(pezzi,{type:tipo.split(';')[0]});if(b.size<2000){console.error('registra: video vuoto');return di('Il video è venuto vuoto. Riprova.')}mostraFilmato(b)};
  const b=$('#reg');b.classList.add('va');mio.tm=setInterval(()=>{const s=(performance.now()-mio.da)/1000;b.lastChild.textContent='Ferma '+minuti(s);if(s>=MAXREG)ferma2()},250);b.lastChild.textContent='Ferma 0:00'}
-function spenta(r){clearInterval(r.tm);if(reg===r)reg=null;window.parlaReg=null;const b=$('#reg');b.classList.remove('va');b.lastChild.textContent='Registra'}
+function spenta(r){try{canale(ac).disconnect(r.presa)}catch(_){}clearInterval(r.tm);if(reg===r)reg=null;window.parlaReg=null;const b=$('#reg');b.classList.remove('va');b.lastChild.textContent='Registra'}
 function ferma2(){const r=reg;if(!r)return;clearInterval(r.tm);if(r.m.state!=='inactive')r.m.stop();else spenta(r)}
 $('#reg').onclick=()=>{audio();reg?ferma2():registra()};document.addEventListener('visibilitychange',()=>{if(document.hidden)ferma2()});
 /* ---------- il video fatto: guardalo, scaricalo, condividilo ---------- */
