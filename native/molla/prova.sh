@@ -41,7 +41,8 @@ tap "Vestiti" fisso; sleep 1; tap "Rosso" fisso; shot 04-vestiti 1; adb shell in
 tap "Fai" fisso; sleep 1; tap "Ripeti la mia voce" fisso; sleep 3; tap "Ho finito" fisso; shot 05-ripete 1
 tap "Fai" fisso; sleep 1; tap "Gioco: svelto!" fisso; shot 06-gioco 2; adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "Fai" fisso; sleep 1; tap "Balla" fisso; shot 07-balla 3; adb shell input keyevent KEYCODE_BACK; sleep 1
-tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap "Cambia voce" fisso; sleep 2; dump; grep -oE 'text="(Voce numero|Su questo)[^"]*"' /tmp/u.xml | head -1 >> $ESITO
+tap "Frasi" fisso; shot 08-frasi 2; tap "Condividi" fisso; shot 08-condividi 3; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
+tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap "Cambia voce" fisso; sleep 2; dump; grep -oE 'text="(Voce del telefono|Su questo)[^"]*"' /tmp/u.xml | head -1 >> $ESITO
 adb shell input keyevent KEYCODE_BACK; sleep 1
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
 adb logcat -d | grep -E " Molla *:" | tail -20 >> $ESITO

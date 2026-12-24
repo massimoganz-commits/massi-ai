@@ -133,6 +133,7 @@ class MainActivity : ComponentActivity() {
 
     inner class Ponte {
         @JavascriptInterface fun voci(): String = JSONArray(this@MainActivity.elenco().map { it.name }).toString()
+        @JavascriptInterface fun condividi(t: String) { runOnUiThread { try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Condividi")) } catch (_: Exception) {} } }
         @JavascriptInterface fun ascolta() { runOnUiThread { this@MainActivity.ascolta() } }
         @JavascriptInterface fun nonAscoltare() { runOnUiThread { viaOrecchio() } }
         @JavascriptInterface fun zitto() { runOnUiThread { giro++; tts?.stop() } }

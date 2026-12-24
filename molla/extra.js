@@ -144,6 +144,19 @@ function registrata(t,inizio,fine,male){if(P.voceN||!indice)return false;const f
  d.volume=P.vol;const piatto=Math.abs(P.tono-.72)<.03;d.preservesPitch=piatto;d.playbackRate=lim(P.vel/1.06*(piatto?1:Math.pow(P.tono/.72,.45)),.5,2);
  let ok=false;const ko=()=>{if(discoV===d&&!ok){discoV=null;male()}};d.onplaying=()=>{ok=true;inizio()};d.onended=()=>{if(discoV===d)discoV=null;fine()};d.onerror=ko;const q=d.play();if(q)q.catch(ko);return true}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)zittaRegistrata()});
+/* ---------- storico: tutto quello che ha detto, da ridire, salvare e condividere ---------- */
+let storia=[],soloSalvate=false;try{storia=JSON.parse(localStorage.getItem('molla-storico'))||[]}catch(_){}
+const salvaStoria=()=>{try{localStorage.setItem('molla-storico',JSON.stringify(storia))}catch(_){}};
+function segnaFrase(t){if(gioco||/^(Così va bene\?|Chiave |Voce del telefono|Questa è la mia voce)/.test(t))return;const v=storia.find(x=>x.t===t);storia=storia.filter(x=>x.t!==t);storia.unshift({t,q:Date.now(),s:v?v.s:false});let n=0;storia=storia.filter(x=>x.s||++n<=150);salvaStoria()}
+async function condividi(t){const testo=`«${t}»\n${P.nome} a molla`;if(window.Nativo&&Nativo.condividi)return Nativo.condividi(testo);try{if(navigator.share)await navigator.share({text:testo});else{await navigator.clipboard.writeText(testo);avviso('Copiata: incollala dove vuoi')}}catch(e){if(e.name!=='AbortError')avviso('Non riesco a condividerla')}}
+const avviso=t=>{const e=$('#avv');if(e){e.textContent=t;clearTimeout(avviso.t);avviso.t=setTimeout(()=>{e.textContent=''},2500)}};
+const quando=q=>{const d=new Date(q),g=new Date();return(d.toDateString()===g.toDateString()?'oggi':d.toLocaleDateString('it-IT',{day:'numeric',month:'short'}))+' '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};
+function storico(){if(quale==='storico')return chiudiFoglio();ferma();quale='storico';foglio.classList.add('su');foglio.scrollTop=0;listaStorico()}
+function listaStorico(){const l=storia.filter(x=>!soloSalvate||x.s);foglio.innerHTML=`<h2>Le frasi che ha detto</h2><div class="due"><button data-v="0" aria-pressed="${!soloSalvate}">Tutte</button><button data-v="1" aria-pressed="${soloSalvate}">⭐ Salvate</button></div><div id="avv" role="status"></div>`+(l.length?l.map(x=>{const i=storia.indexOf(x);return`<div class="fr"><p>${sicuro(x.t)}</p><small>${quando(x.q)}</small><div><button data-o="di" data-i="${i}">▶️ Ridillo</button><button data-o="s" data-i="${i}" aria-pressed="${!!x.s}">${x.s?'⭐ Salvata':'☆ Salva'}</button><button data-o="c" data-i="${i}">📤 Condividi</button></div></div>`}).join('')+(soloSalvate?'':'<button class="largo piano" id="svuota">Svuota, ma tieni le salvate</button>'):`<p id="aiuto">${soloSalvate?'Non ne hai ancora salvata nessuna. Tocca Salva sotto una frase.':'Ancora niente. Toccalo e lo sentirai.'}</p>`);
+ foglio.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{soloSalvate=b.dataset.v==='1';listaStorico();foglio.scrollTop=0});
+ foglio.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const x=storia[+b.dataset.i],o=b.dataset.o;if(o==='di'){chiudiFoglio();sveglialo();di(x.t)}else if(o==='c')condividi(x.t);else{x.s=!x.s;salvaStoria();if(soloSalvate)listaStorico();else{b.setAttribute('aria-pressed',x.s);b.textContent=x.s?'⭐ Salvata':'☆ Salva'}}});
+ if($('#svuota'))$('#svuota').onclick=()=>{storia=storia.filter(x=>x.s);salvaStoria();listaStorico()}}
+$('#sto').onclick=()=>{audio();storico()};
 /* ---------- smorfie: occhiolino, bacio, linguaccia ---------- */
 let smorfia=null;
 function fai(k){sveglialo();ferma();$('#frase').classList.remove('su');parlaFino=T;smorfia={k,t:T,fine:T+(k==='bacio'?1.5:k==='lingua'?1.9:1.2),fatto:false};if(k==='occhiolino'){strizza[1]=1;va+=150;FX.pof()}if(k==='lingua'){va-=130;setTimeout(()=>{if(smorfia&&smorfia.k==='lingua'&&P.voce)suono(150,85,.7,'sawtooth',.1,26)},280)}
