@@ -47,3 +47,5 @@ const regolaSua=regola;regola=function(){regolaSua();$('#fn').insertAdjacentHTML
 /* ---------- la prima volta: si parte dalla foto ---------- */
 const nuova=!P.genere;if(nuova)P.cap=null;mettiGenere(P.genere||'uomo',true);misura();
 if(nuova)setTimeout(()=>{if(foglio.classList.contains('su'))return;foglioFoto();$('#foglio h2').textContent='Metti la tua faccia sulla molla';di(FRASI.inizio[0],true)},1300);
+/* a occhi chiusi la testa disegnata restava con dei pezzetti d'occhio (24/12): ci va sopra la riga delle ciglia, che segue la pelle */
+{const g=strati;strati=function(x){if(!mia()&&!P.avatar)OCCHI.forEach(([cx,,giu],i)=>{const q=liscio(.72,.95,occ[i]);if(q<=0)return;const f=(u,v)=>{const k=(tira.dx||tira.dy)?Math.exp(-((u-tira.x)**2+(v-tira.y)**2)/(2*tira.r*tira.r)):0;return fuori(u+tira.dx*k,v+tira.dy*k)},A=f(cx-29,giu-6),B=f(cx,giu+7),C=f(cx+29,giu-6);x.save();x.globalAlpha=q;x.strokeStyle='#22140d';x.lineWidth=5.5*s;x.lineCap='round';x.beginPath();x.moveTo(...A);x.quadraticCurveTo(...B,...C);x.stroke();x.restore()});g(x)}}
