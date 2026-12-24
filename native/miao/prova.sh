@@ -46,13 +46,18 @@ def entra():
         except Exception: time.sleep(1)
     ws=websocket.create_connection(u,suppress_origin=True,timeout=40)
 def js(e):
+    for g in range(4):
+        try: return js0(e)
+        except Exception as x: print('   mi ricollego:',str(x)[:60]); time.sleep(3); entra()
+    return ''
+def js0(e):
     global n; n+=1; ws.send(json.dumps({'id':n,'method':'Runtime.evaluate','params':{'expression':e,'awaitPromise':True,'returnByValue':True,'userGesture':True}}))
     while True:
         r=json.loads(ws.recv())
         if r.get('id')==n: return r['result'].get('result',{}).get('value',r['result'].get('exceptionDetails',{}).get('exception',{}).get('description'))
 def ok(c,t,x=''): print(('OK: ' if c else 'ERRORE: ')+t,x)
 def foto(f,s=1): time.sleep(s); open('shots/m-'+f+'.png','wb').write(sp.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
-entra(); foto('00-avvio',3)
+time.sleep(6); entra(); foto('00-avvio',3)
 ok(js("S.gatti.join()")=='Pandoro,Ultimo,Briciola','gatti della versione di prima'); ok(js("S.schede.Briciola.peso")=='3,3','scheda di prima'); ok('Frase vecchia' in js("document.querySelector('#diario').textContent"),'frasi di prima'); ok('2 ore fa' in js("document.querySelector('#sLet').textContent"),'lettiera di prima')
 ok(js("location.href").startswith('https://massimoganz-commits.github.io/massi-ai/miao/'),'indirizzo giusto'); ok(js("[...document.images].every(i=>!i.complete||i.naturalWidth>0)"),'foto tutte presenti')
 js("document.querySelectorAll('.av')[0].click()"); js("document.querySelector('#dvBtn').click()"); time.sleep(4); ok('Ti ascolto' in js("document.querySelector('#dvStato').textContent"),'il microfono registra'); foto('02-registra'); js("document.querySelector('#dvBtn').click()"); time.sleep(5); print('   dopo la registrazione:',js("document.querySelector('#dvStato').textContent"))
