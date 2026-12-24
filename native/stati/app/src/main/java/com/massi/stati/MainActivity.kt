@@ -72,6 +72,8 @@ class MainActivity : ComponentActivity() {
     }
     fun dico(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
     override fun onCreate(b: Bundle?) { super.onCreate(b); b?.getString("chiesta")?.let { chiesta = Fonte.valueOf(it) }; enableEdgeToEdge(); setContent { Tema { Tutto(this) } } }
+    // chiaro o scuro cambiato con l'app aperta: anche l'ora e la batteria in alto devono restare leggibili
+    override fun onConfigurationChanged(n: android.content.res.Configuration) { super.onConfigurationChanged(n); enableEdgeToEdge() }
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putString("chiesta", chiesta.name) }
     override fun onResume() { super.onResume(); aggiorna() }   // appena torni da WhatsApp gli stati nuovi sono già qui
     fun aggiorna() { lifecycleScope.launch { val n = Dati.aggiorna(this@MainActivity); if (n > 0) dico(if (n == 1) "Salvato 1 stato nuovo" else "Salvati $n stati nuovi") } }
@@ -159,6 +161,7 @@ fun Tutto(a: MainActivity) {
                 if (!pronto) CircularProgressIndicator(Modifier.align(Alignment.Center))
                 else if (tutti == null) Vuoto("Fammi vedere gli stati di ${fonte.nome}", "Si apre la cartella già giusta: tocca il tasto in basso \"Usa questa cartella\" e poi \"Consenti\". Si fa una volta sola.", "Dai il permesso") { a.chiedi(fonte) }
                 else if (lista.isEmpty() && pagina == 2) Vuoto(if (video) "Nessun video salvato" else "Nessuna foto salvata", "Quelli che salvi li trovi qui e nella galleria, e restano anche dopo le 24 ore.", null) {}
+                else if (lista.isEmpty() && tutti.isNotEmpty()) Vuoto(if (video) "Nessun video" else "Nessuna foto", if (video) "Ci sono però delle foto." else "Ci sono però dei video.", if (video) "Vedi le foto" else "Vedi i video") { video = !video }
                 else if (lista.isEmpty()) Vuoto(if (video) "Nessun video" else "Nessuna foto", "Apri ${fonte.nome}, guarda gli stati che ti interessano e torna qui: compaiono solo quelli che hai già visto.", "Apri ${fonte.nome}") { a.apri(fonte) }
                 else LazyVerticalGrid(GridCells.Adaptive(160.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     itemsIndexed(lista, key = { _, p -> p.uri.toString() }) { i, p ->

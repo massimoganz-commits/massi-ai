@@ -14,10 +14,14 @@ dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/nul
 trova(){ python3 - "$1" <<'P'
 import re,sys
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
-ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
-hit=[m for m in ms if m.group(1).strip()==t] or [m for m in ms if t in m.group(1)]
+ms=[]
+for n in re.findall(r'<node [^>]*>',x):
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+    for v in re.findall(r' (?:text|content-desc)="([^"]*)"',n):
+        if b and v: ms.append((v,tuple(map(int,b.groups()))))
+hit=[m for m in ms if m[0].strip()==t] or [m for m in ms if t in m[0]]
 if hit:
-    a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
+    a,b,c,d=hit[0][1];print((a+c)//2,(b+d)//2)
 P
 }
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
@@ -27,10 +31,7 @@ conta(){ adb shell "ls '/sdcard/$1/Stati salvati' 2>/dev/null" | grep -c "$2"; }
 vale(){ [ "$1" = "$2" ] && echo "OK $3" >> $ESITO || echo "NON FUNZIONA $3 (trovato $1, atteso $2)" >> $ESITO; }
 adb shell mkdir -p $S; adb shell touch $S/.nomedia
 adb shell input keyevent 3; sleep 2; adb exec-out screencap -p > /tmp/uno.png
-python3 -c "
-from PIL import Image
-im=Image.open('/tmp/uno.png').convert('RGB'); im.save('/tmp/a1.jpg'); im.rotate(180).save('/tmp/a2.jpg')" 2>/dev/null || { convert /tmp/uno.png /tmp/a1.jpg; convert /tmp/uno.png -rotate 180 /tmp/a2.jpg; }
-adb push /tmp/a1.jpg $S/a1.jpg >> $ESITO 2>&1; adb push /tmp/a2.jpg $S/a2.jpg >/dev/null 2>&1
+adb push /tmp/uno.png $S/a1.png >> $ESITO 2>&1; adb shell cp $S/a1.png $S/a2.png
 adb shell screenrecord --time-limit 5 --size 540x1200 /sdcard/v1.mp4 & sleep 1; for i in 1 2 3; do adb shell input swipe 300 1500 300 500 300; sleep 1; done; wait $!
 adb shell cp /sdcard/v1.mp4 $S/v1.mp4; adb shell ls -la $S >> $ESITO
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -45,8 +46,8 @@ P
 ); [ -n "$b" ] && { adb shell input tap $b; echo "toccato: $t" >> $ESITO; break; }; done
 shot 02-foto 5
 adb logcat -d -s Stati:V | tail -5 >> $ESITO
-tap "Salva foto 1" fisso; sleep 3; vale "$(conta Pictures jpg)" 1 "una foto salvata"; shot 03-salvata 1
-tap "Salva tutti" fisso; sleep 3; vale "$(conta Pictures jpg)" 2 "tutte le foto, senza doppioni"
+tap "Salva foto 1" fisso; sleep 3; vale "$(conta Pictures png)" 1 "una foto salvata"; shot 03-salvata 1
+tap "Salva tutti" fisso; sleep 3; vale "$(conta Pictures png)" 2 "tutte le foto, senza doppioni"
 tap "Foto 1" fisso; shot 04-grande 3; tap "Indietro" fisso; sleep 1
 tap "Video" fisso; shot 05-video 3
 tap "Video 1" fisso; shot 06-video-parte 3
@@ -62,11 +63,11 @@ import re
 r=[tuple(map(int,m.groups())) for m in re.finditer(r'<node [^>]*?text="Elimina"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',open('/tmp/u.xml',encoding='utf-8').read())]
 if r: a,b,c,d=min(r,key=lambda x:x[1]); print((a+c)//2,(b+d)//2)
 P
-); [ -n "$b" ] && adb shell input tap $b; sleep 3; vale "$(conta Pictures jpg)" 1 "eliminata solo una foto"
-tap "WhatsApp" fisso; tap "Menu" fisso; sleep 1; shot 11-menu 1; tap "Salva da solo" fisso; sleep 4; vale "$(conta Pictures jpg)" 2 "salva da solo"
+); [ -n "$b" ] && adb shell input tap $b; sleep 3; vale "$(conta Pictures png)" 1 "eliminata solo una foto"
+tap "WhatsApp" fisso; tap "Menu" fisso; sleep 1; shot 11-menu 1; tap "Salva da solo" fisso; sleep 4; vale "$(conta Pictures png)" 2 "salva da solo"
 adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 12-riaperta 5; dump; [ -n "$(trova 'Dai il permesso')" ] && echo "NON FUNZIONA permesso perso" >> $ESITO || echo "OK permesso ricordato" >> $ESITO
-adb shell cmd uimode night yes; shot 13-scuro 4
+adb shell cmd uimode night yes; shot 13-scuro 4; tap "Foto 1" fisso; shot 14-scuro-grande 3
 adb logcat -b crash -d >> $ESITO; adb logcat -d -s Stati:V | tail -30 >> $ESITO
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
