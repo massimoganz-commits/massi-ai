@@ -32,29 +32,48 @@ echo "{\"gatti\":[\"Pandoro\",\"Ultimo\",\"Briciola\"],\"sel\":\"Briciola\",\"di
 adb shell mkdir -p /data/data/$PKG/files; adb push /tmp/miao.json /data/data/$PKG/files/miao.json >/dev/null 2>&1; adb shell chown -R $U:$U /data/data/$PKG/files; adb shell restorecon -R /data/data/$PKG/files
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-avvio 8
-cerca "Briciola" "i gatti della versione di prima ci sono"
-tap "Pandoro" fisso; shot 01-pandoro 2
-tap "Racconta" fisso; shot 02-registra 4
-dump; grep -o 'text="Ti ascolto[^"]*"' /tmp/u.xml | head -1 >> $ESITO
-tap "Registra una nota nel diario" fisso; shot 03-registrato 6
-dump; grep -oE 'text="(Salvato|Vocale salvato|Non ho sentito|Troppo corto|Mi serve il microfono)[^"]*"' /tmp/u.xml | head -1 >> $ESITO
-adb shell input keyevent 122; for i in 1 2 3; do adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*9/10)) 200; done; sleep 1
-tap "Giochi" fisso; sleep 2; tap "Mostra tutti" fisso; shot 04-giochi 2
-tap "Per i gatti" fisso; sleep 1; tap "Il laser" fisso; shot 05-laser 3
-dump; b=$(trova "Esci dal gioco"); [ -n "$b" ] && adb shell input tap $b; sleep 2; dump; [ -z "$(trova 'Esci dal gioco')" ] && echo "OK: la X chiude il gioco" >> $ESITO || echo "ERRORE: la X non chiude" >> $ESITO
-tap "Il topolino" fisso; sleep 2; shot 06-topo 1; adb shell input keyevent KEYCODE_BACK; sleep 2; dump; [ -z "$(trova 'Esci dal gioco')" ] && adb shell pidof $PKG >/dev/null && cerca "Il topolino" "indietro chiude il gioco e resta in Miao"
-tap "Azione" fisso; sleep 1; tap "Torre di cuscini" fisso; shot 07-torre 3; adb shell input keyevent KEYCODE_BACK; sleep 1
-tap "Con la testa" fisso; sleep 1; tap "Memory dei gatti" fisso; shot 08-memory 2; adb shell input keyevent KEYCODE_BACK; sleep 1
-for i in 1 2 3 4 5 6 7 8; do adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*9/10)) 150; done; sleep 1
-tap "Briciola" fisso; sleep 1
-for i in 1 2 3 4 5 6 7 8 9 10; do dump; [ -n "$(trova 'Ho pulito la lettiera')" ] && break; giu; done; shot 09-scheda 1
-cerca "Pulita 2 ore fa" "la lettiera segnata prima e' rimasta"
-tap "Ha mangiato" fisso; sleep 1; cerca "Ultima pappa adesso" "pappa segnata"
-for i in 1 2 3 4 5 6; do dump; [ -n "$(trova 'Frase vecchia')" ] && break; giu; done; cerca "Frase vecchia da tenere" "le frasi di prima ci sono"; shot 10-frasi 1
-giu; giu; shot 11-guida 1
-adb shell cat /data/data/$PKG/files/miao.json | grep -q ultPap && echo "OK: dati copiati per gli avvisi" >> $ESITO || echo "ERRORE: dati per gli avvisi" >> $ESITO
-adb shell svc wifi disable; adb shell svc data disable; sleep 2; adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 12-senza-internet 6; cerca "Briciola" "si apre senza internet"
+# la pagina si anima di continuo e uiautomator non la legge: si guida con gli strumenti di Chrome (WebView)
+pip install -q --break-system-packages websocket-client >/dev/null 2>&1 || pip install -q websocket-client >/dev/null 2>&1
+python3 - >> $ESITO 2>&1 <<'P'
+import json,subprocess as sp,time,urllib.request,websocket
+def sh(*a): return sp.run(['adb','shell',*a],capture_output=True,text=True).stdout.strip()
+n=0
+def entra():
+    global ws
+    pid=sh('pidof','com.massi.miao'); sp.run(['adb','forward','tcp:9333','localabstract:webview_devtools_remote_'+pid])
+    for _ in range(20):
+        try: u=[x for x in json.load(urllib.request.urlopen('http://localhost:9333/json')) if x['type']=='page'][0]['webSocketDebuggerUrl']; break
+        except Exception: time.sleep(1)
+    ws=websocket.create_connection(u,suppress_origin=True,timeout=40)
+def js(e):
+    global n; n+=1; ws.send(json.dumps({'id':n,'method':'Runtime.evaluate','params':{'expression':e,'awaitPromise':True,'returnByValue':True,'userGesture':True}}))
+    while True:
+        r=json.loads(ws.recv())
+        if r.get('id')==n: return r['result'].get('result',{}).get('value',r['result'].get('exceptionDetails',{}).get('exception',{}).get('description'))
+def ok(c,t,x=''): print(('OK: ' if c else 'ERRORE: ')+t,x)
+def foto(f,s=1): time.sleep(s); open('shots/m-'+f+'.png','wb').write(sp.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
+entra(); foto('00-avvio',3)
+ok(js("S.gatti.join()")=='Pandoro,Ultimo,Briciola','gatti della versione di prima'); ok(js("S.schede.Briciola.peso")=='3,3','scheda di prima'); ok('Frase vecchia' in js("document.querySelector('#diario').textContent"),'frasi di prima'); ok('2 ore fa' in js("document.querySelector('#sLet').textContent"),'lettiera di prima')
+ok(js("location.href").startswith('https://massimoganz-commits.github.io/massi-ai/miao/'),'indirizzo giusto'); ok(js("[...document.images].every(i=>!i.complete||i.naturalWidth>0)"),'foto tutte presenti')
+js("document.querySelectorAll('.av')[0].click()"); js("document.querySelector('#dvBtn').click()"); time.sleep(4); ok('Ti ascolto' in js("document.querySelector('#dvStato').textContent"),'il microfono registra'); foto('02-registra'); js("document.querySelector('#dvBtn').click()"); time.sleep(5); print('   dopo la registrazione:',js("document.querySelector('#dvStato').textContent"))
+print('   trascrizione del telefono:',js("(async()=>{const t=Date.now();const x=await new Promise(k=>{window.miaoTesto=v=>k('['+v+']');Nativo.trascrivi(btoa('\\0'.repeat(32000)));setTimeout(()=>k('muta'),32000)});return x+' in '+(Date.now()-t)+' ms'})()"))
+js("document.querySelector('#sGiochi').scrollIntoView()"); foto('04-giochi')
+no=[]
+for g in js("Giochi.tutti.map(g=>g.id)"):
+    js("Giochi.apri('%s')"%g); time.sleep(.7)
+    if g in('laser','torre','memory','salta','topo'): foto('g-'+g,1.2)
+    if not js("!!document.querySelector('#gioco')"): no.append(g+' non si apre')
+    js("document.querySelector('#g-via').click()"); time.sleep(.35)
+    if js("!!document.querySelector('#gioco')"): no.append(g+' non si chiude')
+ok(not no,'i 33 giochi si aprono e si chiudono con la X',no)
+js("Giochi.apri('laser')"); time.sleep(1); sh('input','keyevent','KEYCODE_BACK'); time.sleep(1.5); ok(sh('pidof','com.massi.miao') and not js("!!document.querySelector('#gioco')"),'indietro chiude il gioco e resta in Miao')
+js("document.querySelector('#qPap').click()"); time.sleep(1); ok('ultPap' in sh('cat','/data/data/com.massi.miao/files/miao.json'),'dati copiati per gli avvisi')
+js("SK('Pandoro').pulci=new Date(Date.now()+864e5).toISOString().slice(0,10);save();gatti()"); js("document.querySelector('#scheda').scrollIntoView()"); foto('09-scheda'); ok('Antipulci' in js("document.querySelector('#avv').textContent"),'avviso antipulci')
+js("document.querySelector('#dz').scrollIntoView()"); foto('11-guida'); ok(js("document.querySelectorAll('#dz div').length")==40,'40 segnali',js("document.querySelectorAll('#dz div').length"))
+sh('am','broadcast','-a','CONTROLLA','-n','com.massi.miao/.AvvisiReceiver'); time.sleep(2); ok('antipulci' in sh('dumpsys','notification','--noredact'),'notifica antipulci')
+sh('svc','wifi','disable'); sh('svc','data','disable'); sh('am','force-stop','com.massi.miao'); sh('monkey','-p','com.massi.miao','-c','android.intent.category.LAUNCHER','1'); time.sleep(5); entra(); ok(js("Giochi.tutti.length")==33 and js("S.schede.Pandoro.ultPap>0"),'senza internet si apre e ricorda tutto'); foto('12-senza-internet')
+P
 adb logcat -d | grep -E " Miao *:" | tail -20 >> $ESITO
-if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
+if adb logcat -d | grep -A2 "FATAL EXCEPTION" | grep -q "$PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO

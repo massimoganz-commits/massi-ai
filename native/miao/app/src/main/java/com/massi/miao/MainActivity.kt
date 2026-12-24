@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Store.init(this); Voce.init(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WebView.setWebContentsDebuggingEnabled(true)
+        WebView.setWebContentsDebuggingEnabled(Build.HARDWARE in listOf("ranchu", "goldfish"))   // solo sul telefono virtuale delle prove
         web = WebView(this)
         fondo = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#1D1A3D")); addView(web, FrameLayout.LayoutParams(-1, -1)) }
         setContentView(fondo)

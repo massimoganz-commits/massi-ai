@@ -41,19 +41,24 @@ object Indirizzi {
         val m = CIVICO.findAll(q).filter { it.range.first > 0 }.lastOrNull() ?: return q
         return (q.substring(0, m.range.first) + " " + q.substring(m.range.last + 1)).replace(Regex("""\s*,\s*,?\s*"""), ", ").replace(Regex("""\s+"""), " ").trim().trim(',').trim()
     }
+    /* "IV Novembre", "Quattro Novembre" e "4 Novembre" sono la stessa via */
+    private val NUMERI = mapOf("iv" to "4", "quattro" to "4", "xx" to "20", "venti" to "20", "xxv" to "25", "venticinque" to "25", "xxiv" to "24", "ventiquattro" to "24", "xi" to "11", "undici" to "11", "ii" to "2", "due" to "2", "i" to "1", "primo" to "1", "1o" to "1", "viii" to "8", "otto" to "8", "xxvii" to "27", "xxviii" to "28", "iii" to "3", "tre" to "3")
+    private fun parti(s: String) = norma(s).split(" ").filter { it.isNotBlank() }.map { NUMERI[it] ?: it }
     private fun soloNomi(q: String) = norma(q).split(" ").filter { it.isNotBlank() && it !in VIE && it !in PICCOLE }.joinToString(" ")
 
     fun voto(l: Luogo, q: String, lat: Double, lon: Double): Double {
-        val parole = norma(l.nome + " " + l.dett).split(" ").toSet()
+        val nome = (parti(l.nome) + if (l.e == "🚉") listOf("stazione") else emptyList()).toSet()
+        val parole = nome + parti(l.dett)
         val civ = civico(q)
         var v = 0.0
-        for (t in norma(senzaCivico(q)).split(" ")) {
-            if (t.isBlank() || t in PICCOLE) continue
+        for (t in parti(senzaCivico(q))) {
+            if (t in PICCOLE) continue
             v += when {
                 t in VIE -> if (t in parole) 0.5 else 0.0
+                t in nome -> 3.0
                 t in parole -> 2.0
                 t.length >= 3 && parole.any { it.startsWith(t) } -> 1.5
-                else -> -1.5
+                else -> -4.0   // il paese o la via sbagliati pesano più del civico giusto
             }
         }
         if (civ != null && pulito(l.civico) == civ) v += 3.0
@@ -91,8 +96,11 @@ object Indirizzi {
         return Luogo(nome, dett, a.latitude, a.longitude, e, civico = num)
     }
 
+    /* i servizi di Google a volte si riavviano: una seconda volta di solito rispondono */
+    private fun telefono(q: String, lat: Double, lon: Double): List<Luogo>? = telefonoUna(q, lat, lon) ?: run { Thread.sleep(700); telefonoUna(q, lat, lon) }
+
     @Suppress("DEPRECATION")
-    private fun telefono(q: String, lat: Double, lon: Double): List<Luogo>? {
+    private fun telefonoUna(q: String, lat: Double, lon: Double): List<Luogo>? {
         val ctx = Ui.ctx ?: return null
         if (!Geocoder.isPresent()) { Log.w("Nav", "cerca telefono: non presente"); return null }
         val g = Geocoder(ctx, Locale.ITALY)
@@ -149,7 +157,7 @@ object Indirizzi {
         val out = mutableListOf<Luogo>(); val t0 = System.currentTimeMillis(); val civ = civico(q)
         var ok = gara(q, lat, lon, out, listOf({ telefono(q, lat, lon) }, { photon(q, lat, lon) }, { nominatim(q, lat, lon, false) }), 9000, dai)
         // "corso repubblica 2 Voghera" quando a Voghera è un viale: chiedo il civico col nome giusto della via trovata
-        if (civ != null && out.none { pulito(it.civico) == civ && soloNomi(senzaCivico(q)).split(" ").all { p -> p in norma(it.nome + " " + it.dett).split(" ") } }) {
+        if (civ != null && out.none { pulito(it.civico) == civ && parti(soloNomi(senzaCivico(q))).all { p -> p in parti(it.nome + " " + it.dett) } }) {
             val via = ordina(out, q, lat, lon).firstOrNull { it.civico == null && it.nome.substringBefore(" ").lowercase(Locale.ITALIAN) in VIE }
             if (via != null) ok += gara(q, lat, lon, out, listOf({ telefono("${via.nome.substringBefore("(").trim()} $civ, ${via.dett}", lat, lon) }), 5000, dai)
         }

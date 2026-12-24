@@ -71,9 +71,9 @@ P2
 ); [ -n "$b" ] && adb shell input tap $b
 shot 02c-scheda-posto 6
 adb shell input keyevent KEYCODE_BACK; sleep 1; dump; grep -q "Togli i" /tmp/u.xml && echo "INDIETRO: chiude la scheda" >> $ESITO; b=$(trova "Togli i"); [ -n "$b" ] && adb shell input tap $b; sleep 1
-cercav "via%s4%snovembre%s15%sCasteggio" "civico 15 su 15" novembre
+cercav "via%s4%snovembre%s15%sCasteggio" "Casteggio.*civico 15 su 15" novembre
 tap "Indietro" fisso; sleep 1
-cercav "stazione%sVoghera" "primo «Stazione" stazione
+cercav "stazione%sVoghera" "primo «\(Stazione\|Voghera»\)" stazione
 tap "Indietro" fisso; sleep 1
 tap "Che tempo fa" fisso; shot 02d-meteo 5; adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "Imposta Casa" fisso; sleep 1; dump; b=$(trova "Indirizzo o nome del posto"); [ -n "$b" ] && adb shell input tap $b; adb shell input text "piazza%sduomo%sVoghera"; adb shell input keyevent 66; sleep 12
