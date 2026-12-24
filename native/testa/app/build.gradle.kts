@@ -46,8 +46,8 @@ val pagina by tasks.registering {
         val q = dove.get().asFile; q.deleteRecursively(); da.copyRecursively(q); mie.copyRecursively(q, true)
         File(q, "sw.js").delete(); File(q, "manifest.webmanifest").delete()
         fun f(n: String, vararg c: Pair<String, String>) = File(q, n).let { it.writeText(cambia(it.readText(), *c)) }
-        f("index.html", "Massi a molla" to "Testa a molla", "<script src=\"viso.js\"></script>" to "<script src=\"viso.js\"></script><script src=\"testa.js\"></script>", "<script src=\"dialetti.js\"></script>" to "<script src=\"dialetti.js\"></script><script src=\"voci.js\"></script>")
-        f("app.js", "nome:'Massi'" to "nome:'Gino'")
+        f("index.html", "Massi a molla" to "Testa a molla", "<script src=\"viso.js\"></script>" to "<script src=\"viso.js\"></script><script src=\"testa.js\"></script>", "<script src=\"dialetti.js\"></script>" to "<script src=\"dialetti.js\"></script><script src=\"voci.js\"></script><script src=\"registra.js\"></script>")
+        f("app.js", "nome:'Massi'" to "nome:'Gino'", "Nativo.parla(t," to "(window.parlaReg||((...q)=>Nativo.parla(...q)))(t,")
         f("viso.js", "'Massi'" to "'Gino'", "Rimetti Massi" to "Togli la foto")
         f("extra.js", "'Massi'" to "'Gino'", "Sei \"Massi a molla\", una statuina" to "Sei una testa a molla, una statuina", "Ti chiami \${P.nome}." to "Ti chiami \${P.nome}.\${window.genereLive||''}", "'voce/'+f+'.mp3'" to "doveVoce(f)", "if(j)indice=new Set(j)" to "if(j){vociUomo=j;scegliIndice()}")
     }

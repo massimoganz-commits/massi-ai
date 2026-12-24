@@ -54,7 +54,7 @@ const extraAb=foglioExtra;foglioExtra=function(k){extraAb(k);if(k!=='vestiti')re
  const h=[...foglio.querySelectorAll('h2')].find(e=>e.textContent==='Maglione');if(h)h.textContent='Colore sopra';const h2=[...foglio.querySelectorAll('h2')].find(e=>e.textContent==='Pantaloni');if(h2)h2.textContent='Colore pantaloni';
  for(const e of [...foglio.querySelectorAll('h2')].filter(e=>e.textContent==='Scarpe').slice(1))e.textContent='Colore scarpe';
  const L={scarpe:MODSC,sopra:SOPRA,sotto:SOTTO,collo:COLLO,colloCol:COLC,tatoo:TATOO,tatooDove:DOVE};for(const b of foglio.querySelectorAll('[data-k]'))if(L[b.dataset.k])b.onclick=()=>{const q=b.dataset.k,v=L[q][+b.dataset.i][0];P[q]=v;salva();sveglialo();foglio.querySelectorAll(`[data-k=${q}]`).forEach(o=>o.setAttribute('aria-pressed',o===b));if(q.startsWith('tatoo')){FX.pof();if(P.tatoo&&(v||q==='tatooDove'))di(pesca('v_tatoo'))}else{rifaiCorpo();FX.gomma();vbx+=150;if(v&&FRASI['v_'+v])di(pesca('v_'+v))}}};
-const COLC=[[null,'Rosso','#c9252d'],...STOFFE.slice(2).filter(z=>z[0]!=='#c9252d'),['#1b1b1f','Nero','#1b1b1f']];
+const COLC=[[null,'Rosso','#c9252d'],...STOFFE.slice(2).filter(z=>z[1]!=='Nero'),['#1b1b1f','Nero','#1b1b1f']];
 /* "Rimetti tutto come all'inizio" toglie anche questi */
 {const g=regola;regola=function(){g();const z=$('#zero').onclick;$('#zero').onclick=e=>{const nome=P.nome;z(e);if(!foglio.classList.contains('su')){for(const k of['sopra','sotto','scarpe','collo','colloCol','tatoo','tatooDove'])P[k]=null;salva();rifai()}}}}
 rifai();

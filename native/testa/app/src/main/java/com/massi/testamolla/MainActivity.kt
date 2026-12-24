@@ -77,9 +77,9 @@ class MainActivity : ComponentActivity() {
         } }
         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) = stato(id, "inizio")
-            override fun onDone(id: String?) = stato(id, "fine")
-            @Deprecated("Deprecated in Java") override fun onError(id: String?) = stato(id, "fine")
-            override fun onError(id: String?, e: Int) { Log.w("Testa", "voce: errore $e"); stato(id, "fine") }
+            override fun onDone(id: String?) { if (id?.startsWith("f") == true) fileVoce(id, true) else stato(id, "fine") }
+            @Deprecated("Deprecated in Java") override fun onError(id: String?) { if (id?.startsWith("f") == true) fileVoce(id, false) else stato(id, "fine") }
+            override fun onError(id: String?, e: Int) { Log.w("Testa", "voce: errore $e"); if (id?.startsWith("f") == true) fileVoce(id, false) else stato(id, "fine") }
         })
         WindowCompat.setDecorFitsSystemWindows(window, false)
         web = WebView(this)
@@ -190,11 +190,51 @@ class MainActivity : ComponentActivity() {
             giro++
             val v = elenco(); val m = tts
             if (!pronto || m == null) { stato("m$giro", "fine"); return@runOnUiThread }
+            impostaVoce(m, v, tono, vel, nome)
+            m.speak(t, TextToSpeech.QUEUE_FLUSH, Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol) }, "m$giro")
+        } }
+        /* mentre si registra: la voce del telefono in un file, così la pagina la suona e finisce nel video */
+        @JavascriptInterface fun voceFile(n: Int, t: String, tono: Float, vel: Float, nome: String) { runOnUiThread {
+            giro++
+            val v = elenco(); val m = tts
+            if (!pronto || m == null) { rispondiFile(n, ""); return@runOnUiThread }
+            impostaVoce(m, v, tono, vel, nome)
+            val f = java.io.File(cacheDir, "voce$n.wav")
+            if (m.synthesizeToFile(t, Bundle(), f, "f$n") != TextToSpeech.SUCCESS) rispondiFile(n, "")
+        } }
+        /* il video registrato arriva a pezzi */
+        @JavascriptInterface fun filmPezzo(primo: Boolean, a: String): Boolean = try {
+            val d = java.io.File(cacheDir, "video"); if (primo) { d.deleteRecursively(); d.mkdirs() }
+            java.io.FileOutputStream(java.io.File(d, "grezzo"), !primo).use { it.write(android.util.Base64.decode(a, android.util.Base64.NO_WRAP)) }; true
+        } catch (e: Exception) { Log.w("Testa", "video: ${e.javaClass.simpleName}"); false }
+        @JavascriptInterface fun filmFatto(nome: String, che: String) {
+            if (!Regex("[A-Za-z0-9_-]{1,60}\\.(mp4|webm)").matches(nome)) return
+            rete.launch {
+                try {
+                    val f = Filmato.pronto(java.io.File(cacheDir, "video"), nome)
+                    if (che == "condividi" || android.os.Build.VERSION.SDK_INT < 29) runOnUiThread { if (!isDestroyed) mandaFilm(f) }
+                    else { Filmato.inGalleria(this@MainActivity, f); Log.w("Testa", "video in galleria: ${f.length()}"); film("Scaricato: lo trovi in Galleria, cartella Testa a molla") }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Log.w("Testa", "video: $e"); film("Non riesco a salvarlo. Controlla lo spazio libero sul telefono.") }
+            }
+        }
+    }
+    private fun film(t: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.mollaFilm&&mollaFilm(${JSONObject.quote(t)})", null) }
+    private fun mandaFilm(f: java.io.File) {
+        val u = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.foto", f)
+        val i = Intent(Intent.ACTION_SEND).setType(if (f.extension == "mp4") "video/mp4" else "video/webm").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        i.clipData = android.content.ClipData.newRawUri(null, u)
+        try { startActivity(Intent.createChooser(i, "Condividi")) } catch (_: Exception) {}
+    }
+    private fun rispondiFile(n: Int, a: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.mollaFile&&mollaFile($n,'$a')", null) }
+    private fun fileVoce(id: String, ok: Boolean) {
+        val n = id.drop(1).toIntOrNull() ?: return; val f = java.io.File(cacheDir, "voce$n.wav")
+        val a = try { if (ok) android.util.Base64.encodeToString(f.readBytes(), android.util.Base64.NO_WRAP) else "" } catch (_: Exception) { "" }
+        f.delete(); rispondiFile(n, a)
+    }
+    private fun impostaVoce(m: TextToSpeech, v: List<Voice>, tono: Float, vel: Float, nome: String) {
             /* senza scelta: la prima voce del genere giusto (uomo itc e itd, donna itb e kda), poi quella che c'è */
             val buone = if (donna) listOf("-itb", "-kda") else listOf("-itc", "-itd")
             (v.find { it.name == nome } ?: buone.firstNotNullOfOrNull { b -> v.find { b in it.name } } ?: v.firstOrNull())?.let { m.voice = it }
             m.setPitch(if (donna) minOf(2f, tono * 1.45f) else tono); m.setSpeechRate(vel)
-            m.speak(t, TextToSpeech.QUEUE_FLUSH, Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol) }, "m$giro")
-        } }
     }
 }

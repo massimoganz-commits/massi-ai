@@ -26,6 +26,15 @@ P
 giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; sleep 1; }
 tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 cerca(){ dump; grep -q "$1" /tmp/u.xml && echo "OK: $2" >> $ESITO || echo "ERRORE: $2" >> $ESITO; }
+# registra (24/12): balla e parla, poi Scarica e Condividi; il video si apre sul computer e se ne guardano i fotogrammi e l'audio
+command -v ffprobe >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 12; adb shell input keyevent KEYCODE_BACK; sleep 2
+tap "Registra" fisso; tap "Menu" fisso; sleep 1; tap "Fai" fisso; sleep 1; tap "Balla" fisso; shot 30-registra 5; adb shell input tap $((W/2)) $((H*36/100)); sleep 3
+tap "Ferma" fisso; shot 31-video 4; tap "Scarica" fisso; sleep 6; dump; grep -q "Scaricato: lo trovi" /tmp/u.xml && echo "OK: video in Galleria" >> $ESITO || echo "ERRORE: video in Galleria" >> $ESITO; shot 32-scaricato 1
+adb pull "/sdcard/Movies/Testa a molla" /tmp/video >/dev/null 2>&1; for v in /tmp/video/*; do [ -f "$v" ] || continue; echo "video $(basename "$v")" >> $ESITO; ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames -of compact "$v" >> $ESITO 2>&1; ffmpeg -v info -i "$v" -af volumedetect -vn -f null - 2>&1 | grep max_volume >> $ESITO; ffmpeg -v error -y -ss 5 -i "$v" -frames:v 1 shots/te-33-fotogramma.png; done
+tap "Condividi" fisso; shot 34-condividi 4; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb logcat -d | grep -E " Testa *:" | grep -iE "REGISTRATO|registra|video|film|mp4" | head -8 >> $ESITO
+adb shell am force-stop $PKG
 # live con internet: la frase arriva da fuori al posto del microfono
 adb shell am start -n $PKG/.MainActivity --es prova "Che\\ cosa\\ ti\\ piace\\ di\\ piu\\ del\\ Natale" >/dev/null; sleep 9
 shot 00-primo 3; adb shell input keyevent KEYCODE_BACK; sleep 1
