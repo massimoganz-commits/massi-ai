@@ -107,11 +107,13 @@ object Store {
     private fun traccia(p: Pos) {
         val g = d.cur ?: return
         if (p.acc > 60 || g.inPausa != null) { touch(); return }
+        val sosta = Scatola.passo(g, r6(p.lat), r6(p.lon), System.currentTimeMillis())
         val path = g.path ?: mutableListOf<DoubleArray>().also { g.path = it }
+        if (path.isEmpty() && g.tempi == null) g.tempi = mutableListOf()
         val l = path.lastOrNull()
         if (l == null || dist(l[0], l[1], p.lat, p.lon) > 25) {
-            path.add(doubleArrayOf(r5(p.lat), r5(p.lon)))
-            if (path.size % 5 == 0) save() else touch()
+            path.add(doubleArrayOf(r5(p.lat), r5(p.lon))); g.tempi?.add(System.currentTimeMillis())
+            if (sosta || path.size % 5 == 0) save() else touch()
         } else touch()
     }
 
@@ -191,6 +193,7 @@ object Store {
             g.inPausa = null
             Ui.toast("▶ Giro ripreso")
         } else {
+            Scatola.fine(g)   // la pausa si segna a parte: non deve contare anche come sosta
             g.inPausa = System.currentTimeMillis()
             Ui.toast("⏸ Pausa: tempo e percorso fermi")
         }
@@ -224,8 +227,9 @@ object Store {
         val g = d.cur ?: return null
         g.inPausa?.let { ip -> g.pause = (g.pause ?: mutableListOf()).also { it.add(longArrayOf(ip, System.currentTimeMillis())) }; g.inPausa = null }
         g.fine = System.currentTimeMillis()
+        Scatola.fermaAudio(); Scatola.fine(g)
         d.giri.add(g)
-        while (d.giri.size > 300) d.giri.removeAt(0).ev.forEach { e -> e.f().forEach { fotoFile(it).delete() } }
+        while (d.giri.size > 300) d.giri.removeAt(0).also { Scatola.svuota(it) }.ev.forEach { e -> e.f().forEach { fotoFile(it).delete() } }
         d.cur = null
         vicino = null
         ultimo = g
@@ -251,6 +255,7 @@ object Store {
 
     fun eliminaGiro(g: Giro) {
         g.ev.forEach { e -> e.f().forEach { fotoFile(it).delete() } }
+        Scatola.svuota(g)
         d.giri.removeAll { it === g }
         if (ultimo === g) ultimo = null
         save()
@@ -258,6 +263,7 @@ object Store {
 
     fun azzera() {
         fotoDir.listFiles()?.forEach { it.delete() }
+        Scatola.dir.listFiles()?.forEach { it.delete() }
         d.giri.clear()
         d.cur = null
         ultimo = null

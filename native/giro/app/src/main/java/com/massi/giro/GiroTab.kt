@@ -64,6 +64,7 @@ fun GiroTab(act: MainActivity) {
                 Piccolo("Il diario del giro porta a porta: un tocco per segnare, il resoconto pronto a fine turno. E ti avvisa quando passi dove ci sono stati problemi.")
             }
         }
+        item { DiarioAlbum() }
         when {
             cur != null -> item { SezioneGiro(act, cur) }
             ult != null -> item { SezioneFine(ult) }
@@ -151,6 +152,8 @@ fun SezioneGiro(act: MainActivity, g: Giro) {
                 val pts = (cur.path ?: emptyList<DoubleArray>()).map { GeoPoint(it[0], it[1]) }
                 if (pts.size > 1) mv.overlays.add(linea(mv, pts, 0xFF7ED957.toInt(), 5f))
                 for (c in Store.noti) mv.overlays.add(punto(mv, c.lat, c.lon, 0, 7, 0xFFF59E0B.toInt(), pieno = false))
+                cur.soste?.forEach { s -> mv.overlays.add(punto(mv, s.lat, s.lon, 0xFF8A5CF6.toInt(), 6) { Ui.toast("⏱️ Fermo dalle ${ora(s.da)} alle ${ora(s.a)}") }) }
+                cur.mem?.forEach { m -> if (m.lat != null && m.lon != null) mv.overlays.add(punto(mv, m.lat!!, m.lon!!, 0xFF2EC5E6.toInt(), 6) { Ui.toast("${MEM[m.t]?.first} ${MEM[m.t]?.second} delle ${ora(m.ts)}" + (m.testo?.let { ": $it" } ?: "")) }) }
                 for (e in cur.ev) if (e.lat != null && e.lon != null)
                     mv.overlays.add(punto(mv, e.lat!!, e.lon!!, tipo(e.k).col, 8) { Store.scheda = Scheda(e.k, edit = e) })
                 val p = Store.pos
@@ -208,6 +211,8 @@ fun SezioneGiro(act: MainActivity, g: Giro) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { TastoTipo(it, Modifier.weight(1f)) } }
         }
         Piccolo("Tocca = apri la scheda · Tieni premuto = segna al volo", Modifier.fillMaxWidth(), MaterialTheme.colorScheme.onSurfaceVariant)
+
+        TastiMemoria()
 
         Titolo2("Segnati oggi")
         if (g.ev.isEmpty()) Piccolo("Tocca un tasto qui sopra quando trovi qualcosa: si apre la scheda con la via già scritta. Se vai di fretta, tienilo premuto e viene segnato al volo.")

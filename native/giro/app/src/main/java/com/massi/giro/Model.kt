@@ -38,6 +38,10 @@ class Giro(
     var path: MutableList<DoubleArray>? = null,
     var pause: MutableList<LongArray>? = null,
     var inPausa: Long? = null,
+    var tempi: MutableList<Long>? = null,       // ora di ogni punto del percorso (null nei giri vecchi)
+    var soste: MutableList<Sosta>? = null,
+    var fermo: Sosta? = null,                   // dove sono fermo adesso
+    var mem: MutableList<Mem>? = null,          // foto, video, audio, note e parcheggi
 )
 
 class Ultimi(var com: String? = null, var mat: String? = null, var mez: String? = null, var con: String? = null)

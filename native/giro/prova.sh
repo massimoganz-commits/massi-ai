@@ -5,7 +5,7 @@ mkdir -p shots
 ESITO=shots/esito.txt; : > $ESITO
 PKG=com.massi.giro
 adb install -r out/Giro.apk >> $ESITO 2>&1
-for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p; done
+for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p; done
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 echo "schermo ${W}x${H}" >> $ESITO
 gps(){ adb emu geo fix "$1" "$2" >/dev/null 2>&1 || true; }
@@ -43,6 +43,11 @@ tap "Mappa" fisso; shot 08-mappa 6
 tap "Numeri" fisso; shot 09-numeri 3
 tap "Turni" fisso; shot 09b-turni 3
 tap "Giro" fisso; sleep 2
+tap "Nota"; sleep 2; tap "Cosa vuoi ricordare" fisso; adb shell input text "prova"; sleep 1; tap "Salva" fisso; shot 09c-nota 2
+tap "Voce"; sleep 4; tap "Registro"; shot 09d-voce 2
+tap "Parcheggio qui"; shot 09e-parcheggio 2
+su; su; su; su; tap "Diario" fisso; shot 09f-diario 3; dump; for q in "Nota: prova" "Nota a voce" "Parcheggio"; do [ -n "$(trova "$q")" ] && echo "DIARIO OK: $q" >> $ESITO || echo "DIARIO MANCA: $q" >> $ESITO; done
+tap "Chiudi" fisso; sleep 1; tap "Album" fisso; shot 09g-album 3; tap "Chiudi" fisso; sleep 1
 tap "Fine giro"; sleep 2; tap "Sì" fisso; shot 10-resoconto 3
 giu; shot 11-resoconto-giu 2
 tap "Percorso nel navigatore"; shot 12-navigatore 2; adb shell input keyevent 4; sleep 1

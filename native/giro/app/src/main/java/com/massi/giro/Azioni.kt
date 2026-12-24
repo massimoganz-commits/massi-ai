@@ -114,8 +114,10 @@ object Azioni {
             e.nota?.let { sb.append("<desc>${x(it)}</desc>") }
             sb.append("</wpt>")
         }
+        g.soste?.forEach { s -> sb.append("<wpt lat=\"${s.lat}\" lon=\"${s.lon}\"><name>${x("Fermo ${hm(((s.a - s.da) / 60000).toInt())} dalle ${ora(s.da)}")}</name></wpt>") }
+        g.mem?.forEach { m -> if (m.lat != null) sb.append("<wpt lat=\"${m.lat}\" lon=\"${m.lon}\"><name>${x((MEM[m.t]?.second ?: "Nota") + " " + ora(m.ts) + (m.testo?.let { ": $it" } ?: ""))}</name></wpt>") }
         sb.append("<trk><name>${x(nome)}</name><trkseg>")
-        for (q in p) sb.append("<trkpt lat=\"${q[0]}\" lon=\"${q[1]}\"/>")
+        punti(sb, g)
         sb.append("</trkseg></trk></gpx>")
         val f = File(ctx.cacheDir, nome.replace(Regex("[^\\w\\- ]+"), "").trim().replace(Regex(" +"), "_") + ".gpx")
         f.writeText(sb.toString())
@@ -124,14 +126,23 @@ object Azioni {
         try { ctx.startActivity(Intent.createChooser(i, "Apri con OsmAnd…")) } catch (_: Exception) { Ui.toast("Non riesco a inviare") }
     }
 
-    private fun fileGpx(ctx: Context, g: Giro): File? {
+    /* i punti con l'ora, se c'è: così OsmAnd fa vedere anche velocità e soste */
+    private fun punti(sb: StringBuilder, g: Giro) {
+        val p = g.path ?: return; val t = g.tempi?.takeIf { it.size == p.size }
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        p.forEachIndexed { i, q -> sb.append("<trkpt lat=\"${q[0]}\" lon=\"${q[1]}\"" + if (t != null) "><time>${f.format(java.util.Date(t[i]))}</time></trkpt>" else "/>") }
+    }
+
+    fun fileGpx(ctx: Context, g: Giro): File? {
         val p = g.path ?: return null
         if (p.size < 2) return null
         val nome = "Giro ${g.mat} ${g.com} ${dataBreve(g.inizio).replace("/", "-")}"
         val sb = StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Giro\" xmlns=\"http://www.topografix.com/GPX/1/1\"><metadata><name>${x(nome)}</name></metadata>")
         for (e in g.ev) if (e.lat != null) sb.append("<wpt lat=\"${e.lat}\" lon=\"${e.lon}\"><name>${x(tipo(e.k).t + (e.ind?.let { " – $it" } ?: ""))}</name></wpt>")
+        g.soste?.forEach { s -> sb.append("<wpt lat=\"${s.lat}\" lon=\"${s.lon}\"><name>${x("Fermo ${hm(((s.a - s.da) / 60000).toInt())} dalle ${ora(s.da)}")}</name></wpt>") }
+        g.mem?.forEach { m -> if (m.lat != null) sb.append("<wpt lat=\"${m.lat}\" lon=\"${m.lon}\"><name>${x((MEM[m.t]?.second ?: "Nota") + " " + ora(m.ts) + (m.testo?.let { ": $it" } ?: ""))}</name></wpt>") }
         sb.append("<trk><name>${x(nome)}</name><trkseg>")
-        for (q in p) sb.append("<trkpt lat=\"${q[0]}\" lon=\"${q[1]}\"/>")
+        punti(sb, g)
         sb.append("</trkseg></trk></gpx>")
         val f = File(ctx.cacheDir, nome.replace(Regex("[^\\w\\- ]+"), "").trim().replace(Regex(" +"), "_") + ".gpx")
         f.writeText(sb.toString())
@@ -249,7 +260,7 @@ object Azioni {
     suspend fun copiaSicurezza(ctx: Context, u: Uri): Int {
         val giri = Store.gson.toJsonTree(Store.d.giri)
         val extra = Store.gson.toJsonTree(Store.d.comExtra ?: mutableListOf<String>())
-        val ids = Store.d.giri.flatMap { g -> g.ev.flatMap { it.f() } }
+        val ids = Store.d.giri.flatMap { g -> g.ev.flatMap { it.f() } + (g.mem ?: emptyList<Mem>()).filter { it.t == "foto" }.mapNotNull { it.file } }
         return withContext(Dispatchers.IO) {
             val o = JsonObject()
             o.addProperty("app", "giro"); o.addProperty("v", 2)
