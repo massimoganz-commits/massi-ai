@@ -1,0 +1,3 @@
+face-api.js (vladmandic) - licenza MIT
+selfie_segmentation (MediaPipe, Google) - licenza Apache 2.0
+Girano dentro il telefono: la foto non viene mandata a nessuno.

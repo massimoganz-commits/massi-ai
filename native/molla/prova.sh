@@ -46,6 +46,10 @@ tap "Menu" fisso; sleep 1; tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap 
 adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "Menu" fisso; sleep 1; tap "Posto" fisso; sleep 1; tap "Plasma" fisso; shot 08-plasma 2
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
+# la faccia di un altro: riconoscimento e ritaglio dentro l'app, senza internet
+adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity --ez provafoto true >/dev/null
+for i in $(seq 40); do adb logcat -d | grep -q "PROVA FOTO" && break; sleep 3; done; adb logcat -d | grep -o "PROVA FOTO.*" | head -1 >> $ESITO; shot 11-fototua 3
+tap "Menu" fisso; sleep 1; tap "Foto" fisso; shot 12-foglio-foto 2; tap "Rimetti Massi" fisso; shot 13-massi 2
 adb logcat -d | grep -E " Molla *:" | tail -20 >> $ESITO
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO

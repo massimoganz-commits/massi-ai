@@ -77,6 +77,11 @@ class MainActivity : ComponentActivity() {
         web.addJavascriptInterface(Ponte(), "Nativo")
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = dentro.shouldInterceptRequest(r.url)
+            override fun onPageFinished(v: WebView, u: String) {
+                // solo per le prove: mette la faccia dell'icona, così si vede se il riconoscimento gira anche dentro l'app
+                if (intent?.getBooleanExtra("provafoto", false) == true) { intent?.removeExtra("provafoto")
+                    v.evaluateJavascript("(async()=>{const c=await apriFoto(await(await fetch('icon-512.png')).blob()),p=await trovaViso(c);if(!p)throw new Error('viso non trovato');await usa(c,p);const z=await sagoma(c,{x:0,y:0,l:512});console.error('PROVA FOTO ok '+z.width+' '+img.testa.naturalWidth)})().catch(e=>console.error('PROVA FOTO KO '+e.message))", null) }
+            }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 if (r.url.toString().startsWith(casa)) return false
                 if (r.url.scheme == "https") try { startActivity(Intent(Intent.ACTION_VIEW, r.url)) } catch (_: Exception) {}
