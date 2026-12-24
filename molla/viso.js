@@ -6,8 +6,8 @@ const telaF=(w,h)=>{const t=tela(w,h);t.getContext('2d',{willReadFrequently:true
 const piena=t=>{const d=t.getContext('2d').getImageData(203,500,200,200).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>200)n++;return n/40000};
 const cassaFoto=async(k,v)=>{const d=await cassa();return new Promise((ok,no)=>{const t=d.transaction('f',v===undefined?'readonly':'readwrite'),o=t.objectStore('f'),r=v===undefined?o.get(k):o.put(v,k);t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})};
 const mia=()=>P.testa==='mia';
-/* con la faccia di un altro niente lividi, e colore, pelato e rasatura non toccano la foto (le misure sono dei capelli di Massi) */
-{const t=rifaiTesta;rifaiTesta=function(){if(mia()){pelleTesta=telaFoto;rifare=true}else t()};if(window.colpo){const c=colpo;colpo=function(...q){return mia()?false:c(...q)}}}
+/* i lividi vengono anche sulla foto (chiesto da Massi il 24/12: non toglierli). Colore, pelato e rasatura non toccano la foto (le misure sono dei capelli di Massi) */
+{const t=rifaiTesta;rifaiTesta=function(){if(mia()){pelleTesta=telaFoto;rifare=true}else t()}}
 const carica=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.append(s)});
 const entro=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo')),ms))]);
 let occhio=null;async function trovaViso(c){if(!occhio)occhio=(async()=>{if(!window.faceapi)await carica('viso/face-api.js');try{await faceapi.tf.setBackend('webgl')}catch(_){await faceapi.tf.setBackend('cpu')}await faceapi.tf.ready();await faceapi.nets.tinyFaceDetector.loadFromUri('viso');await faceapi.nets.faceLandmark68Net.loadFromUri('viso')})().catch(e=>{occhio=null;throw e});await occhio;
