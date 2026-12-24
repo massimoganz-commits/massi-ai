@@ -57,6 +57,7 @@ object Indirizzi {
             }
         }
         if (civ != null && pulito(l.civico) == civ) v += 3.0
+        if (Regex("""\bex\b""").containsMatchIn(norma(l.nome)) && !Regex("""\bex\b""").containsMatchIn(norma(q))) v -= 3.0   // stazioni e negozi che non ci sono più
         return v - minOf(metri(lat, lon, l.lat, l.lon) / 60000.0, 1.5)
     }
 
@@ -86,7 +87,7 @@ object Indirizzi {
         val nome = nomePosto ?: strada ?: paese ?: a.getAddressLine(0)?.substringBefore(",") ?: return null
         val zona = listOfNotNull(a.postalCode, paese).joinToString(" ")
         val dett = listOfNotNull(if (nomePosto != null) strada else null, zona.ifBlank { null }?.takeIf { it != nome }, a.subAdminArea?.takeIf { it != paese }).joinToString(", ")
-        val e = when { nomePosto != null -> "📍"; num != null -> "🏠"; via != null -> "🛣️"; else -> "🏘️" }
+        val e = when { nomePosto != null -> if (nomePosto.startsWith("Stazione", true)) "🚉" else "📍"; num != null -> "🏠"; via != null -> "🛣️"; else -> "🏘️" }
         return Luogo(nome, dett, a.latitude, a.longitude, e, civico = num)
     }
 
@@ -147,6 +148,11 @@ object Indirizzi {
     suspend fun cerca(q: String, lat: Double, lon: Double, dai: (List<Luogo>) -> Unit): Esito {
         val out = mutableListOf<Luogo>(); val t0 = System.currentTimeMillis(); val civ = civico(q)
         var ok = gara(q, lat, lon, out, listOf({ telefono(q, lat, lon) }, { photon(q, lat, lon) }, { nominatim(q, lat, lon, false) }), 9000, dai)
+        // "corso repubblica 2 Voghera" quando a Voghera è un viale: chiedo il civico col nome giusto della via trovata
+        if (civ != null && out.none { pulito(it.civico) == civ && soloNomi(senzaCivico(q)).split(" ").all { p -> p in norma(it.nome + " " + it.dett).split(" ") } }) {
+            val via = ordina(out, q, lat, lon).firstOrNull { it.civico == null && it.nome.substringBefore(" ").lowercase(Locale.ITALIAN) in VIE }
+            if (via != null) ok += gara(q, lat, lon, out, listOf({ telefono("${via.nome.substringBefore("(").trim()} $civ, ${via.dett}", lat, lon) }), 5000, dai)
+        }
         val trovato = { ordina(out, q, lat, lon).any { val v = voto(it, q, lat, lon); v > 1.0 } }
         if (civ != null && out.none { pulito(it.civico) == civ && voto(it, q, lat, lon) > 3 } || !trovato()) {
             val s = senzaCivico(q); delay(1000)   // Nominatim: una richiesta al secondo

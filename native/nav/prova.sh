@@ -59,9 +59,9 @@ cercav(){ # testo, pezzo di nome che deve uscire per primo
   if echo "$l" | grep -qi "$2"; then echo "RICERCA $1: OK" >> $ESITO; else echo "RICERCA $1: ERRORE" >> $ESITO; fi
   shot "02-${3:-altro}" 2; }
 gps 9.0120 44.9895; sleep 3
-cercav "corso%srepubblica%s2%sVoghera" "primo «[^»]*Repubblica" corso
+cercav "corso%srepubblica%s2%sVoghera" "primo «Viale[^»]*Repubblica, 2» (27058 Voghera" corso
 tap "Indietro" fisso; sleep 1
-cercav "viale%sdella%srepubblica%s2%sVoghera" "primo «[^»]*Repubblica" viale
+cercav "viale%sdella%srepubblica%s2%sVoghera" "primo «Viale[^»]*Repubblica, 2» (27058 Voghera" viale
 dump; b=$(python3 - <<'P2'
 import re
 x=open('/tmp/u.xml',encoding='utf-8').read()
@@ -71,9 +71,9 @@ P2
 ); [ -n "$b" ] && adb shell input tap $b
 shot 02c-scheda-posto 6
 adb shell input keyevent KEYCODE_BACK; sleep 1; dump; grep -q "Togli i" /tmp/u.xml && echo "INDIETRO: chiude la scheda" >> $ESITO; b=$(trova "Togli i"); [ -n "$b" ] && adb shell input tap $b; sleep 1
-cercav "via%s4%snovembre%s15%sCasteggio" "novembre" novembre
+cercav "via%s4%snovembre%s15%sCasteggio" "civico 15 su 15" novembre
 tap "Indietro" fisso; sleep 1
-cercav "stazione%sVoghera" "stazione\|voghera" stazione
+cercav "stazione%sVoghera" "primo «Stazione" stazione
 tap "Indietro" fisso; sleep 1
 tap "Che tempo fa" fisso; shot 02d-meteo 5; adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "Imposta Casa" fisso; sleep 1; dump; b=$(trova "Indirizzo o nome del posto"); [ -n "$b" ] && adb shell input tap $b; adb shell input text "piazza%sduomo%sVoghera"; adb shell input keyevent 66; sleep 12
