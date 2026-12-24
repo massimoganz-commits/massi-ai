@@ -33,6 +33,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -43,6 +48,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var fondo: FrameLayout
     private var tts: TextToSpeech? = null
     private var pronto = false
+    private val rete = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var dopoMic: ((Boolean) -> Unit)? = null
     private val mic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> dopoMic?.invoke(ok); dopoMic = null }
     private var dopoFoto: ValueCallback<Array<Uri>>? = null
@@ -157,7 +163,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() { super.onPause(); giro++; tts?.stop(); viaOrecchio(); web.onPause() }
     override fun onResume() { super.onResume(); web.onResume() }
-    override fun onDestroy() { viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { rete.cancel(); viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
 
     private var giro = 0
     private fun stato(id: String?, q: String) = runOnUiThread { if (id == "m$giro" && !isDestroyed) web.evaluateJavascript("window.mollaVoce&&mollaVoce('$q')", null) }
@@ -166,6 +172,16 @@ class MainActivity : ComponentActivity() {
     inner class Ponte {
         @JavascriptInterface fun genere(d: Boolean) { donna = d }
         @JavascriptInterface fun voci(): String = JSONArray(this@MainActivity.elenco().map { it.name }).toString()
+        /* voci da scegliere (Microsoft, senza chiave): la pagina riceve l'mp3, o niente se non arriva */
+        @JavascriptInterface fun voceNet(n: Int, t: String, voce: String, vel: String, tono: String) {
+            if (!Regex("[A-Za-z-]{5,60}").matches(voce) || !Regex("[+-]\\d{1,2}%").matches(vel) || !Regex("[+-]\\d{1,2}Hz").matches(tono)) return
+            rete.launch {
+                val b = try { VoceEdge.mp3(t, voce, vel, tono) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
+                Log.w("Testa", "voce da internet: $voce ${b?.size ?: "niente " + VoceEdge.ultimoErrore}")
+                val a = b?.let { android.util.Base64.encodeToString(it, android.util.Base64.NO_WRAP) }.orEmpty()
+                runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.mollaNet&&mollaNet($n,'$a')", null) }
+            }
+        }
         @JavascriptInterface fun condividi(t: String) { runOnUiThread { try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Condividi")) } catch (_: Exception) {} } }
         @JavascriptInterface fun ascolta() { runOnUiThread { this@MainActivity.ascolta() } }
         @JavascriptInterface fun nonAscoltare() { runOnUiThread { viaOrecchio() } }

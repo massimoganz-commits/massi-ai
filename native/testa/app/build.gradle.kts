@@ -34,6 +34,8 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }
 
 fun cambia(t: String, vararg c: Pair<String, String>): String { var r = t; for ((a, b) in c) { require(a in r) { "Testa a Molla: in molla è cambiato: $a" }; r = r.replace(a, b) }; return r }
@@ -44,7 +46,7 @@ val pagina by tasks.registering {
         val q = dove.get().asFile; q.deleteRecursively(); da.copyRecursively(q); mie.copyRecursively(q, true)
         File(q, "sw.js").delete(); File(q, "manifest.webmanifest").delete()
         fun f(n: String, vararg c: Pair<String, String>) = File(q, n).let { it.writeText(cambia(it.readText(), *c)) }
-        f("index.html", "Massi a molla" to "Testa a molla", "<script src=\"viso.js\"></script>" to "<script src=\"viso.js\"></script><script src=\"testa.js\"></script>")
+        f("index.html", "Massi a molla" to "Testa a molla", "<script src=\"viso.js\"></script>" to "<script src=\"viso.js\"></script><script src=\"testa.js\"></script>", "<script src=\"dialetti.js\"></script>" to "<script src=\"dialetti.js\"></script><script src=\"voci.js\"></script>")
         f("app.js", "nome:'Massi'" to "nome:'Gino'")
         f("viso.js", "'Massi'" to "'Gino'", "Rimetti Massi" to "Togli la foto")
         f("extra.js", "'Massi'" to "'Gino'", "Sei \"Massi a molla\", una statuina" to "Sei una testa a molla, una statuina", "Ti chiami \${P.nome}." to "Ti chiami \${P.nome}.\${window.genereLive||''}", "'voce/'+f+'.mp3'" to "doveVoce(f)", "if(j)indice=new Set(j)" to "if(j){vociUomo=j;scegliIndice()}")

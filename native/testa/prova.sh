@@ -35,6 +35,10 @@ adb logcat -d | grep -E " Testa *:" | grep -iE "live|sentito" | head -5 >> $ESIT
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9; adb shell input keyevent KEYCODE_BACK; sleep 1; dump; [ -z "$(trova Menu)" ] && { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 6; }
 tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "Musica" fisso; shot 21-canzoni 1; tap "Jingle Bells" fisso; shot 21-suona 4
 for k in Mandolino Pianoforte Fisarmonica Tamburello Batteria; do tap "Menu" fisso; sleep 1; tap "Azioni" fisso; sleep 1; tap "$k" fisso; shot 22-$k 4; done
+# voci da scegliere (Microsoft, con internet)
+for k in "Isabella sensuale" "Ava calda"; do tap "Menu" fisso; sleep 1; tap "Voci"; sleep 1; tap "Donna" fisso; sleep 5; tap "$k"; shot "23-voce" 7; adb shell input keyevent KEYCODE_BACK; sleep 1; done
+tap "Menu" fisso; sleep 1; tap "Voci"; sleep 1; tap "Uomo" fisso; sleep 5; tap "Diego profondo"; shot 23-voce-uomo 7; tap "La voce di sempre"; sleep 3; adb shell input keyevent KEYCODE_BACK; sleep 1
+adb logcat -d | grep -o "voce da internet.*" | head -8 >> $ESITO
 adb shell am force-stop $PKG
 adb shell svc wifi disable; adb shell svc data disable
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
