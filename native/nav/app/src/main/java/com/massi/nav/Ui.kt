@@ -73,6 +73,8 @@ object Vista {
     var segnala by mutableStateOf(false)
     var imposta by mutableStateOf<String?>(null)     // "Casa" o "Lavoro": il prossimo posto scelto diventa quello
     var daCercare by mutableStateOf<String?>(null)   // testo detto a voce o arrivato da un'altra app
+    var tappa by mutableStateOf(false)               // il prossimo posto scelto è una tappa
+    var misura by mutableStateOf<List<GeoPoint>?>(null)   // punti della misura, null = spenta
     var subito by mutableStateOf(false)              // "Avvia": appena il percorso è pronto si parte
     var mv: MapView? = null
 }
@@ -122,6 +124,10 @@ fun App(act: MainActivity) {
     val strato = Store.d.strato
     val pref = Store.d.preferiti.toList()
     val segn = Segnala.tutte
+    val altre = Guida.alternative
+    val tappe = Guida.tappe
+    val misura = Vista.misura
+    val gira = Store.d.gira && attiva && rotta >= 0
     val icona = if (attiva) iconaGuida(Store.d.icona) else null
     val menu = rememberDrawerState(DrawerValue.Closed)
     val sc = rememberCoroutineScope()
@@ -130,15 +136,17 @@ fun App(act: MainActivity) {
     // l'icona di guida è animata: ridisegno la mappa ~25 volte al secondo solo mentre guidi
     LaunchedEffect(icona) { while (icona != null) { Vista.mv?.invalidate(); kotlinx.coroutines.delay(40) } }
 
+    LaunchedEffect(attiva) { if (attiva) Limite.segui() else Limite.kmh = null }
     LaunchedEffect(ante, Guida.errore) {
         if (Vista.subito && ante != null) { Vista.subito = false; act.chiediPermessi { Vista.tocco = null; Vista.scelto = null; Vista.segui = true; Guida.avvia(); act.servizio() } }
         else if (Guida.errore != null) Vista.subito = false
     }
     // il tasto indietro del telefono chiude quello che è aperto, non l'app
-    androidx.activity.compose.BackHandler(menu.isOpen || Vista.pannello != null || (!attiva && (ante != null || Guida.errore != null || scelto != null || tocco != null || risultati.isNotEmpty()))) {
+    androidx.activity.compose.BackHandler(menu.isOpen || Vista.misura != null || Vista.pannello != null || (!attiva && (ante != null || Guida.errore != null || scelto != null || tocco != null || risultati.isNotEmpty()))) {
         when {
             menu.isOpen -> sc.launch { menu.close() }
             Vista.pannello != null -> Vista.pannello = null
+            Vista.misura != null -> Vista.misura = null
             ante != null || Guida.errore != null -> { Guida.ferma(); act.servizio() }
             scelto != null -> Vista.scelto = null
             tocco != null -> Vista.tocco = null
@@ -154,18 +162,23 @@ fun App(act: MainActivity) {
     Box(Modifier.fillMaxSize().background(Fondo)) {
         OsmMap(Modifier.fillMaxSize(),
             onReady = { Vista.mv = it },
-            onTap = { p -> if (!attiva) { Vista.scelto = null; Vista.tocco = p; Vista.toccoVia = null; Guida.scope.launch { Vista.toccoVia = Rete.via(p.latitude, p.longitude) } } },
+            onTap = { p -> if (Vista.misura != null) Vista.misura = Vista.misura!! + p else if (!attiva) { Vista.scelto = null; Vista.tocco = p; Vista.toccoVia = null; Guida.scope.launch { Vista.toccoVia = Rete.via(p.latitude, p.longitude) } } },
             onLong = { p -> Vista.scelto = null; Vista.tocco = p; Vista.toccoVia = null; Guida.scope.launch { Vista.toccoVia = Rete.via(p.latitude, p.longitude) } },
             onDrag = { Vista.segui = false },
         ) { mv ->
             @Suppress("UNUSED_VARIABLE") val x = v + curN
             mettiStrato(mv, strato)
+            val giro = if (gira) (360f - rotta) % 360f else 0f
+            if (mv.mapOrientation != giro) mv.mapOrientation = giro
+            if (perc == null) for (p in altre) if (p !== ante) mv.overlays.add(linea(mv, p.pts, 0xFF94A3B8, 7f))
             traccia?.let { t -> mv.overlays.add(linea(mv, t.pts.map { GeoPoint(it.lat, it.lon) }, 0xFFF97316, 5f)) }
             cur?.let { t -> if (t.pts.size >= 2) mv.overlays.add(linea(mv, t.pts.map { GeoPoint(it.lat, it.lon) }, 0xFFEF4444, 5f)) }
             (perc ?: ante)?.let { p ->
                 mv.overlays.add(linea(mv, p.pts, 0xFF1E3A8A, 11f)); mv.overlays.add(linea(mv, p.pts, 0xFF60A5FA, 7f))
                 p.passi.lastOrNull()?.let { a -> mv.overlays.add(pin(mv, a.lat, a.lon, "🏁", 0xFFFFFFFF, 36, 0xFF22C55E)) }
             }
+            tappe.forEachIndexed { i, t -> mv.overlays.add(pin(mv, t.lat, t.lon, "${i + 1}", 0xFFFFFFFF, 34, 0xFFDB5209)) }
+            misura?.let { m -> if (m.size >= 2) mv.overlays.add(linea(mv, m, 0xFFDB5209, 4f)); for (x in m) mv.overlays.add(pin(mv, x.latitude, x.longitude, "•", 0xFFFFFFFF, 22, 0xFFDB5209)) }
             for (f in pref) mv.overlays.add(pin(mv, f.lat, f.lon, f.e, 0xFFFFFFFF, 30, 0xFFF59E0B) { Vista.tocco = null; Vista.scelto = Luogo(f.nome, "Preferito", f.lat, f.lon, f.e) })
             for (l in risultati) mv.overlays.add(pin(mv, l.lat, l.lon, l.e, if (l == scelto) 0xFFFDE68A else 0xFFFFFFFF, if (l == scelto) 40 else 32) { Vista.tocco = null; Vista.scelto = l })
             if (scelto != null && scelto !in risultati) mv.overlays.add(pin(mv, scelto.lat, scelto.lon, scelto.e, 0xFFFDE68A, 40))
@@ -173,7 +186,7 @@ fun App(act: MainActivity) {
             for (x in segn) mv.overlays.add(pin(mv, x.lat, x.lon, x.tipo.e, 0xFFFFFFFF, 34, 0xFFEF4444) {
                 Ui.toast("${x.tipo.e} ${x.tipo.nome} · ${((System.currentTimeMillis() - x.t) / 60000).coerceAtLeast(0)} min fa")
             })
-            pos?.let { mv.overlays.add(io(mv, it, rotta, icona)) }
+            pos?.let { mv.overlays.add(io(mv, it, if (gira) 0f else rotta, icona)) }
             if (vaiA != null) { mv.controller.setZoom(17.0); mv.controller.animateTo(vaiA); Vista.vaiA = null }
             else if (inq != null) { inquadra(mv, inq); Vista.inquadraPts = null }
             else if (segui && pos != null) {
@@ -210,7 +223,7 @@ fun App(act: MainActivity) {
 
         // ---- tasti a destra ----
         Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Tondo("🗺️", "Cambia mappa", 46) { Store.d.strato = (Store.d.strato + 1) % 3; Store.salva(); Ui.toast(STRATI[Store.d.strato]) }
+            Tondo("🗺️", "Cambia mappa", 46) { Store.d.strato = (Store.d.strato + 1) % 4; Store.salva(); Ui.toast(STRATI[Store.d.strato]) }
             Spacer(Modifier.height(8.dp))
             Tondo("+", "Ingrandisci", 46) { Vista.mv?.let { zoomPiu(it) } }
             Spacer(Modifier.height(8.dp))
@@ -219,6 +232,7 @@ fun App(act: MainActivity) {
             Tondo("➤", "La mia posizione", 56, if (segui) Primo else Carta, if (segui) Color.White else Primo) {
                 Vista.segui = true; Store.pos?.let { Vista.vaiA = it } ?: Ui.toast("Aspetto il GPS…")
             }
+            if (attiva) { Spacer(Modifier.height(8.dp)); Tondo("🧭", "Mappa che gira con te", 46, if (Store.d.gira) Color(0xFFFFE4D3) else Carta) { Store.d.gira = !Store.d.gira; Store.salva(); Ui.toast(if (Store.d.gira) "La mappa gira con te" else "Nord in alto") } }
             Spacer(Modifier.height(16.dp))
             Tondo("⚠️", "Segnala", 56, Color(0xFFFFF1F2)) { Vista.segnala = true }
         }
@@ -229,6 +243,7 @@ fun App(act: MainActivity) {
             Text(n, color = Testo, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text(u, color = Grigio, fontSize = 11.sp)
         }
+        if (attiva) Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp).offset(y = 80.dp)) { CartelloLimite() }
 
         Vista.cercoTesto?.let { Box(Modifier.align(Alignment.Center)) { CaricoCentro(it) } }
 
@@ -238,6 +253,7 @@ fun App(act: MainActivity) {
             when {
                 attiva && perc != null -> BarraGuida(act)
                 ante != null || Guida.calcolo || Guida.errore != null -> SchedaPercorso(act)
+                misura != null -> SchedaMisura(misura)
                 scelto != null -> SchedaPosto(scelto)
                 tocco != null -> SchedaPunto(tocco)
                 else -> { FoglioCasa(); BarraPrincipale(act) }
@@ -247,6 +263,7 @@ fun App(act: MainActivity) {
         when (Vista.pannello) {
             "cerca" -> Cerca(act)
             "meteo" -> MeteoPannello()
+            "svolte" -> Svolte()
             "preferiti" -> Preferiti()
             "percorsi" -> Percorsi(act)
             "strati" -> Strati()
@@ -488,6 +505,7 @@ fun SchedaPercorso(act: MainActivity) {
                 Text("${ante.passi.size} indicazioni", color = Grigio, fontSize = 13.sp)
             }
         }
+        if (!Guida.calcolo) StradeETappe()
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (ante != null) Tasto("▶ Avvia", "Avvia la navigazione", Modifier.weight(1f), Verde) {
@@ -520,6 +538,7 @@ fun BannerGuida(p: Percorso) {
 
 @Composable
 fun BarraGuida(act: MainActivity) {
+    val ctx = LocalContext.current
     val min = Guida.minutiRestanti()
     val arrivo = java.text.SimpleDateFormat("HH:mm", java.util.Locale.ITALIAN).format(java.util.Date(System.currentTimeMillis() + min * 60000))
     Scheda {
@@ -528,9 +547,12 @@ fun BarraGuida(act: MainActivity) {
                 Text("$min min · ${km(Guida.resto)}", color = Testo, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(if (Guida.demo) "🎬 Demo · arrivo alle $arrivo" else "Arrivo alle $arrivo", color = Grigio, fontSize = 13.sp)
             }
-            Tasto(if (Store.d.voce) "🔊" else "🔇", "Voce") { Store.d.voce = !Store.d.voce; Store.salva(); if (!Store.d.voce) Voce.zitto() }
-            Spacer(Modifier.width(8.dp))
             Tasto("✖ Fine", "Fine navigazione", col = Rosso) { Guida.ferma(); act.servizio() }
+        }
+        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Tasto("📋 Svolte", "Tutte le svolte", Modifier.weight(1f)) { Vista.pannello = "svolte" }
+            Tasto("📤 Arrivo", "Manda quando arrivo", Modifier.weight(1f)) { mandaArrivo(ctx) }
+            Tasto(if (Store.d.voce) "🔊" else "🔇", "Voce") { Store.d.voce = !Store.d.voce; Store.salva(); if (!Store.d.voce) Voce.zitto() }
         }
     }
 }
@@ -564,6 +586,7 @@ fun Riga(e: String, t: String, s: String, onClick: () -> Unit, azione: (@Composa
 }
 
 fun scegli(l: Luogo) {
+    if (Vista.tappa) { Vista.tappa = false; Vista.pannello = null; Guida.aggiungiTappa(l); return }
     Vista.imposta?.let { n ->
         Store.d.preferiti.removeAll { it.nome.equals(n, true) }
         Store.d.preferiti.add(Preferito(System.currentTimeMillis(), n, if (n == "Casa") "🏠" else "💼", l.lat, l.lon)); Store.salva()
@@ -737,11 +760,13 @@ fun Menu(chiudi: () -> Unit) {
             VoceMenu("📍", "Salva la mia posizione", "Nei preferiti, con un nome", Color(0x33A855F7)) {
                 chiudi(); Store.pos?.let { NuovoPref.punto = Luogo("La mia posizione", "", it.latitude, it.longitude, "⭐") } ?: Ui.toast("Aspetto il GPS…")
             }
+            VoceMenu("🅿️", "Ricorda il parcheggio", "Poi ti riporto lì a piedi", Color(0x333B82F6)) { chiudi(); parcheggia() }
+            VoceMenu("📏", "Misura una distanza", "Tocca i punti sulla mappa", Color(0x33DB5209)) { chiudi(); Vista.scelto = null; Vista.tocco = null; Vista.misura = emptyList() }
             VoceMenu("📤", "Manda la mia posizione", "WhatsApp, SMS e altre app", Color(0x3314B8A6)) {
                 chiudi(); Store.pos?.let { Azioni.condividiPosizione(ctx, it.latitude, it.longitude) } ?: Ui.toast("Aspetto il GPS…")
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Carta2)
-            VoceMenu("🗺️", "Tipo di mappa", STRATI[Store.d.strato.coerceIn(0, 2)].substringAfter(" "), Color(0x3364748B)) { chiudi(); Vista.pannello = "strati" }
+            VoceMenu("🗺️", "Tipo di mappa", STRATI[Store.d.strato.coerceIn(0, 3)].substringAfter(" "), Color(0x3364748B)) { chiudi(); Vista.pannello = "strati" }
             VoceMenu("⚙️", "Impostazioni", "Tema, voce, unità, icona di guida", Color(0x3364748B)) { chiudi(); Vista.pannello = "impostazioni" }
         }
     }
@@ -822,7 +847,7 @@ fun Impostazioni() {
             }
             Gruppo("Mappa predefinita") {
                 Text("Quella che vedi quando apri l'app", color = Grigio, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
-                Scelte(listOf("0" to "Stradale", "1" to "Rilievi", "2" to "Satellite"), d.mappaAvvio.toString()) { d.mappaAvvio = it.toInt(); d.strato = it.toInt(); Store.salva() }
+                Scelte(listOf("0" to "Stradale", "1" to "Rilievi", "2" to "Satellite", "3" to "Notte"), d.mappaAvvio.toString()) { d.mappaAvvio = it.toInt(); d.strato = it.toInt(); Store.salva() }
             }
             Spacer(Modifier.height(14.dp))
             Text("Le zone della mappa già viste restano salvate e si vedono anche senza internet.\nPercorsi: routing.openstreetmap.de · Posti: Overpass, Nominatim e Photon · Indirizzi: anche il servizio di Android · Meteo: open-meteo.com · Segnalazioni: ntfy.sh (condivise con Scanner) · Mappe © OpenStreetMap, OpenTopoMap, Esri.",

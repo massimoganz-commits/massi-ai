@@ -19,6 +19,8 @@ object Guida {
     var meta by mutableStateOf<Luogo?>(null)          // destinazione scelta
     var anteprima by mutableStateOf<Percorso?>(null)  // percorso calcolato, non ancora partito
     var attiva by mutableStateOf(false)
+    var alternative by mutableStateOf<List<Percorso>>(emptyList())   // le altre strade possibili (24/12)
+    var tappe by mutableStateOf<List<Luogo>>(emptyList())            // fermate prima della meta (24/12)
     var perc by mutableStateOf<Percorso?>(null)
     var idx by mutableStateOf(1)                      // prossimo passo
     var aPasso by mutableStateOf(0.0)                 // metri al prossimo passo
@@ -35,19 +37,25 @@ object Guida {
 
     fun calcola(l: Luogo, modo: String = Store.d.modo) {
         val da = Store.pos ?: GeoPoint(Store.d.ultimaLat, Store.d.ultimaLon)
+        if (meta?.let { metri(it.lat, it.lon, l.lat, l.lon) > 5 } != false) tappe = emptyList()
         meta = l; calcolo = true; errore = null
         scope.launch {
-            val p = Rete.percorso(da, GeoPoint(l.lat, l.lon), modo)
-            calcolo = false
+            val strade = Rete.percorsi(da, GeoPoint(l.lat, l.lon), modo, tappe, true)
+            val p = strade?.firstOrNull()
+            calcolo = false; alternative = strade ?: emptyList()
             if (p == null) errore = "Non riesco a calcolare il percorso (serve internet)"
             anteprima = p
         }
     }
 
+    fun scegliStrada(p: Percorso) { anteprima = p; Vista.inquadraPts = p.pts }
+    fun aggiungiTappa(l: Luogo) { tappe = tappe + l; meta?.let { calcola(it) } }
+    fun togliTappa(i: Int) { tappe = tappe.filterIndexed { k, _ -> k != i }; meta?.let { calcola(it) } }
+
     fun avvia() {
         val p = anteprima ?: return
         meta?.let { Store.recente(it.nome, it.lat, it.lon, it.e) }
-        imposta(p); attiva = true; anteprima = null
+        imposta(p); attiva = true; anteprima = null; alternative = emptyList()
         Voce.di("Partiamo. ${km(p.dist).replace("km", "chilometri").replace(" m", " metri")}. ${p.passi.getOrNull(1)?.voce ?: ""}")
         onCambio?.invoke()
     }
@@ -87,7 +95,7 @@ object Guida {
 
     fun ferma() {
         demoJob?.cancel(); demo = false
-        attiva = false; perc = null; anteprima = null; meta = null; errore = null
+        attiva = false; perc = null; anteprima = null; meta = null; errore = null; alternative = emptyList(); tappe = emptyList()
         Voce.zitto(); onCambio?.invoke()
     }
 
@@ -132,9 +140,10 @@ object Guida {
             ultimoRicalcolo = System.currentTimeMillis(); fuori = 0
             val m = meta ?: return
             Voce.di("Ricalcolo il percorso")
+            val mancano = tappe.filterIndexed { k, _ -> p.passi.drop(idx).any { it.tappa == k } }   // solo le tappe non ancora fatte
             scope.launch {
-                val n = Rete.percorso(GeoPoint(l.latitude, l.longitude), GeoPoint(m.lat, m.lon), p.modo)
-                if (n != null && attiva) imposta(n)
+                val n = Rete.percorso(GeoPoint(l.latitude, l.longitude), GeoPoint(m.lat, m.lon), p.modo, mancano)
+                if (n != null && attiva) { tappe = mancano; imposta(n) }
             }
             return
         }

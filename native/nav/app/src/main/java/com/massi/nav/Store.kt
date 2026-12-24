@@ -44,6 +44,8 @@ data class Dati(
     // impostazioni (20/12)
     var tema: String = "auto",          // auto, chiaro, scuro
     var unita: String = "km",           // km, mi
+    var gira: Boolean = false,          // mappa che gira con te durante la guida (24/12)
+    var noAutostrada: Boolean = false,  // percorsi in auto senza autostrada (24/12)
     var mappaAvvio: Int = 0,            // mappa con cui si apre l'app
     var icona: String = "freccia",      // icona che si muove durante la guida (MEZZI/ANIMALI in Mappa.kt)
     var cronologia: MutableList<String> = mutableListOf(),   // ultime ricerche scritte
@@ -80,7 +82,7 @@ object Store {
         if (::file.isInitialized) return
         file = File(ctx.filesDir, "nav.json")
         try { if (file.exists()) d = gson.fromJson(file.readText(), Dati::class.java) ?: Dati() } catch (e: Exception) { Log.w("Nav", "lettura: $e") }
-        d.strato = d.mappaAvvio.coerceIn(0, 2)
+        d.strato = d.mappaAvvio.coerceIn(0, 3)
         @Suppress("SENSELESS_COMPARISON") if (d.cronologia == null) d.cronologia = mutableListOf()
         @Suppress("SENSELESS_COMPARISON") if (d.radioPref == null) d.radioPref = mutableListOf()   // Gson lascia null i campi nuovi se il file è vecchio
         Voce.init(ctx.applicationContext)

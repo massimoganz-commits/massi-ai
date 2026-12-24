@@ -43,6 +43,11 @@ val CATEGORIE = listOf(
     Categoria("🚒", "Vigili del fuoco", listOf("nwr[amenity=fire_station]"), "vigili del fuoco"),
     Categoria("🔧", "Officine", listOf("nwr[shop=car_repair]"), "officina meccanica"),
     Categoria("🛞", "Gommisti", listOf("nwr[shop=tyres]"), "gommista"),
+    Categoria("♻️", "Ecocentri", listOf("nwr[amenity=recycling]"), "isola ecologica"),
+    Categoria("📸", "Autovelox", listOf("node[highway=speed_camera]"), "autovelox"),
+    Categoria("🏰", "Da vedere", listOf("nwr[tourism=attraction]", "nwr[tourism=museum]", "nwr[historic=castle]"), "museo"),
+    Categoria("🛏️", "Hotel", listOf("nwr[tourism=hotel]", "nwr[tourism=guest_house]"), "hotel"),
+    Categoria("🐾", "Veterinari", listOf("nwr[amenity=veterinary]"), "veterinario"),
     Categoria("💇", "Parrucchieri", listOf("nwr[shop=hairdresser]"), "parrucchiere"),
 )
 
@@ -52,7 +57,7 @@ fun Categoria.filtra(l: List<Luogo>): List<Luogo> = if (solo == null && escludi 
     (solo == null || solo in t) && (escludi == null || escludi !in t)
 }
 
-data class Passo(val testo: String, val freccia: String, val lat: Double, val lon: Double, val dist: Double, val voce: String)
+data class Passo(val testo: String, val freccia: String, val lat: Double, val lon: Double, val dist: Double, val voce: String, val tappa: Int = -1)
 data class Percorso(val pts: List<GeoPoint>, val passi: List<Passo>, val dist: Double, val durata: Double, val modo: String)
 
 object Rete {
@@ -153,7 +158,7 @@ object Rete {
     /* nome se il posto non ne ha: "Farmacie" → "Farmacia" come prima; per le nuove un nome giusto (un posto di polizia senza nome non finisce fra i Carabinieri) */
     private fun nomeBase(c: Categoria) = when (c.t) {
         "Ricarica auto" -> "Colonnina di ricarica"; "Comune" -> "Municipio"; "Polizia" -> "Polizia"
-        "Carabinieri" -> "Polizia"; "Vigili del fuoco" -> "Vigili del fuoco"; "Officine" -> "Officina"; "Gommisti" -> "Gommista"; "Parrucchieri" -> "Parrucchiere"; else -> c.t.dropLast(1)
+        "Carabinieri" -> "Polizia"; "Vigili del fuoco" -> "Vigili del fuoco"; "Officine" -> "Officina"; "Gommisti" -> "Gommista"; "Parrucchieri" -> "Parrucchiere"; "Ecocentri" -> "Isola ecologica"; "Autovelox" -> "Autovelox"; "Da vedere" -> "Da vedere"; "Hotel" -> "Hotel"; "Veterinari" -> "Veterinario"; else -> c.t.dropLast(1)
     }
 
     /* etichette [k=v] della categoria */
@@ -275,26 +280,43 @@ object Rete {
     }
 
     /* percorso con le indicazioni passo passo (OSRM di openstreetmap.de: a piedi, bici, auto) */
-    suspend fun percorso(da: GeoPoint, a: GeoPoint, modo: String): Percorso? = withContext(Dispatchers.IO) {
+    suspend fun percorso(da: GeoPoint, a: GeoPoint, modo: String, tappe: List<Luogo> = emptyList()): Percorso? = percorsi(da, a, modo, tappe)?.firstOrNull()
+
+    /* 24/12: anche strade alternative (senza tappe) e tappe intermedie */
+    suspend fun percorsi(da: GeoPoint, a: GeoPoint, modo: String, tappe: List<Luogo> = emptyList(), alternative: Boolean = false): List<Percorso>? = withContext(Dispatchers.IO) {
         val prof = when (modo) { "bici" -> "routed-bike"; "auto" -> "routed-car"; else -> "routed-foot" }
-        val url = "https://routing.openstreetmap.de/$prof/route/v1/driving/${da.longitude},${da.latitude};${a.longitude},${a.latitude}?overview=full&geometries=geojson&steps=true"
-        try {
+        val punti = (listOf(da.longitude to da.latitude) + tappe.map { it.lon to it.lat } + (a.longitude to a.latitude)).joinToString(";") { "${it.first},${it.second}" }
+        val base = "https://routing.openstreetmap.de/$prof/route/v1/driving/$punti?overview=full&geometries=geojson&steps=true" + if (alternative && tappe.isEmpty()) "&alternatives=3" else ""
+        fun chiedi(url: String): List<Percorso> {
             val r = JsonParser.parseString(get(url, 20000)).asJsonObject
-            val ro = r.getAsJsonArray("routes")?.firstOrNull()?.asJsonObject ?: return@withContext null
-            val pts = ro.getAsJsonObject("geometry").getAsJsonArray("coordinates").map { val c = it.asJsonArray; GeoPoint(c[1].asDouble, c[0].asDouble) }
-            val passi = mutableListOf<Passo>()
-            for (lg in ro.getAsJsonArray("legs")) for (st in lg.asJsonObject.getAsJsonArray("steps")) {
-                val s = st.asJsonObject; val m = s.getAsJsonObject("maneuver")
-                val loc = m.getAsJsonArray("location")
-                val (t, f) = Indicazioni.testo(m.get("type")?.asString ?: "", m.get("modifier")?.asString, s.get("name")?.asString ?: "", m.get("exit")?.asInt)
-                passi.add(Passo(t, f, loc[1].asDouble, loc[0].asDouble, s.get("distance")?.asDouble ?: 0.0, t))
-            }
-            var dur = ro.get("duration").asDouble
-            val dist = ro.get("distance").asDouble
-            if (modo == "piedi") dur = dist / 1.25   // 4,5 km/h
-            Percorso(pts, passi, dist, dur, modo)
-        } catch (e: Exception) { Log.w("Nav", "percorso: $e"); null }
+            return r.getAsJsonArray("routes").map { leggiStrada(it.asJsonObject, modo, tappe) }
+        }
+        if (modo == "auto" && Store.d.noAutostrada) try { return@withContext chiedi("$base&exclude=motorway").also { Log.w("Nav", "percorso senza autostrada: ok") } }
+            catch (e: Exception) { Log.w("Nav", "percorso senza autostrada: $e"); withContext(Dispatchers.Main) { Ui.toast("Adesso non riesco a evitare l'autostrada: ti do la strada normale") } }
+        try { chiedi(base).ifEmpty { null }.also { Log.w("Nav", "percorsi: ${it?.size} strade, ${tappe.size} tappe") } } catch (e: Exception) { Log.w("Nav", "percorso: $e"); null }
     }
+
+    private fun leggiStrada(ro: JsonObject, modo: String, tappe: List<Luogo>): Percorso {
+        val pts = ro.getAsJsonObject("geometry").getAsJsonArray("coordinates").map { val c = it.asJsonArray; GeoPoint(c[1].asDouble, c[0].asDouble) }
+        val passi = mutableListOf<Passo>()
+        val legs = ro.getAsJsonArray("legs")
+        for (n in 0 until legs.size()) for (st in legs[n].asJsonObject.getAsJsonArray("steps")) {
+            val s = st.asJsonObject; val m = s.getAsJsonObject("maneuver")
+            val loc = m.getAsJsonArray("location"); val tipo = m.get("type")?.asString ?: ""
+            if (tipo == "arrive" && n < legs.size() - 1) {
+                val t = "Tappa: ${tappe.getOrNull(n)?.nome ?: "${n + 1}"}"
+                passi.add(Passo(t, "🚩", loc[1].asDouble, loc[0].asDouble, 0.0, "Sei alla tappa ${tappe.getOrNull(n)?.nome ?: "${n + 1}"}", n)); continue
+            }
+            val (t, f) = Indicazioni.testo(tipo, m.get("modifier")?.asString, s.get("name")?.asString ?: "", m.get("exit")?.asInt)
+            passi.add(Passo(t, f, loc[1].asDouble, loc[0].asDouble, s.get("distance")?.asDouble ?: 0.0, t))
+        }
+        var dur = ro.get("duration").asDouble
+        val dist = ro.get("distance").asDouble
+        if (modo == "piedi") dur = dist / 1.25   // 4,5 km/h
+        return Percorso(pts, passi, dist, dur, modo)
+    }
+
+    suspend fun chiediOverpass(q: String): JsonObject? = overpass(q)
 }
 
 object Indicazioni {

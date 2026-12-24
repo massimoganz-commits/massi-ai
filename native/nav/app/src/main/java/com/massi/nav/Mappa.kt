@@ -41,12 +41,17 @@ private val ESRI_TOPO = object : OnlineTileSourceBase("EsriTopo", 1, 19, 256, ".
 }
 @Volatile var topoOk = true   // lo decide Rete.provaTopo() all'avvio
 
-val STRATI = listOf("🗺️ Stradale", "⛰️ Sentieri e rilievi", "🛰️ Satellite")
+val STRATI = listOf("🗺️ Stradale", "⛰️ Sentieri e rilievi", "🛰️ Satellite", "🌙 Stradale di notte")
 fun strato(i: Int): ITileSource = when (i) { 1 -> if (topoOk) OPENTOPO else ESRI_TOPO; 2 -> SATELLITE; else -> TileSourceFactory.MAPNIK }
+
+/* mappa di notte: gli stessi disegni con chiaro e scuro scambiati, i colori restano quelli (24/12) */
+private val NOTTE = android.graphics.ColorMatrixColorFilter(floatArrayOf(
+    0.574f, -1.430f, -0.144f, 0f, 255f, -0.426f, -0.430f, -0.144f, 0f, 255f, -0.426f, -1.430f, 0.856f, 0f, 255f, 0f, 0f, 0f, 1f, 0f))
 
 /* cambia mappa e tiene lo zoom dentro i livelli che il server ha davvero */
 fun mettiStrato(mv: MapView, i: Int) {
     val s = strato(i)
+    mv.overlayManager.tilesOverlay.setColorFilter(if (i == 3) NOTTE else null)
     if (mv.tileProvider.tileSource.name() != s.name()) mv.setTileSource(s)
     mv.maxZoomLevel = s.maximumZoomLevel.toDouble()
     if (mv.zoomLevelDouble > s.maximumZoomLevel) mv.controller.setZoom(s.maximumZoomLevel.toDouble())

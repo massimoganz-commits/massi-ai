@@ -68,6 +68,8 @@ fun FoglioCasa() {
         AnimatedVisibility(aperto) {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Scorciatoia("🏠", "Casa"); Scorciatoia("💼", "Lavoro")
+                preferito("Parcheggio")?.let { p -> Meta("🅿️", "Parcheggio", km(metri(pos?.latitude ?: Store.d.ultimaLat, pos?.longitude ?: Store.d.ultimaLon, p.lat, p.lon)), "Torna al parcheggio",
+                    { Store.d.preferiti.removeAll { it.nome == "Parcheggio" }; Store.salva(); Ui.toast("Parcheggio tolto") }) { Guida.calcola(Luogo("Parcheggio", "", p.lat, p.lon, "🅿️"), "piedi") } }
                 for (r in Store.d.recenti.take(5)) Meta("🕒", r.nome, km(metri(pos?.latitude ?: Store.d.ultimaLat, pos?.longitude ?: Store.d.ultimaLon, r.lat, r.lon)), "Ultima meta ${r.nome}", {}) {
                     Guida.calcola(Luogo(r.nome, "", r.lat, r.lon, r.e))
                 }
@@ -162,8 +164,8 @@ fun Cerca(act: MainActivity) {
         delay(450)
         Indirizzi.suggerisci(t, io.latitude, io.longitude) { trovati = miei(t) + it }
     }
-    DisposableEffect(Unit) { onDispose { Vista.imposta = null; lavoro.value?.cancel(); Vista.cercando = false } }
-    Pannello(when (Vista.imposta) { null -> "Cerca"; "Casa" -> "Dov'è casa?"; else -> "Dove lavori?" }) {
+    DisposableEffect(Unit) { onDispose { Vista.imposta = null; Vista.tappa = false; lavoro.value?.cancel(); Vista.cercando = false } }
+    Pannello(if (Vista.tappa) "Dove ti fermi?" else when (Vista.imposta) { null -> "Cerca"; "Casa" -> "Dov'è casa?"; else -> "Dove lavori?" }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(q, { q = it }, Modifier.weight(1f).focusRequester(fr).semantics { contentDescription = "Indirizzo o nome del posto" },
                 placeholder = { Text("Via e numero, posto, paese") }, singleLine = true, shape = RoundedCornerShape(18.dp),
@@ -176,7 +178,7 @@ fun Cerca(act: MainActivity) {
             Tasto("Cerca", "Avvia la ricerca", col = Primo) { vai() }
         }
         val lista = trovati
-        if (lista == null && Vista.imposta == null) {
+        if (lista == null && Vista.imposta == null && !Vista.tappa) {
             Spacer(Modifier.height(10.dp))
             Text("Qui vicino", color = Grigio, fontSize = 13.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -195,9 +197,9 @@ fun Cerca(act: MainActivity) {
                         if (senzaRete) { Spacer(Modifier.height(10.dp)); Tasto("Riprova", "Riprova la ricerca", col = Primo) { vai() } }
                     }
                 }
-                items(lista) { l -> Riga(l.e, l.nome, listOf(km(metri(io.latitude, io.longitude, l.lat, l.lon)), l.dett).filter { it.isNotBlank() }.joinToString(" · "), { tastiera?.hide(); Vista.risultati = if (Vista.imposta == null) lista else emptyList(); scegli(l) }) }
+                items(lista) { l -> Riga(l.e, l.nome, listOf(km(metri(io.latitude, io.longitude, l.lat, l.lon)), l.dett).filter { it.isNotBlank() }.joinToString(" · "), { tastiera?.hide(); Vista.risultati = if (Vista.imposta == null && !Vista.tappa) lista else emptyList(); scegli(l) }) }
             } else {
-                item { Riga("👆", "Scegli sulla mappa", "Tocca il punto dove vuoi andare", { tastiera?.hide(); Vista.pannello = null; Ui.toast("Tocca un punto sulla mappa") }) }
+                if (!Vista.tappa) item { Riga("👆", "Scegli sulla mappa", "Tocca il punto dove vuoi andare", { tastiera?.hide(); Vista.pannello = null; Ui.toast("Tocca un punto sulla mappa") }) }
                 val rec = Store.d.recenti.toList()
                 if (rec.isNotEmpty()) item { Text("Ultime mete", color = Grigio, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp)) }
                 items(rec) { r -> Riga("🕒", r.nome, km(metri(io.latitude, io.longitude, r.lat, r.lon)), { tastiera?.hide(); scegli(Luogo(r.nome, "", r.lat, r.lon, r.e)) }) }

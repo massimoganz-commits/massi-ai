@@ -164,7 +164,36 @@ tap "Avvia una demo del percorso" fisso; shot 26-demo-partita 6
 shot 27-demo-dopo 12
 n=$(adb logcat -d | grep -c "guida: passo"); echo "DEMO: $n aggiornamenti di guida in 18 s" >> $ESITO
 adb logcat -d | grep "guida: passo" | sed -n '1p;$p' >> $ESITO
+tap "Mappa che gira con te" fisso; shot 30-gira 3; tap "Tutte le svolte" fisso; shot 31-svolte 2; tap "Indietro" fisso; sleep 1
 tap "Fine navigazione" fisso; sleep 2
+echo "--- 24/12: strade alternative, tappe, autostrada, notte, misura, parcheggio" >> $ESITO
+c0=$(curl -s -m 20 "https://routing.openstreetmap.de/routed-car/route/v1/driving/9.12,45.01;9.19,45.46?overview=false&exclude=motorway" | head -c 120); echo "SENZA AUTOSTRADA dal server: $c0" >> $ESITO
+gps 9.1230 45.0120; sleep 2
+cercav "castello%sVoghera" "Voghera" castello
+dump; b=$(python3 - <<'P2'
+import re
+x=open('/tmp/u.xml',encoding='utf-8').read()
+m=[g for g in re.finditer(r'text="([^"]*Castello[^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x) if int(g.group(3))>400]
+if m: a,b,c,d=map(int,m[0].groups()[1:]); print((a+c)//2,(b+d)//2)
+P2
+); [ -n "$b" ] && adb shell input tap $b; sleep 2
+tap "Portami qui" fisso; sleep 6; tap "🚗 Auto" fisso; shot 32-alternative 8
+adb logcat -d | grep "percorsi:" | tail -1 >> $ESITO
+tap "Aggiungi una tappa" fisso; sleep 1; dump; b=$(trova "Indirizzo o nome del posto"); [ -n "$b" ] && adb shell input tap $b; adb shell input text "Montebello%sdella%sBattaglia"; adb shell input keyevent 66; sleep 12
+dump; b=$(python3 - <<'P2'
+import re
+x=open('/tmp/u.xml',encoding='utf-8').read()
+m=[g for g in re.finditer(r'text="(Montebello[^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x) if int(g.group(3))>400]
+if m: a,b,c,d=map(int,m[0].groups()[1:]); print((a+c)//2,(b+d)//2)
+P2
+); [ -n "$b" ] && adb shell input tap $b; shot 33-tappa 9
+adb logcat -d | grep "percorsi:" | tail -1 >> $ESITO; adb logcat -d | grep -q "percorsi: [0-9]* strade, 1 tappe" && echo "TAPPA: OK" >> $ESITO || echo "TAPPA: ERRORE" >> $ESITO
+tap "Evita l'autostrada" fisso; sleep 6; adb logcat -d | grep "senza autostrada" | tail -1 >> $ESITO; tap "Evita l'autostrada" fisso; sleep 5
+tap "Avvia una demo del percorso" fisso; shot 34-guida-auto 12; adb logcat -d | grep "limite:" | tail -2 >> $ESITO; tap "Fine navigazione" fisso; sleep 1
+tap "Menu" fisso; sleep 1; tap "Ricorda il parcheggio" fisso; sleep 2; dump; grep -q "Torna al parcheggio" /tmp/u.xml && echo "PARCHEGGIO: OK" >> $ESITO || echo "PARCHEGGIO: ERRORE" >> $ESITO
+tap "Menu" fisso; sleep 1; tap "Misura una distanza" fisso; sleep 1; adb shell input tap $((W/3)) $((H*45/100)); sleep 1; adb shell input tap $((W/2)) $((H*55/100)); shot 35-misura 2; tap "Fine misura" fisso; sleep 1
+tap "Cambia mappa" fisso; tap "Cambia mappa" fisso; tap "Cambia mappa" fisso; shot 36-notte 8; tap "Cambia mappa" fisso; sleep 1
+tap "La mia posizione" fisso; sleep 1
 echo "--- preferiti: salva la mia posizione, manda la posizione" >> $ESITO
 tap "Menu" fisso; sleep 1; tap "Salva la mia posizione" fisso; shot 17-salva-posizione 2
 tap "Salva" fisso; sleep 1
@@ -180,6 +209,7 @@ shot 19b-pausa 1
 dump; grep -o 'text="In pausa: non registro"' /tmp/u.xml | head -1 >> $ESITO
 tap "Riprendi la registrazione" fisso; sleep 1; gps 9.1264 45.0136; sleep 2
 tap "Ferma la registrazione" fisso; shot 20-salvato 4
+tap "Menu" fisso; sleep 1; dump; grep -q 'text="1 percorsi"' /tmp/u.xml && echo "REGISTRAZIONE: percorso salvato" >> $ESITO || echo "REGISTRAZIONE: ERRORE" >> $ESITO; adb shell input keyevent KEYCODE_BACK; sleep 1
 echo "--- radio" >> $ESITO
 tap "Radio" fisso; shot 20b-radio 8
 dump; echo "radio in lista: $(grep -o 'alle preferite' /tmp/u.xml | wc -l)" >> $ESITO
@@ -203,6 +233,6 @@ adb logcat -d | grep -E "opentopo" | tail -2 >> $ESITO
 tap "Menu" fisso; sleep 1; tap "Impostazioni" fisso; sleep 1; tap "Scuro" fisso; tap "Indietro" fisso; shot 22-topo-scuro 4
 adb logcat -d | grep -E " Nav *:" | tail -60 >> $ESITO
 adb logcat -b crash -d >> $ESITO
-if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
+if adb logcat -d | grep -A2 "FATAL EXCEPTION" | grep -q "$PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO
