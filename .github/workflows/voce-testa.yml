@@ -1,0 +1,27 @@
+name: Voce di Testa a molla
+on:
+  push:
+    branches: [main]
+    paths: ['studio/voce-testa/**', '.github/workflows/voce-testa.yml']
+  workflow_dispatch:
+permissions: { contents: write, actions: write }
+jobs:
+  voce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "kokoro==0.9.4" soundfile faster-whisper
+      - run: GENERE=uomo python studio/voce-testa/voce.py && GENERE=donna python studio/voce-testa/voce.py
+      - uses: actions/upload-artifact@v4
+        with: { name: esito, path: out/ }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git config user.name "Massi AI"; git config user.email "massimoganz-commits@users.noreply.github.com"
+          git add native/testa/pagina && git commit -qm "Testa a molla: frasi registrate [skip ci]" && git pull -q --rebase origin main && git push -q
+          gh workflow run native.yml -f app=testa
