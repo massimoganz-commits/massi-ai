@@ -7,6 +7,10 @@ ESITO=shots/esito-testa.txt; : > $ESITO
 PKG=com.massi.testamolla
 adb install -r out/Testa.apk >> $ESITO 2>&1
 for p in RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p; done
+# un'altra app può aver fatto spegnere il telefono virtuale: senza questo sembrava rotta Testa (25/12)
+for i in $(seq 20); do [ "$(adb get-state 2>/dev/null)" = device ] && break; sleep 6; done; [ "$(adb get-state 2>/dev/null)" = device ] || { echo "TELEFONO VIRTUALE SPENTO (all'inizio): prova non valida" >> $ESITO; exit 0; }
+adb shell pm list packages | grep -q $PKG || adb install -r out/Testa.apk >> $ESITO 2>&1
+adb shell wm size 540x1200; adb shell wm density 210; sleep 3
 read W H < <(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | tr x ' ')
 adb logcat -c; adb shell settings put global hide_error_dialogs 1
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "shots/te-$1.png"; echo "foto $1" >> $ESITO; }
@@ -61,7 +65,7 @@ tap "Menu" fisso; sleep 1; tap "Corpo" fisso; sleep 1; tap "Gatto" fisso; shot 0
 tap "Frasi" fisso; shot 08-frasi 2; tap "Condividi" fisso; shot 08-condividi 3; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "Menu" fisso; sleep 1; tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap "Cambia voce" fisso; sleep 2; dump; grep -oE 'text="(Voce del telefono|Su questo)[^"]*"' /tmp/u.xml | head -1 >> $ESITO
 adb shell input keyevent KEYCODE_BACK; sleep 1
-tap "Menu" fisso; sleep 1; tap "Posto" fisso; sleep 1; tap "Plasma" fisso; shot 08-plasma 2
+tap "Menu" fisso; sleep 1; tap "Sfondo" fisso; sleep 1; tap "Plasma" fisso; shot 08-plasma 2
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
 # la faccia di un altro: riconoscimento e ritaglio dentro l'app, senza internet
 adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity --ez provafoto true >/dev/null

@@ -51,12 +51,13 @@ tap "Menu" fisso; sleep 1; tap "Corpo" fisso; sleep 1; tap "Gatto" fisso; shot 0
 tap "Frasi" fisso; shot 08-frasi 2; tap "Condividi" fisso; shot 08-condividi 3; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 1
 tap "Menu" fisso; sleep 1; tap "Opzioni" fisso; sleep 1; shot 08-opzioni 1; tap "Cambia voce" fisso; sleep 2; dump; grep -oE 'text="(Voce del telefono|Su questo)[^"]*"' /tmp/u.xml | head -1 >> $ESITO
 adb shell input keyevent KEYCODE_BACK; sleep 1
-tap "Menu" fisso; sleep 1; tap "Posto" fisso; sleep 1; tap "Plasma" fisso; shot 08-plasma 2
+tap "Menu" fisso; sleep 1; tap "Sfondo" fisso; sleep 1; tap "Plasma" fisso; shot 08-plasma 2
 adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 09-riaperta 8
 acceso "dopo i menu"
 # la faccia di un altro: riconoscimento e ritaglio dentro l'app, senza internet
 adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity --ez provafoto true >/dev/null
 for i in $(seq 40); do adb logcat -d | grep -q "PROVA FOTO\|testa 3D" && break; sleep 3; done; adb logcat -d | grep -o "PROVA FOTO.*\|testa 3D.*" | head -2 >> $ESITO; shot 11-fototua 9; adb shell am force-stop $PKG; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; shot 11b-riaperta 9
+tap "Menu" fisso; sleep 1; tap "Trucco" fisso; sleep 1; tap "Trucco da festa" fisso; shot 25-trucco 17
 tap "Menu" fisso; sleep 1; tap "Foto" fisso; shot 12-foglio-foto 2; tap "Rimetti Massi" fisso; shot 13-massi 2
 adb logcat -d | grep -E " Molla *:" | tail -20 >> $ESITO
 if adb logcat -d | grep -A1 "FATAL EXCEPTION" | grep -q "Process: $PKG"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
