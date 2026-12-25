@@ -70,7 +70,7 @@ dumpsys_kb(){ adb shell dumpsys input_method | grep -q "mInputShown=true"; }
 dumpsys_kb && adb shell input keyevent KEYCODE_BACK; shot 19-dove-lo-butto 2
 giu; giu; shot 20-guida-giu 2
 # i tasti dei centri di raccolta devono aprire la pagina di Google Maps, come li vuole Massi (25/12/2026)
-apre(){ adb logcat -c; tap "$1"; shot "$2" 12; adb logcat -d | grep "START u0" | grep -q "google.com/maps" && echo "$1: OK, apre Google Maps" >> $ESITO || echo "$1: ERRORE, non apre Google Maps" >> $ESITO; adb shell am start -n $(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r') >/dev/null 2>&1; sleep 3; }
+apre(){ adb logcat -c; tap "$1"; shot "$2" 12; adb logcat -d | grep "START u0" | grep -q "google.com.maps\|apps.maps\|maps.google" && echo "$1: OK, apre Google Maps" >> $ESITO || echo "$1: ERRORE, non apre Google Maps" >> $ESITO; adb shell am start -n $(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r') >/dev/null 2>&1; sleep 3; }
 adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 8
 tap "Guida" fisso; sleep 2; for i in 1 2 3 4 5 6; do dump; [ -n "$(trova "🧭 Portami lì")" ] && break; giu; done
 apre "🧭 Portami lì" 22-portami; apre "🗺️ Mappa" 23-mappa-centro
