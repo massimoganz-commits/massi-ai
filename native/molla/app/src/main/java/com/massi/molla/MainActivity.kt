@@ -181,6 +181,14 @@ class MainActivity : ComponentActivity() {
             }
         }
         @JavascriptInterface fun condividi(t: String) { runOnUiThread { try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Condividi")) } catch (_: Exception) {} } }
+        /* conversazione salvata come testo nella cartella Download */
+        @JavascriptInterface fun salvaTesto(nome: String, t: String): Boolean {
+            if (!Regex("[A-Za-z0-9_-]{1,60}\\.txt").matches(nome) || android.os.Build.VERSION.SDK_INT < 29) return false
+            return try {
+                val u = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, android.content.ContentValues().apply { put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome); put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain") }) ?: return false
+                contentResolver.openOutputStream(u)?.use { it.write(t.toByteArray()) } != null
+            } catch (e: Exception) { Log.w("Molla", "testo: ${e.javaClass.simpleName}"); false }
+        }
         @JavascriptInterface fun ascolta() { runOnUiThread { this@MainActivity.ascolta() } }
         @JavascriptInterface fun nonAscoltare() { runOnUiThread { viaOrecchio() } }
         @JavascriptInterface fun zitto() { runOnUiThread { giro++; tts?.stop() } }
