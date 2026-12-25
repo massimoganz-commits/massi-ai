@@ -1,0 +1,16 @@
+{
+  "title": "Videochiamata tra le app a molla",
+  "quote": "Funziona benissimo, bella",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "has": "molla/chiamata.js",
+      "text": "window.Chiamate"
+    },
+    {
+      "has": "molla/chiamata.js",
+      "text": "data-tel="
+    }
+  ]
+}
