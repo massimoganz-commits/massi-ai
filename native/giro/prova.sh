@@ -33,10 +33,10 @@ for i in $(seq 25); do dump; [ -n "$(trova "Inizia il turno")" ] && break; sleep
 shot 00-oggi 2
 # 26/12: foto, segnalazioni e navigatore anche senza un giro in corso
 fuoco(){ adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | head -2 | tr '\n' ' '; }
-tap "📷 Foto" fisso; sleep 6; fuoco | grep -qi "camera" && echo "FOTOCAMERA: OK, si apre" >> $ESITO || echo "FOTOCAMERA: ERRORE $(fuoco)" >> $ESITO; shot 00c-fotocamera 1
+tap "Foto" fisso; sleep 6; fuoco | grep -qi "camera" && echo "FOTOCAMERA: OK, si apre" >> $ESITO || echo "FOTOCAMERA: ERRORE $(fuoco)" >> $ESITO; shot 00c-fotocamera 1
 for i in 1 2 3 4 5 6 7 8; do dump; ok=""; for k in "NEXT" "Next" "While using the app" "Only this time" "Got it" "Deny" "Done" "Shutter"; do b=$(trova "$k"); [ -n "$b" ] && { adb shell input tap $b; ok=1; break; }; done; [ -z "$ok" ] && adb shell input keyevent 27; sleep 3; fuoco | grep -q "$PKG" && break; done
 fuoco | grep -q "$PKG" || adb shell am start -n $PKG/.MainActivity >/dev/null; shot 00d-dopo-foto 3
-tap "🧭 Portami" fisso; sleep 1; tap "Via, negozio, paese" fisso; adb shell input text "Voghera"; sleep 1; shot 00e-portami 1; adb logcat -c; tap "Portami" fisso; sleep 6
+tap "Portami" fisso; sleep 1; tap "Via, negozio, paese" fisso; adb shell input text "Voghera"; sleep 1; shot 00e-portami 1; adb logcat -c; dump; b=$(python3 -c "import re;x=open('/tmp/u.xml',encoding='utf-8').read();m=re.findall(r'text=\"Portami\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',x);a=list(map(int,m[-1])) if m else [0]*4;print((a[0]+a[2])//2,(a[1]+a[3])//2)"); adb shell input tap $b; sleep 6
 adb logcat -d | grep "START u0" | grep -qi "maps" && echo "PORTAMI: OK, apre Google Maps" >> $ESITO || echo "PORTAMI: ERRORE" >> $ESITO; shot 00f-maps 1; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 3
 tap "Mappa" fisso; sleep 5; tap "Segnala qui" fisso; shot 00g-segnala 3; tap "Non esposto" fisso; shot 00h-scheda 4; tap "Salva" fisso; shot 00i-segnata 3
 dump; [ -n "$(trova "1 segnalazioni sulla mappa")" ] && echo "SEGNALA SENZA GIRO: OK" >> $ESITO || echo "SEGNALA SENZA GIRO: ERRORE" >> $ESITO
