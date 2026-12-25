@@ -58,3 +58,20 @@ function unaChat(id){const c=leggiChat().find(k=>k.id===id);if(!c)return foglioC
  $('#cop').onclick=async()=>avvisoC(await copiaC(testoC(c))?'Copiata.':'Non riesco a copiarla.');$('#con').onclick=()=>{const t=testoC(c);window.Nativo&&Nativo.condividi?Nativo.condividi(t):navigator.share?navigator.share({text:t}).catch(()=>{}):copiaC(t).then(()=>avvisoC('Copiata: incollala dove vuoi.'))};$('#sca').onclick=()=>scaricaC('conversazione_'+new Date(id).toISOString().slice(0,16).replace(/[^0-9]/g,'')+'.txt',testoC(c));$('#ind').onclick=foglioChat;$('#eli').onclick=()=>{tieniChat(leggiChat().filter(k=>k.id!==id));foglioChat()}}
 $('[data-b=regola]').insertAdjacentHTML('beforebegin','<button data-b="chat"><span>🗂️</span>Chat</button>');$('[data-b=chat]').onclick=()=>{audio();apri('chat')};
 const extraChi=foglioExtra;foglioExtra=function(k){extraChi(k);if(k==='chat')foglioChat()};
+/* ---------- la scia: carezzando si disegna sullo schermo con cuori o faccine (25/12/2026) ----------
+   Finché il dito è giù restano tutte lì, anche fuori dal pupazzo; quando si alza l'ultima icona esce grande e sparisce. */
+{const TIPO={cuore:['❤️','💖','💕'],risata:['😂','🤣','😄']},PASSO_S=25,figS={};let scia=null,via=[],grande1=null;
+const timbro=e=>{if(!figS[e]){const c=tela(144,144),x=c.getContext('2d');x.font='112px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,72,78);figS[e]=c}return figS[e]};
+const metti=(X,Y)=>{const l=TIPO[scia.k];scia.p.push({e:l[scia.n++%l.length],X,Y,t:T,g:27+(scia.n%3)*3});if(scia.p.length>420)scia.p.shift();scia.x=X;scia.y=Y};
+area.addEventListener('pointermove',e=>{const p=presa;if(!p||e.pointerId!==p.id||p.modo!=='carezza'&&p.modo!=='gratta')return;const X=e.clientX,Y=e.clientY;if(!scia){if(p.via<20)return;scia={k:p.modo==='gratta'&&p.vel>=.42?'risata':'cuore',p:[],n:0,q:T,da:T};metti(X,Y)}
+ /* all'inizio decide la mano, leggera o veloce; poi si continua a disegnare con la stessa icona */
+ if(p.modo==='gratta'&&T-scia.da<.9){const k=p.vel>=.42?'risata':'cuore';if(k!==scia.k){scia.k=k;scia.p.forEach((q,i)=>q.e=TIPO[k][i%3])}}
+ for(let m=Math.hypot(X-scia.x,Y-scia.y);m>=PASSO_S;m=Math.hypot(X-scia.x,Y-scia.y))metti(scia.x+(X-scia.x)*PASSO_S/m,scia.y+(Y-scia.y)*PASSO_S/m);scia.mx=X;scia.my=Y;scia.q=T});
+const alza=e=>{if(!scia||presa&&e.pointerId!==presa.id)return;const s1=scia;scia=null;via.push({p:s1.p,t:T});if(s1.p.length<4)return;let x=0,y=0;for(const q of s1.p){x+=q.X;y+=q.Y}grande1={e:TIPO[s1.k][0],x:lim(x/s1.p.length,110,W-110),y:lim(y/s1.p.length,120,H-120),t:T};FX.pof();if(P.vibra&&navigator.vibrate)try{navigator.vibrate(25)}catch(_){}};
+for(const k of['pointerup','pointercancel'])area.addEventListener(k,alza);
+const icona=(x,q,g,al)=>{x.globalAlpha=al;x.drawImage(timbro(q.e),q.X-g*.64,q.Y-g*.64,g*1.28,g*1.28)};
+const sopraS=sopra;sopra=function(){sopraS();if(!scia&&!via.length&&!grande1||window.senzaPalco)return;const x=x3;x.save();x.setTransform(D,0,0,D,0,0);
+ if(scia){if(!presa){via.push({p:scia.p,t:T});scia=null}else{for(const q of scia.p)icona(x,q,q.g*(.4+.6*Math.min(1,(T-q.t)*7))*(1+Math.sin(T*4+q.X)*.05),1);/* dito fermo: continuano a salire */if(T-scia.q>.35){scia.q=T-.05;const l=TIPO[scia.k];lancia(l[scia.n++%l.length],scia.mx+R(-22,22),scia.my-24,R(22,32))}}}
+ via=via.filter(v=>T-v.t<.6);for(const v of via){const z=(T-v.t)/.6;for(const q of v.p)icona(x,{...q,Y:q.Y-z*26},q.g*(1-z*.5),1-z)}
+ if(grande1){const z=(T-grande1.t)/1.35;if(z>=1)grande1=null;else{const g=z<.3?50+170*Math.sin(z/.3*Math.PI/2):z<.4?220-14*Math.sin((z-.3)/.1*Math.PI):220+90*(z-.4);icona(x,{e:grande1.e,X:grande1.x,Y:grande1.y},g,z<.55?1:1-(z-.55)/.45)}}x.restore()};
+window.Scia={get s(){return{n:scia?scia.p.length:0,k:scia&&scia.k,grande:grande1&&grande1.e}}}}
