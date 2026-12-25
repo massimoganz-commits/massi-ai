@@ -251,6 +251,8 @@ object Cervello {
         val clean = testo.replace(Regex("[*_#`>]"), "").replace(Regex("https?://\\S+"), "il link").replace(Regex("[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]"), "").take(2500)
         val acc = P().acc; val gv = vocePers()
         val txt = if (acc.isNotBlank()) "Leggi SOLO in italiano, con un forte e simpatico accento ${ACCENTI[acc] ?: "italiano"}: $clean" else "Leggi in italiano con tono caldo, naturale e cordiale: $clean"
+        // 25/12/2026: i modelli voce 2.5 li ha spenti Google; nei 3.8 il testo si legge alla lettera e il modo di parlare va in speech_metadata
+        val stile = if (acc.isNotBlank()) "in italiano, con un forte e simpatico accento ${ACCENTI[acc] ?: "italiano"}" else "in italiano, con tono caldo, naturale e cordiale"
         val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
         val f = File(cache, (gv + "|" + o.pers + "|" + clean).hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000) return@withContext f
@@ -261,11 +263,11 @@ object Cervello {
             audio = j.optString("audio").takeIf { it.isNotBlank() }; mime = j.optString("mime")
             if (audio == null && Regex("429|quota").containsMatchIn(j.optString("error"))) ttsFermoFino = System.currentTimeMillis() + 20 * 60000
         } catch (_: Exception) {}
-        else for (mod in listOf("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts")) {
+        else for (mod in listOf("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")) {
             try {
-                val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", txt)))))
+                val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", clean).put("speech_metadata", JSONObject().put("style", stile))))))
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
-                        .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", gv)))))
+                        .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("voice", gv))))
                 val j = post(GEM + "$mod:generateContent", body.toString(), 15000, o.gkey)
                 val p = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")?.optJSONObject(0)?.optJSONObject("inlineData")
                 if (p != null) { audio = p.optString("data"); mime = p.optString("mimeType"); break }

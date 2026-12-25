@@ -192,17 +192,25 @@ function doPost(e) {
 }
 
 // Voce naturale di Gemini senza chiave nel telefono: restituisce audio PCM in base64
-const TTS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
+// 25/12/2026: i modelli 2.5 li ha spenti Google; nei 3.8 il testo si legge alla lettera, il modo di parlare va a parte
+const TTS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+function dividi(t) {
+  let i = t.indexOf('#### TRASCRIZIONE\n');
+  if (i >= 0) return [t.slice(i + 18), t.slice(0, i).replace(/#+ NOTE DI REGIA\s*/, '').trim()];
+  const m = /^Leggi ([^:]{3,300}): ([\s\S]+)$/.exec(t);
+  return m ? [m[2], m[1]] : [t, 'in italiano, naturale'];
+}
 function tts(key, b) {
   if (!key) return { error: 'chiave mancante' };
   const text = String(b.text || '').slice(0, 2500);
   if (!text) return { error: 'niente da dire' };
   const voice = /^[A-Za-z]{3,20}$/.test(b.voice || '') ? b.voice : 'Aoede';
+  const d = dividi(text);
   let last = '';
   for (const model of TTS) {
     const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
-      payload: JSON.stringify({ contents: [{ parts: [{ text: text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } })
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: d[0], speech_metadata: { style: d[1] } }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: voice } } } })
     });
     last = String(r.getResponseCode());
     if (r.getResponseCode() !== 200) continue;

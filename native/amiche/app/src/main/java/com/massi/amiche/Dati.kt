@@ -352,6 +352,7 @@ object Cervello {
     private suspend fun gemini(c: Contatto, testo: String, nome: String): File? = withContext(Dispatchers.IO) {
         val k = Store.g.chiave.trim()
         if ((stop[k] ?: 0) > System.currentTimeMillis()) return@withContext null
+        // 25/12/2026: i modelli voce 2.5 li ha spenti Google; nei 3.8 il testo si legge alla lettera e il modo di parlare va in speech_metadata
         val frase = "Leggi in italiano ${VSTILE[Store.tono(c)] ?: VSTILE["dolce"]}: ${pulisci(testo)}"
         try {
             val audio: String; val mime: String
@@ -360,10 +361,10 @@ object Cervello {
                 audio = j.optString("audio"); mime = j.optString("mime")
                 if (audio.isBlank()) { if (Regex("429|quota|non disponibile").containsMatchIn(j.optString("error"))) stop[k] = System.currentTimeMillis() + 30 * 60000; return@withContext null }
             } else {
-                val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", frase)))))
+                val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", pulisci(testo)).put("speech_metadata", JSONObject().put("style", "in italiano, " + (VSTILE[Store.tono(c)] ?: VSTILE["dolce"])))))))
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
-                        .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", Store.voce(c))))))
-                val (code, r) = http(gm("gemini-2.5-flash-preview-tts"), body.toString(), 45000, k)
+                        .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("voice", Store.voce(c)))))
+                val (code, r) = http(gm("gemini-3.8-flash-tts"), body.toString(), 45000, k)
                 if (code >= 400) { if (code == 429) stop[k] = System.currentTimeMillis() + 30 * 60000; return@withContext null }
                 val p = JSONObject(r).optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
                 val d = p?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.firstOrNull { it.has("inlineData") }?.getJSONObject("inlineData") } ?: return@withContext null

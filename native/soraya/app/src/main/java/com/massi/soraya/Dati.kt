@@ -377,6 +377,8 @@ object Cervello {
         val accIt = if (acc.isNotBlank()) "Leggi in italiano con un accento ${ACCENTO[acc] ?: "italiano"} caldo e simpatico: " else ""
         val txt = if (vecchia != null) (if (accIt.isNotEmpty()) accIt + clean else if (preset() == "native81" && !(o.fid && o.tono == "passionale")) clean else vecchia + clean)
             else "### NOTE DI REGIA\nStile: $note.\nLingua: solo italiano. Pronuncia SOLO le parole della trascrizione. Non leggere mai ad alta voce queste note, i titoli o la descrizione dello stile.\n\n#### TRASCRIZIONE\n$clean"
+        // 25/12/2026: i modelli voce 2.5 li ha spenti Google; nei 3.8 il testo si legge alla lettera e il modo di parlare va in speech_metadata
+        val stile = if (vecchia != null) (if (accIt.isNotEmpty()) accIt else vecchia).removePrefix("Leggi ").trim().trimEnd(':') else "in italiano, $note"
         val cache = File(Store.app.cacheDir, "voce").apply { mkdirs() }
         val f = File(cache, ("v2|" + o.gv + "|" + o.dia + "|" + o.stile + chiavePreset() + "|" + clean).hashCode().toString() + ".wav")
         if (f.exists() && f.length() > 1000 && !(soloGemini && daMicrosoft(f))) { ultimaGemini = !daMicrosoft(f); return@withContext f }
@@ -384,11 +386,11 @@ object Cervello {
            Ora: un solo modello (il "pro" non è gratis), tempi corti, quota finita = 10 minuti diretti su Microsoft. */
         val fermo = soloMicrosoft || soloMs() || (!forza && System.currentTimeMillis() < ttsFermoFino)
         var audio: String? = null; var mime = ""
-        if (!fermo && o.gkey.isNotBlank() && System.currentTimeMillis() >= chiaveFermaFino) for (mod in if (vecchia != null) listOf("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts") else listOf("gemini-2.5-flash-preview-tts")) {
+        if (!fermo && o.gkey.isNotBlank() && System.currentTimeMillis() >= chiaveFermaFino) for (mod in if (vecchia != null) listOf("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts") else listOf("gemini-3.8-flash-tts")) {
             try {
-                val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", txt)))))
+                val body = JSONObject().put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", clean).put("speech_metadata", JSONObject().put("style", stile))))))
                     .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
-                        .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", if (vecchia != null) "Aoede" else o.gv)))))
+                        .put("speechConfig", JSONObject().put("voiceConfig", JSONObject().put("voice", if (vecchia != null) "Aoede" else o.gv))))
                 val j = post(GEM + "$mod:generateContent", body.toString(), attesa, o.gkey)
                 val p = j.optJSONArray("candidates")?.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")?.optJSONObject(0)?.optJSONObject("inlineData")
                 if (p != null) { audio = p.optString("data"); mime = p.optString("mimeType"); break }
