@@ -16,5 +16,5 @@ v.nienteScappa=!(await g.evaluate('DD.join()')).match(/Solo per te|bacio/);await
 await a.evaluate("foglio.scrollTop=9999");await a.waitForTimeout(300);if(O)await a.screenshot({path:O+'/stanza2.png'});v.largo=await a.evaluate('foglio.scrollWidth<=foglio.clientWidth');
 // chi era scelto esce: il messaggio privato non deve finire a tutti
 await s.evaluate('Amici.esci()');await a.waitForTimeout(1500);await scrivi('Segreto');v.uscitaSicura=!(await chat(g)).join().includes('Segreto')&&await a.evaluate("$('#amT').value")==='Segreto';
-await a.click('#amN2');await a.waitForTimeout(2500);v.altraStanza=await a.evaluate("P.stanze.length===2&&Amici.stanza.cod!=='AAAABBBBCCCC'&&!Amici.stanza.amici.length");await a.click('[data-s=AAAABBBBCCCC]');await a.waitForTimeout(5000);v.ritorno=await a.evaluate("Amici.stanza.amici.join()")==='Gina';
+await a.click('#amN2');await a.waitForTimeout(400);await a.click('#amNs button');await a.waitForTimeout(2500);v.altraStanza=await a.evaluate("P.stanze.length===2&&Amici.stanza.cod!=='AAAABBBBCCCC'&&!Amici.stanza.amici.length");await a.click('[data-s=AAAABBBBCCCC]');await a.waitForTimeout(5000);v.ritorno=await a.evaluate("Amici.stanza.amici.join()")==='Gina';
 console.log(JSON.stringify(v),'errori:',er);process.exit(er.length||Object.values(v).includes(false)?1:0)})()
