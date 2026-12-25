@@ -88,3 +88,4 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 ## Aggiunte del 25/12 (controllo di tutte le app)
 - **Con Kotlin 2.0.20+ Compose salta i ridisegni molto di più**: ogni composable che legge `Store.d...` deve leggere anche `Store.ver.intValue` nella prima riga, pure se riceve parametri (Casteggio: il tasto restava "Registra" mentre registrava).
 - **Prova con BACK alla cieca** in Ricette: usciva dall'app e i passi dopo sembravano guasti.
+- **osmdroid `zoomToBoundingBox`** non finisce mai se la mappa è più piccola di due volte il bordo (tastiera aperta) : prima controllare il lato e ridurre il bordo (`inquadra` in Casteggio, Nav, Giro).

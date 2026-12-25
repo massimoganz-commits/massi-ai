@@ -135,7 +135,12 @@ fun inquadra(mv: MapView, pts: List<GeoPoint>) {
     if (pts.isEmpty()) return
     val fai = {
         if (pts.size == 1) { mv.controller.setZoom(17.0); mv.controller.setCenter(pts[0]) }
-        else try { mv.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts).increaseByScale(1.15f), false, 40) } catch (_: Exception) {}
+        else {
+            // mappa schiacciata (tastiera aperta) o punti tutti uguali: osmdroid cerca lo zoom all'infinito e l'app si congela (25/12)
+            val q = BoundingBox.fromGeoPoints(pts); val lato = minOf(mv.width, mv.height)
+            if (lato < 120 || (q.latitudeSpan < 0.00002 && q.longitudeSpanWithDateLine < 0.00002)) { mv.controller.setZoom(16.0); mv.controller.setCenter(q.centerWithDateLine) }
+            else try { mv.zoomToBoundingBox(q.increaseByScale(1.15f), false, minOf(40, lato / 4)) } catch (_: Exception) {}
+        }
         if (mv.zoomLevelDouble > 17.5) mv.controller.setZoom(17.0)
     }
     if (mv.width > 0 && mv.height > 0) fai() else mv.addOnFirstLayoutListener { _, _, _, _, _ -> fai() }
