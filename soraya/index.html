@@ -197,9 +197,12 @@ const DIA={it:['Italiano','Parli in italiano.','con voce femminile giovane, cald
 /* voce Gemini: usa la chiave Gemini di Ganz (stesso sito) o quella messa qui */
 function gKey(){try{return S.opt.gkey||JSON.parse(localStorage.getItem('ganz_key')||'""')||''}catch(_){return S.opt.gkey||''}}
 let gAudio=null,gAC=null,gSeq=0;
+/* 25/12/2026: Google ha spento le voci 2.5. Nelle 3.8 il testo si legge alla lettera, il modo di parlare va a parte e l'audio arriva come wav */
+const corpo38=(t,stile,voce)=>JSON.stringify({contents:[{role:'user',parts:[{text:t,speech_metadata:{style:stile}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:voce}}}});
+function senzaWav(p){const d=p&&p.inlineData;if(!d||!/wav/.test(d.mimeType||''))return p;const b=atob(d.data);let i=12;while(i<b.length-8&&b.substr(i,4)!=='data')i+=8+(b.charCodeAt(i+4)|b.charCodeAt(i+5)<<8|b.charCodeAt(i+6)<<16);return{inlineData:{data:btoa(b.slice(i+8)),mimeType:'audio/L16;rate='+(b.charCodeAt(24)|b.charCodeAt(25)<<8|b.charCodeAt(26)<<16)}}}
 async function ttsModels(k){try{const m=JSON.parse(localStorage.getItem('ganz_models')||'null');if(m&&m.tts&&m.tts.length)return m.tts}catch(_){}
  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});const j=await r.json();const l=(j.models||[]).map(x=>x.name.slice(7)).filter(n=>/tts/.test(n));if(l.length)return l}catch(_){}
- return['gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts']}
+ return['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts']}
 /* Solo il testo da dire: per l'italiano nessuna istruzione (prima il modello a volte la leggeva ad alta voce) */
 const ACC={roma:'Roman',napoli:'Neapolitan',milano:'Milanese',sicilia:'Sicilian',toscana:'Florentine'};
 /* stile della voce (stessa voce Aoede, cambia solo come parla): scelto da Massi nelle impostazioni */
@@ -210,6 +213,8 @@ const STY={dolce:['🌸 Dolce e fluida','Say in a sweet, affectionate and smilin
 const sty=()=>STY[S.opt.stile]?S.opt.stile:'dolce';
 /* note di regia separate: Gemini legge solo la trascrizione (prima a volte diceva ad alta voce "Say in a sweet voice...") */
 function ttsText(c){const a=ACC[S.opt.dia||'it'],st=STY[sty()][1].replace(/^Say /,'').replace(/^Leggi in italiano /,'');return "### DIRECTOR'S NOTES\nStyle: "+st+(a?', with a warm, friendly '+a+' Italian accent':'')+".\nLanguage: Italian. Speak ONLY the words in the transcript. Never read these notes, headings or any style description aloud.\n\n#### TRANSCRIPT\n"+c}
+/* lo stesso modo di parlare, per le voci 3.8 */
+const ttsStile=()=>{const a=ACC[S.opt.dia||'it'];return'in Italian, '+STY[sty()][1].replace(/^Say /,'').replace(/^Leggi in italiano /,'')+(a?', with a warm, friendly '+a+' Italian accent':'')};
 let ttsFailAt=0;const TTSC=new Map();/* voce già generata: riascoltare non consuma la quota */
 const cleanT=t=>t.replace(/[*_#`>]/g,'').replace(/https?:\/\/\S+/g,'il link').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').slice(0,2500);
 /* voce a pezzi: la prima frase parte subito, le altre si preparano mentre parla (stessa voce) */
@@ -221,9 +226,9 @@ let keyStop=0,srvStop=0;
 async function ttsGet(clean){const k=gKey();const ck='v2|'+(S.opt.gv||'Aoede')+'|'+(S.opt.dia||'it')+'|'+sty()+'|'+clean;let p=TTSC.get(ck);if(p)return p;let j,ok=false;
  const useKey=k&&Date.now()>keyStop;if(!useKey&&Date.now()<srvStop)throw new Error('quota');
  if(!useKey){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);try{const s=await fetch(API,{method:'POST',body:JSON.stringify({action:'tts',text:ttsText(clean),voice:S.opt.gv||'Aoede'}),signal:ctl.signal}).then(r=>r.json());if(s.audio){j={candidates:[{content:{parts:[{inlineData:{data:s.audio,mimeType:s.mime||'audio/L16;rate=24000'}}]}}]};ok=true}else if(/429|quota|RESOURCE/i.test(s.error||''))srvStop=Date.now()+600000}catch(_){}clearTimeout(tm)}
- else for(const m of ['gemini-2.5-flash-preview-tts']){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:ctl.signal,body:JSON.stringify({contents:[{parts:[{text:ttsText(clean)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.opt.gv||'Aoede'}}}}})});clearTimeout(tm);
+ else for(const m of ['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts']){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:ctl.signal,body:corpo38(clean,ttsStile(),S.opt.gv||'Aoede')});clearTimeout(tm);
   j=await r.json().catch(()=>({}));if(r.ok){ok=true;break}if(r.status===429)keyStop=Date.now()+600000}catch(_){}}
- if(!ok)throw new Error('tts');p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)throw new Error('noaudio');
+ if(!ok)throw new Error('tts');p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)throw new Error('noaudio');p=senzaWav(p);
  TTSC.set(ck,p);if(TTSC.size>80)TTSC.delete(TTSC.keys().next().value);return p}
 function playPart(p){return new Promise(async res=>{try{
  const rate=+(((p.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000);const bin=atob(p.inlineData.data);const n=bin.length>>1;

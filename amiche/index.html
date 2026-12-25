@@ -396,8 +396,11 @@ const usati=()=>G.uso&&G.uso.d===oggiK()?G.uso.n:0;
 async function api(b,signal){if(G.chiave)return diretta(b,signal);
  if(!libero()){if(b.action==='tts')return{error:'voce solo con la tua chiave'};if(usati()>=LIM)throw new Error('limite');G.uso={d:oggiK(),n:usati()+1};saveG()}
  const r=await fetch(API,{method:'POST',signal,body:JSON.stringify(b)});return r.json()}
+/* 25/12/2026: Google ha spento le voci 2.5. Nelle 3.8 il testo si legge alla lettera, il modo di parlare va a parte e l'audio arriva come wav */
+const corpo38=(t,stile,voce)=>JSON.stringify({contents:[{role:'user',parts:[{text:t,speech_metadata:{style:stile}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:voce}}}});
+function senzaWav(p){const d=p&&p.inlineData;if(!d||!/wav/.test(d.mimeType||''))return p;const b=atob(d.data);let i=12;while(i<b.length-8&&b.substr(i,4)!=='data')i+=8+(b.charCodeAt(i+4)|b.charCodeAt(i+5)<<8|b.charCodeAt(i+6)<<16);return{inlineData:{data:btoa(b.slice(i+8)),mimeType:'audio/L16;rate='+(b.charCodeAt(24)|b.charCodeAt(25)<<8|b.charCodeAt(26)<<16)}}}
 async function diretta(b,signal){const h={'Content-Type':'application/json','x-goog-api-key':G.chiave};const U=m=>`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
- if(b.action==='tts'){const r=await fetch(U('gemini-2.5-flash-preview-tts'),{method:'POST',signal,headers:h,body:JSON.stringify({contents:[{parts:[{text:b.text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:b.voice}}}}})});
+ if(b.action==='tts'){const st=/^Leggi ([^:]{3,300}): ([\s\S]+)$/.exec(b.text),r=await fetch(U('gemini-3.8-flash-tts'),{method:'POST',signal,headers:h,body:corpo38(st?st[2]:b.text,st?st[1]:'in italiano, naturale',b.voice)});
   const j=await r.json();if(!r.ok)return{error:r.status+' '+((j.error&&j.error.message)||'')};const pp=((j.candidates||[])[0]?.content?.parts||[]).find(x=>x.inlineData);return pp?{audio:pp.inlineData.data,mime:pp.inlineData.mimeType}:{error:'vuoto'}}
  const contents=b.messages.map(m=>({role:m.role==='user'?'user':'model',parts:[...(m.img?[{inline_data:{mime_type:'image/jpeg',data:m.img}}]:[]),{text:m.text||'.'}]}));
  let err='non disponibile';for(const m of ['gemini-2.5-flash','gemini-flash-lite-latest']){const r=await fetch(U(m),{method:'POST',signal,headers:h,body:JSON.stringify({systemInstruction:{parts:[{text:b.system||''}]},contents,generationConfig:b.json?{responseMimeType:'application/json'}:{}})});const j=await r.json();
@@ -588,7 +591,7 @@ async function chiama(video){if(!SR){toast('La chiamata funziona in Chrome');ret
   $('#cCam').classList.toggle('on',!call.cam);
   try{call.ctx=new (window.AudioContext||window.webkitAudioContext)();await call.ctx.resume()}catch(_){}
   avatarStart()}
- await sleep(1800);if(!call?.attivo)return;call.t0=Date.now();call.timer=setInterval(()=>{$('#cT').textContent=fmt((Date.now()-call.t0)/1000)},1000);
+ await sleep(1800);if(!call?.attivo)return;call.t0=Date.now();call.timer=setInterval(()=>{if(!call)return;$('#cT').textContent=fmt((Date.now()-call.t0)/1000)},1000);
  const modo=video?'video':true;
  try{await diLive(await chiedi(`(${video?'Ti ha appena fatto una videochiamata e hai risposto: lo vedi.':'Ti ha appena chiamato al telefono, hai risposto tu.'} Saluto caldo e breve. ${momento()}.)`,scatto(),modo))}catch(_){await diLive(`Ciao amore! Che bello ${video?'vederti':'sentirti'}.`)}
  ascoltaLive()}

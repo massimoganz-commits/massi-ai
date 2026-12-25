@@ -234,9 +234,12 @@ function done(){speaking=false;setStatus('');if(live&&!busy)setTimeout(listen,25
 async function speak(t){t=clean(t);if(!t||S.voice==='off')return;stopSpeak();speaking=true;setStatus('Sto parlando',true);
  if(S.voice==='gemini'&&t.length<3000){try{await geminiTTS(t);return}catch(e){console.warn('TTS Gemini non disponibile, uso voce telefono',e&&e.message)}}
  phoneTTS(t)}
+/* 25/12/2026: Google ha spento le voci 2.5. Nelle 3.8 il testo si legge alla lettera, il modo di parlare va a parte e l'audio arriva come wav */
+const corpo38=(t,stile,voce)=>JSON.stringify({contents:[{role:'user',parts:[{text:t,speech_metadata:{style:stile}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:voce}}}});
+function senzaWav(p){const d=p&&p.inlineData;if(!d||!/wav/.test(d.mimeType||''))return p;const b=atob(d.data);let i=12;while(i<b.length-8&&b.substr(i,4)!=='data')i+=8+(b.charCodeAt(i+4)|b.charCodeAt(i+5)<<8|b.charCodeAt(i+6)<<16);return{inlineData:{data:btoa(b.slice(i+8)),mimeType:'audio/L16;rate='+(b.charCodeAt(24)|b.charCodeAt(25)<<8|b.charCodeAt(26)<<16)}}}
 async function geminiTTS(t){const m=(models&&models.tts&&models.tts[0]);if(!m)throw new Error('nessun modello tts');
- const r=await fetch(`${API}/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({contents:[{parts:[{text:'Leggi in italiano '+P.tts+': '+t}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.gvoiceFixed?S.gvoice:P.v}}}}})});
- const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message);const p=j.candidates[0].content.parts.find(x=>x.inlineData);if(!p)throw new Error('no audio');
+ const r=await fetch(`${API}/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:corpo38(t,'in italiano, '+P.tts,S.gvoiceFixed?S.gvoice:P.v)});
+ const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message);const p=senzaWav(j.candidates[0].content.parts.find(x=>x.inlineData));if(!p)throw new Error('no audio');
  if(!speaking)return;const mime=p.inlineData.mimeType||'';const rate=+((mime.match(/rate=(\d+)/)||[])[1]||24000);const bin=atob(p.inlineData.data);const n=bin.length>>1;ac=ac||new (window.AudioContext||window.webkitAudioContext)();
  const buf=ac.createBuffer(1,n,rate),ch=buf.getChannelData(0);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;ch[i]=v/32768}
  await ac.resume();audio=ac.createBufferSource();audio.buffer=buf;audio.connect(ac.destination);audio.onended=()=>{if(audio){audio=null;done()}};audio.start()}
