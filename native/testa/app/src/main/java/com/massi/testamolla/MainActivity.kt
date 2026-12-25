@@ -51,6 +51,13 @@ class MainActivity : ComponentActivity() {
     private val rete = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var dopoMic: ((Boolean) -> Unit)? = null
     private val mic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> dopoMic?.invoke(ok); dopoMic = null }
+    /* posizione (chat) e notifiche degli amici */
+    private var dopoPosto: ((Boolean) -> Unit)? = null
+    private val posto = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { m -> dopoPosto?.invoke(m.values.any { it }); dopoPosto = null }
+    private val avvisi = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> Log.w("Molla", "notifiche: $ok"); Guardia.imposta(applicationContext, true, casa) }
+    private var daNotifica = false
+    private fun chat(i: Intent?) { if (i?.getBooleanExtra("chat", false) == true) { i.removeExtra("chat"); daNotifica = true }; if (daNotifica && caricata) { daNotifica = false; web.evaluateJavascript("window.Chat&&Chat.daAvviso()", null) } }
+    private var caricata = false
     private var dopoFoto: ValueCallback<Array<Uri>>? = null
     private val galleria = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> dopoFoto?.onReceiveValue(if (u == null) null else arrayOf(u)); dopoFoto = null }
     private var selfie: Uri? = null
@@ -65,7 +72,7 @@ class MainActivity : ComponentActivity() {
         i.action = Intent.ACTION_MAIN
         web.postDelayed({ if (!isDestroyed) web.evaluateJavascript("window.mollaCanzone&&mollaCanzone(${JSONObject.quote(t.take(2000))})", null) }, 1500)
     }
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); canzone(intent) }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); canzone(intent); chat(intent) }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -96,7 +103,7 @@ class MainActivity : ComponentActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = dentro.shouldInterceptRequest(r.url)
             override fun onPageFinished(v: WebView, u: String) {
-                canzone(intent)
+                canzone(intent); caricata = true; chat(intent)
                 // solo per le prove: mette la faccia dell'icona, così si vede se il riconoscimento gira anche dentro l'app
                 if (intent?.getBooleanExtra("provafoto", false) == true) { intent?.removeExtra("provafoto")
                     v.evaluateJavascript("(async()=>{const c=await apriFoto(await(await fetch('icon-512.png')).blob()),p=await trovaViso(c);if(!p)throw new Error('viso non trovato');await usa(c,p);const z=await sagoma(c,{x:0,y:0,l:512});console.error('PROVA FOTO ok '+z.width+' '+img.testa.naturalWidth+' '+await provaTesta())})().catch(e=>console.error('PROVA FOTO KO '+e.message))", null) }
@@ -114,6 +121,11 @@ class MainActivity : ComponentActivity() {
                 if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) poi(true)
                 else { dopoMic = poi; mic.launch(Manifest.permission.RECORD_AUDIO) }
             } }
+            override fun onGeolocationPermissionsShowPrompt(o: String, cb: android.webkit.GeolocationPermissions.Callback) { runOnUiThread {
+                if (Uri.parse(o).host != "massimoganz-commits.github.io") { cb.invoke(o, false, false); return@runOnUiThread }
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) cb.invoke(o, true, false)
+                else { dopoPosto = { ok -> cb.invoke(o, ok, false) }; posto.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+            } }
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
                 dopoFoto?.onReceiveValue(null); dopoFoto = cb
                 if (p.isCaptureEnabled) try {
@@ -126,6 +138,7 @@ class MainActivity : ComponentActivity() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean { if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) Log.w("Testa", "ERRORE pagina: ${m.message()} (${m.sourceId()}:${m.lineNumber()})"); return true }
         }
         onBackPressedDispatcher.addCallback(this) { web.evaluateJavascript("window.mollaIndietro?mollaIndietro():false") { if (it != "true") finish() } }
+        Guardia.aperta(web)
         web.loadUrl(casa + "index.html")
     }
 
@@ -164,9 +177,9 @@ class MainActivity : ComponentActivity() {
     /* in finestrella o a schermo diviso il pupazzo resta vivo anche quando si tocca l altra app */
     override fun onPause() { super.onPause(); giro++; tts?.stop(); viaOrecchio(); if (!isInMultiWindowMode) web.onPause() }
     override fun onStop() { super.onStop(); web.onPause() }
-    override fun onStart() { super.onStart(); web.onResume() }
+    override fun onStart() { super.onStart(); web.onResume(); Guardia.leggi(this) }
     override fun onResume() { super.onResume(); web.onResume() }
-    override fun onDestroy() { rete.cancel(); viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { Guardia.chiusa(web); rete.cancel(); viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
 
     private var giro = 0
     private fun stato(id: String?, q: String) = runOnUiThread { if (id == "m$giro" && !isDestroyed) web.evaluateJavascript("window.mollaVoce&&mollaVoce('$q')", null) }
@@ -186,6 +199,30 @@ class MainActivity : ComponentActivity() {
             }
         }
         @JavascriptInterface fun condividi(t: String) { runOnUiThread { try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Condividi")) } catch (_: Exception) {} } }
+        /* amici: restare collegati ad app chiusa, notifiche, file della chat */
+        @JavascriptInterface fun notifica(t: String, x: String) = Guardia.notifica(applicationContext, t, x)
+        @JavascriptInterface fun guardia(on: Boolean) { runOnUiThread {
+            if (on && android.os.Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { Guardia.imposta(applicationContext, true, casa); avvisi.launch(Manifest.permission.POST_NOTIFICATIONS) }
+            else Guardia.imposta(applicationContext, on, casa)
+        } }
+        @JavascriptInterface fun batteria() { runOnUiThread { try { startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (_: Exception) {} } }
+        @JavascriptInterface fun salvaFile(nome: String, tipo: String, a: String): Boolean {
+            if (!nomeBuono(nome) || android.os.Build.VERSION.SDK_INT < 29) return false
+            return try {
+                val u = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, android.content.ContentValues().apply { put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nome); put(android.provider.MediaStore.MediaColumns.MIME_TYPE, tipo) }) ?: return false
+                contentResolver.openOutputStream(u)?.use { it.write(android.util.Base64.decode(a, android.util.Base64.NO_WRAP)) } != null
+            } catch (e: Exception) { Log.w("Molla", "file: ${e.javaClass.simpleName}"); false }
+        }
+        @JavascriptInterface fun condividiFile(nome: String, tipo: String, a: String) {
+            if (!nomeBuono(nome)) return
+            try {
+                val d = java.io.File(cacheDir, "selfie"); d.mkdirs(); val f = java.io.File(d, nome); f.writeBytes(android.util.Base64.decode(a, android.util.Base64.NO_WRAP))
+                val u = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.foto", f)
+                val i = Intent(Intent.ACTION_SEND).setType(tipo).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); i.clipData = android.content.ClipData.newRawUri(null, u)
+                runOnUiThread { try { startActivity(Intent.createChooser(i, "Condividi")) } catch (_: Exception) {} }
+            } catch (e: Exception) { Log.w("Molla", "file: ${e.javaClass.simpleName}") }
+        }
+        private fun nomeBuono(n: String) = Regex("[A-Za-z0-9_-]{1,60}\\.(jpg|webm|m4a|ogg|aac|bin)").matches(n)
         /* conversazione salvata come testo nella cartella Download */
         @JavascriptInterface fun salvaTesto(nome: String, t: String): Boolean {
             if (!Regex("[A-Za-z0-9_-]{1,60}\\.txt").matches(nome) || android.os.Build.VERSION.SDK_INT < 29) return false

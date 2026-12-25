@@ -5,7 +5,7 @@ const srv=Q=>'http://localhost:'+http.createServer((q,r)=>{const f=path.join(Q,q
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']}),er=[],v={};
 const ap=async(Q,n,h='')=>{const p=await(await b.newContext({viewport:{width:360,height:780},hasTouch:true,isMobile:true})).newPage();p.on('pageerror',e=>er.push(n+': '+e.message));if(C)await p.addInitScript(c=>{window.CENTRALINI=[c]},C);await p.goto(srv(Q)+h);await p.waitForTimeout(2500);await p.evaluate(n=>{chiudiFoglio();P.passeggia=P.chiacchiera=P.voce=false;P.nomeA=n;window.FF=[];const f=fai;fai=k=>{FF.push(k);f(k)};window.DD=[];const d=di;di=t=>{DD.push(t);d(t)};Amici.manda('ciao')},n);return p};
 const a=await ap(M,'Massi');await a.evaluate("Amici.entra('AAAABBBBCCCC','Famiglia')");const s=await ap(process.env.SORAYA||M,'Soraya','#amici=AAAABBBBCCCC&stanza=Famiglia'),g=await ap(M,'Gina','#amici=AAAABBBBCCCC');
-await a.waitForTimeout(9000);const chat=p=>p.evaluate('Amici.stanza.chat.map(m=>(m.priv?"P|":"T|")+m.chi+"|"+m.x)'),apri=p=>p.evaluate("ferma();document.querySelector('[data-b=amici]').click()");
+await a.waitForTimeout(9000);const chat=p=>p.evaluate('Amici.stanza.chat.map(m=>(m.priv?"P|":"T|")+m.chi+"|"+m.x)'),apri=p=>p.evaluate("ferma();Amici.pagina()");
 v.chi=await a.evaluate('Object.values(Amici.stanza.chi).sort().join()')==='Gina,Soraya';v.nomeStanza=await s.evaluate("P.stanze[0].n")==='Famiglia';
 await apri(a);await a.waitForTimeout(400);const scrivi=async t=>{await a.fill('#amT',t);await a.click('#amD button');await a.waitForTimeout(1500)};
 await scrivi('Ciao a tutti');v.tutti=(await chat(s)).includes('T|Massi|Ciao a tutti')&&(await chat(g)).includes('T|Massi|Ciao a tutti');

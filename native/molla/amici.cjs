@@ -19,7 +19,7 @@ const cod=await p.evaluate('Amici.nuovoCodice()');await p.evaluate(c=>{chiudiFog
 let c=false;for(let i=0;i<40&&!c;i++){await p.waitForTimeout(500);c=await p.evaluate('Amici.stanza.amici.length===1')&&await q.evaluate('Amici.stanza.amici.length===1')}ok('collegati',c);v.cuori=await p.evaluate("L.join()+ox");v.linee=await p.evaluate('Amici.stanza.su');
 await q.waitForTimeout(3500);await p.evaluate("Amici.manda('frase','Ciao, sono io')");await q.waitForTimeout(1500);ok('fraseArriva',await q.evaluate("$('#frase').textContent.includes('dice: Ciao, sono io')"));
 await q.waitForTimeout(3500);await q.evaluate("Amici.manda('fai','balla')");await p.waitForTimeout(3000);ok('ballaArriva',await p.evaluate('ballo>T'));
-await p.evaluate("ferma();document.querySelector('[data-b=amici]').click()");await p.waitForTimeout(400);await foto(p,'6amici');await foto(q,'7testa');
+await p.evaluate("ferma();Amici.pagina()");await p.waitForTimeout(400);await foto(p,'6amici');await foto(q,'7testa');
 const z=await apri('testa','#amici='+await p.evaluate('Amici.nuovoCodice()'));await z.waitForTimeout(3000);ok('altraStanzaSeparata',await z.evaluate('Amici.stanza.amici.length===0')&&await p.evaluate('Amici.stanza.amici.length===1'));
 ok('ricordiSeparati',await q.evaluate("!localStorage.getItem('molla')"));
 console.log(JSON.stringify(v),'errori:',er);await b.close();S.close();process.exit(male||er.length?1:0)})()
