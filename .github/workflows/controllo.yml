@@ -7,6 +7,10 @@ on:
         description: "Solo queste (nomi delle cartelle in native/, separati da spazio). Vuoto = tutte"
         required: false
         default: ""
+      giri:
+        description: "Semi dei tocchi a caso (es. 11 57 23). Vuoto = 11 57"
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -47,6 +51,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           A: ${{ matrix.app }}
+          GIRI: ${{ github.event.inputs.giri }}
         with:
           api-level: 34
           target: google_apis
