@@ -176,7 +176,7 @@ fun TapDialog(p: GeoPoint, onClose: () -> Unit) {
                                         Store.scheda = Scheda(t.k, via = v?.first, civ = v?.second, pos = Pos(p.latitude, p.longitude, 0), daMappa = true)
                                     },
                                     modifier = Modifier.weight(1f),
-                                , contentPadding = PaddingValues(4.dp, 6.dp),
+                                contentPadding = PaddingValues(4.dp, 6.dp),
                                 ) { Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) { Text(t.e, fontSize = 26.sp); Text(t.t, fontSize = 13.sp, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
                             }
                         }
