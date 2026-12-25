@@ -9,14 +9,14 @@ ok('fraseMaiDueVolte',await p.evaluate(()=>{const k=[...new Set([...FRASI.fermo,
 v.quante=await p.evaluate(()=>new Set([...FRASI.fermo,...FRASI.noia,...FRASI.teatro,...adattaOra()]).size);
 await p.evaluate("document.querySelector('[data-b=azioni]').click()");await p.waitForTimeout(500);
 ok('menuIntero',await p.evaluate(()=>{const f=foglio.getBoundingClientRect();return foglio.scrollWidth<=foglio.clientWidth&&[...foglio.querySelectorAll('.gr button')].every(b=>b.getBoundingClientRect().right<=f.right-8&&b.scrollWidth<=b.clientWidth+1)}));await foto(p,'1menu');
-await p.evaluate('chiudiFoglio();ferma();cam=0;meta=null');await p.waitForTimeout(400);ok('registraVisibile',await p.evaluate(()=>{const r=$('#reg').getBoundingClientRect();return $('#reg').contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
+await p.evaluate('chiudiFoglio();P.passeggia=false;ferma();cam=0;meta=null');await p.waitForTimeout(400);ok('registraVisibile',await p.evaluate(()=>{const r=$('#reg').getBoundingClientRect();return $('#reg').contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
 const Y=await p.evaluate('oy+(YC+90)*s'),X=await p.evaluate('ox+176*s');await p.mouse.move(X-40,Y);
 await p.evaluate("window.L=[];{const l=cuori.push.bind(cuori);cuori.push=c=>{L.push(c.e);return l(c)}}");
 await p.mouse.down();for(let i=0;i<40;i++){await p.mouse.move(X-40+80*Math.abs((i%20)/10-1),Y+i);await p.waitForTimeout(35)}await foto(p,'2cuori');ok('cuoricini',await p.evaluate("L.filter(e=>/[❤💕💗]/u.test(e)).length>3"));await p.mouse.up();
 await p.evaluate('L.length=0');await p.waitForTimeout(300);await p.evaluate("ferma();cam=0;meta=null");await p.touchscreen.tap(await p.evaluate('ox+176*s'),Y);await p.waitForTimeout(200);ok('panciaRide',await p.evaluate("L.some(e=>/[😂🤣]/u.test(e))"));
 // amici: Massi a molla crea la stanza, Testa a molla entra dal link
 const cod=await p.evaluate('Amici.nuovoCodice()');await p.evaluate(c=>{chiudiFoglio();return Amici.entra(c)},cod);const q=await apri('testa','#amici='+cod);
-let c=false;for(let i=0;i<40&&!c;i++){await p.waitForTimeout(500);c=await p.evaluate('Amici.stanza.amici.length===1')&&await q.evaluate('Amici.stanza.amici.length===1')}ok('collegati',c);v.linee=await p.evaluate('Amici.stanza.su');
+let c=false;for(let i=0;i<40&&!c;i++){await p.waitForTimeout(500);c=await p.evaluate('Amici.stanza.amici.length===1')&&await q.evaluate('Amici.stanza.amici.length===1')}ok('collegati',c);v.cuori=await p.evaluate("L.join()+ox");v.linee=await p.evaluate('Amici.stanza.su');
 await q.waitForTimeout(3500);await p.evaluate("Amici.manda('frase','Ciao, sono io')");await q.waitForTimeout(1500);ok('fraseArriva',await q.evaluate("$('#frase').textContent.includes('dice: Ciao, sono io')"));
 await q.waitForTimeout(3500);await q.evaluate("Amici.manda('fai','balla')");await p.waitForTimeout(3000);ok('ballaArriva',await p.evaluate('ballo>T'));
 await p.evaluate("ferma();document.querySelector('[data-b=amici]').click()");await p.waitForTimeout(400);await foto(p,'6amici');await foto(q,'7testa');
