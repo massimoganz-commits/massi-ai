@@ -1,0 +1,25 @@
+# Testa a molla nel browser: rifà la cartella testa/ quando cambia molla e prova gli amici sui centralini veri
+name: Testa a molla web
+on:
+  push:
+    branches: [main]
+    paths: ['molla/*.js', 'molla/index.html', 'native/testa/pagina/*.js', 'native/testa/web.py', '.github/workflows/testa-web.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow && python3 native/testa/web.py
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git config user.name "Massi AI"; git config user.email "massimoganz-commits@users.noreply.github.com"
+          git add testa; git diff --cached --quiet || { git commit -qm "Testa a molla web aggiornata [skip ci]" && git pull -q --rebase origin main && git push -q; }
+      - run: |
+          npm i --no-save playwright@1.56.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          mkdir -p foto && node native/molla/amici.cjs foto
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: foto, path: foto/ }
