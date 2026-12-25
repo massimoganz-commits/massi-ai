@@ -24,6 +24,8 @@ let fumCache=null;function fumetto(k){const f=$('#frase');if(!f.textContent)retu
 function quadro(){preparaFondo();const w=tr.width,h=tr.height;xr.setTransform(1,0,0,1,0,0);xr.fillStyle='#222';xr.fillRect(0,0,w,h);if(fondoImg)copri(fondoImg,fondoImg.naturalWidth,fondoImg.naturalHeight);
  if(vMio.style.display==='block')copri(vMio,vMio.videoWidth,vMio.videoHeight);if(c0.style.display==='block')copri(c0,c0.width,c0.height);for(const c of[c1,c2,c3])xr.drawImage(c,0,0,w,h);fumetto(w/W)}
 const sopraReg=sopra;sopra=function(){sopraReg();if(!reg)return;if(reg.via&&!fondoImg&&performance.now()-reg.da<1500)return preparaFondo();quadro();if(reg.via){reg.via=false;reg.da=performance.now();reg.m.start(1000)}};
+/* una foto della scena com'è adesso (selfie insieme): da chiamare dentro sopra(), quando tutto è disegnato */
+window.fotoScena=()=>{if(!reg){tr.width=720;tr.height=Math.round(720*H/W/2)*2;quadro()}const c=tela(tr.width,tr.height);c.getContext('2d').drawImage(tr,0,0);return c};window.preparaFoto=preparaFondo;
 /* ---------- parte e si ferma ---------- */
 const tipoReg=()=>['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.64001f,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
 const minuti=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');

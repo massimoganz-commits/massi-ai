@@ -53,7 +53,7 @@ const palcoVi=palco;palco=function(x){if(!vis)return palcoVi(x);const Y=oy+(YC+3
 const volta=(k,t,f)=>{if(!vis.fatti[k]&&T-vis.t>=t){vis.fatti[k]=1;f()}},guancia=()=>fuori(...piega(312,360)),cuoriV=(X,Y,n=8)=>{for(let i=0;i<n;i++)lancia(['❤️','💖','💕'][i%3],X+R(-50,50),Y+R(-40,20),R(22,36))};
 const passoDi=(v,b)=>{let y=0,g=0;const f=(T-vis.t)*Math.PI*2/.92+b;y=Math.abs(Math.sin(f))*26;g=Math.sin(f)*6;return[y,g]};
 const giroVi=giroGesti;giroGesti=function(d){giroVi(d);if(gita)giroGita(d);if(!vis)return;const V=vis,e=T-V.t,F=FINEV[V.k],lontano=W*1.35;ultimo=T;noia=18;girella=false;meta=null;
- const largoH=(window.spostaS&&spostaS()?.3:.27)*W,dx1=W/2-largoH,vicino={ballo:0,bacio:.34,abbraccio:.62,caffe:.1,rose:.1,mano:.12}[V.k],q=liscio(2,3.2,e)*(1-liscio(F-2.4,F-1.6,e));
+ const largoH=(window.spostaS&&spostaS()?.3:.27)*W,dx1=W/2-largoH,vicino={ballo:0,bacio:.34,abbraccio:.62,caffe:.1,rose:.1,mano:.12}[V.k]??(window.VICINO_V&&VICINO_V[V.k]||0),q=liscio(2,3.2,e)*(1-liscio(F-2.4,F-1.6,e));
  /* chi ospita si sposta a sinistra, chi arriva entra da destra saltellando sulla molla */const cc=-(dx1*liscio(0,1.6,e)*(1-liscio(F-.8,F,e)))/s;cam+=(cc-cam)*Math.min(1,d*6);
  const posto=W*.735-q*vicino*W*.3,X=e<F-1.6?lontano+(posto-lontano)*liscio(.4,2.2,e):posto+(lontano-posto)*liscio(F-1.6,F-.1,e),mosso=Math.abs(X-V.x)>.3;V.x=X;V.y=mosso?Math.abs(Math.sin(e*9))*16:V.y*(1-Math.min(1,d*8));V.a+=((mosso?Math.sin(e*9)*7:Math.sin(e*1.7)*3)-V.a)*Math.min(1,d*9);V.g=1;V.tx=0;V.ty=0;V.br=null;V.o=null;
  const Mx=()=>(ox+176*s+V.x)/2;let su=0;
@@ -63,6 +63,7 @@ const giroVi=giroGesti;giroGesti=function(d){giroVi(d);if(gita)giroGita(d);if(!v
  if(V.k==='caffe'){const z=liscio(3.4,4.4,e);V.o=e<4.9?'tazza':null;if(e<5.2)V.br=[V.x-s*(70+70*z),oy+(YC+60-20*z)*s];if(e>=4.9&&e<8.2){V.mia=1;if(e>5.7&&e<7.3){bocca+=(9-bocca)*.4;va+=(8-a)*20*d;piacere=.05}}else V.mia=0;volta('k',4.9,()=>{suono(620,380,.07,'sine',.12);cuoriV(Mx(),oy+400*s,4)});volta('b',5.9,()=>suono(300,520,.5,'sawtooth',.035,14));volta('g',7.4,()=>di(pesca('v_caffe')))}
  if(V.k==='rose'){const z=liscio(3.2,4.2,e);V.o='rosa';V.br=[V.x-s*(80+80*z),oy+(YC+40-30*z)*s];V.ty=30*liscio(3.6,4.2,e)*(1-liscio(5,5.6,e));volta('k',4.4,()=>{cuoriV(Mx(),oy+420*s,9);piacere=1.4;di(pesca('v_rose'))})}
  if(V.k==='mano'){volta('p',2,()=>{azione('baciamano');az.muta=true});const z=liscio(3.6,4.6,e)*(1-liscio(6,6.8,e));V.a+=(-15*z-V.a)*z;V.tx=-40*z;V.ty=88*z;volta('k',5,()=>baciaMano())}
+ /* le scene di insieme.js */if(window.scenaDue)su=Math.max(su,scenaDue(V,e,d));
  if(!cerchio)oy=H-26-(HH+(window.piuAlto||0))*s-su*s;if(e>F)esceVis()};
 /* valzer nostro, tre tempi */
 function valzer(sec){if(!P.voce||!P.vol||!audio())return;const g=ac.createGain();g.gain.value=P.vol*.7;g.connect(ac.destination);const A=['C','G','Am','F','C','F','G','C'],M=[[72,76,79],[74,79,83],[72,76,81],[77,81,84],[79,76,72],[81,77,72],[83,79,74],[84,79,72]],hz=n=>440*2**((n-69)/12),b=.307;let t=ac.currentTime+.08;for(let i=0;t<ac.currentTime+sec;i++){const n=VOCI_ACC[A[i%8]];colpoS(pianoB(HZ(n[0])),t,.5,g);for(const q of[1,2])for(const y of n.slice(2,4))colpoS(pianoB(HZ(y)),t+q*b,.17,g);M[i%8].forEach((m,j)=>colpoS(pianoB(hz(m)),t+j*b,.4,g));t+=b*3}if(vis)vis.suono=g}
