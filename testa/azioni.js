@@ -100,7 +100,7 @@ const braccioSuo=disegnaBraccio;disegnaBraccio=function(x){if(!az)return braccio
  const sp=[corpoX(256,YC+72),corpoY(YC+72)],dir=Math.atan2(G[1]-sp[1],G[0]-sp[0]),alza=G[1]<YC+120,hd=alza?Math.atan2(Math.sin(dir)*.8-.35,Math.cos(dir)):dir,w=[G[0]-Math.cos(hd)*20,G[1]-Math.sin(hd)*20],dx=w[0]-sp[0],dy=w[1]-sp[1],D1=Math.max(12,Math.hypot(dx,dy)),l=Math.max(73,D1*.575),an=Math.atan2(dy,dx),co=Math.acos(lim(D1/(2*l),-1,1)),E1=[sp[0]+Math.cos(an+co)*l,sp[1]+Math.sin(an+co)*l],E2=[sp[0]+Math.cos(an-co)*l,sp[1]+Math.sin(an-co)*l],el=E1[0]>E2[0]?E1:E2,st=lim(146/(l*2),.72,1);
  tubo(x,sp,el,25,22*st);tubo(x,el,w,22*st,15);
  const n=Math.atan2(w[1]-el[1],w[0]-el[0]);x.save();x.translate(...w);x.rotate(n+Math.PI/2);x.fillStyle='#0005';x.fillRect(-15,-3,30,9);x.restore();
- const apre=!az.o&&['gratta','saluta'].includes(az.k);x.save();x.translate(...w);x.rotate((az.k==='saluta'?-Math.PI/2+Math.sin(T*11)*.3:Math.atan2(G[1]-w[1],G[0]-w[0]))+Math.PI/2);x.scale(1.22,1.22);
+ const apre=!az.o&&['gratta','saluta','baciamano'].includes(az.k);x.save();x.translate(...w);x.rotate((az.k==='saluta'?-Math.PI/2+Math.sin(T*11)*.3:Math.atan2(G[1]-w[1],G[0]-w[0]))+Math.PI/2);x.scale(1.22,1.22);
  if(apre)dita(x,[[24,1,-5,0,-19],[9.5,-9,-22,-15,-46],[10,-3,-25,-4,-54],[10,5,-24,7,-52],[9,11,-20,17,-43],[10,-10,-10,-24,-24]]);else dita(x,[[24,1,-4,0,-15],[10,-9,-14,-12,-22]]);x.restore();
  if(az.o){x.save();x.translate(...G);x.rotate(w3[2]);OGG[az.o](x);x.restore()}
  if(!apre){/* le dita davanti all'oggetto */x.save();x.translate(...G);x.rotate(Math.atan2(G[1]-w[1],G[0]-w[0])+Math.PI/2);x.scale(1.15,1.15);dita(x,[[9,11,-9,-3,-10],[9,12,-1,-4,-2],[8.5,11,7,-3,6]]);x.restore()}
