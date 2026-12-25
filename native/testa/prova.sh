@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prova automatica di Testa a molla sul telefono virtuale (24/12).
-# la camminata sul palco si prova con native/molla/cammina.cjs
+# la camminata sul palco si prova con native/molla/cammina.cjs ; le gite e le cose in due con native/molla/insieme.cjs
 set -u
 mkdir -p shots
 ESITO=shots/esito-testa.txt; : > $ESITO
