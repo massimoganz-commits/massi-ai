@@ -1,5 +1,5 @@
 # Prova il passaggio alla firma nuova: vecchia installata, sopra la nuova, i dati restano, la vecchia non torna sopra.
-# Prende l'APK di prima dalla pagina fissa e quella con la firma nuova dalla release "prova-firma". Non pubblica app.
+# Prende l'APK di prima dalla pagina fissa e quella con la firma nuova ricomposta da strumenti/prova-firma/<Apk>.bsdiff (dentro c'è solo la firma, nessuna chiave). Non pubblica app.
 name: Prova firma nuova
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
         required: true
         default: "Scatto"
 permissions:
-  contents: write
+  contents: read
 jobs:
   prova:
     runs-on: ubuntu-latest
@@ -22,12 +22,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Prende le due APK
         env:
-          GH_TOKEN: ${{ github.token }}
           A: ${{ github.event.inputs.apk }}
         run: |
-          mkdir -p vecchia nuova shots
-          gh release download app -p "$A.apk" -D vecchia; gh release download prova-firma -p "$A.apk" -D nuova; ls -la vecchia nuova
-          sudo apt-get install -y aapt >/dev/null 2>&1 || true
+          mkdir -p vecchia nuova shots; sudo apt-get install -y aapt bsdiff >/dev/null
+          curl -fsSL -o vecchia/$A.apk "https://github.com/${{ github.repository }}/releases/download/app/$A.apk"
+          bspatch vecchia/$A.apk nuova/$A.apk strumenti/prova-firma/$A.bsdiff; sha256sum nuova/$A.apk; ls -la vecchia nuova
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -45,12 +44,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash strumenti/prova_firma.sh "$A" "$API"
       - if: always()
-        uses: softprops/action-gh-release@v2
+        run: cat shots/*.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: prova-firma
-          name: Prova della firma nuova
-          prerelease: true
-          make_latest: false
-          files: |
-            shots/*.png
-            shots/*.txt
+          name: prova-firma-${{ matrix.api }}
+          path: shots
