@@ -48,6 +48,7 @@ fun MappaTab(act: MainActivity) {
     var tap by remember { mutableStateOf<GeoPoint?>(null) }
     var slSel by remember { mutableStateOf<Segnalibro?>(null) }
     var lista by remember { mutableStateOf(false) }
+    var portami by remember { mutableStateOf(false) }
     val mio = remember {
         Store.pos ?: try {
             val lm = ctx.getSystemService(LocationManager::class.java)
@@ -115,11 +116,12 @@ fun MappaTab(act: MainActivity) {
                 Text("📡 Cerco dove sei…", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 14.sp)
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TIPI.forEach { t ->
-                Row(verticalAlignment = Alignment.CenterVertically) { Pallino(Color(t.col)); Spacer(Modifier.width(4.dp)); Piccolo(t.t) }
+                Row(verticalAlignment = Alignment.CenterVertically) { Pallino(Color(t.col)); Spacer(Modifier.width(4.dp)); Text(t.t, fontSize = 11.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) { Pallino(Color(0xFF8A948E)); Spacer(Modifier.width(4.dp)); Piccolo("Risolto") }
+            Row(verticalAlignment = Alignment.CenterVertically) { Pallino(Color(0xFF8A948E)); Spacer(Modifier.width(4.dp)); Text("Risolto", fontSize = 11.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         Piccolo(
             if (evs.isNotEmpty()) "${evs.size} segnalazioni sulla mappa" + (if (risolti > 0) " ($risolti risolte, in grigio)" else "") +
@@ -127,11 +129,16 @@ fun MappaTab(act: MainActivity) {
             else "Ancora nessuna segnalazione qui. Tocca una via per sapere il nome o farti portare; tieni premuto per salvare un punto.",
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TastoFoto(Modifier.weight(1f), "📷 Foto")
+            Bottone("🧭 Portami", Modifier.weight(1f), col = MaterialTheme.colorScheme.primary) { portami = true }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button({ (io ?: Store.pos)?.let { tap = GeoPoint(it.lat, it.lon) } ?: Ui.toast("Aspetto la posizione, oppure tocca il punto sulla mappa") },
                 Modifier.weight(1f).heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(8.dp)) { Text("⚠️ Segnala qui", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1) }
             Bottone("⭐ Segnalibri (${Store.segnalibri().size})", Modifier.weight(1f)) { lista = true }
         }
     }
+    if (portami) PortamiDialog { portami = false }
     if (lista) AlertDialog(
         onDismissRequest = { lista = false },
         title = { Text("⭐ Segnalibri") },
@@ -177,7 +184,7 @@ fun DettaglioEv(e: Ev, onClose: () -> Unit) {
                 e.risolto?.let { Text("✔ Risolto il ${giorno(it)}", color = Verde) }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TextButton({ Azioni.inviaUna(ctx, e) }) { Text("📤 Invia") }
-                    TextButton({ Azioni.apri(ctx, "geo:${e.lat},${e.lon}?q=${e.lat},${e.lon}") }) { Text("🧭 Naviga") }
+                    TextButton({ if (e.lat != null) Azioni.portami(ctx, "${e.lat},${e.lon}") else Ui.toast("Questa segnalazione non ha la posizione") }) { Text("🧭 Portami") }
                 }
             }
         },

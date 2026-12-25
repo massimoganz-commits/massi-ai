@@ -49,6 +49,8 @@ fun OggiTab(act: MainActivity, vaiAlGiro: () -> Unit) {
     LaunchedEffect(tm?.start) { while (tm != null) { ora = System.currentTimeMillis(); delay(1000) } }
     val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val impost = remember { mutableStateOf(false) }
+    var portami by remember { mutableStateOf(false) }
+    if (Store.d.cur == null) PosizionePronta(act)
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
@@ -116,16 +118,22 @@ fun OggiTab(act: MainActivity, vaiAlGiro: () -> Unit) {
         // ===== voce e scorciatoie =====
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
-                { Turni.voce = true }, Modifier.weight(1f).height(64.dp), shape = RoundedCornerShape(18.dp),
+                { Turni.voce = true }, Modifier.weight(1f).heightIn(min = 64.dp), shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
             ) { Text("🎤  Dimmi il turno", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
             OutlinedButton(
-                vaiAlGiro, Modifier.weight(1f).height(64.dp), shape = RoundedCornerShape(18.dp),
+                vaiAlGiro, Modifier.weight(1f).heightIn(min = 64.dp), shape = RoundedCornerShape(18.dp),
                 border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
             ) {
                 Text(if (Store.d.cur != null) "🚛  Giro in corso ›" else "🚛  Inizia un giro", fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center)
             }
         }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TastoFoto(Modifier.weight(1f), "📷 Foto")
+            Bottone("🧭 Portami", Modifier.weight(1f), col = MaterialTheme.colorScheme.primary) { portami = true }
+        }
+        if (portami) PortamiDialog { portami = false }
 
         // ===== come è segnato oggi =====
         Riquadro(Modifier.clickable { Turni.aperto = oggi }) {
@@ -192,9 +200,9 @@ fun OggiTab(act: MainActivity, vaiAlGiro: () -> Unit) {
         val ga = Turni.giorniAnno(cal.get(Calendar.YEAR))
         val fer = ga.count { it.second.t == "F" }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Riquadro(Modifier.weight(1f)) { Piccolo("Ore del mese"); Text(hmm(gm.sumOf { Turni.lavorate(it.second) }), fontSize = 22.sp, fontWeight = FontWeight.Bold) }
-            Riquadro(Modifier.weight(1f)) { Piccolo("Straordinari"); Text(hmm(gm.sumOf { it.second.s ?: 0 }), fontSize = 22.sp, fontWeight = FontWeight.Bold) }
-            Riquadro(Modifier.weight(1f)) { Piccolo("Ferie restanti"); Text("${maxOf(0, Turni.d.conf.ferie - fer)}", fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+            Riquadro(Modifier.weight(1f)) { Stretto("Ore del mese"); Text(hmm(gm.sumOf { Turni.lavorate(it.second) }), fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+            Riquadro(Modifier.weight(1f)) { Stretto("Straordinari"); Text(hmm(gm.sumOf { it.second.s ?: 0 }), fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+            Riquadro(Modifier.weight(1f)) { Stretto("Ferie restanti"); Text("${maxOf(0, Turni.d.conf.ferie - fer)}", fontSize = 22.sp, fontWeight = FontWeight.Bold) }
         }
         Spacer(Modifier.height(10.dp))
     }

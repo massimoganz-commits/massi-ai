@@ -74,6 +74,7 @@ fun GiroTab(act: MainActivity) {
                 }
             }
         }
+        if (cur == null) item { PosizionePronta(act); Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { TastiMemoria() } }
         item { Storico() }
         item {
             Piccolo(

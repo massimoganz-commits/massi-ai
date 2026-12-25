@@ -11,6 +11,10 @@ import org.osmdroid.config.Configuration
 import java.io.File
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        fun puoPosizione(c: android.content.Context) = listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            .any { ContextCompat.checkSelfPermission(c, it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Store.init(this)
@@ -66,8 +70,8 @@ class MainActivity : ComponentActivity() {
         fermaPosizione()
         val lm = getSystemService(android.location.LocationManager::class.java)
         val fonti = listOf(android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER)
-        fonti.mapNotNull { p -> try { lm.getLastKnownLocation(p) } catch (_: Exception) { null } }.maxByOrNull { it.time }?.let { fn(Pos(it.latitude, it.longitude, it.accuracy.toInt())) }
-        val li = android.location.LocationListener { x -> fn(Pos(x.latitude, x.longitude, x.accuracy.toInt())) }
+        fonti.mapNotNull { p -> try { lm.getLastKnownLocation(p) } catch (_: Exception) { null } }.maxByOrNull { it.time }?.let { val p = Pos(it.latitude, it.longitude, it.accuracy.toInt()); Store.libera = p; fn(p) }
+        val li = android.location.LocationListener { x -> val p = Pos(x.latitude, x.longitude, x.accuracy.toInt()); Store.libera = p; fn(p) }
         ascolto = li
         for (p in fonti) try { if (lm.isProviderEnabled(p)) lm.requestLocationUpdates(p, 3000L, 3f, li, mainLooper) } catch (_: Exception) {}
     }

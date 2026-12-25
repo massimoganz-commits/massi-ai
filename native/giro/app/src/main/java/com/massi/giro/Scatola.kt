@@ -80,8 +80,8 @@ object Scatola {
     fun fine(g: Giro) { g.fermo?.let { chiudi(g, it, System.currentTimeMillis()) }; g.fermo = null }
 
     fun aggiungi(t: String, file: String? = null, testo: String? = null, sec: Int? = null): Boolean {
-        val g = Store.d.cur ?: run { Ui.toast("Nessun giro in corso: avvialo prima"); return false }
-        val p = Store.pos
+        val g = Store.raccogli()
+        val p = Store.qui()
         (g.mem ?: mutableListOf<Mem>().also { g.mem = it }).add(Mem(t, System.currentTimeMillis(), p?.lat, p?.lon, file, testo, sec))
         Store.save(); Store.vib(longArrayOf(0, 40))
         Ui.toast("${MEM[t]?.first} ${MEM[t]?.second}: salvato" + if (p == null) " (senza GPS)" else "")
@@ -116,12 +116,12 @@ object Scatola {
     class Riga(val ts: Long, val testo: String, val lat: Double? = null, val lon: Double? = null, val mem: Mem? = null, val foto: List<String> = emptyList())
     /** il giro minuto per minuto */
     fun righe(g: Giro): List<Riga> {
-        val l = mutableListOf(Riga(g.inizio, "▶️ Inizio giro ${g.mat}, ${g.com}"))
+        val l = if (g.com == Store.FUORI) mutableListOf() else mutableListOf(Riga(g.inizio, "▶️ Inizio giro ${g.mat}, ${g.com}"))
         g.ev.forEach { e -> l += Riga(e.ts, "${tipo(e.k).e} ${tipo(e.k).t}" + (if (e.q() > 1) " ×${e.q()}" else "") + (e.ind?.let { ", $it" } ?: "") + (e.nota?.let { " · $it" } ?: "") + (if (e.risolto != null) " · ✔ risolto" else ""), e.lat, e.lon, foto = e.f()) }
         g.soste?.forEach { s -> l += Riga(s.da, "⏱️ Fermo ${hm(((s.a - s.da) / 60000).toInt())}, fino alle ${ora(s.a)}", s.lat, s.lon) }
         g.pause?.forEach { p -> l += Riga(p[0], "⏸ Pausa di ${hm(((p[1] - p[0]) / 60000).toInt())}") }
         g.mem?.forEach { m -> l += Riga(m.ts, "${MEM[m.t]?.first ?: "📝"} ${MEM[m.t]?.second ?: "Nota"}" + (m.sec?.let { " di $it secondi" } ?: "") + (m.testo?.let { ": $it" } ?: ""), m.lat, m.lon, m, if (m.t == "foto") listOfNotNull(m.file) else emptyList()) }
-        g.fine?.let { l += Riga(it, "🏁 Fine giro, ${f1(g.km())} km") }
+        if (g.com != Store.FUORI) g.fine?.let { l += Riga(it, "🏁 Fine giro, ${f1(g.km())} km") }
         return l.sortedBy { it.ts }
     }
 
@@ -174,7 +174,7 @@ fun TastiMemoria() {
     }
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) Scatola.avviaAudio(ctx) else Ui.toast("Senza microfono non registro") }
     DisposableEffect(Unit) { onDispose { Scatola.fermaAudio() } }
-    Titolo2("Ricordi del giro")
+    Titolo2(if (Store.d.cur != null) "Ricordi del giro" else "Foto, video e note, anche senza giro")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Bottone("📷 Foto", Modifier.weight(1f)) { try { cam.launch(Azioni.uri(ctx, camFile)) } catch (_: Exception) { Ui.toast("Fotocamera non disponibile") } }
         Bottone("🎬 Video", Modifier.weight(1f)) { video = "v${System.currentTimeMillis()}.mp4"; try { vid.launch(Azioni.uri(ctx, Scatola.file(video))) } catch (_: Exception) { Ui.toast("Fotocamera non disponibile") } }
@@ -195,6 +195,28 @@ fun TastiMemoria() {
             confirmButton = { TextButton({ if (t.isNotBlank()) Scatola.aggiungi("nota", testo = t.trim()); nota = false }) { Text("Salva", fontWeight = FontWeight.Bold) } },
             dismissButton = { TextButton({ nota = false }) { Text("Annulla") } })
     }
+}
+
+/* un tasto solo: apre la fotocamera e mette la foto nell'album con ora e posto */
+@Composable
+fun TastoFoto(mod: Modifier = Modifier, testo: String = "📷 Scatta una foto") {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val f = remember { File(ctx.cacheDir, "memoria.jpg") }
+    val cam = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        if (ok) scope.launch { val id = Azioni.importaFoto(ctx, Azioni.uri(ctx, f)); if (id == null) Ui.toast("Foto non letta, riprova") else if (!Scatola.aggiungi("foto", id)) Store.fotoFile(id).delete() }
+    }
+    fun scatta() { try { cam.launch(Azioni.uri(ctx, f)) } catch (_: Exception) { Ui.toast("Fotocamera non disponibile") } }
+    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { scatta() }
+    Bottone(testo, mod, col = MaterialTheme.colorScheme.primary) {
+        if (MainActivity.puoPosizione(ctx)) scatta() else perm.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+}
+
+/* tiene pronta la posizione mentre la scheda è aperta, senza chiedere niente se il permesso non c'è */
+@Composable
+fun PosizionePronta(act: MainActivity) {
+    DisposableEffect(Unit) { if (MainActivity.puoPosizione(act)) act.seguiPosizione { }; onDispose { act.fermaPosizione() } }
 }
 
 @Composable
@@ -292,7 +314,7 @@ private fun Album() {
         }.sortedByDescending { it.ts }
     }
     var da by remember { mutableStateOf<Int?>(null) }
-    if (l.isEmpty()) { Piccolo("Qui trovi le foto e i video dei giri. Durante il giro tocca 📷 Foto o 🎬 Video."); return }
+    if (l.isEmpty()) { Piccolo("Qui trovi le foto e i video. Tocca 📷 Foto o 🎬 Video, anche senza un giro in corso."); return }
     LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 30.dp)) {
         items(l.size) { i -> Immagine(l[i], false, Modifier.aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable { da = i }) }
     }

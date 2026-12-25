@@ -130,6 +130,7 @@ object Turni {
         val tm = d.timer ?: return ""
         val now = System.currentTimeMillis()
         val min = ((now - tm.start) / 60000.0).roundToInt()
+        if (min < 1) { d.timer = null; save(); Avvisi.timerSpento(); return "Meno di un minuto: non l'ho segnato come turno" }
         val k = tm.k
         val g = g(k)?.copia() ?: Giorno()
         val prima = if (g.t == "L" && g.entrata != null && g.uscita != null) oreG(g) + (g.s ?: 0) else 0

@@ -40,7 +40,7 @@ fun SchedaDialog(s: Scheda) {
     val tolte = remember { mutableListOf<String>() }
     val dPos = remember {
         if (e != null) (if (e.lat != null && e.lon != null) Pos(e.lat!!, e.lon!!, e.acc ?: 0) else null)
-        else s.pos ?: Store.pos
+        else s.pos ?: Store.qui()
     }
     var gps by remember {
         mutableStateOf(
@@ -100,7 +100,7 @@ fun SchedaDialog(s: Scheda) {
             return e
         }
         val ne = Store.segna(k, dPos, ind, nt, if (n > 1) n else null, fl)
-        if (ne == null) { Ui.toast("Nessun giro in corso: avvialo prima"); fl?.forEach { Store.fotoFile(it).delete() }; return null }
+        if (ne == null) { Ui.toast("Non riesco a salvarla, riprova"); fl?.forEach { Store.fotoFile(it).delete() }; return null }
         Ui.toast("✅ ${tipo(k).t} segnato" + (ind?.let { " in $it" } ?: ""))
         return ne
     }

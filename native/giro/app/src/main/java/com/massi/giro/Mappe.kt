@@ -164,10 +164,10 @@ fun TapDialog(p: GeoPoint, onClose: () -> Unit) {
         onDismissRequest = onClose,
         title = { Text(nome, fontSize = 19.sp) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (Store.d.cur != null) {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                run {
                     Text("Segnala qui:", fontWeight = FontWeight.SemiBold)
-                    TIPI.chunked(4).forEach { row ->
+                    TIPI.chunked(2).forEach { row ->
                         Row(Modifier.fillMaxWidth()) {
                             row.forEach { t ->
                                 TextButton(
@@ -176,18 +176,50 @@ fun TapDialog(p: GeoPoint, onClose: () -> Unit) {
                                         Store.scheda = Scheda(t.k, via = v?.first, civ = v?.second, pos = Pos(p.latitude, p.longitude, 0), daMappa = true)
                                     },
                                     modifier = Modifier.weight(1f),
-                                ) { Text(t.e, fontSize = 26.sp) }
+                                , contentPadding = PaddingValues(4.dp, 6.dp),
+                                ) { Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) { Text(t.e, fontSize = 26.sp); Text(t.t, fontSize = 13.sp, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
                             }
                         }
                     }
-                } else Text("Avvia un giro per segnalare qui.")
+                }
                 OutlinedButton({ onClose(); Store.nuovoSegnalibro = p to (v?.let { listOf(it.first, it.second).filter { x -> x.isNotBlank() }.joinToString(" ") } ?: "") }, Modifier.fillMaxWidth()) {
                     Text("⭐ Salva come segnalibro")
                 }
             }
         },
-        confirmButton = { TextButton({ Azioni.apri(ctx, "geo:$ll?q=$ll") }) { Text("🧭 Naviga qui") } },
-        dismissButton = { TextButton({ Azioni.inMaps(ctx, ll) }) { Text("Maps") } },
+        confirmButton = { TextButton({ Azioni.portami(ctx, ll) }) { Text("🧭 Portami qui", fontWeight = FontWeight.Bold) } },
+        dismissButton = { Row { TextButton({ Azioni.inMaps(ctx, ll) }) { Text("Maps") }; TextButton({ Azioni.apri(ctx, "geo:$ll?q=$ll") }) { Text("Altro navigatore") } } },
+    )
+}
+
+/* Portami: scrivi o detta dove vuoi andare, oppure tocca un tipo di posto o un segnalibro */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PortamiDialog(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    var dove by remember { mutableStateOf("") }
+    val voce = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { dove = it }
+    }
+    fun vai(d: String) { if (d.isBlank()) Ui.toast("Scrivi dove vuoi andare") else { onClose(); Azioni.portami(ctx, d.trim()) } }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("🧭 Portami a…") },
+        text = {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Campo("Via, negozio, paese", dove, "es. via Roma 12 Voghera") { dove = it.take(120) }
+                Bottone("🎙️ Dillo a voce", Modifier.fillMaxWidth()) {
+                    try { voce.launch(android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "it-IT")) }
+                    catch (_: Exception) { Ui.toast("Microfono non disponibile") }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    listOf("⛽" to "Distributore", "☕" to "Bar", "💊" to "Farmacia", "♻️" to "Centro di raccolta rifiuti", "🅿️" to "Parcheggio").forEach { (e, n) -> AssistChip({ vai("$n vicino a me") }, { Text("$e $n") }) }
+                    Store.segnalibri().sortedByDescending { it.ts }.take(12).forEach { s -> AssistChip({ vai("${s.lat},${s.lon}") }, { Text("${s.cat} ${s.nome}", maxLines = 1) }) }
+                }
+            }
+        },
+        confirmButton = { TextButton({ vai(dove) }) { Text("Portami", fontWeight = FontWeight.Bold) } },
+        dismissButton = { TextButton(onClose) { Text("Chiudi") } },
     )
 }
 

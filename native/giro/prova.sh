@@ -31,6 +31,16 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 # il telefono virtuale appena acceso ci mette anche un minuto: si parte solo quando l'app si vede
 for i in $(seq 25); do dump; [ -n "$(trova "Inizia il turno")" ] && break; sleep 3; [ $((i%8)) = 0 ] && adb shell am start -n $PKG/.MainActivity >/dev/null; done
 shot 00-oggi 2
+# 26/12: foto, segnalazioni e navigatore anche senza un giro in corso
+fuoco(){ adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | head -2 | tr '\n' ' '; }
+tap "📷 Foto" fisso; sleep 6; fuoco | grep -qi "camera" && echo "FOTOCAMERA: OK, si apre" >> $ESITO || echo "FOTOCAMERA: ERRORE $(fuoco)" >> $ESITO; shot 00c-fotocamera 1
+for i in 1 2 3 4 5 6 7 8; do dump; ok=""; for k in "NEXT" "Next" "While using the app" "Only this time" "Got it" "Deny" "Done" "Shutter"; do b=$(trova "$k"); [ -n "$b" ] && { adb shell input tap $b; ok=1; break; }; done; [ -z "$ok" ] && adb shell input keyevent 27; sleep 3; fuoco | grep -q "$PKG" && break; done
+fuoco | grep -q "$PKG" || adb shell am start -n $PKG/.MainActivity >/dev/null; shot 00d-dopo-foto 3
+tap "🧭 Portami" fisso; sleep 1; tap "Via, negozio, paese" fisso; adb shell input text "Voghera"; sleep 1; shot 00e-portami 1; adb logcat -c; tap "Portami" fisso; sleep 6
+adb logcat -d | grep "START u0" | grep -qi "maps" && echo "PORTAMI: OK, apre Google Maps" >> $ESITO || echo "PORTAMI: ERRORE" >> $ESITO; shot 00f-maps 1; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 3
+tap "Mappa" fisso; sleep 5; tap "Segnala qui" fisso; shot 00g-segnala 3; tap "Non esposto" fisso; shot 00h-scheda 4; tap "Salva" fisso; shot 00i-segnata 3
+dump; [ -n "$(trova "1 segnalazioni sulla mappa")" ] && echo "SEGNALA SENZA GIRO: OK" >> $ESITO || echo "SEGNALA SENZA GIRO: ERRORE" >> $ESITO
+tap "Giro" fisso; sleep 1; tap "Album" fisso; shot 00l-album 3; tap "Chiudi" fisso; sleep 1; shot 00m-giro 1; tap "Oggi" fisso; sleep 1
 tap "Inizia il turno" fisso; shot 00b-timer 3
 tap "Giro" fisso; shot 01-avvio 3
 tap "Inizia il giro"; shot 02-giro-iniziato 5

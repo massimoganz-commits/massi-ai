@@ -32,7 +32,8 @@ fun NumeriTab(act: MainActivity) {
     val ev = gs.flatMap { it.ev }
     val min = gs.sumOf { it.durMin() }
     val km = gs.sumOf { it.km() }
-    val conProb = gs.count { it.ev.isNotEmpty() }
+    val veri = gs.filter { it.com != Store.FUORI }   // le segnalazioni fatte senza giro non contano come giri
+    val conProb = veri.count { it.ev.isNotEmpty() }
     val ris = ev.count { it.risolto != null }
 
     val csv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { u ->
@@ -58,12 +59,12 @@ fun NumeriTab(act: MainActivity) {
             Scelta("Periodo", per, listOf("7" to "Ultima settimana", "30" to "Ultimi 30 giorni", "365" to "Ultimo anno", "0" to "Tutto"), Modifier.weight(1f)) { per = it }
         }
         val kpi = listOf(
-            "Giri" to "${gs.size}",
+            "Giri" to "${veri.size}",
             "Segnalazioni" to "${ev.size}",
             "Ore di giro" to f1(min / 60.0),
             "Km fatti" to f1(km),
-            "Media per giro" to if (gs.isEmpty()) "0" else f1(ev.size.toDouble() / gs.size),
-            "Giri senza problemi" to if (gs.isEmpty()) "0%" else "${Math.round((gs.size - conProb) * 100.0 / gs.size)}%",
+            "Media per giro" to if (veri.isEmpty()) "0" else f1(veri.sumOf { it.ev.size }.toDouble() / veri.size),
+            "Giri senza problemi" to if (veri.isEmpty()) "0%" else "${Math.round((veri.size - conProb) * 100.0 / veri.size)}%",
             "Problemi risolti" to "$ris",
             "Ancora aperti" to "${ev.size - ris}",
         )

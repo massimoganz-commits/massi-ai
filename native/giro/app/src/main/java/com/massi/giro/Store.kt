@@ -200,8 +200,20 @@ object Store {
         save()
     }
 
+    /* foto e segnalazioni funzionano anche senza un giro in corso: finiscono in una pagina del giorno, "Fuori giro" (26/12, chiesto da Massi) */
+    const val FUORI = "Fuori giro"
+    @Volatile var libera: Pos? = null        // dove sono quando non c'è un giro
+    fun qui(): Pos? = pos?.takeIf { d.cur != null } ?: libera ?: pos
+    fun raccogli(): Giro {
+        d.cur?.let { return it }
+        val oggi = dataBreve(System.currentTimeMillis())
+        d.giri.lastOrNull { it.com == FUORI && dataBreve(it.inizio) == oggi }?.let { return it }
+        val now = System.currentTimeMillis()
+        return Giro(id = now, inizio = now, fine = now, com = FUORI, mat = "Foto e segnalazioni").also { d.giri.add(it) }
+    }
+
     fun segna(k: String, p: Pos?, ind: String? = null, nota: String? = null, n: Int? = null, fotos: MutableList<String>? = null): Ev? {
-        val g = d.cur ?: return null
+        val g = raccogli()
         val e = Ev(
             k = k, ts = System.currentTimeMillis(),
             lat = p?.let { r6(it.lat) }, lon = p?.let { r6(it.lon) }, acc = p?.acc,

@@ -26,11 +26,9 @@ object Azioni {
         catch (_: ActivityNotFoundException) { Ui.toast("Nessuna app per aprirlo") }
     }
 
-    /* il punto in Google Maps, se c'è quello vero; se no nell'app di mappe che c'è. Mai la pagina web: sul Vivo finiva su Maps Go (25/12) */
-    fun inMaps(ctx: Context, ll: String) {
-        val u = Uri.parse("geo:$ll?q=$ll")
-        try { ctx.startActivity(Intent(Intent.ACTION_VIEW, u).setPackage("com.google.android.apps.maps")) } catch (_: Exception) { apri(ctx, u.toString()) }
-    }
+    /* il link di Google Maps, come lo vuole Massi (25/12): da lì si sceglie il navigatore. Non toglierlo. */
+    fun inMaps(ctx: Context, ll: String) = apri(ctx, "https://maps.google.com/?q=$ll")
+    fun portami(ctx: Context, dove: String) = apri(ctx, "https://www.google.com/maps/dir/?api=1&destination=" + Uri.encode(dove))
 
     fun copia(ctx: Context, t: String) {
         ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Giro", t))
@@ -216,7 +214,7 @@ object Azioni {
         val url = "https://www.google.com/maps/dir/?api=1&origin=${p[0][0]},${p[0][1]}&destination=${p[n - 1][0]},${p[n - 1][1]}" +
             (if (wp.isNotEmpty()) "&waypoints=" + Uri.encode(wp) else "") + "&travelmode=driving"
         val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage("com.google.android.apps.maps")
-        try { ctx.startActivity(i) } catch (_: Exception) { Ui.toast("Google Maps non c'è: apro il percorso con un'altra app"); apriNelNavigatore(ctx, g) }
+        try { ctx.startActivity(i) } catch (_: Exception) { apri(ctx, url) }
     }
 
     /* foto: ridotta a 1200 px, girata nel verso giusto */

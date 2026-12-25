@@ -150,6 +150,13 @@ fun Riquadro(mod: Modifier = Modifier, content: @Composable ColumnScope.() -> Un
 fun Piccolo(t: String, mod: Modifier = Modifier, col: Color = MaterialTheme.colorScheme.onSurfaceVariant) =
     Text(t, mod, color = col, fontSize = 13.5.sp, lineHeight = 18.sp)
 
+/* una riga sola: se non ci sta rimpicciolisce, non va mai a capo a metà parola */
+@Composable
+fun Stretto(t: String) {
+    var s by remember(t) { mutableFloatStateOf(13.5f) }
+    Text(t, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = s.sp, maxLines = 1, softWrap = false, onTextLayout = { if (it.didOverflowWidth && s > 7f) s -= .5f })
+}
+
 @Composable
 fun Titolo2(t: String) = Text(t, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
 

@@ -85,6 +85,7 @@ fun TurniTab() {
                                 if (g?.t == "L") Text(hmm(Turni.oreG(g)), color = fg, fontSize = 10.sp)
                                 else if (c == null && k in fest) Text("festa", color = Color(0xFFDC2626), fontSize = 9.sp)
                             }
+                            if (c != null && k in fest) Box(Modifier.align(Alignment.BottomEnd).padding(3.dp).size(9.dp).clip(RoundedCornerShape(50)).background(Color(0xFFDC2626)).border(1.dp, Color.White, RoundedCornerShape(50)))   // festa anche se ci hai lavorato
                             if ((g?.s ?: 0) > 0) Text("+", Modifier.align(Alignment.TopEnd).padding(end = 4.dp), color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             if (g?.hasInfo() == true) Text(if (g.ex == true) "⭐" else "📍", Modifier.align(Alignment.TopStart).padding(start = 2.dp), fontSize = 8.sp)
                         }
