@@ -1,5 +1,12 @@
 # Regole per Claude Code in questo repo
 
+**REGOLA NUMERO UNO, SOPRA TUTTE (Massi, 25/12/2026): NON SI TORNA INDIETRO.** Ogni versione parte dall'ultima online e aggiunge. Vale per ogni chat, nuova o vecchia, e per Claude Code sul telefono.
+1. Prima di cominciare: `git pull --rebase` e leggi `LAVAGNA.md` in massi-privato. Se il lavoro è già preso da un'altra chat non lo tocchi: lo dici a Massi. Se è libero, scrivi la tua riga e salvala subito.
+2. Prima di ogni push: `python3 strumenti/non_indietro.py`. Se dice FERMO non si salva e non si consegna: si rimette quello che manca.
+3. Si toglie o si cambia qualcosa solo se l'ha chiesto Massi o se è una miglioria che la sostituisce: nel commit una riga "TOLGO: cosa e perché", e lo si dice a Massi nella consegna.
+4. Se questa regola impedisce di fare una cosa che Massi chiede, NON aggirarla: fermati e faglielo notare, spiegando che cosa andrebbe perso.
+5. Una chat vecchia non riparte da sola con lavori sulle app: niente promemoria che riprendono lo sviluppo.
+
 REGOLA FISSA: quando Massi chiede di aggiungere qualcosa, aggiungi e basta. Non togliere né cambiare mai le funzioni che ci sono già. Prima di consegnare, confronta con la versione precedente e controlla che non manchi niente.
 
 - Agente Massi (`native/agente`): dal 23/12/2026 si sviluppa nel repo privato massi-privato. La copia qui è ferma: non pubblicarla come nuova versione, non si installerebbe sopra quella che Massi ha sul telefono.

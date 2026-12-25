@@ -25,6 +25,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+      # REGOLA DI MASSI: non si torna indietro. Se un'app ha perso file, funzioni o tasti non si costruisce e non si pubblica
+      - name: Non si torna indietro
+        if: github.event_name == 'push'
+        run: |
+          git fetch -q --deepen=60 || true
+          P="${{ github.event.before }}"; git cat-file -e "$P^{commit}" 2>/dev/null || P=HEAD~1
+          python3 strumenti/non_indietro.py "$P" HEAD
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -83,6 +90,19 @@ jobs:
           files: |
             out/*.apk
             priv/*.apk
+      # una costruzione vecchia che finisce tardi non deve coprire quella nuova: versioni.txt tiene l'ultimo numero di ogni app
+      - name: Solo versioni più nuove sulla pagina fissa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p fissa; N=${{ github.run_number }}
+          curl -fsSL -H "Cache-Control: no-cache" "https://github.com/${{ github.repository }}/releases/download/app/versioni.txt?x=$RANDOM" -o versioni.txt || : > versioni.txt
+          for f in out/*.apk; do
+            [ -f "$f" ] || continue; a=$(basename "$f"); v=$(awk -v a="$a" '$1==a{print $2}' versioni.txt); v=${v:-0}
+            if [ "$N" -ge "$v" ]; then cp "$f" fissa/; grep -v "^$a " versioni.txt > v.tmp || true; echo "$a $N" >> v.tmp; sort v.tmp > versioni.txt; echo "$a: pubblico la $N (prima $v)"
+            else echo "::warning::$a: resta la $v, questa costruzione ($N) è più vecchia"; fi
+          done
+          cp versioni.txt fissa/versioni.txt; cat versioni.txt
       - name: Pagina fissa con le ultime app
         uses: softprops/action-gh-release@v2
         with:
@@ -90,7 +110,7 @@ jobs:
           name: "📲 Le mie app — sempre l'ultima versione"
           body: "Qui ci sono sempre le ultime versioni di tutte le app native. Tocca il file che finisce in .apk per scaricarlo e installarlo sopra quello vecchio."
           make_latest: true
-          files: out/*.apk
+          files: fissa/*
 
   prova:
     needs: build
