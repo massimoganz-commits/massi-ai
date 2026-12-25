@@ -45,8 +45,9 @@ fun ArchivioTab() {
     var fc by remember { mutableStateOf("") }
     var fs by remember { mutableStateOf("") }
     var ord by remember { mutableStateOf("new") }
-    val all = Store.items
-    var l = all.filter { i ->
+    val all = Store.items.filter { !it.bidone() }
+    val bidoni = Store.items.filter { it.bidone() }
+    var l = (if (fc == "cassonetto") bidoni else all).filter { i ->
         (fc.isBlank() || i.categoria == fc) && (fs.isBlank() || i.stato == fs) &&
             (q.isBlank() || listOf(i.titolo, i.testo, i.luogo, i.nome, i.c().joinToString(" ") { it.testo ?: "" }).joinToString(" ").contains(q.trim(), true))
     }
@@ -67,7 +68,7 @@ fun ArchivioTab() {
                 listOf("${all.size}" to "segnalazioni", "${all.size - ok}" to "da risolvere", "$ok" to "risolte").forEachIndexed { k, (v, t) ->
                     Surface(Modifier.weight(1f), shape = RoundedCornerShape(16.dp), color = if (k == 1) Color(0x33EA580C) else if (k == 2) Color(0x3316A34A) else cs.surfaceContainer) {
                         Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(v, color = cs.onSurface, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold); Text(t, color = cs.onSurfaceVariant, fontSize = 12.sp)
+                            Text(v, color = cs.onSurface, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold); Stretto(t, cs.onSurfaceVariant)
                         }
                     }
                 }
@@ -77,7 +78,8 @@ fun ArchivioTab() {
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pillola("Tutte", fc.isBlank()) { fc = "" }
-                CATS.forEach { c -> Pillola("${c.e} ${c.t}", fc == c.k) { fc = if (fc == c.k) "" else c.k } }
+                Pillola("🟩 Cassonetti (${bidoni.size})", fc == "cassonetto") { fc = if (fc == "cassonetto") "" else "cassonetto"; fs = "" }
+                CATS.filter { it.k != "cassonetto" }.forEach { c -> Pillola("${c.e} ${c.t}", fc == c.k) { fc = if (fc == c.k) "" else c.k } }
             }
         }
         item {
@@ -91,7 +93,7 @@ fun ArchivioTab() {
         if (l.isEmpty()) item {
             Column(Modifier.fillMaxWidth().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("🌱", fontSize = 44.sp)
-                Testo(if (all.isEmpty()) (if (Store.offline) "Archivio non raggiungibile: riprova tra poco." else "Carico l'archivio…") else "Nessuna segnalazione trovata.", muto = true)
+                Testo(if (all.isEmpty()) (if (Store.offline) "Archivio non raggiungibile: riprova tra poco." else "Carico l'archivio…") else if (fc == "cassonetto") "Nessun cassonetto segnato. Tocca la mappa dove ne vedi uno." else "Nessuna segnalazione trovata.", muto = true)
                 Spacer(Modifier.height(8.dp))
                 Bottone("➕ Fai tu la prima") { Ui.tab = 2 }
             }
@@ -115,7 +117,7 @@ fun SegnRiga(s: Segn, onClick: () -> Unit) {
                 Text("${s.cat().e} ${s.cat().t} · ${quando(s.data)}", color = cs.onSurfaceVariant, fontSize = 12.sp, maxLines = 1)
                 s.luogo?.takeIf { it.isNotBlank() }?.let { Text("📍 $it", color = cs.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Stato(s.stato)
+                    if (!s.bidone()) Stato(s.stato)
                     Text("✋ ${s.v()}  💬 ${s.c().size}", color = cs.onSurfaceVariant, fontSize = 13.sp)
                 }
             }
@@ -145,7 +147,7 @@ fun Dettaglio(s: Segn, act: MainActivity, onClose: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("←", Modifier.clickable(onClick = onClose).padding(10.dp).semantics { contentDescription = "Indietro" }, fontSize = 24.sp, color = cs.onSurface)
                     Text("Segnalazione", Modifier.weight(1f), color = cs.onSurface, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Stato(s.stato)
+                    if (!s.bidone()) Stato(s.stato)
                     Spacer(Modifier.width(8.dp))
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -171,8 +173,10 @@ fun Dettaglio(s: Segn, act: MainActivity, onClose: () -> Unit) {
                             Column(Modifier.padding(12.dp)) { Text("Aggiornamento ufficiale", color = cs.onPrimaryContainer, fontWeight = FontWeight.Bold); Text(it, color = cs.onPrimaryContainer) }
                         }
                     }
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Bottone("✋ Anch'io (${s.v()})", sec = votato, enabled = !votato && !invio) {
+                    if (Store.d.pin.isNotBlank()) Gestione(s)
+                    @OptIn(ExperimentalLayoutApi::class)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Bottone((if (s.bidone()) "✋ Confermo (${s.v()})" else "✋ Anch'io (${s.v()})"), sec = votato, enabled = !votato && !invio) {
                             invio = true
                             scope.launch {
                                 val (it, err) = Rete.azione(JsonObject().apply { addProperty("action", "vote"); addProperty("id", s.id) })
@@ -211,15 +215,16 @@ fun Dettaglio(s: Segn, act: MainActivity, onClose: () -> Unit) {
                         }
                     }
                     Campo("Scrivi un commento", com, "È ancora così? È stato risolto?", righe = 2) { com = it.take(1000) }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Bottone("📷 Foto", sec = true) {
-                            act.foto(false) { uris -> scope.launch {
+                    fun prendi(camera: Boolean) = act.foto(camera) { uris -> scope.launch {
                                 val n = withContext(Dispatchers.IO) { uris.mapNotNull { Azioni.fotoDataUrl(ctx, it) } }
                                 cfoto = (cfoto + n).take(2); if (uris.size + cfoto.size > 2) Ui.toast("Massimo 2 foto")
                             } }
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Checkbox(risolto, { risolto = it }); Text("È stato risolto", color = cs.onSurface, modifier = Modifier.clickable { risolto = !risolto })
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Bottone("📷 Scatta", Modifier.weight(1f), sec = true) { prendi(true) }
+                        Bottone("🖼️ Galleria", Modifier.weight(1f), sec = true) { prendi(false) }
+                    }
+                    if (!s.bidone()) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(risolto, { risolto = it }); Text("Per me è risolto (lo conferma chi gestisce)", color = cs.onSurface, modifier = Modifier.clickable { risolto = !risolto })
                     }
                     if (cfoto.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         cfoto.forEachIndexed { i, (_, b) -> Image(b.asImageBitmap(), null, Modifier.size(70.dp).clip(RoundedCornerShape(10.dp)).clickable { cfoto = cfoto.filterIndexed { j, _ -> j != i } }, contentScale = ContentScale.Crop) }
@@ -239,7 +244,6 @@ fun Dettaglio(s: Segn, act: MainActivity, onClose: () -> Unit) {
                             }
                         }
                     }
-                    if (Store.d.pin.isNotBlank()) Gestione(s)
                     Spacer(Modifier.height(30.dp))
                 }
             }
@@ -264,7 +268,15 @@ fun Gestione(s: Segn) {
     var st by remember { mutableStateOf(s.stato ?: "aperta") }
     var r by remember { mutableStateOf(s.risposta ?: "") }
     Scheda {
-        Testo("🔐 Gestione", bold = true)
+        Testo("🔐 Gestione: la vedi solo tu", bold = true)
+        fun metti(nuovo: String) { st = nuovo; scope.launch {
+            val (it, err) = Rete.azione(JsonObject().apply { addProperty("action", "admin"); addProperty("pin", Store.d.pin); addProperty("id", s.id); addProperty("stato", nuovo); addProperty("risposta", r) })
+            if (it != null) { Store.aggiorna(it); Ui.toast(if (nuovo == "risolta") "✅ Chiusa: tutti la vedono risolta" else "Salvato") } else Ui.toast(err ?: "Errore")
+        } }
+        if (!s.bidone()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Bottone("🔧 Ci lavoro", Modifier.weight(1f), sec = true) { metti("lavorazione") }
+            Bottone("✅ Risolta", Modifier.weight(1f)) { metti("risolta") }
+        }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { STATI.forEach { (k, v) -> Pillola(v, st == k) { st = k } } }
         Campo("Aggiornamento ufficiale", r, righe = 2) { r = it }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

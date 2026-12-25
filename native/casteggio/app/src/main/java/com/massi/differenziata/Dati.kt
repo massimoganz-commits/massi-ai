@@ -38,7 +38,9 @@ data class Segn(
     fun c() = commenti ?: emptyList()
     fun v() = (voti ?: 0.0).toInt()
     fun cat() = cat(categoria)
-    fun risolta() = (stato ?: "").contains("risolta")
+    fun risolta() = stato == "risolta"                 // la chiude solo chi gestisce, col PIN (26/12)
+    fun daConfermare() = stato == "segnalata risolta"  // lo dice un cittadino
+    fun bidone() = categoria == "cassonetto"           // un cassonetto sulla mappa, non un problema
     fun tit() = titolo?.ifBlank { null } ?: cat().t
 }
 
@@ -54,7 +56,7 @@ val CATS = listOf(
 )
 fun cat(k: String?) = CATS.find { it.k == k } ?: CATS.last()
 
-val STATI = linkedMapOf("aperta" to "aperta", "lavorazione" to "in lavorazione", "segnalata risolta" to "risolta per i cittadini", "risolta" to "risolta")
+val STATI = linkedMapOf("aperta" to "aperta", "lavorazione" to "in lavorazione", "segnalata risolta" to "da confermare", "risolta" to "risolta")
 fun statoTxt(s: String?) = STATI[s ?: "aperta"] ?: (s ?: "aperta")
 fun statoCol(s: String?): Long = when (s) {
     "segnalata risolta" -> 0xFF65A30D; "risolta" -> 0xFF16A34A; "lavorazione" -> 0xFFD97706; else -> 0xFFEA580C
@@ -110,6 +112,7 @@ data class Dati(
     var pin: String = "",
     var preferiti: MutableList<Preferito> = mutableListOf(),
     var cercate: MutableList<String> = mutableListOf(),
+    var mie: MutableMap<String, String>? = null,          // le segnalazioni mandate da questo telefono, con l'ultimo stato visto
 )
 
 object Store {
@@ -146,6 +149,17 @@ object Store {
     fun salvaArchivio() { try { File(dir, "archivio.json").writeText(gson.toJson(items)) } catch (_: Exception) {} }
 
     fun file(n: String) = File(dir, n)
+
+    /* le mie segnalazioni: se chi gestisce ne ha cambiato lo stato, l'app lo dice */
+    fun mia(s: Segn) { (d.mie ?: mutableMapOf<String, String>().also { d.mie = it })[s.id] = s.stato ?: "aperta"; salva() }
+    fun novita(): String? {
+        val m = d.mie ?: return null
+        val cambiate = items.filter { m[it.id] != null && m[it.id] != (it.stato ?: "aperta") }
+        if (cambiate.isEmpty()) return null
+        cambiate.forEach { m[it.id] = it.stato ?: "aperta" }; salva()
+        val s = cambiate.first()
+        return (if (s.risolta()) "✅ Risolta: " else "🔔 Ora è ${statoTxt(s.stato)}: ") + s.tit() + if (cambiate.size > 1) " (e altre ${cambiate.size - 1})" else ""
+    }
 
     fun aggiorna(it: Segn) {
         val l = items.toMutableList()

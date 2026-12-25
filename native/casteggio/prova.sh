@@ -69,6 +69,10 @@ tap "Cosa devi buttare?" fisso; adb shell input text "pizza"; sleep 2
 dumpsys_kb(){ adb shell dumpsys input_method | grep -q "mInputShown=true"; }
 dumpsys_kb && adb shell input keyevent KEYCODE_BACK; shot 19-dove-lo-butto 2
 giu; giu; shot 20-guida-giu 2
+# 26/12: gestione col PIN (uno sbagliato va rifiutato dal server) e cassonetto con due tocchi, senza pubblicare niente
+adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 9
+adb shell input tap $((W/2)) $((H*45/100)); sleep 4; tap "Qui c'è un cassonetto" fisso; sleep 1; tap "Umido" fisso; tap "Vetro e lattine" fisso; shot 24-cassonetto 1; tap "Annulla" fisso; sleep 1
+tap "Guida" fisso; sleep 2; tap "Entra col PIN"; sleep 1; tap "PIN" fisso; adb shell input text "000000"; sleep 1; tap "Ok" fisso; sleep 2; shot 25-pin 4; for i in 1 2 3; do dump; grep -q "PIN sbagliato" /tmp/u.xml && { echo "PIN SBAGLIATO: rifiutato, OK" >> $ESITO; break; }; tap "Ok" fisso; sleep 4; done; tap "Annulla" fisso
 # i tasti dei centri di raccolta devono aprire la pagina di Google Maps, come li vuole Massi (25/12/2026)
 apre(){ adb logcat -c; tap "$1"; shot "$2" 12; adb logcat -d | grep "START u0" | grep -q "google.com.maps\|apps.maps\|maps.google" && echo "$1: OK, apre Google Maps" >> $ESITO || echo "$1: ERRORE, non apre Google Maps" >> $ESITO; adb shell am start -n $(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r') >/dev/null 2>&1; sleep 3; }
 adb shell am force-stop $PKG; sleep 1; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 8

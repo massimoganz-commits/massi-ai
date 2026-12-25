@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -186,11 +187,13 @@ fun MappaTab(act: MainActivity) {
         if (Mappa.segui) { if (m.zoomLevelDouble < 16) m.controller.setZoom(17.0); m.controller.animateTo(GeoPoint(p[0], p[1])) }
     }
     LaunchedEffect(Mappa.cassonetti) {
+        if (!Mappa.cassonetti) Mappa.bins = emptyList()   // riaccendendolo cerca dove sta la mappa adesso
         if (Mappa.cassonetti && Mappa.bins.isEmpty()) {
             Ui.toast("Carico i cassonetti… (può volerci mezzo minuto)")
-            val l = Rete.cassonetti()
+            val c = mv?.mapCenter ?: CENTRO
+            val l = Rete.cassonetti(c.latitude, c.longitude)
             if (l == null) { Ui.toast("Cassonetti non disponibili ora"); Mappa.cassonetti = false }
-            else { Mappa.bins = l; Ui.toast("${l.size} cassonetti sulla mappa. Ne manca uno? Segnala «Qui c'è un cassonetto»") }
+            else { Mappa.bins = l; Ui.toast("${l.size} cassonetti sulla mappa. Ne manca uno? Toccalo sulla mappa") }
         }
     }
 
@@ -219,7 +222,7 @@ fun MappaTab(act: MainActivity) {
                 pts.lastOrNull()?.let { m.overlays.add(pin(m, it.latitude, it.longitude, "🚶", 0xFFFFFFFF, 34, 0xFFEF4444, null)) }
             }
             if (Mappa.cassonetti) Mappa.bins.forEach { b -> m.overlays.add(pin(m, b.lat, b.lon, b.e, 0xFFECFDF5, 26, 0xFF10B981) { Mappa.scelto = b }) }
-            if (Mappa.cassonetti) items.filter { it.categoria == "cassonetto" && it.lat != null }.forEach { s ->
+            if (Mappa.cassonetti || Mappa.tipoAttivo == TIPI[0]) items.filter { it.categoria == "cassonetto" && it.lat != null }.forEach { s ->
                 m.overlays.add(pin(m, s.lat!!, s.lng!!, "🟩", 0xFFECFDF5, 26, 0xFF10B981) { Store.aperta = s.id })
             }
             Store.d.preferiti.forEach { p -> m.overlays.add(pin(m, p.lat, p.lon, p.e, 0xFFFFFBEB, 30, 0xFFF59E0B) { Mappa.scelto = Luogo(p.nome, "⭐ Tuo segnalibro", p.lat, p.lon, p.e) }) }
@@ -247,7 +250,7 @@ fun MappaTab(act: MainActivity) {
                 }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                val tot = items.size; val ok = items.count { it.risolta() }
+                val prob = items.filter { !it.bidone() }; val tot = prob.size; val ok = prob.count { it.risolta() }
                 Pillola("📋 $tot segnalazioni") { Ui.tab = 1 }
                 Pillola("🔥 ${tot - ok} da risolvere") { Ui.tab = 1 }
                 TIPI.take(6).forEach { t -> Pillola("${t.e} ${t.t}", Mappa.tipoAttivo == t) { cercaTipo(t, mv) } }
@@ -396,7 +399,9 @@ fun ToccoDialog(p: GeoPoint, act: MainActivity, onClose: () -> Unit) {
     var via by remember { mutableStateOf<String?>(null) }
     var cercato by remember { mutableStateOf(false) }
     var salva by remember { mutableStateOf(false) }
+    var bidone by remember { mutableStateOf(false) }
     LaunchedEffect(p) { via = Rete.via(p.latitude, p.longitude); cercato = true }
+    if (bidone) { NuovoCassonetto(p, via ?: "") { bidone = false; onClose() }; return }
     if (salva) { NuovoPreferito(p, via ?: "") { salva = false; onClose() }; return }
     AlertDialog(
         onDismissRequest = onClose,
@@ -404,6 +409,7 @@ fun ToccoDialog(p: GeoPoint, act: MainActivity, onClose: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Bottone("➕ Segnala un problema qui", Modifier.fillMaxWidth()) { Bozza.punto(p.latitude, p.longitude, via); onClose(); Ui.tab = 2 }
+                Bottone("🟩 Qui c'è un cassonetto", Modifier.fillMaxWidth(), sec = true) { bidone = true }
                 Bottone("⭐ Salva come segnalibro", Modifier.fillMaxWidth(), sec = true) { salva = true }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Bottone("🧭 Naviga", Modifier.weight(1f), sec = true) { Azioni.naviga(ctx, p.latitude, p.longitude, via ?: "") }
@@ -412,6 +418,43 @@ fun ToccoDialog(p: GeoPoint, act: MainActivity, onClose: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClose) { Text("Chiudi") } },
+    )
+}
+
+/* un cassonetto con due tocchi: che cosa ci si butta, e via sulla mappa di tutti */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun NuovoCassonetto(p: GeoPoint, via: String, onClose: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    var tipi by remember { mutableStateOf<List<String>>(emptyList()) }
+    var invio by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("🟩 Che cassonetto è?", color = cs.onSurface) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (via.isNotBlank()) Testo("📍 $via", bold = true)
+                Testo("Tocca quello che ci si butta, anche più di uno.", muto = true, size = 14)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Umido", "Vetro e lattine", "Carta", "Plastica", "Secco", "Verde", "Vestiti", "Pile", "Farmaci", "Olio").forEach { t -> Pillola(t, t in tipi) { tipi = if (t in tipi) tipi - t else tipi + t } }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton({
+                if (tipi.isEmpty()) { Ui.toast("Tocca almeno un tipo"); return@TextButton }
+                invio = true
+                Ui.scope?.launch {
+                    val (s, err) = Rete.azione(com.google.gson.JsonObject().apply {
+                        addProperty("action", "add"); addProperty("categoria", "cassonetto"); addProperty("titolo", "Cassonetto: " + tipi.joinToString(", ").lowercase())
+                        addProperty("testo", tipi.joinToString(", ")); addProperty("luogo", via); addProperty("nome", Store.d.nome); addProperty("lat", p.latitude); addProperty("lng", p.longitude)
+                    })
+                    invio = false
+                    if (s != null) { Store.aggiorna(s); Mappa.cassonetti = true; Ui.toast("🟩 Cassonetto segnato, grazie"); onClose() } else Ui.toast(err ?: "Invio non riuscito")
+                }
+            }, enabled = !invio) { Text(if (invio) "…" else "Segna", fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = { TextButton(onClose) { Text("Annulla") } },
     )
 }
 

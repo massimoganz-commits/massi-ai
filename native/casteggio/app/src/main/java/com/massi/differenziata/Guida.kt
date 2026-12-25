@@ -136,6 +136,23 @@ fun GuidaTab(act: MainActivity) {
             Testo("Questa app è un archivio civico indipendente: per un reclamo formale scrivi anche ad ASM (da ogni segnalazione c'è «Email ad ASM»).", muto = true, size = 13)
         }
 
+        // la gestione era nascosta (bisognava tenere premuto il titolo): adesso si vede (26/12, chiesto da Massi)
+        Scheda {
+            Titolo("🔐 Amministratore")
+            if (Store.d.pin.isBlank()) {
+                Testo("Chi gestisce entra col suo PIN e può mettere le segnalazioni in lavorazione, chiuderle o nasconderle. Gli altri segnalano e basta.", muto = true, size = 14)
+                Bottone("🔐 Entra col PIN", Modifier.fillMaxWidth()) { pin = true }
+            } else {
+                Testo("Sei dentro: apri una segnalazione e trovi i tasti per chiuderla.", size = 14)
+                val aperte = Store.items.filter { !it.bidone() && !it.risolta() }
+                Testo("Da risolvere: ${aperte.size}, da confermare: ${aperte.count { it.daConfermare() }}", bold = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Bottone("📋 Vai all'archivio", Modifier.weight(1f)) { Ui.tab = 1 }
+                    Bottone("Esci", sec = true) { Store.d.pin = ""; Store.salva(); Ui.toast("Uscito dalla gestione") }
+                }
+            }
+        }
+
         Scheda {
             Titolo("📊 Numeri dell'archivio")
             val items = Store.items
@@ -155,8 +172,11 @@ fun GuidaTab(act: MainActivity) {
 
     if (pin) {
         var p by remember { mutableStateOf(Store.d.pin) }
-        AlertDialog({ pin = false }, title = { Text("🔐 PIN di gestione", color = cs.onSurface) }, text = { Campo("PIN", p) { p = it } },
-            confirmButton = { TextButton({ Store.d.pin = p.trim(); Store.salva(); pin = false; Ui.toast(if (p.isBlank()) "Gestione spenta" else "Modalità gestione attiva") }) { Text("Ok", fontWeight = FontWeight.Bold) } },
+        AlertDialog({ pin = false }, title = { Text("🔐 PIN di gestione", color = cs.onSurface) }, text = { OutlinedTextField(p, { p = it.filter { c -> c.isDigit() }.take(10) }, label = { Text("PIN") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword)) },
+            confirmButton = { TextButton({
+                if (p.isBlank()) { Store.d.pin = ""; Store.salva(); pin = false; Ui.toast("Gestione spenta") }
+                else scope.launch { Ui.toast("Controllo il PIN…"); val err = Rete.provaPin(p.trim()); if (err == null) { Store.d.pin = p.trim(); Store.salva(); pin = false; Ui.toast("🔐 Benvenuto, sei l'amministratore") } else Ui.toast(err) }
+            }) { Text("Ok", fontWeight = FontWeight.Bold) } },
             dismissButton = { TextButton({ pin = false }) { Text("Annulla") } })
     }
 }

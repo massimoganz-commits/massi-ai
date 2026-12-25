@@ -155,7 +155,7 @@ fun SegnalaTab(act: MainActivity) {
                 }
                 val (it, err) = Rete.azione(b)
                 Bozza.invio = false
-                if (it != null) { Store.aggiorna(it); Bozza.svuota(); Ui.toast("✅ Pubblicata! Grazie 💚"); Ui.tab = 1; Store.aperta = it.id }
+                if (it != null) { Store.aggiorna(it); Store.mia(it); Bozza.svuota(); Ui.toast("✅ Pubblicata! Grazie 💚"); Ui.tab = 1; Store.aperta = it.id }
                 else Ui.toast(err ?: "Invio non riuscito")
             }
         }
@@ -175,6 +175,8 @@ fun CercaVia(onClose: () -> Unit, onScelta: (Luogo) -> Unit) {
     LaunchedEffect(q) {
         if (q.trim().length < 3) { l = emptyList(); return@LaunchedEffect }
         kotlinx.coroutines.delay(450)
+        val io = Mappa.io   // lontano da Casteggio si cerca intorno a dove sei (Massi era a Voghera)
+        if (io != null && dist(doubleArrayOf(io.latitude, io.longitude), doubleArrayOf(CENTRO.latitude, CENTRO.longitude)) > 4) { l = Rete.cercaLuoghi(q.trim(), io.latitude, io.longitude); return@LaunchedEffect }
         l = Rete.cercaLuoghi(q.trim() + " Casteggio", CENTRO.latitude, CENTRO.longitude).ifEmpty { Rete.cercaLuoghi(q.trim(), CENTRO.latitude, CENTRO.longitude) }
     }
     AlertDialog(

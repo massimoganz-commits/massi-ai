@@ -53,7 +53,7 @@ object Rete {
             if (j.get("ok")?.asBoolean != true) return@withContext false
             val l = gson.fromJson(j.getAsJsonArray("items"), Array<Segn>::class.java).toList()
             withContext(Dispatchers.Main) { Store.items = l; Store.offline = false }
-            Store.salvaArchivio(); true
+            Store.salvaArchivio(); withContext(Dispatchers.Main) { Store.novita()?.let { Ui.toast(it) } }; true
         } catch (e: Exception) { Log.w("Casteggio", "carica: $e"); withContext(Dispatchers.Main) { Store.offline = true }; false }
     }
 
@@ -65,6 +65,12 @@ object Rete {
             val it = j.get("item")?.let { gson.fromJson(it, Segn::class.java) }
             it to null
         } catch (e: Exception) { Log.w("Casteggio", "azione: $e"); null to "Connessione assente, riprova" }
+    }
+
+    /* il PIN è giusto? lo dice il server: si manda un'azione di gestione che non cambia niente. null = giusto */
+    suspend fun provaPin(p: String): String? {
+        val s = Store.items.firstOrNull() ?: run { carica(); Store.items.firstOrNull() } ?: return "Non riesco a controllarlo adesso: serve internet"
+        return azione(JsonObject().apply { addProperty("action", "admin"); addProperty("pin", p); addProperty("id", s.id) }).second
     }
 
     /* ---- indirizzi ---- */
@@ -151,13 +157,14 @@ object Rete {
     }
 
     /* cassonetti di Casteggio, salvati per 7 giorni */
-    suspend fun cassonetti(): List<Luogo>? {
-        val f: File = Store.file("cassonetti.json")
+    suspend fun cassonetti(la: Double = 45.0128, lo: Double = 9.1253): List<Luogo>? {
+        val casteggio = dist(doubleArrayOf(la, lo), doubleArrayOf(45.0128, 9.1253)) < 4
+        val f: File = Store.file(if (casteggio) "cassonetti.json" else "cassonetti_%.2f_%.2f.json".format(java.util.Locale.US, la, lo))
         try {
             if (f.exists() && System.currentTimeMillis() - f.lastModified() < 7 * 86400000L)
                 return gson.fromJson(f.readText(), Array<Luogo>::class.java).toList()
         } catch (_: Exception) {}
-        val l = luoghi(TIPI[0], 45.0128, 9.1253, 5500) ?: return null
+        val l = (if (casteggio) luoghi(TIPI[0], 45.0128, 9.1253, 5500) else luoghi(TIPI[0], la, lo, 5500)) ?: return null
         try { f.writeText(gson.toJson(l)) } catch (_: Exception) {}
         return l
     }

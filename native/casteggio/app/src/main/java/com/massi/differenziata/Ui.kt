@@ -181,6 +181,13 @@ fun Stato(s: String?) {
     }
 }
 
+/* una riga sola: se non ci sta rimpicciolisce, non va a capo a metà parola */
+@Composable
+fun Stretto(t: String, col: Color, max: Float = 12f) {
+    var s by remember(t) { mutableFloatStateOf(max) }
+    Text(t, color = col, fontSize = s.sp, maxLines = 1, softWrap = false, onTextLayout = { if (it.didOverflowWidth && s > 7f) s -= .5f })
+}
+
 @Composable
 fun TastoTondo(e: String, desc: String, on: Boolean = false, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
