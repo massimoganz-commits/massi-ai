@@ -1,0 +1,11 @@
+// Prova del cerchietto: node cerchietto.cjs <cartella pagina> <cartella foto>
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const[Q,O]=process.argv.slice(2);fs.mkdirSync(O,{recursive:true});
+const T={html:'text/html',js:'text/javascript',webp:'image/webp',json:'application/json',woff2:'font/woff2'};
+const S=http.createServer((q,r)=>{const f=path.join(Q,q.url.split('?')[0].replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':T[f.split('.').pop()]||'application/octet-stream'});r.end(b)})}).listen(0);
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),p=await(await b.newContext({viewport:{width:351,height:780},hasTouch:true,isMobile:true})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.goto('http://localhost:'+S.address().port+'/');await p.waitForTimeout(2500);await p.evaluate('chiudiFoglio()');
+const v={},ved=()=>p.evaluate("['menu','sto','live','reg','facce'].filter(i=>$('#'+i).offsetParent!==null)"),foto=n=>p.screenshot({path:`${O}/t${n}.png`}),apri=async()=>{await p.tap('#menu');await p.waitForTimeout(150)};
+v.fuori=await ved();v.misure=await p.evaluate("['menu','facce'].map(i=>{const r=$('#'+i).getBoundingClientRect();return[Math.round(r.width),Math.round(r.height),Math.round(r.top)]})");await foto(1);await apri();await foto(2);v.nelMenu=await p.evaluate("[...menuD.querySelectorAll('button')].map(b=>b.textContent)");
+await p.tap('[data-q=sto]');await p.waitForTimeout(300);v.frasi=await p.evaluate("[foglio.classList.contains('su'),menuD.classList.contains('su')]");await p.evaluate('chiudiFoglio()');
+await p.evaluate("window.Nativo={ascolta(){},nonAscoltare(){},zitto(){},parla(){},voci:()=>'[]',voceFile(){},voceNet(){},genere(){}}");await apri();await p.tap('[data-q=live]');await p.waitForTimeout(500);v.live=await ved();await foto(3);await p.tap('#live');await p.waitForTimeout(300);v.dopoLive=await ved();
+await apri();await p.tap('[data-q=reg]');await p.waitForTimeout(1500);v.registra=await ved();await foto(4);if(v.registra.includes('reg')){await p.tap('#reg');await p.waitForTimeout(1500)}v.dopoReg=await ved();
+console.log(JSON.stringify(v),'errori:',er);await b.close();S.close()})()
