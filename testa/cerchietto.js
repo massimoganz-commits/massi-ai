@@ -1,0 +1,6 @@
+/* Massi a molla (25/12/2026): a destra un tasto solo, piccolo come quello delle faccine. Registra, Live e Frasi stanno in cima al menu.
+   Fuori ricompaiono solo mentre servono: Chiudi con la Live accesa, Ferma mentre registra. Si carica per ultimo. */
+$('#sto').insertAdjacentHTML('beforebegin','<style>#menu{width:52px;height:48px;padding:0;gap:0;justify-content:center;border-radius:18px;font-size:0}#menu span{font-size:24px;line-height:1}#sto,#live:not(.accesa),#reg:not(.va){display:none}#reg.va{bottom:calc(68px + env(safe-area-inset-bottom))}body:has(#live.accesa) #reg.va{bottom:calc(122px + env(safe-area-inset-bottom))}#barra{max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}#barra>.primo{flex-basis:calc(33.3% - 6px);background:#fbe9c9}#barra>.primo.rosso{background:#c9252d;color:#fff}#barra i.punto{width:18px;height:18px;margin:2px;border-radius:50%;background:#c9252d}</style>');
+$('#menu').setAttribute('aria-label','Menu');
+menuD.insertAdjacentHTML('afterbegin','<button class="primo" data-q="reg"><i class="punto"></i>Registra</button><button class="primo rosso" data-q="live"><span>🎙️</span>Live</button><button class="primo" data-q="sto"><span>📜</span>Frasi</button>');
+menuD.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{chiudiMenu();$('#'+b.dataset.q).click()});
