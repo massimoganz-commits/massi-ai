@@ -1,0 +1,2 @@
+# APK che passano alla firma nuova, una per riga (es. Scatto.apk). "tutte" = tutte
+Scatto.apk

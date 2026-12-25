@@ -1,0 +1,17 @@
+# Dice solo se il segreto MASSI_FIRMA c'è ed è buono. Firma una prova e la butta: non mostra e non pubblica niente.
+name: Firma pronta
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  guarda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          MASSI_FIRMA: ${{ secrets.MASSI_FIRMA }}
+        run: |
+          [ -n "$MASSI_FIRMA" ] || { echo "::error::il segreto MASSI_FIRMA non c'è ancora"; exit 1; }
+          export FIRMA_DIR="$RUNNER_TEMP/firma"; mkdir -p "$FIRMA_DIR"
+          printf %s "$MASSI_FIRMA" | tr -d ' \r\n' | base64 -d | tar -xz -C "$FIRMA_DIR"
+          curl -fsSL -o p.apk "https://github.com/${{ github.repository }}/releases/download/app/Scatto.apk"
+          bash strumenti/firma.sh p.apk && echo "FIRMA PRONTA"

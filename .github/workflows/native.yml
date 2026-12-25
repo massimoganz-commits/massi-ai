@@ -39,6 +39,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      # FIRMA (25/12/2026): quella nuova arriva solo dal segreto MASSI_FIRMA, mai dal repo. Sta fuori dalla cartella del progetto
+      - name: Prepara la firma
+        env:
+          MASSI_FIRMA: ${{ secrets.MASSI_FIRMA }}
+        run: |
+          if [ -n "$MASSI_FIRMA" ]; then
+            mkdir -p "$RUNNER_TEMP/firma"; chmod 700 "$RUNNER_TEMP/firma"
+            printf %s "$MASSI_FIRMA" | tr -d ' \r\n' | base64 -d | tar -xz -C "$RUNNER_TEMP/firma"
+            cp "$RUNNER_TEMP/firma/vecchia.keystore" android/massi.keystore; echo "firma nuova: c'è"
+          elif [ -f android/massi.keystore ]; then echo "::warning::manca il segreto MASSI_FIRMA: per ora solo la firma di prima"
+          else echo "::error::manca il segreto MASSI_FIRMA: senza non si può firmare"; exit 1; fi
       - name: Costruisci le app native
         env:
           MASSI_KS_PASS: ${{ secrets.MASSI_KS_PASS }}
@@ -72,6 +83,13 @@ jobs:
             fi
           done
           ls -la out priv 2>/dev/null || true
+      # le app scritte in strumenti/firma-nuova.txt ("tutte" = tutte) passano alla firma nuova; se non riesce non si pubblica niente
+      - name: Firma nuova
+        run: |
+          for f in out/*.apk priv/*.apk; do
+            [ -f "$f" ] || continue; a=$(basename "$f")
+            if grep -qxE "tutte|$a" strumenti/firma-nuova.txt; then FIRMA_DIR="$RUNNER_TEMP/firma" bash strumenti/firma.sh "$f"; fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: apk

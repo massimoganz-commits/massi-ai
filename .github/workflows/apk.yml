@@ -18,8 +18,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Prepara la firma
+        env:
+          MASSI_FIRMA: ${{ secrets.MASSI_FIRMA }}
+        run: |
+          if [ -n "$MASSI_FIRMA" ]; then
+            mkdir -p "$RUNNER_TEMP/firma"; printf %s "$MASSI_FIRMA" | tr -d ' \r\n' | base64 -d | tar -xz -C "$RUNNER_TEMP/firma"
+            cp "$RUNNER_TEMP/firma/vecchia.keystore" android/massi.keystore
+          fi
       - name: Costruisci gli APK
         env:
+          MASSI_KS_PASS: ${{ secrets.MASSI_KS_PASS }}
           VERSION: ${{ github.run_number }}
         run: bash android/build.sh
       - name: Pubblica gli APK
