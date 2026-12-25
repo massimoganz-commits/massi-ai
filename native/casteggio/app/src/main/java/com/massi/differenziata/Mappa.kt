@@ -381,7 +381,7 @@ fun SchedaLuogo(l: Luogo, act: MainActivity) {
                 l.tel?.let { t -> Bottone("📞 Chiama", sec = true) { Azioni.chiama(ctx, t) } }
                 l.sito?.let { s -> Bottone("🌐 Sito", sec = true) { Azioni.apri(ctx, s) } }
                 Bottone("➕ Segnala qui", sec = true) { Bozza.punto(l.lat, l.lon, if (l.dett.isNotBlank() && l.e != "♻️") l.dett else null); Ui.tab = 2 }
-                Bottone("Maps", sec = true) { Azioni.apri(ctx, "geo:${l.lat},${l.lon}?q=${l.lat},${l.lon}") }
+                Bottone("Maps", sec = true) { Azioni.apri(ctx, "https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}") }
                 Bottone("📤", sec = true) { Azioni.condividi(ctx, "${l.e} ${l.nome}\n${l.dett}\nhttps://maps.google.com/?q=${l.lat},${l.lon}") }
             }
         }
@@ -407,7 +407,7 @@ fun ToccoDialog(p: GeoPoint, act: MainActivity, onClose: () -> Unit) {
                 Bottone("⭐ Salva come segnalibro", Modifier.fillMaxWidth(), sec = true) { salva = true }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Bottone("🧭 Naviga", Modifier.weight(1f), sec = true) { Azioni.naviga(ctx, p.latitude, p.longitude, via ?: "") }
-                    Bottone("👀 Street View", Modifier.weight(1f), sec = true) { onClose(); Azioni.strada(ctx, p.latitude, p.longitude) }
+                    Bottone("👀 Street View", Modifier.weight(1f), sec = true) { Azioni.apri(ctx, "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.latitude},${p.longitude}") }
                 }
             }
         },

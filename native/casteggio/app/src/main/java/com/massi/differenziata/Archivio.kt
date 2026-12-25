@@ -192,7 +192,7 @@ fun Dettaglio(s: Segn, act: MainActivity, onClose: () -> Unit) {
                         if (s.lat != null && s.lng != null) {
                             Bottone("🗺️ Sulla mappa", sec = true) { onClose(); Mappa.scelto = Luogo(s.tit(), s.luogo ?: "", s.lat, s.lng, s.cat().e); Store.vaiA = doubleArrayOf(s.lat, s.lng, 18.0); Ui.tab = 0 }
                             Bottone("🧭 Vai", sec = true) { Azioni.naviga(ctx, s.lat, s.lng, s.tit()) }
-                            Bottone("👀 Street View", sec = true) { onClose(); Azioni.strada(ctx, s.lat, s.lng) }
+                            Bottone("👀 Street View", sec = true) { Azioni.apri(ctx, "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat},${s.lng}") }
                         }
                     }
 
