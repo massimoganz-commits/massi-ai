@@ -89,3 +89,5 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - **Con Kotlin 2.0.20+ Compose salta i ridisegni molto di più**: ogni composable che legge `Store.d...` deve leggere anche `Store.ver.intValue` nella prima riga, pure se riceve parametri (Casteggio: il tasto restava "Registra" mentre registrava).
 - **Prova con BACK alla cieca** in Ricette: usciva dall'app e i passi dopo sembravano guasti.
 - **osmdroid `zoomToBoundingBox`** non finisce mai se la mappa è più piccola di due volte il bordo (tastiera aperta) : prima controllare il lato e ridurre il bordo (`inquadra` in Casteggio, Nav, Giro).
+- **`PickMultipleVisualMedia(n)` con n sopra 100 non apre niente** (il limite di Android è 100): Scatto chiedeva 200 e diceva "Galleria non disponibile". Mai più di 100, e provare sempre che la galleria si apra davvero.
+- **Da web ad app**: quando si riscrive un'app si fa prima l'elenco di tutto quello che c'è nella pagina web e si spunta. In Amiche il 14/12 erano rimasti fuori il pallino online e le storie.
