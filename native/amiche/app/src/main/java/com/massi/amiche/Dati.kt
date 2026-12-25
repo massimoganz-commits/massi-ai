@@ -52,6 +52,7 @@ data class Generale(
     var io: String = "Massi", var info: String = "", var chiave: String = "", var foto: String = "",
     var extra: MutableList<Contatto> = mutableListOf(), var pin: MutableList<String> = mutableListOf(),
     var attive: MutableList<String> = mutableListOf(), var tolte: MutableList<String> = mutableListOf(), var migrato: Boolean? = null,
+    var viste: MutableMap<String, String> = mutableMapOf(),   // storie già guardate: id -> giorno
 )
 
 object Store {
@@ -442,11 +443,27 @@ object Condividi {
         } catch (_: Exception) {}
     }
 
+    /* foto con la sua didascalia, oppure solo testo */
+    fun foto(c: Context, f: File, testo: String) {
+        try {
+            c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri(c, f)).putExtra(Intent.EXTRA_TEXT, testo)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Condividi").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {}
+    }
+
+    fun testo(c: Context, t: String) {
+        try { c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Condividi").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+    }
+
+    fun scaricaTesto(c: Context, t: String, nome: String): Boolean = try {
+        val f = File(c.cacheDir, nome); f.writeText(t); val ok = scarica(c, f, nome); f.delete(); ok
+    } catch (_: Exception) { false }
+
     fun apri(c: Context, url: String) { try { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
 
     fun scarica(c: Context, f: File, nome: String): Boolean = try {
         val v = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, nome); put(MediaStore.MediaColumns.MIME_TYPE, if (nome.endsWith(".jpg")) "image/jpeg" else "audio/wav")
+            put(MediaStore.MediaColumns.DISPLAY_NAME, nome); put(MediaStore.MediaColumns.MIME_TYPE, if (nome.endsWith(".jpg")) "image/jpeg" else if (nome.endsWith(".txt")) "text/plain" else "audio/wav")
             if (Build.VERSION.SDK_INT >= 29) put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Amiche")
         }
         val col = if (Build.VERSION.SDK_INT >= 29) MediaStore.Downloads.EXTERNAL_CONTENT_URI else MediaStore.Files.getContentUri("external")

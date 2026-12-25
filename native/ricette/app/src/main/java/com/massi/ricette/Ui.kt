@@ -76,6 +76,14 @@ fun Tema(content: @Composable () -> Unit) {
     }
 }
 
+/* scritta della barra in basso: sempre su una riga, anche col carattere grande del telefono (25/12: "Settimana" andava a capo) */
+@Composable
+fun VoceBarra(t: String) {
+    val scala = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+    var g by remember(t, scala) { mutableStateOf(12f * minOf(scala, 1.15f) / scala) }
+    Text(t, fontSize = g.sp, letterSpacing = 0.sp, maxLines = 1, softWrap = false, onTextLayout = { if (it.hasVisualOverflow && g * scala > 8f) g *= .94f })
+}
+
 @Composable
 fun App(a: MainActivity) {
     Store.ver.intValue
@@ -86,7 +94,7 @@ fun App(a: MainActivity) {
         NavigationBar(containerColor = Bianco) {
             listOf("🇮🇹" to "Italiana", "🌍" to "Estere", "🧊" to "Cosa ho", "📅" to "Settimana", "🛒" to "Spesa").forEachIndexed { i, (ic, t) ->
                 NavigationBarItem(selected = a.scheda.intValue == i, onClick = { a.scheda.intValue = i }, icon = { Text(ic, fontSize = 20.sp) },
-                    label = { Text(t, fontSize = 11.sp) }, colors = NavigationBarItemDefaults.colors(indicatorColor = Sabbia))
+                    label = { VoceBarra(t) }, colors = NavigationBarItemDefaults.colors(indicatorColor = Sabbia))
             }
         }
     }) { pad ->

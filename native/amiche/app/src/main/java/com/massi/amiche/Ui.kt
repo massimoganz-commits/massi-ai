@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.LazyColumn
@@ -112,6 +113,15 @@ fun Avatar(c: Contatto, size: Dp, modifier: Modifier = Modifier) {
     }
 }
 
+/* foto col pallino verde "online": c'era nella versione web, perso il 14/12 passando all'app, rimesso il 25/12 */
+@Composable
+fun AvatarOnline(c: Contatto, size: Dp, modifier: Modifier = Modifier, bordo: Color = C.fondo) {
+    Box(Modifier.size(size)) {
+        Avatar(c, size, modifier)
+        Box(Modifier.align(Alignment.BottomEnd).size(size * .3f).clip(CircleShape).background(bordo).padding(2.dp).clip(CircleShape).background(Color(0xFF3ED68C)).semantics { contentDescription = "online" })
+    }
+}
+
 private val ORA = SimpleDateFormat("HH:mm", Locale.ITALY)
 private val GIORNO = SimpleDateFormat("EEEE d MMMM", Locale.ITALY)
 private val BREVE = SimpleDateFormat("dd/MM/yy", Locale.ITALY)
@@ -144,6 +154,8 @@ fun Elenco(act: MainActivity) {
     }.sortedWith(compareByDescending<Contatto> { it.id in Store.g.pin }.thenByDescending { Store.chat(it.id).m.lastOrNull()?.ts ?: 0L })
     val altre = if (cerca.length >= 2) Store.rubrica.filter { it.lei.startsWith(cerca, true) && it.id !in ids }.take(8) else emptyList()
     var nuova by remember { mutableStateOf(false) }
+    var storia by remember { mutableStateOf<Int?>(null) }
+    storia?.let { i -> Storie(act, ids.mapNotNull { Store.contatto(it) }.take(20), i) { storia = null } }
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(C.barra).padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -175,6 +187,7 @@ fun Elenco(act: MainActivity) {
                     }
                 }
             }
+            if (cerca.isBlank()) item(key = "storie") { FilaStorie(ids.mapNotNull { Store.contatto(it) }.take(20)) { storia = it } }
             items(lista, key = { it.id }) { c -> RigaChat(act, c) }
             if (altre.isNotEmpty()) {
                 item { Text("Dalla rubrica", color = C.verde, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp)) }
@@ -182,6 +195,85 @@ fun Elenco(act: MainActivity) {
             }
             if (lista.isEmpty() && altre.isEmpty() && cerca.isBlank()) item { Text("Nessuna chat qui.", color = C.mut, modifier = Modifier.fillMaxWidth().padding(30.dp), textAlign = TextAlign.Center) }
             item { Text("🔒 Le chat restano solo sul tuo telefono. Sono intelligenze artificiali.", color = C.mut, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(20.dp)) }
+        }
+    }
+}
+
+/* ================= STORIE (dalla versione web) ================= */
+val DIDASCALIE = listOf("☀️ Buongiorno a chi dico io", "Mood di oggi ✨", "Pensando a qualcuno 💭", "Serata tranquilla 🍷", "Oggi mi sento bella 💄", "Chi mi porta un caffè? ☕", "Che giornata… 🙈", "Un po' di relax 🌸", "Ti aspetto 😏", "Felice così 🥰")
+private fun oggi() = SimpleDateFormat("yyyy-MM-dd", Locale.ITALY).format(Date())
+private fun giornoMese() = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH)
+fun fotoStoria(c: Contatto): Any? {
+    val ch = Store.chat(c.id)
+    val l = (ch.m.filter { it.da == "lei" && it.tipo == "foto" && it.file.isNotBlank() }.map { it.file } + ch.album).filter { Store.f(it).exists() }
+    return if (l.isEmpty()) Store.fotoDi(c) else Store.f(l[(giornoMese() + c.id.length) % l.size])
+}
+
+@Composable
+fun FilaStorie(l: List<Contatto>, apri: (Int) -> Unit) {
+    Store.ver.intValue
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        l.forEachIndexed { i, c ->
+            val vista = Store.g.viste[c.id] == oggi()
+            Column(Modifier.width(72.dp).clickable { apri(i) }.clearAndSetSemantics { contentDescription = "Storia di ${c.lei}" }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(68.dp)) {
+                    Box(Modifier.fillMaxSize().clip(CircleShape).background(if (vista) Brush.linearGradient(listOf(C.linea, C.mut)) else Brush.linearGradient(listOf(Color(0xFFFF7AA8), Color(0xFFC04AD8)))), contentAlignment = Alignment.Center) { Avatar(c, 61.dp) }
+                    Box(Modifier.align(Alignment.BottomEnd).size(18.dp).clip(CircleShape).background(C.fondo).padding(2.5.dp).clip(CircleShape).background(Color(0xFF3ED68C)))
+                }
+                Text(c.lei, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun Storie(act: MainActivity, l: List<Contatto>, prima: Int, chiudi: () -> Unit) {
+    val ctx = LocalContext.current
+    var i by remember { mutableIntStateOf(prima) }
+    var t by remember(i) { mutableStateOf("") }
+    val c = l.getOrNull(i)
+    if (c == null) { LaunchedEffect(Unit) { chiudi() }; return }
+    val cap = DIDASCALIE[(giornoMese() + i) % DIDASCALIE.size]
+    val barra = remember(i) { Animatable(0f) }
+    val ferma = t.isNotEmpty()
+    val foto = remember(i) { fotoStoria(c) }
+    LaunchedEffect(i) { Store.g.viste[c.id] = oggi(); Store.salvaG() }
+    LaunchedEffect(i, ferma) { if (!ferma) { barra.animateTo(1f, tween(((1f - barra.value) * 6000).toInt().coerceAtLeast(1), easing = LinearEasing)); if (i < l.size - 1) i++ else chiudi() } }
+    Dialog(chiudi, DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().imePadding()) {
+            Row(Modifier.fillMaxWidth().padding(10.dp, 10.dp, 10.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                l.indices.forEach { k ->
+                    Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(Color(0x55FFFFFF))) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(if (k < i) 1f else if (k == i) barra.value else 0f).background(Color.White))
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                AvatarOnline(c, 40.dp, bordo = Color.Black)
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Text(c.lei, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+                    Text("online", color = Color(0xFF3ED68C), fontSize = 12.sp)
+                }
+                (foto as? java.io.File)?.let { f ->
+                    IconButton({ Ui.toast(if (Condividi.scarica(ctx, f, f.name)) "Salvata in Download › Amiche" else "Non riesco a salvarla") }, Modifier.semantics { contentDescription = "Scarica la storia" }) { Text("⬇", color = Color.White, fontSize = 20.sp) }
+                    IconButton({ Condividi.foto(ctx, f, cap) }, Modifier.semantics { contentDescription = "Condividi la storia" }) { Text("↗", color = Color.White, fontSize = 20.sp) }
+                }
+                IconButton(chiudi, Modifier.semantics { contentDescription = "Chiudi la storia" }) { Text("✕", color = Color.White, fontSize = 22.sp) }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                foto?.let { AsyncImage(it, "Storia", Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f).fillMaxHeight().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { if (i > 0) i-- })
+                    Box(Modifier.weight(2f).fillMaxHeight().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { if (i < l.size - 1) i++ else chiudi() })
+                }
+                Text(cap, Modifier.align(Alignment.BottomCenter).padding(20.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x88000000)).padding(horizontal = 12.dp, vertical = 6.dp), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            }
+            Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(t, { t = it }, Modifier.weight(1f), placeholder = { Text("Rispondi alla storia…") }, singleLine = true, shape = RoundedCornerShape(24.dp))
+                IconButton({ if (t.isNotBlank()) { val x = t.trim(); chiudi(); act.rispondiStoria(c, cap, x) } }, Modifier.semantics { contentDescription = "Invia risposta" }) {
+                    Box(Modifier.size(42.dp).clip(CircleShape).background(C.verde), contentAlignment = Alignment.Center) { Text("➤", color = Color.White, fontSize = 18.sp) }
+                }
+            }
         }
     }
 }
@@ -200,7 +292,7 @@ fun RigaChat(act: MainActivity, c: Contatto) {
     var grande by remember { mutableStateOf(false) }
     Box {
         Riga({ act.apri(c.id) }, { menu = true }) {
-            Avatar(c, 52.dp, Modifier.clickable { grande = true })
+            AvatarOnline(c, 52.dp, Modifier.clickable { grande = true })
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(c.lei, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f), maxLines = 1)
@@ -240,7 +332,7 @@ fun FotoGrande(c: Contatto, chiudi: () -> Unit) {
 @Composable
 fun RigaRubrica(act: MainActivity, c: Contatto) {
     Riga({ act.apri(c.id) }) {
-        Avatar(c, 46.dp)
+        AvatarOnline(c, 46.dp)
         Column(Modifier.padding(start = 12.dp)) {
             Text(c.lei, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             Text("${c.eta} anni · ${relazione(c)} · ${c.bio}", color = C.mut, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -288,7 +380,7 @@ fun ChatView(act: MainActivity, c: Contatto) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(C.barra).padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton({ act.schermo.value = "elenco"; act.attiva.value = "" }) { Text("←", fontSize = 22.sp) }
-            Avatar(c, 42.dp, Modifier.clickable { act.schermo.value = "scheda" })
+            AvatarOnline(c, 42.dp, Modifier.clickable { act.schermo.value = "scheda" }, C.barra)
             Column(Modifier.weight(1f).padding(start = 10.dp).clickable { act.schermo.value = "scheda" }) {
                 Text(c.lei, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1)
                 Text(when (st) { "scrive" -> "sta scrivendo…"; "registra" -> "sta registrando un vocale…"; "foto" -> "sta mandando una foto…"; else -> "online" },
@@ -368,6 +460,7 @@ fun ChatView(act: MainActivity, c: Contatto) {
                 Text(x.ogg, color = Color(0xFF222222), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text("Da: ${c.lei} · ${SimpleDateFormat("d MMMM, HH:mm", Locale.ITALY).format(Date(x.ts))}", color = Color(0xFF777777), fontSize = 13.sp, modifier = Modifier.padding(vertical = 10.dp))
                 Text(x.t, color = Color(0xFF222222), fontSize = 17.sp, lineHeight = 26.sp)
+                TastiMessaggio(act, c, x, Color(0xFF6B2E8F))
                 Spacer(Modifier.height(20.dp))
                 Button({ mail = null; t = "Ho letto la tua email… " }) { Text("Rispondi") }
             }
@@ -398,6 +491,40 @@ fun tile(lat: Double, lon: Double, z: Int = 15): String {
     val n = 1 shl z; val x = ((lon + 180) / 360 * n).toInt(); val r = Math.toRadians(lat)
     val y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n).toInt()
     return "https://tile.openstreetmap.org/$z/$x/$y.png"
+}
+
+/* il testo di un messaggio, da leggere, scaricare o condividere */
+fun testoDi(x: Msg): String = when (x.tipo) {
+    "mail" -> x.ogg + "\n\n" + x.t
+    "pos" -> listOf(x.t, "${x.luogo}, ${x.citta}", "https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}").filter { it.isNotBlank() }.joinToString("\n")
+    "canz" -> listOf(x.t, "🎵 ${x.titolo} · ${x.artista}").filter { it.isNotBlank() }.joinToString("\n")
+    else -> x.t
+}
+
+/* Leggi, Scarica e Condividi sotto ogni messaggio, come già c'erano sotto i vocali (Massi, 25/12) */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TastiMessaggio(act: MainActivity, c: Contatto, x: Msg, colore: Color = C.mut) {
+    val ctx = LocalContext.current
+    val idv = "leggi" + x.id
+    val foto = x.file.takeIf { x.tipo == "foto" && it.isNotBlank() }?.let { Store.f(it) }?.takeIf { it.exists() }
+    val daLeggere = when (x.tipo) { "pos" -> x.t.ifBlank { x.luogo }; "canz" -> x.t.ifBlank { "${x.titolo}, di ${x.artista}" }; "mail" -> x.ogg + ". " + x.t; else -> x.t }
+    val suona = Audio.suona.value == idv; val prep = Audio.prepara.value == idv
+    FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (daLeggere.isNotBlank()) TextButton({
+            if (suona || prep) Audio.annulla()
+            else {
+                val f = Store.f("$idv.wav")
+                if (f.exists()) Audio.play(idv, f, daLeggere, c.eta)
+                else Audio.avvia(idv, act.lancia { val n = Cervello.voce(c, daLeggere, idv); Audio.prepara.value = null; Audio.play(idv, n, daLeggere, c.eta) })
+            }
+        }, contentPadding = PaddingValues(horizontal = 4.dp)) { Text(if (prep) "⏳ Annulla" else if (suona) "⏹ Ferma" else "🔊 Leggi", fontSize = 12.sp, color = colore) }
+        TextButton({
+            val ok = if (foto != null) Condividi.scarica(ctx, foto, "${c.lei}_${x.id}.jpg") else Condividi.scaricaTesto(ctx, testoDi(x), "${c.lei}_${x.id}.txt")
+            Ui.toast(if (ok) "Salvato in Download › Amiche" else "Non riesco a salvarlo")
+        }, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("⬇ Scarica", fontSize = 12.sp, color = colore) }
+        TextButton({ if (foto != null) Condividi.foto(ctx, foto, x.t) else Condividi.testo(ctx, testoDi(x)) }, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("↗ Condividi", fontSize = 12.sp, color = colore) }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -484,6 +611,7 @@ fun Fumetto(act: MainActivity, c: Contatto, ch: Chat, x: Msg, apri: (String) -> 
                         }
                         else -> Text(x.t, fontSize = 15.sp, lineHeight = 21.sp)
                     }
+                    if (x.tipo != "voce" && x.tipo != "sticker" && (!io || x.tipo == "foto")) TastiMessaggio(act, c, x)
                     Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                         Text(ora(x.ts), fontSize = 11.sp, color = C.mut)
                         if (io) Text(if (x.letto) " ✓✓" else " ✓", fontSize = 11.sp, color = if (x.letto) C.blu else C.mut)

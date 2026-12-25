@@ -118,6 +118,14 @@ class MainActivity : ComponentActivity() {
         rispondi(c, testo, foto.takeIf { it.isNotBlank() }?.let { Store.b64(it) }, daVoce)
     }
 
+    /* risposta a una storia: si apre la chat e lei sa a quale storia rispondi */
+    fun rispondiStoria(c: Contatto, storia: String, testo: String) {
+        attiva.value = c.id; schermo.value = "chat"
+        val ch = Store.chat(c.id)
+        ch.m.add(Msg(Store.id("i"), "io", "testo", testo, System.currentTimeMillis(), re = "📷 Storia: $storia")); Store.salvaChat(ch)
+        rispondi(c, "(Risponde alla tua storia \"$storia\") $testo")
+    }
+
     fun sticker(c: Contatto, e: String) {
         val ch = Store.chat(c.id); ch.m.add(Msg(Store.id("s"), "io", "sticker", e, System.currentTimeMillis())); Store.salvaChat(ch)
         rispondi(c, "[ti ha mandato lo sticker $e]")
