@@ -24,7 +24,7 @@ giu(){ adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*30/100)) 350; 
 tap(){ for i in 1 2 3 4; do dump; b=$(trova "$1"); if [ -n "$b" ]; then adb shell input tap $b; echo "toccato: $1 ($b)" >> $ESITO; return 0; fi; [ "${2:-}" = fisso ] && break; giu; done; echo "NON TROVATO: $1" >> $ESITO; return 1; }
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 00-elenco 20
-tap "Storia di Erika" fisso; shot 00b-storia 1
+tap "Storia di Erika" fisso; for i in 1 2 3 4 5; do shot 00b-storia-$i 1; done
 tap "Chiudi la storia" fisso; sleep 1
 dump; grep -q 'content-desc="online"' /tmp/u.xml && echo "pallino online: c'è" >> $ESITO || echo "ERRORE: manca il pallino online" >> $ESITO
 tap "Erika" fisso; shot 01-chat-erika 20
