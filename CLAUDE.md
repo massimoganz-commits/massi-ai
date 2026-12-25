@@ -6,6 +6,7 @@
 3. Si toglie o si cambia qualcosa solo se l'ha chiesto Massi o se è una miglioria che la sostituisce: nel commit una riga "TOLGO: cosa e perché", e lo si dice a Massi nella consegna.
 4. Se questa regola impedisce di fare una cosa che Massi chiede, NON aggirarla: fermati e faglielo notare, spiegando che cosa andrebbe perso.
 5. Una chat vecchia non riparte da sola con lavori sulle app: niente promemoria che riprendono lo sviluppo.
+8. **Ogni successo è un nodo** (Massi, 25/12/2026: "quel successo deve rimanere un nodo, una cosa che non si può perdere nelle nuove cose che uno poi aggiunge"). I nodi stanno in `.knots/`. Prima di toccare un file: `node .knots/tieknot.mjs why <file>`. Quando Massi dice che una cosa funziona o gli piace: `node .knots/tieknot.mjs tie "che cosa" --has "file::testo" --quote "parole sue" --by Massi`. Dopo aver aggiunto tasti o funzioni: `tighten`, così si proteggono anche quelli. `non_indietro.py` li controlla tutti e si ferma. Un nodo non si cancella e non si indebolisce mai: solo `untie`, se lo chiede Massi, dopo avergli detto che cosa perde. `--has` guarda il codice, non lo schermo: le prove vere (`menu_amici.cjs`, `confronta.cjs`...) restano obbligatorie.
 
 REGOLA FISSA: quando Massi chiede di aggiungere qualcosa, aggiungi e basta. Non togliere né cambiare mai le funzioni che ci sono già. Prima di consegnare, confronta con la versione precedente e controlla che non manchi niente.
 

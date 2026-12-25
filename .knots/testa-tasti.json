@@ -1,0 +1,19 @@
+{
+  "title": "Tutti i tasti e le funzioni in più di Testa a molla",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "keeps": "node strumenti/elenco.mjs native/testa/pagina",
+      "lines": [
+        "file testa.js",
+        "funzione disegnaTesta",
+        "funzione doveVoce",
+        "funzione mettiDisegno",
+        "funzione mettiGenere",
+        "funzione occhiPer",
+        "funzione scegliIndice"
+      ]
+    }
+  ]
+}

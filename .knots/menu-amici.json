@@ -1,0 +1,24 @@
+{
+  "title": "Il tasto Amici apre il menu con stanze, persone, gesti e visite",
+  "quote": "Mo mi piace di più così come l'hai fatta",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "has": "molla/amici.js",
+      "text": "a Massi le stanze sembravano sparite) */pagina()};$('[data-b=amici]').onclick=apriA;$('#amiciN').onclick=apriA;"
+    },
+    {
+      "has": "molla/amici.js",
+      "text": "id=\"amN2\""
+    },
+    {
+      "has": "molla/amici.js",
+      "text": "data-s="
+    },
+    {
+      "has": "molla/insieme.js",
+      "text": "window.tastiVisite"
+    }
+  ]
+}

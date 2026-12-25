@@ -1,0 +1,19 @@
+{
+  "title": "Gite in due: cavallo, motorino, slitta",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "has": "molla/gite.js",
+      "text": "cavallo:["
+    },
+    {
+      "has": "molla/gite.js",
+      "text": "motorino:["
+    },
+    {
+      "has": "molla/gite.js",
+      "text": "slitta:["
+    }
+  ]
+}

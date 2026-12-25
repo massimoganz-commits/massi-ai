@@ -1,0 +1,13 @@
+{
+  "title": "Trucco, capelli, barba e accessori",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "file": "molla/trucco.js"
+    },
+    {
+      "file": "molla/stile.js"
+    }
+  ]
+}

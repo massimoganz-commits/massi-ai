@@ -1,0 +1,15 @@
+{
+  "title": "La testa non sparisce",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "has": "molla/viso.js",
+      "text": "controlla3d"
+    },
+    {
+      "has": "molla/app.js",
+      "text": "testaPiatta"
+    }
+  ]
+}

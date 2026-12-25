@@ -1,0 +1,16 @@
+{
+  "title": "Il comico a teatro",
+  "quote": "Il teatro funziona del comico",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "has": "molla/comico.js",
+      "text": "BATTUTE="
+    },
+    {
+      "has": "molla/comico.js",
+      "text": "DS.teatro"
+    }
+  ]
+}

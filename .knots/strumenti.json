@@ -1,0 +1,22 @@
+{
+  "title": "Tutti gli strumenti musicali",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "file": "native/molla/strumenti.cjs"
+    },
+    {
+      "has": "molla/strumenti.js",
+      "text": "mandolino"
+    },
+    {
+      "has": "molla/strumenti.js",
+      "text": "tamburello"
+    },
+    {
+      "has": "molla/strumenti.js",
+      "text": "maracas"
+    }
+  ]
+}

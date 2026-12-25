@@ -1,0 +1,15 @@
+{
+  "title": "Una costruzione vecchia non copre un'app nuova",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "has": ".github/workflows/native.yml",
+      "text": "versioni.txt"
+    },
+    {
+      "has": ".github/workflows/native.yml",
+      "text": "non_indietro.py"
+    }
+  ]
+}

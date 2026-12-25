@@ -1,0 +1,18 @@
+{
+  "title": "Le gite arrivano a Napoli e nelle altre città",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "links": [
+    "gite"
+  ],
+  "checks": [
+    {
+      "has": "molla/posti.js",
+      "text": "napoli:'a Napoli'"
+    },
+    {
+      "has": "molla/vivi.js",
+      "text": "roma:{n:'Roma'"
+    }
+  ]
+}

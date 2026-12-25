@@ -27,6 +27,15 @@ def nomi(v, files):
         for che, r in NOMI:
             for m in r.finditer(t): s.setdefault((che, next(x for x in m.groups() if x)), p)
     return s
+def nodi(prima, dopo):
+    """I successi di Massi, legati con tieknot (.knots/). "TOLGO" qui non basta: un nodo si scioglie solo con untie, scrivendo chi l'ha chiesto e perche'."""
+    import os, shutil
+    os.chdir(g('rev-parse', '--show-toplevel').stdout.strip() or '.')
+    if not os.path.exists('.knots/tieknot.mjs') or dopo not in ('ADESSO', 'HEAD'): return
+    if not shutil.which('node'): sys.exit('FERMO: per controllare i nodi serve node.')
+    q = subprocess.run(['node', '.knots/tieknot.mjs', 'check', '--base', prima], capture_output=True, text=True); r = q.stdout + q.stderr
+    print('\n'.join(l for l in r.split('\n') if l.strip() and not l.startswith('tied ')))
+    if q.returncode: sys.exit('FERMO: un successo di Massi si e\' perso. Rimettilo. Se l\'ha chiesto lui: node .knots/tieknot.mjs untie <nodo> --because "..." --asked-by Massi')
 def main():
     a = sys.argv[1:]; msg = ''
     if len(a) == 2: prima, dopo = a; msg = g('log', '--format=%B', f'{prima}..{dopo}').stdout
@@ -48,6 +57,7 @@ def main():
         if persi:
             for k in nomi(dopo, [p for p in fb if CODICE.search(p) and p not in toccati]): persi.pop(k, None)
         male += [f'{x}: sparisce {che} "{n}" (era in {p})' for (che, n), p in sorted(persi.items())]
+    nodi(prima, dopo)
     if not male: print('OK: non si e\' perso niente.'); return
     print('\n'.join(male))
     if re.search(r'^TOLGO: \S.{8,}', msg, re.M): print('Tolto di proposito, scritto nel messaggio.'); return

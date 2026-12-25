@@ -1,0 +1,14 @@
+{
+  "title": "Il pupazzo cammina da solo sul palco",
+  "by": "Massi",
+  "date": "2026-12-25",
+  "checks": [
+    {
+      "file": "native/molla/cammina.cjs"
+    },
+    {
+      "has": "molla/extra.js",
+      "text": "camminaSulCerchio"
+    }
+  ]
+}
