@@ -161,7 +161,10 @@ class MainActivity : ComponentActivity() {
         web.postDelayed({ fine("", "no-speech") }, 25000)
     }
 
-    override fun onPause() { super.onPause(); giro++; tts?.stop(); viaOrecchio(); web.onPause() }
+    /* in finestrella o a schermo diviso il pupazzo resta vivo anche quando si tocca l altra app */
+    override fun onPause() { super.onPause(); giro++; tts?.stop(); viaOrecchio(); if (!isInMultiWindowMode) web.onPause() }
+    override fun onStop() { super.onStop(); web.onPause() }
+    override fun onStart() { super.onStart(); web.onResume() }
     override fun onResume() { super.onResume(); web.onResume() }
     override fun onDestroy() { rete.cancel(); viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
 

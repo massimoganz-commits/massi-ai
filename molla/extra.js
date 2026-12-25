@@ -182,15 +182,18 @@ Object.assign(FRASI,{s_occhiolino:['Ci siamo capiti.','Questo è solo per te.','
 /* quanto la smorfia è aperta: sale, resta, scende */
 const quanta=()=>{const m=smorfia;if(!m)return 0;return liscio(0,.22,T-m.t)*(1-liscio(m.fine-.25,m.fine,T))};
 /* bacio: la bocca si stringe e viene in avanti (dentro la rete elastica del viso) */
-function smorfiaPiega(x,y,u,v){const m=smorfia;if(!m)return[u,v];const q=quanta();if(m.k==='bacio'){const g=Math.exp(-((x-175)**2/(2*62*62)+(y-428)**2/(2*30*30)));u+=(175-x)*.62*g*q;v+=((y-428)*.55-3)*g*q}
+function smorfiaPiega(x,y,u,v){const m=smorfia;if(!m)return[u,v];const q=quanta();if(m.k==='bacio'){if(window.bacioVero&&bacioVero()){const[a,b]=bacioPiega(x,y,q);return[u+a,v+b]}const g=Math.exp(-((x-175)**2/(2*62*62)+(y-428)**2/(2*30*30)));u+=(175-x)*.62*g*q;v+=((y-428)*.55-3)*g*q}
  if(m.k==='occhiolino'){const g=Math.exp(-((x-238)**2/(2*34*34)+(y-420)**2/(2*30*30)));u+=9*g*q;v-=15*g*q}return[u,v]}
-function giroSmorfie(){const m=smorfia;window.smorfiaOn=!!m;if(!m)return;const q=quanta();if(m.k==='lingua')bocca+=(26*q-bocca)*.5;if(m.k==='occhiolino')strizza[1]=Math.max(strizza[1],T<m.fine-.2?.05:0);
- if(m.k==='bacio'){piacere=Math.max(piacere,q>.6?.05:0);if(!m.fatto&&T-m.t>.62){m.fatto=true;suono(500,1500,.13,'sine',.2);va+=60;vy-=130;const[X,Y]=fuori(175,425);baci.push({x:X,y:Y,t:0,f:R(0,1)<.5?-1:1});for(let i=0;i<5;i++)setTimeout(()=>{if(!document.hidden)lancia('❤️',X+R(-60,60),Y+R(-20,20),R(20,34))},i*110)}}
+let daBacio=0,proxBacio=0;
+/* i cuoricini del bacio partono dentro il disegno: coi timer, in finestrella, potevano non uscire (25/12) */
+function cuoriBacio(){if(daBacio>0&&T>proxBacio){proxBacio=T+.09;daBacio--;const[X,Y]=fuori(175,425);lancia(['❤️','💖','💕'][daBacio%3],X+R(-80,80),Y+R(-30,20),R(26,42))}}
+function giroSmorfie(){const m=smorfia;window.smorfiaOn=!!m;cuoriBacio();if(!m)return;const q=quanta();if(m.k==='lingua')bocca+=(26*q-bocca)*.5;if(m.k==='occhiolino')strizza[1]=Math.max(strizza[1],T<m.fine-.2?.05:0);
+ if(m.k==='bacio'){piacere=Math.max(piacere,q>.6?.05:0);if(!m.fatto&&T-m.t>.62){m.fatto=true;suono(500,1500,.13,'sine',.2);va+=60;vy-=130;const[X,Y]=fuori(175,425);baci.push({x:X,y:Y,t:0,f:R(0,1)<.5?-1:1});daBacio=9}}
  if(T>m.fine)smorfia=null}
 const baci=[];
 function disegnaSmorfie(x){const m=smorfia,q=quanta(),g=a*Math.PI/180;
  if(m&&m.k==='lingua'&&q>.03){const L=(34+48*q+Math.sin(T*24)*4*q)*s,[X,Y]=fuori(175,440),w=33*s;x.save();x.translate(X,Y);x.rotate(g+Math.sin(T*13)*.07*q);x.beginPath();x.moveTo(-w,-4*s);x.bezierCurveTo(-w*1.08,L*.55,-w*.9,L,0,L);x.bezierCurveTo(w*.9,L,w*1.08,L*.55,w,-4*s);x.quadraticCurveTo(0,-13*s,-w,-4*s);const z=x.createLinearGradient(0,-8*s,0,L);z.addColorStop(0,'#9e3a45');z.addColorStop(.3,'#dc6a72');z.addColorStop(1,'#f0868a');x.globalAlpha=Math.min(1,q*3);x.fillStyle=z;x.fill();x.strokeStyle='#a8424d';x.lineWidth=2.5*s;x.stroke();x.beginPath();x.moveTo(0,2*s);x.quadraticCurveTo(2*s,L*.4,0,L*.7);x.stroke();x.fillStyle='#ffffff66';x.beginPath();x.ellipse(-w*.45,L*.68,4*s,9*s,.3,0,7);x.fill();x.restore()}
- if(m&&m.k==='bacio'&&q>.03){const[X,Y]=fuori(175,428),k=s*(1+.12*Math.sin(T*16));x.save();x.translate(X,Y);x.rotate(g);x.globalAlpha=liscio(.25,.8,q);let z;if(window.cerotto)cerotto(x,k,48,32);
+ if(m&&m.k==='bacio'&&q>.03&&!(window.bacioVero&&bacioVero())){const[X,Y]=fuori(175,428),k=s*(1+.12*Math.sin(T*16));x.save();x.translate(X,Y);x.rotate(g);x.globalAlpha=liscio(.25,.8,q);let z;if(window.cerotto)cerotto(x,k,48,32);
  /* labbra chiuse a cuore: sopra più scuro, sotto pieno e lucido */
  z=x.createLinearGradient(0,-20*k,0,0);z.addColorStop(0,'#c98177');z.addColorStop(1,'#a4524e');x.fillStyle=z;x.beginPath();x.moveTo(-30*k,1*k);x.bezierCurveTo(-22*k,-11*k,-12*k,-20*k,-6*k,-17*k);x.quadraticCurveTo(0,-13*k,6*k,-17*k);x.bezierCurveTo(12*k,-20*k,22*k,-11*k,30*k,1*k);x.quadraticCurveTo(0,8*k,-30*k,1*k);x.fill();
  z=x.createLinearGradient(0,0,0,24*k);z.addColorStop(0,'#b7625c');z.addColorStop(.5,'#d98f85');z.addColorStop(1,'#bb7466');x.fillStyle=z;x.beginPath();x.moveTo(-28*k,1*k);x.quadraticCurveTo(0,7*k,28*k,1*k);x.bezierCurveTo(22*k,17*k,11*k,24*k,0,24*k);x.bezierCurveTo(-11*k,24*k,-22*k,17*k,-28*k,1*k);x.fill();
