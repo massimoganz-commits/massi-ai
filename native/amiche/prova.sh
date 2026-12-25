@@ -14,7 +14,7 @@ dump(){ dump0; if grep -q "isn't responding\|non risponde" /tmp/u.xml 2>/dev/nul
 trova(){ python3 - "$1" <<'P'
 import re,sys,html
 t=sys.argv[1];x=open('/tmp/u.xml',encoding='utf-8').read()
-ms=list(re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x))
+ms=[m for k in ('text','content-desc') for m in re.finditer(r'<node [^>]*? '+k+r'="([^"]+)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)]
 hit=[m for m in ms if html.unescape(m.group(1)).strip()==t] or [m for m in ms if t in html.unescape(m.group(1))]
 if hit:
     a,b,c,d=map(int,hit[0].groups()[1:]);print((a+c)//2,(b+d)//2)
@@ -28,6 +28,7 @@ tap "Storia di Erika" fisso; shot 00b-storia 1
 tap "Chiudi la storia" fisso; sleep 1
 dump; grep -q 'content-desc="online"' /tmp/u.xml && echo "pallino online: c'è" >> $ESITO || echo "ERRORE: manca il pallino online" >> $ESITO
 tap "Erika" fisso; shot 01-chat-erika 20
+adb shell pidof $PKG > /dev/null && echo "in chat: app viva" >> $ESITO || { echo "ERRORE: app chiusa aprendo la chat" >> $ESITO; adb logcat -b crash -d | head -60 >> $ESITO; }
 dump; for k in "🔊 Leggi" "⬇ Scarica" "↗ Condividi"; do [ -n "$(trova "$k")" ] && echo "tasto $k: c'è" >> $ESITO || echo "ERRORE: manca il tasto $k" >> $ESITO; done
 tap "⬇ Scarica" fisso; shot 01b-scaricato 1
 tap "Messaggio" fisso; sleep 1; adb shell input text "Ciao%samore%scome%sstai"; sleep 1
@@ -54,6 +55,7 @@ shot 14-profilo 3
 adb shell am force-stop $PKG; sleep 1
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 shot 15-riaperta 6
-if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
+adb logcat -b crash -d | grep -v "^---" | head -60 >> $ESITO   # il registro normale si riempie e l'errore si perde
+if [ -n "$(adb logcat -b crash -d | grep "FATAL EXCEPTION")" ] || adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH" >> $ESITO; adb logcat -d | grep -A40 "FATAL EXCEPTION" >> $ESITO; else echo "NESSUN CRASH" >> $ESITO; fi
 adb shell pidof $PKG >> $ESITO || echo "APP NON IN ESECUZIONE" >> $ESITO
 cat $ESITO
