@@ -9,7 +9,7 @@ ok('fraseMaiDueVolte',await p.evaluate(()=>{const k=[...new Set([...FRASI.fermo,
 v.quante=await p.evaluate(()=>new Set([...FRASI.fermo,...FRASI.noia,...FRASI.teatro,...adattaOra()]).size);
 await p.evaluate("document.querySelector('[data-b=azioni]').click()");await p.waitForTimeout(500);
 ok('menuIntero',await p.evaluate(()=>{const f=foglio.getBoundingClientRect();return foglio.scrollWidth<=foglio.clientWidth&&[...foglio.querySelectorAll('.gr button')].every(b=>b.getBoundingClientRect().right<=f.right-8&&b.scrollWidth<=b.clientWidth+1)}));await foto(p,'1menu');
-await p.evaluate('chiudiFoglio();P.passeggia=false;ferma();cam=0;meta=null');await p.waitForTimeout(400);ok('registraVisibile',await p.evaluate(()=>{const r=$('#reg').getBoundingClientRect();return $('#reg').contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
+await p.evaluate('chiudiFoglio();P.passeggia=false;ferma();cam=0;meta=null');await p.waitForTimeout(400);ok('registraVisibile',await p.evaluate(()=>{colonna(true);const r=$('#reg').getBoundingClientRect();return $('#reg').contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));await p.evaluate('colonna(false)');
 const Y=await p.evaluate('oy+(YC+90)*s'),X=await p.evaluate('ox+176*s');await p.mouse.move(X-40,Y);
 await p.evaluate("window.L=[];{const l=cuori.push.bind(cuori);cuori.push=c=>{L.push(c.e);return l(c)}}");
 await p.mouse.down();for(let i=0;i<40;i++){await p.mouse.move(X-40+80*Math.abs((i%20)/10-1),Y+i);await p.waitForTimeout(35)}await foto(p,'2cuori');ok('cuoricini',await p.evaluate("L.filter(e=>/[❤💕💗]/u.test(e)).length>3"));await p.mouse.up();

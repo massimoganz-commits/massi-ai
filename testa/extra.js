@@ -65,7 +65,7 @@ function tagliaCorpo(im){const g=(f,...pp)=>{const c=tela(648,898),x=c.getContex
  return{su:g(1,[[0,-9],[648,-9],[648,330],[440,352],[420,372],[415,398],[303,406],[196,398],[186,372],[165,352],[0,330]]),sx:g(1,sinistra),dx:g(1,destra)}}
 /* il palco sta fermo: si disegna una volta sola e si riusa. Nel giro sul palco (cerchio) resta grande e fermo mentre il pupazzo va dietro e torna davanti */
 let palcoImg=null,palcoChiave='';
-function palco(x){const z=cerchio?cerchio.s:s,oz=cerchio?cerchio.oy:oy,cx=(W-LW*z)/2+176*z,cy=oz+(YC+392+(window.piuAlto||0))*z,rx=Math.min(212*z,W/2-10),ry=60*z,h=66*z,larg=rx*2.16+20,alt=h+ry*2.1+20,chiave=[z.toFixed(4),W,D].join('/');
+function palco(x){if(window.senzaPalco)return;const z=cerchio?cerchio.s:s,oz=cerchio?cerchio.oy:oy,cx=(W-LW*z)/2+176*z,cy=oz+(YC+392+(window.piuAlto||0))*z,rx=Math.min(212*z,W/2-10),ry=60*z,h=66*z,larg=rx*2.16+20,alt=h+ry*2.1+20,chiave=[z.toFixed(4),W,D].join('/');
  if(chiave!==palcoChiave){palcoChiave=chiave;palcoImg=palcoImg||document.createElement('canvas');palcoImg.width=Math.ceil(larg*D);palcoImg.height=Math.ceil(alt*D);const y=palcoImg.getContext('2d');y.scale(D,D);y.translate(larg/2,10+ry);
   y.fillStyle='#0003';y.beginPath();y.ellipse(0,h+8*z,rx*1.08,ry*1.02,0,0,7);y.fill();
   let g=y.createLinearGradient(-rx,0,rx,0);[[0,'#0b0b0c'],[.13,'#3a3a3d'],[.24,'#161617'],[.6,'#1d1d1f'],[.86,'#2f2f32'],[1,'#09090a']].forEach(([a,b])=>g.addColorStop(a,b));y.fillStyle=g;y.beginPath();y.ellipse(0,h,rx,ry,0,0,Math.PI);y.lineTo(-rx,0);y.ellipse(0,0,rx,ry,0,Math.PI,0,true);y.closePath();y.fill();
