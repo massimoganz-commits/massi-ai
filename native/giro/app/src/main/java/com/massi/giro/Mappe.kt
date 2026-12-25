@@ -144,6 +144,7 @@ fun inquadra(mv: MapView, pts: List<GeoPoint>) {
 /* tocco su una via: nome, segnala qui, naviga */
 @Composable
 fun TapDialog(p: GeoPoint, onClose: () -> Unit) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val ctx = LocalContext.current
     var nome by remember { mutableStateOf("📍 Cerco la via…") }
     var v by remember { mutableStateOf<Pair<String, String>?>(null) }

@@ -296,6 +296,7 @@ fun Dettaglio(a: MainActivity, r: Ricetta) {
 /* ---------------- Modalità cucina ---------------- */
 @Composable
 fun Cucina(a: MainActivity, r: Ricetta) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     var i by remember(r.id) { mutableIntStateOf(0) }
     var secondi by remember { mutableIntStateOf(0) }
     var timer by remember { mutableStateOf(false) }
@@ -520,6 +521,7 @@ fun Numero(e: String, v: String, t: String) {
 /* ---------------- Scopri di più (Gemini, salvato sul telefono) ---------------- */
 @Composable
 fun ScopriDiPiu(r: Ricetta) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val scope = rememberCoroutineScope()
     var j by remember(r.id) { mutableStateOf(Store.s.extra[r.id.toString()]?.let { try { org.json.JSONObject(it) } catch (_: Exception) { null } }) }
     var carica by remember { mutableStateOf(false) }

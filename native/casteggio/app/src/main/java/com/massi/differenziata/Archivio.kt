@@ -258,6 +258,7 @@ fun Dettaglio(s: Segn, act: MainActivity, onClose: () -> Unit) {
 /* gestione (solo con il PIN: tieni premuto il titolo nella Guida) */
 @Composable
 fun Gestione(s: Segn) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val cs = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     var st by remember { mutableStateOf(s.stato ?: "aperta") }

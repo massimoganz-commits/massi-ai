@@ -237,6 +237,7 @@ fun Opzioni(act: MainActivity) {
 /* ================= STUDIO (una foto) ================= */
 @Composable
 fun Studio(act: MainActivity, f: Foto) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     var pagina by remember(f.id) { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

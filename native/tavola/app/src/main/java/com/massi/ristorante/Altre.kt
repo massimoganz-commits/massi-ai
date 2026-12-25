@@ -286,6 +286,7 @@ fun Cassa(act: MainActivity) {
 
 @Composable
 fun StoricoPagina(s: Conto) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     Pagina(s.tav, null, { Ui.storico = null }) {
         item { Text("${dataOra(s.ora)} · ${s.coperti} persone · al tavolo ${((s.ora - s.aperto) / 60000).coerceAtLeast(0)} min", color = Col.mut, fontSize = 14.sp) }
         item {

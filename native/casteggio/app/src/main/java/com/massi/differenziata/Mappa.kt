@@ -308,6 +308,7 @@ private fun cercaTipo(t: Tipo, mv: MapView?) {
 
 @Composable
 fun PannelloGiro(act: MainActivity) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val cs = MaterialTheme.colorScheme
     val g = Store.d.cur
     var ora by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -443,6 +444,7 @@ fun NuovoPreferito(p: GeoPoint, nome0: String, onClose: () -> Unit) {
 /* ================= ricerca a tutto schermo ================= */
 @Composable
 fun CercaSchermo(act: MainActivity, onClose: () -> Unit) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()

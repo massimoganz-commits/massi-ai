@@ -85,3 +85,6 @@ Leggere PRIMA di scrivere o provare una nuova app in `native/`.
 - **Pagina dentro l'APK (WebView)**: per il microfono serve anche `MODIFY_AUDIO_SETTINGS`; `speechSynthesis` e `SpeechRecognition` non esistono, vanno passati dal ponte `Nativo`. Niente service worker dentro l'APK.
 - **Vocale e scrittura insieme** si contendono il microfono: registrare, poi passare il file a `SpeechRecognizer` con `EXTRA_AUDIO_SOURCE` (Android 13+).
 - **Prove**: spegnere sempre il launcher del telefono virtuale (`pm disable-user com.google.android.apps.nexuslauncher`), altrimenti "Pixel Launcher isn't responding" copre tutto.
+## Aggiunte del 25/12 (controllo di tutte le app)
+- **Con Kotlin 2.0.20+ Compose salta i ridisegni molto di più**: ogni composable che legge `Store.d...` deve leggere anche `Store.ver.intValue` nella prima riga, pure se riceve parametri (Casteggio: il tasto restava "Registra" mentre registrava).
+- **Prova con BACK alla cieca** in Ricette: usciva dall'app e i passi dopo sembravano guasti.

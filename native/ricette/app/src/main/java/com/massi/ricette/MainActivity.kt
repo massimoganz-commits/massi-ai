@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
         if (Store.s.settimana.isEmpty()) Store.nuovaSettimana()
         setContent {
             Tema {
+                BackHandler(aperta.value == null && !impostazioni.value && scheda.intValue != 0) { scheda.intValue = 0 }   // indietro da una scheda torna alla prima, non chiude l'app
                 BackHandler(aperta.value != null || impostazioni.value) { if (cucina.value) schermoAcceso(false) else if (aperta.value != null) aperta.value = null else impostazioni.value = false }
                 App(this)
             }

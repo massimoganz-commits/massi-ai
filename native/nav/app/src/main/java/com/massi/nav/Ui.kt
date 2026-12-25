@@ -490,6 +490,7 @@ fun SchedaPosto(l: Luogo) {
 
 @Composable
 fun SchedaPercorso(act: MainActivity) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val ante = Guida.anteprima
     val meta = Guida.meta
     Scheda {
@@ -544,6 +545,7 @@ fun BannerGuida(p: Percorso) {
 
 @Composable
 fun BarraGuida(act: MainActivity) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val ctx = LocalContext.current
     val min = Guida.minutiRestanti()
     val arrivo = java.text.SimpleDateFormat("HH:mm", java.util.Locale.ITALIAN).format(java.util.Date(System.currentTimeMillis() + min * 60000))
@@ -942,6 +944,7 @@ fun BarraRadio() {
 
 @Composable
 fun RigaRadio(s: Stazione, lista: List<Stazione>) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val ctx = LocalContext.current
     val pref = Store.d.radioPref.any { it.id == s.id }
     Riga(if (Radio.stazione?.id == s.id && Radio.acceso) "🔊" else "📻", s.nome, listOf(s.tag, s.luogo).filter { it.isNotBlank() }.joinToString(" · "), { Radio.suona(ctx, s, lista) }) {

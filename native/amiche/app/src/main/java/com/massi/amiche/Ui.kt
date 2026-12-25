@@ -194,6 +194,7 @@ fun Riga(click: () -> Unit, lungo: (() -> Unit)? = null, content: @Composable Ro
 
 @Composable
 fun RigaChat(act: MainActivity, c: Contatto) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val ch = Store.chat(c.id); val ult = ch.m.lastOrNull(); val pin = c.id in Store.g.pin
     var menu by remember { mutableStateOf(false) }
     var grande by remember { mutableStateOf(false) }
@@ -250,6 +251,7 @@ fun RigaRubrica(act: MainActivity, c: Contatto) {
 /* ================= RUBRICA ================= */
 @Composable
 fun Rubrica(act: MainActivity) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     var cerca by remember { mutableStateOf("") }
     var rel by remember { mutableStateOf("") }
     val l = (Store.g.extra + Store.rubrica).filter { (cerca.isBlank() || it.lei.contains(cerca, true)) && (rel.isBlank() || it.rel == rel) }

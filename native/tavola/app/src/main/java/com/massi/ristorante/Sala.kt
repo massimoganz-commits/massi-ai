@@ -278,6 +278,7 @@ fun Tondo(t: String, desc: String, on: () -> Unit) {
 
 @Composable
 fun ApriTavolo(t: Tavolo) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val p = Store.d.pren.find { it.data == oggi() && it.tav == t.id && it.arrivati != true }
     var n by remember(t.id) { mutableStateOf((p?.pers ?: t.posti).toString()) }
     Pagina("Tavolo ${t.nome}", t.zona, { Ui.tavolo = null }) {

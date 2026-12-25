@@ -127,6 +127,7 @@ fun MappaTab() {
 
 @Composable
 fun DettaglioEv(e: Ev, onClose: () -> Unit) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val ctx = LocalContext.current
     val t = tipo(e.k)
     val g = Store.giroDi(e)

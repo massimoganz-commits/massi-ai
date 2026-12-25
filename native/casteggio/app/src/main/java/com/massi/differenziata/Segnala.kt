@@ -53,6 +53,7 @@ object Bozza {
 
 @Composable
 fun SegnalaTab(act: MainActivity) {
+    Store.ver.intValue   // se cambiano i dati si ridisegna subito (25/12: restavano le scritte di prima)
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
