@@ -1,0 +1,16 @@
+#!/bin/bash
+# Usato da controllo.yml: la prova dell'app, poi 2500 tocchi a caso per cercare chiusure improvvise e blocchi.
+A=$1; mkdir -p /tmp/bin shots; printf '#!/bin/sh\nexec timeout 90 %s "$@"\n' "$(command -v adb)" > /tmp/bin/adb; chmod +x /tmp/bin/adb; ADB=$(command -v adb); export PATH=/tmp/bin:$PATH
+timeout 1300 bash native/$A/prova.sh > shots/uscita-$A.txt 2>&1; echo "prova.sh finita con $?" >> shots/uscita-$A.txt
+R=shots/scimmia-$A.txt; : > $R
+for f in out/*.apk; do
+  P=$(aapt dump badging "$f" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p"); V=$(aapt dump badging "$f" 2>/dev/null | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" | head -1)
+  echo "== $f $P versione $V" >> $R; adb install -r -g "$f" >> $R 2>&1
+  for s in 11 57; do
+    adb logcat -c; timeout 300 $ADB shell monkey -p $P -s $s --throttle 120 --pct-syskeys 0 --pct-appswitch 2 --pct-rotation 2 --ignore-security-exceptions 1250 > /tmp/m.txt 2>&1
+    echo "-- giro $s: $(grep -E 'Events injected|aborted|CRASH|NOT RESPONDING' /tmp/m.txt | tr '\n' ' ' | cut -c1-300)" >> $R
+    grep -A25 -E '^// (CRASH|Long Msg)|ANR in' /tmp/m.txt | head -45 >> $R; adb logcat -b crash -d | grep -v '^---' | head -40 >> $R
+    adb logcat -d | grep -E 'ANR in|chromium.*(Uncaught|TypeError|ReferenceError)' | cut -c1-300 | sort -u | head -12 >> $R
+    adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png shots/scimmia-$A-$s.png > /dev/null 2>&1; adb shell am force-stop $P
+  done
+done

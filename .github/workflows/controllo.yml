@@ -1,0 +1,67 @@
+# Prova TUTTE le app gia' pubblicate sul telefono virtuale, cosi' come sono sulla pagina fissa. Non costruisce e non pubblica nessuna app.
+name: Controllo di tutte le app
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Solo queste (nomi delle cartelle in native/, separati da spazio). Vuoto = tutte"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  elenco:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.e.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: e
+        env:
+          SOLO: ${{ github.event.inputs.app }}
+        run: |
+          l="$SOLO"; [ -z "$l" ] && l=$(for d in native/*/; do n=$(basename $d); [ -f $d/prova.sh ] && [ ! -f $d/.privata ] && echo $n; done)
+          echo "app=$(echo $l | tr ' ' '\n' | jq -R . | jq -sc .)" >> $GITHUB_OUTPUT
+  prova:
+    needs: elenco
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        app: ${{ fromJson(needs.elenco.outputs.app) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prende l'APK pubblicata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          A: ${{ matrix.app }}
+        run: |
+          mkdir -p out shots; for f in $(gh release view app --json assets -q '.assets[].name' | grep -i "^$A.*\.apk$"); do gh release download app -p "$f" -D out; done; ls -la out
+          sudo apt-get install -y aapt >/dev/null 2>&1 || true
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          A: ${{ matrix.app }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash strumenti/controllo.sh "$A"; true
+      - if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: controllo-${{ github.run_number }}
+          name: Controllo di tutte le app n. ${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          files: |
+            shots/*.png
+            shots/*.txt
