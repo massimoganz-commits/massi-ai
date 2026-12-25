@@ -1,0 +1,13 @@
+// Prova degli sfondi: node sfondi.cjs <cartella pagina> <cartella foto> <una foto.jpg>
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const[Q,O,F]=process.argv.slice(2);
+const T={html:'text/html',js:'text/javascript',webp:'image/webp',json:'application/json',woff2:'font/woff2'};
+const S=http.createServer((q,r)=>{const f=path.join(Q,q.url.split('?')[0].replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':T[f.split('.').pop()]||'application/octet-stream'});r.end(b)})}).listen(0);
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),p=await(await b.newContext({viewport:{width:412,height:915},deviceScaleFactor:2,hasTouch:true,isMobile:true})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
+const u='http://localhost:'+S.address().port+'/';await p.goto(u);await p.waitForTimeout(2500);const foto=async(n,js,t=800)=>{if(js)await p.evaluate(js);await p.waitForTimeout(t);await p.screenshot({path:`${O}/s${n}.png`})};
+await foto(1,"chiudiFoglio();mettiDivisa('babbo',true)");await foto(2,"T=1.1*22+5",300);await foto(3,"mettiDivisa(null,true);chiudiFoglio();$('[data-b=posto]').click()");
+const v={};for(const[n,id]of[['archivio','#sfarchivio'],['scatta','#sfscatta']]){await p.evaluate("P.sfondo=null;mettiSfondo();chiudiFoglio();$('[data-b=posto]').click()");const[c]=await Promise.all([p.waitForEvent('filechooser'),p.click(id)]);await c.setFiles(F);await p.waitForTimeout(1500);v[n]=await p.evaluate("[P.sfondo,!!$('#scena').style.backgroundImage]")}
+v.cattura=await p.evaluate("scattaFoto.getAttribute('capture')");v.peso=await p.evaluate("mio().then(b=>createImageBitmap(b)).then(b=>[b.width,b.height])");await foto(4);
+await p.reload();await p.waitForTimeout(2500);v.dopoRiavvio=await p.evaluate("[P.sfondo,!!$('#scena').style.backgroundImage]");await foto(5,"chiudiFoglio();$('[data-b=posto]').click()");
+v.costumeSuFoto=await p.evaluate("chiudiFoglio();mettiDivisa('babbo',true);const a=P.sfondo;mettiDivisa(null,true);[a,P.sfondo]");
+await p.click('[data-w=lapponia]',{timeout:1}).catch(()=>{});v.ms=await p.evaluate("P.sfondo='lapponia';mettiSfondo();(()=>{DS.lapponia(x0,.03);const t=performance.now();for(let i=0;i<60;i++)DS.lapponia(x0,.03);return (performance.now()-t)/60})()");
+v.menu=await p.evaluate("P.sfondo=null;mettiSfondo();chiudiFoglio();$('[data-b=posto]').click();const n=foglio.querySelectorAll('button').length;$('[data-w=lapponia]').click();[n,P.sfondo]");console.log(JSON.stringify(v),'errori:',er);await b.close();S.close()})()
