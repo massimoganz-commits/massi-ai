@@ -49,6 +49,34 @@ class MainActivity : ComponentActivity() {
     private var tts: TextToSpeech? = null
     private var pronto = false
     private val rete = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var dopoCam: ((Boolean) -> Unit)? = null
+    private val cam = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> val f = dopoCam; dopoCam = null; f?.invoke(ok) }
+    private fun conCamera(fn: (Boolean) -> Unit) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) fn(true)
+        else { dopoCam = fn; cam.launch(Manifest.permission.CAMERA) }
+    }
+    /* chiamata in corso: schermo acceso, voce in vivavoce o all'orecchio, e la pagina non si ferma se si cambia app */
+    private var inChiamata = false
+    private fun chiamata(on: Boolean, viva: Boolean) {
+        inChiamata = on; val f = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (on) window.addFlags(f) else window.clearFlags(f)
+        try {
+            val a = getSystemService(android.media.AudioManager::class.java)
+            a.mode = if (on) android.media.AudioManager.MODE_IN_COMMUNICATION else android.media.AudioManager.MODE_NORMAL
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                val cerca = if (viva) android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER else android.media.AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+                val d = a.availableCommunicationDevices; val fuori = d.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO || it.type == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET || it.type == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == android.media.AudioDeviceInfo.TYPE_USB_HEADSET }
+                if (on) (fuori ?: d.firstOrNull { it.type == cerca })?.let { a.setCommunicationDevice(it) } else a.clearCommunicationDevice()
+            } else @Suppress("DEPRECATION") { a.isSpeakerphoneOn = on && viva }
+        } catch (e: Exception) { Log.w("Molla", "chiamata: ${e.javaClass.simpleName}") }
+    }
+    private fun scatta() {
+        try {
+            val d = java.io.File(cacheDir, "selfie"); d.deleteRecursively(); d.mkdirs()
+            selfie = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.foto", java.io.File(d, "s${System.currentTimeMillis()}.jpg"))
+            scatto.launch(selfie!!)
+        } catch (e: Exception) { Log.w("Molla", "selfie: ${e.javaClass.simpleName}"); galleria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) }
+    }
     private var dopoMic: ((Boolean) -> Unit)? = null
     private val mic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> dopoMic?.invoke(ok); dopoMic = null }
     /* posizione (chat) e notifiche degli amici */
@@ -116,7 +144,12 @@ class MainActivity : ComponentActivity() {
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(r: PermissionRequest) { runOnUiThread {
-                if (r.origin.host != "massimoganz-commits.github.io" || PermissionRequest.RESOURCE_AUDIO_CAPTURE !in r.resources) { r.deny(); return@runOnUiThread }
+                if (r.origin.host != "massimoganz-commits.github.io" || (PermissionRequest.RESOURCE_AUDIO_CAPTURE !in r.resources && PermissionRequest.RESOURCE_VIDEO_CAPTURE !in r.resources)) { r.deny(); return@runOnUiThread }
+                // videochiamata (chiamata.js): la telecamera si chiede solo quando serve
+                if (PermissionRequest.RESOURCE_VIDEO_CAPTURE in r.resources) {
+                    conCamera { ok -> if (!ok) r.deny() else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in r.resources) conMicrofono { m -> r.grant(if (m) arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE, PermissionRequest.RESOURCE_AUDIO_CAPTURE) else arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) } else r.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) }
+                    return@runOnUiThread
+                }
                 val poi = { ok: Boolean -> if (ok) r.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else r.deny() }
                 if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) poi(true)
                 else { dopoMic = poi; mic.launch(Manifest.permission.RECORD_AUDIO) }
@@ -128,11 +161,8 @@ class MainActivity : ComponentActivity() {
             } }
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
                 dopoFoto?.onReceiveValue(null); dopoFoto = cb
-                if (p.isCaptureEnabled) try {
-                    val d = java.io.File(cacheDir, "selfie"); d.deleteRecursively(); d.mkdirs()
-                    selfie = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.foto", java.io.File(d, "s${System.currentTimeMillis()}.jpg"))
-                    scatto.launch(selfie!!); return true
-                } catch (e: Exception) { Log.w("Testa", "selfie: ${e.javaClass.simpleName}") }
+                // col permesso della telecamera nel manifesto, lo scatto lo vuole gia' concesso
+                if (p.isCaptureEnabled) { conCamera { ok -> if (ok) scatta() else { dopoFoto?.onReceiveValue(null); dopoFoto = null } }; return true }
                 galleria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)); return true
             }
             override fun onConsoleMessage(m: ConsoleMessage): Boolean { if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) Log.w("Testa", "ERRORE pagina: ${m.message()} (${m.sourceId()}:${m.lineNumber()})"); return true }
@@ -175,8 +205,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /* in finestrella o a schermo diviso il pupazzo resta vivo anche quando si tocca l altra app */
-    override fun onPause() { super.onPause(); giro++; tts?.stop(); viaOrecchio(); if (!isInMultiWindowMode) web.onPause() }
-    override fun onStop() { super.onStop(); web.onPause() }
+    override fun onPause() { super.onPause(); giro++; tts?.stop(); viaOrecchio(); if (!isInMultiWindowMode && !inChiamata) web.onPause() }
+    override fun onStop() { super.onStop(); if (!inChiamata) web.onPause() }
     override fun onStart() { super.onStart(); web.onResume(); Guardia.leggi(this) }
     override fun onResume() { super.onResume(); web.onResume() }
     override fun onDestroy() { Guardia.chiusa(web); rete.cancel(); viaOrecchio(); tts?.shutdown(); fondo.removeView(web); web.destroy(); super.onDestroy() }
@@ -200,6 +230,7 @@ class MainActivity : ComponentActivity() {
         }
         @JavascriptInterface fun condividi(t: String) { runOnUiThread { try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Condividi")) } catch (_: Exception) {} } }
         /* amici: restare collegati ad app chiusa, notifiche, file della chat */
+        @JavascriptInterface fun chiamata(on: Boolean, viva: Boolean) { runOnUiThread { this@MainActivity.chiamata(on, viva) } }
         @JavascriptInterface fun notifica(t: String, x: String) = Guardia.notifica(applicationContext, t, x)
         @JavascriptInterface fun guardia(on: Boolean) { runOnUiThread {
             if (on && android.os.Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { Guardia.imposta(applicationContext, true, casa); avvisi.launch(Manifest.permission.POST_NOTIFICATIONS) }
