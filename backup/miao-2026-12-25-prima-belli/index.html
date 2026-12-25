@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miao</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1d1a3d">
+<style>
+@font-face{font-family:Fredoka;src:url(font/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
+:root{--notte:#1d1a3d;--notte2:#2a2560;--viola:#3a3478;--occhi:#ffd23f;--naso:#ff8fab;--lilla:#b9b4ff;--latte:#fff8e7;--mut:#bdb7e6;--gatto:#f0a63a}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(120% 60% at 50% 0%,var(--notte2),var(--notte) 70%) fixed,var(--notte);color:var(--latte);font:16px/1.5 system-ui,-apple-system,sans-serif;
+ padding:12px 16px calc(28px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;overflow-x:hidden;min-height:100vh}
+h1,h2,.tit,.trad,.fr{font-family:Fredoka,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--occhi);outline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:28px;font-weight:600;margin:0;letter-spacing:.5px}
+#inst{display:none;background:transparent;border:1.5px solid var(--lilla);color:var(--lilla);border-radius:20px;padding:5px 12px;font-size:14px}
+/* gatti */
+.gatti{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}.gatti::-webkit-scrollbar{display:none}
+.av{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:62px;opacity:.55;transition:opacity .2s}
+.av svg{width:54px;height:54px;border-radius:50%;background:var(--viola);padding:6px;border:3px solid transparent;transition:border-color .2s}
+.av span{font-size:13px;font-family:Fredoka,sans-serif}
+.av.on{opacity:1}.av.on svg{border-color:var(--occhi)}
+.av.add svg{background:transparent;border:2px dashed var(--mut)}
+#nuovo{font:inherit;padding:8px 12px;border-radius:20px;border:2px solid var(--occhi);background:var(--viola);color:var(--latte);width:130px;align-self:center}
+/* muso */
+.palco{position:relative;display:flex;flex-direction:column;align-items:center;margin:10px 0 4px}
+#rec{background:none;border:0;padding:0;position:relative;width:230px;height:230px;border-radius:50%}
+#rec::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--occhi);opacity:0}
+#rec.rec::before{animation:onda 1.2s ease-out infinite}
+@keyframes onda{0%{opacity:.8;transform:scale(.92)}100%{opacity:0;transform:scale(1.25)}}
+#muso{width:100%;height:100%;overflow:visible}
+#muso .testa,#muso .orecchio{fill:var(--gatto);transition:fill .4s}
+#muso .orL{transform-origin:70px 70px;transition:transform .3s}#muso .orR{transform-origin:160px 70px;transition:transform .3s}
+#rec.rec .orL{transform:rotate(-10deg)}#rec.rec .orR{transform:rotate(10deg)}
+#muso .pup{transition:rx .3s,ry .3s}
+.palpebra{animation:blink 6s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.palpebra,#rec.rec::before{animation:none}}
+.hint{font-family:Fredoka,sans-serif;font-size:18px;margin:8px 0 0;text-align:center}
+.hint small{display:block;font-family:system-ui,sans-serif;font-size:13px;color:var(--mut)}
+canvas{width:200px;height:40px;display:block;margin:6px auto 0;opacity:0;transition:opacity .3s}canvas.on{opacity:1}
+/* risposta */
+.res{display:none}.res.on{display:block}
+.fum{position:relative;background:var(--latte);color:#2a2346;border-radius:26px;padding:18px 18px 14px;margin:18px 0 6px}
+.fum::before{content:"";position:absolute;top:-14px;left:50%;margin-left:-14px;border:14px solid transparent;border-top:0;border-bottom-color:var(--latte)}
+.fum .umore{display:flex;align-items:center;gap:10px}.fum .emo{font-size:38px;line-height:1}
+.tit{font-size:15px;font-weight:500;color:#6a5fb0}
+.trad{font-size:23px;font-weight:500;line-height:1.25;margin:10px 0 12px}
+.zampe{font-size:15px;letter-spacing:2px}.zampe i{opacity:.2;font-style:normal}.zampe b{font-weight:400}
+.spieg{font-size:14px;color:#4a4270;margin:8px 0 0}
+.mini{font-size:12.5px;color:#7a72a8;margin-top:6px}
+.azioni{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.azioni button{border:0;border-radius:20px;padding:9px 14px;font-size:14px;font-weight:600;background:#ece8ff;color:#3a3478}
+.azioni button.prim{background:#3a3478;color:var(--latte)}
+.cons{background:#fff3c4;border-radius:14px;padding:8px 12px;font-size:14px;margin-top:10px}
+/* foto */
+.fotob{display:flex;justify-content:center;margin:16px 0 4px}
+#fBtn,#gBtn{background:var(--viola);border:0;border-radius:24px;padding:12px 20px;font-family:Fredoka,sans-serif;font-size:17px}
+.foto{width:100%;border-radius:22px;margin-top:14px;display:none;max-height:300px;object-fit:cover}
+/* sezioni */
+section{margin-top:28px}h2{font-size:20px;font-weight:500;margin:0 0 10px}
+.voce{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start}
+.voce .e{font-size:24px;width:40px;height:40px;flex:none;border-radius:50%;background:var(--viola);display:grid;place-items:center}
+.voce .b{background:var(--notte2);border-radius:4px 18px 18px 18px;padding:8px 12px;flex:1}
+.voce .fr{font-size:16px}.voce .q{font-size:12.5px;color:var(--mut)}
+.vuoto{color:var(--mut);font-size:14px}
+.dz{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dz h3{grid-column:1/-1;font:500 16px Fredoka,sans-serif;color:var(--occhi);margin:12px 0 0}
+.dz div{background:var(--notte2);border-radius:16px;padding:10px 12px;font-size:13.5px;color:var(--mut)}
+.dz div b{display:block;color:var(--latte);font-family:Fredoka,sans-serif;font-weight:500;font-size:15px;margin-bottom:2px}
+.rapidi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.rapidi button{background:var(--viola);border:0;border-radius:20px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.rapidi .ic{font-size:26px}.rapidi b{font-family:Fredoka,sans-serif;font-weight:500;font-size:15px}.rapidi small{color:var(--mut);font-size:12.5px}
+.rapidi small.alt{color:var(--naso)}.rapidi button.ok{animation:ok .5s}@keyframes ok{50%{transform:scale(.95)}}
+.scheda{background:var(--notte2);border-radius:22px;padding:6px 14px}
+.campo{display:block;padding:10px 0;border-top:1px solid #ffffff14}.campo:first-child{border:0}
+.campo span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.campo input,.campo select,.campo textarea{font:inherit;width:100%;background:transparent;border:0;border-bottom:1.5px solid #ffffff22;color:var(--latte);padding:4px 0}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:0;border-bottom-color:var(--occhi)}
+.campo select option{color:#1d1a3d}.campo textarea{resize:vertical;min-height:44px}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.salvato{font-size:12.5px;color:var(--occhi);height:18px;text-align:right}
+.nota{color:var(--mut);font-size:12.5px;margin-top:22px}
+/* foto vere */
+.av .fotina{width:54px;height:54px;border-radius:50%;background:var(--viola) center 18%/118% no-repeat;border:3px solid transparent;display:block;transition:border-color .2s}
+.av .fotina.sua{background-size:cover;background-position:center}.av.on .fotina{border-color:var(--occhi)}
+#musoFoto{position:absolute;inset:-4px;display:none}#rec.vera #musoFoto{display:block}#rec.vera #muso{visibility:hidden}#rec.vera.muso{border-radius:0}
+#musoFoto img{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%);transition:opacity .08s;-webkit-user-drag:none}
+#musoFoto .ch,#musoFoto .mi,#rec.miao #musoFoto .no,#rec.occhi #musoFoto .no{opacity:0}#rec.miao #musoFoto .mi,#rec.occhi:not(.miao) #musoFoto .ch{opacity:1}#rec.miao #musoFoto .ch{opacity:0}
+#musoFoto .sua{width:220px;height:220px;object-fit:cover;border-radius:50%;bottom:9px;border:4px solid var(--viola)}
+#rec.rec #musoFoto{animation:ascolta .7s ease-in-out infinite alternate}@keyframes ascolta{to{transform:rotate(3deg) scale(1.03)}}
+#cambia,#togli{background:none;border:0;color:var(--lilla);font-size:13.5px;padding:8px;margin-top:2px;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){#rec.rec #musoFoto{animation:none}}
+.fotob{gap:10px;flex-wrap:wrap}.fotob .due3{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.fotob .due3 button{background:var(--occhi);color:#1d1a3d;border:0;border-radius:24px;padding:13px 10px;font:600 17px Fredoka,sans-serif}
+/* diario a voce */
+.dv{background:var(--notte2);border-radius:24px;padding:16px;display:grid;grid-template-columns:76px 1fr;gap:4px 14px;align-items:center}
+#dvBtn{--l:0;width:76px;height:76px;border-radius:50%;border:0;background:var(--occhi);display:grid;place-items:center;grid-row:span 2;box-shadow:0 0 0 calc(var(--l)*14px) #ff8fab66;transition:box-shadow .1s}#dvBtn svg{width:34px;height:34px}
+#dvBtn.rec{background:var(--naso)}#dvBtn .q{display:none}#dvBtn.rec .m{display:none}#dvBtn.rec .q{display:block}#dvBtn:disabled{opacity:.6}
+#dvTit{font:500 18px Fredoka,sans-serif;align-self:end}#dvStato{font-size:13.5px;color:var(--mut);align-self:start}#dvTesto{grid-column:1/-1;font-size:17px;margin-top:6px}#dvTesto:empty{display:none}
+#note h3{font:500 15px Fredoka,sans-serif;color:var(--occhi);margin:18px 0 8px}#note h3::first-letter{text-transform:uppercase}
+.nt{background:var(--notte2);border-radius:20px;padding:12px 14px;margin-bottom:10px}.nt-su{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.nt p{margin:6px 0;font-size:16.5px;overflow-wrap:anywhere}
+.nt-play{width:44px;height:44px;border-radius:50%;border:0;background:var(--viola);font-size:15px;flex:none}.nt-f{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.nt-f span{background:#ffd23f22;color:var(--occhi);border-radius:12px;padding:4px 10px;font-size:13.5px}
+.nt-az{display:flex;flex-wrap:wrap;gap:2px 16px}.nt-az button,.altre{background:none;border:0;color:var(--lilla);font-size:13.5px;padding:8px 0}.nt-az .rosso{color:var(--naso);font-weight:600}
+.nt textarea{font:inherit;width:100%;min-height:80px;margin:8px 0;background:var(--notte);color:var(--latte);border:1.5px solid var(--lilla);border-radius:14px;padding:10px}
+/* giochi: elenco */
+.g-oggi{width:100%;display:flex;gap:14px;align-items:center;text-align:left;border:0;border-radius:24px;padding:16px;background:linear-gradient(120deg,#ffd23f,#ff9f6b);color:#2a2346;font-size:14px}.g-oggi span{font-size:44px;line-height:1}.g-oggi small,.g-oggi b{display:block}.g-oggi b{font:600 21px/1.2 Fredoka,sans-serif}
+.g-filtri{display:flex;gap:8px;overflow-x:auto;margin:12px -16px;padding:0 16px;scrollbar-width:none}.g-filtri button{flex:none;background:transparent;border:1.5px solid var(--viola);border-radius:20px;padding:9px 14px;font-size:14px}.g-filtri [aria-pressed=true]{background:var(--latte);color:#1d1a3d;border-color:var(--latte)}
+.g-lista{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g-lista button{border:0;border-radius:20px;padding:14px;text-align:left;background:var(--viola);display:flex;flex-direction:column;gap:2px;min-height:122px}.g-lista .gatto{background:#25605e}.g-lista .azione{background:#6d3557}.g-lista .spazio{background:#1f3f7a}.g-lista .avventura{background:#7a4a1f}
+.g-tutti{display:block;width:100%;margin-top:10px;background:none;border:1.5px solid var(--lilla);color:var(--lilla);border-radius:20px;padding:12px;font-size:15px}.g-lista span{font-size:32px;line-height:1.2}.g-lista b{font:500 16.5px/1.2 Fredoka,sans-serif}.g-lista small{font-size:13px;line-height:1.3;color:#e6e1ff}
+/* giochi: schermo */
+#gioco{position:fixed;inset:0;z-index:50;background:var(--notte);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.g-alto{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}.g-alto b{font:500 18px Fredoka,sans-serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g-alto button{width:44px;height:44px;border:0;border-radius:50%;background:var(--viola);font-size:20px;flex:none}#g-via{font-size:28px;line-height:1}
+#g-via{touch-action:manipulation}#g-punti{font:600 22px Fredoka,sans-serif;color:var(--occhi);font-variant-numeric:tabular-nums}
+#g-info{text-align:center;font-size:15px;line-height:22px;height:30px;padding:0 10px 8px;white-space:nowrap}#g-area{flex:1;position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;touch-action:none;padding:0 0 env(safe-area-inset-bottom)}
+.g-tela{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:1;touch-action:none}#g-area img{max-width:100%;pointer-events:none}
+#g-fine{position:absolute;inset:0;display:none;place-items:center;background:#1d1a3dd9;padding:20px}.g-carta{background:var(--latte);color:#2a2346;border-radius:28px;padding:20px;width:min(320px,100%);text-align:center;display:grid;gap:10px}.g-carta img{height:130px;margin:0 auto}.g-carta h3{font:600 23px/1.2 Fredoka,sans-serif;margin:0}.g-carta p{margin:0}
+.g-carta button,#g-area .prim,.g-tasto{border:0;border-radius:22px;padding:14px;font:500 17px Fredoka,sans-serif;background:#ddd7ff;color:#2a2346}.g-carta .prim,#g-area .prim{background:#3a3478;color:var(--latte)}#g-area .prim{background:var(--occhi);color:#1d1a3d;padding:14px 28px}
+.g-gr{display:grid;gap:6px;width:min(calc(100vw - 20px),500px,calc((100dvh - 190px)*var(--n)/var(--m)));touch-action:none}.g-gr>*{border:0;border-radius:12px;background:var(--viola);aspect-ratio:1;padding:0;display:grid;place-items:center;overflow:hidden;font:600 22px Fredoka,sans-serif;position:relative;min-width:0;touch-action:none}.g-gr img{width:92%;height:92%;object-fit:contain}
+.buchi{gap:12px}.buchi>*{border-radius:50%;background:radial-gradient(#0c0a20 55%,#5b3d2a 58%)}.buchi span{display:grid;place-items:center;width:100%;height:100%;transform:translateY(110%);transition:transform .12s}.buchi .su span{transform:none}.buchi img{width:74%;height:74%}
+.memo i{font-style:normal;font-size:28px;opacity:.6}.memo img{position:absolute;inset:4%;opacity:0}.memo .su{background:var(--latte)}.memo .su img{opacity:1}.memo .su i{opacity:0}.memo .ok{background:#a9e8c0}
+.tris{width:min(calc(100vw - 40px),400px)}.tris .ok,.forza .ok{box-shadow:inset 0 0 0 5px var(--occhi)}.forza>*{border-radius:50%;background:#120f2c}.forza{background:#3459b8;padding:8px;border-radius:18px}.forza .g1{background:#ffd23f}.forza .g2{background:#ff6b8a}
+.g2048>*{align-content:center;gap:2px;border-radius:16px}.g2048 b{font-size:32px;line-height:1.1}.g2048 small{font-size:17px}
+.puz{gap:3px;width:min(calc(100vw - 30px),440px,calc(100dvh - 320px))}.puz>*{background-size:300% 300%;background-color:#6a5fb0;border-radius:8px}.puz .vuoto{background-color:transparent}.g-mini{display:grid;justify-items:center;font-size:13px;color:var(--mut);gap:4px}.g-mini img{height:84px;width:84px;background:linear-gradient(135deg,#6a5fb0,#ff8fab);border-radius:10px;object-fit:fill}
+.mine{gap:3px;width:min(calc(100vw - 16px),460px,calc((100dvh - 230px)*.8))}.mine>*{border-radius:7px;background:#3f8a4f;font-size:19px}.mine .ap{background:#d9c9a3;color:#24487a}.mine [data-n="2"]{color:#22693a}.mine [data-n="3"]{color:#b3261e}.mine [data-n="4"],.mine [data-n="5"],.mine [data-n="6"]{color:#6a1b7a}.g-tasto{background:var(--occhi);min-width:230px}
+.simon{gap:14px;width:min(calc(100vw - 30px),420px)}.simon>*{border-radius:30px;opacity:.55;transition:opacity .08s,transform .08s}.simon .s0{background:#d65a5a}.simon .s1{background:#3f7fd6}.simon .s2{background:#3fa866}.simon .s3{background:#c9a227}.simon .su{opacity:1;transform:scale(1.05)}
+.g-quiz,.g-par,.g-conta{width:min(100%,460px);padding:0 16px;text-align:center;display:grid;gap:10px;justify-items:center}.g-quiz img,.g-par>img{height:120px}.g-quiz h3,.g-conta h3{font:500 21px/1.3 Fredoka,sans-serif;margin:0}.g-quiz>div{display:grid;gap:10px;width:100%}.g-quiz>div button{border:0;border-radius:18px;padding:14px;background:var(--viola);font-size:16.5px}.g-quiz .ok{background:#2c8a57!important}.g-quiz .no{background:#a83a4c!important}.g-quiz p{margin:0;min-height:24px;color:var(--mut)}
+.g-chi{display:grid;gap:16px;justify-items:center;width:100%}.lente{width:220px;height:220px;border-radius:50%;border:8px solid var(--occhi);background-color:var(--viola);background-repeat:no-repeat}.tempo{width:220px;height:8px;border-radius:4px;background:var(--viola);overflow:hidden}.tempo i{display:block;height:100%;background:var(--naso)}
+.due2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,360px);padding:0 10px}.due2 button{border:0;border-radius:24px;background:var(--viola);padding:14px;font:500 20px Fredoka,sans-serif;display:grid;justify-items:center;gap:4px}.due2 img{height:90px}
+.g-centro{text-align:center;padding:0 20px}.g-centro .muso{background:none;border:0;padding:0;touch-action:none}.g-centro img{height:min(46dvh,320px)}.g-centro p{font-size:18px;min-height:56px}
+.g-par p{font-size:18px;margin:0}.g-par .let{display:flex;gap:4px;justify-content:center;width:100%}.g-par .let span{flex:0 1 30px;min-width:0;height:38px;border-bottom:3px solid var(--occhi);font:600 25px Fredoka,sans-serif;text-transform:uppercase}.g-par .tas{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%}.g-par .tas button{height:46px;border:0;border-radius:12px;background:var(--viola);font:500 20px Fredoka,sans-serif;text-transform:uppercase}.g-par .ok{background:#2c8a57!important}.g-par .no{opacity:.3}
+.g-trova{display:grid;gap:4px;width:min(calc(100vw - 16px),480px,calc(100dvh - 160px))}.g-trova button{border:0;border-radius:12px;background:var(--viola);padding:2px;aspect-ratio:1;min-width:0;touch-action:none}.g-trova img{width:100%;height:100%;object-fit:contain}
+.luci>*{background:#0f0d25}.luci img{opacity:.35}.luci .su{background:var(--occhi)}.luci .su img{opacity:1}.pappa{gap:4px}.pappa>*{font-size:min(8vw,36px);line-height:1}.pappa .su{background:var(--occhi)}.pappa .via{transform:scale(.2);transition:transform .2s}
+.campo20{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%}.campo20 span{height:min(13dvh,90px);display:grid;place-items:center}.campo20 img{height:100%}
+</style></head><body>
+<header><h1>Miao</h1><button id="inst">Installa</button></header>
+<div class="gatti" id="gatti"></div>
+
+<div class="palco">
+ <button id="rec" aria-label="Ascolta il miagolio">
+  <svg id="muso" viewBox="0 0 230 230" aria-hidden="true">
+   <g class="orL"><path class="orecchio" d="M38 100 L52 18 L110 60 Z"/><path d="M52 82 L60 38 L92 62 Z" fill="#ff8fab" opacity=".55"/></g>
+   <g class="orR"><path class="orecchio" d="M192 100 L178 18 L120 60 Z"/><path d="M178 82 L170 38 L138 62 Z" fill="#ff8fab" opacity=".55"/></g>
+   <ellipse class="testa" cx="115" cy="130" rx="92" ry="82"/>
+   <g><ellipse cx="78" cy="120" rx="20" ry="22" fill="#ffd23f"/><ellipse class="pup" cx="78" cy="122" rx="5" ry="17" fill="#1d1a3d"/><circle cx="84" cy="112" r="4" fill="#fff"/>
+    <ellipse class="palpebra" cx="78" cy="120" rx="21" ry="23" fill="var(--gatto)"/></g>
+   <g><ellipse cx="152" cy="120" rx="20" ry="22" fill="#ffd23f"/><ellipse class="pup" cx="152" cy="122" rx="5" ry="17" fill="#1d1a3d"/><circle cx="158" cy="112" r="4" fill="#fff"/>
+    <ellipse class="palpebra" cx="152" cy="120" rx="21" ry="23" fill="var(--gatto)"/></g>
+   <path d="M106 152 h18 l-9 10 z" fill="#ff8fab"/>
+   <path d="M115 162 q-10 14 -22 6 M115 162 q10 14 22 6" stroke="#2a2346" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <g stroke="#fff8e7" stroke-width="2.5" stroke-linecap="round" opacity=".8"><path d="M70 160 L22 152 M70 168 L24 172"/><path d="M160 160 L208 152 M160 168 L206 172"/></g>
+  </svg>
+ <span id="musoFoto" aria-hidden="true"></span>
+ </button>
+ <p class="hint" id="hint">Tocca il muso<small>e avvicina il telefono mentre <span class="nm"></span> miagola</small></p>
+ <canvas id="cv" width="400" height="80"></canvas>
+ <button id="cambia">Cambia la foto di <span class="nm"></span></button><button id="togli">Togli <span class="nm"></span></button><input type="file" id="cIn" accept="image/*" hidden>
+</div>
+<div class="res" id="rA"></div>
+
+<div class="fotob"><div class="due3"><button id="vaiDiario">🎤 Racconta</button><button id="vaiGiochi">🎮 Giochi</button></div><button id="fBtn">📷 Leggi il corpo da una foto</button><button id="gBtn">🖼️ Dalla galleria</button></div>
+<input type="file" id="gIn" accept="image/*" hidden>
+<input type="file" id="fIn" accept="image/*" capture="environment" hidden>
+<img class="foto" id="fImg" alt="Foto del gatto">
+<div class="res" id="rF"></div>
+
+<section id="sDiario"><h2>Il diario di <span class="nm"></span></h2>
+ <div class="dv"><button id="dvBtn" aria-label="Registra una nota nel diario"><svg class="m" viewBox="0 0 24 24" fill="none" stroke="#1d1a3d" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#1d1a3d"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><svg class="q" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="#1d1a3d"/></svg></button>
+  <div id="dvTit">Racconta com'è andata</div><div id="dvStato" role="status">Salvo il vocale, lo scrivo e aggiorno la scheda.</div><div id="dvTesto"></div></div>
+ <div id="note"></div>
+</section>
+<section id="sGiochi"><h2>Giochi</h2><div id="giochi"></div></section>
+<section><h2>La scheda di <span class="nm"></span></h2>
+ <div class="rapidi">
+  <button id="qLet"><span class="ic">🧺</span><b>Ho pulito la lettiera</b><small id="sLet">mai segnato</small></button>
+  <button id="qPap"><span class="ic">🍽️</span><b>Ha mangiato</b><small id="sPap">mai segnato</small></button>
+ </div>
+ <div class="scheda" id="scheda"></div>
+</section>
+<section><h2>Cosa ha detto <span id="dNome"></span></h2><div id="diario"></div><div class="nt-az" id="dAz"><button id="dCon">Condividi quello che ha detto</button><button id="dVia">Cancella tutto</button></div></section>
+<section><h2>Come parlano i gatti</h2><div class="dz" id="dz"></div></section>
+<p class="nota">Miao usa quello che dicono gli studi sui gatti: tono che sale o scende, durata, fusa, soffio. È un aiuto per capirli, non una traduzione parola per parola. Il miagolio resta sul telefono; la foto viene letta da Gemini. I vocali del diario restano sul telefono; per scriverli uso il riconoscimento vocale del telefono e, se non basta, Gemini.</p>
+
+<script>
+const $=s=>document.querySelector(s);
+const API='https://script.google.com/macros/s/AKfycbzNr8BLuo6R9ZnzbLGjiKsYBriw5ErPTgHVBBRxpXmL2ogCh-hPzUisDchDRVBD9XAS/exec';
+const KEY='miao-v1';let S={gatti:['Pandoro','Ultimo'],sel:'Pandoro',diario:[],col:{Pandoro:'#f0a63a',Ultimo:'#8a8fa8'}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.gatti)S=Object.assign(S,x)}catch(_){}
+if(window.Nativo&&!localStorage.getItem('miao-apk')){try{const x=JSON.parse(Nativo.dati());if(x&&x.gatti&&((x.diario||[]).length||Object.keys(x.schede||{}).length||x.gatti.length>2))S=Object.assign(S,x)}catch(_){}try{localStorage.setItem('miao-apk','1')}catch(_){}}
+S.col=Object.assign({Pandoro:'#f0a63a',Ultimo:'#8a8fa8'},S.col||{});
+const PAL=['#e8835a','#4a4a5e','#d9c3a5','#f2ece0','#a0714f','#c9a0dc'];const colore=g=>S.col[g]||(S.col[g]=PAL[S.gatti.indexOf(g)%PAL.length]);
+const mini=c=>`<svg viewBox="0 0 60 60"><path d="M12 26 L15 6 L28 17 Z M48 26 L45 6 L32 17 Z" fill="${c}"/><ellipse cx="30" cy="34" rx="22" ry="19" fill="${c}"/><circle cx="22" cy="32" r="4" fill="#ffd23f"/><circle cx="38" cy="32" r="4" fill="#ffd23f"/><path d="M28 40h4l-2 2z" fill="#ff8fab"/></svg>`;
+/* foto vere: Pandoro e Ultimo ce l'hanno già, per gli altri (o per cambiarla) la sceglie chi usa l'app */
+const VERI={Pandoro:'pandoro',Ultimo:'ultimo'};const faccia=g=>{const f=(S.foto||{})[g];return f?`<i class="fotina sua" style="background-image:url(${f})"></i>`:VERI[g]?`<i class="fotina" style="background-image:url(foto/m_${VERI[g]}.webp)"></i>`:mini(colore(g))};
+function musoVero(){const f=(S.foto||{})[S.sel],v=VERI[S.sel],m=$('#musoFoto');$('#rec').classList.toggle('vera',!!(f||v));m.innerHTML=f?`<img class="sua" src="${f}" alt="">`:v?`<img class="no" src="foto/m_${v}.webp" alt=""><img class="ch" src="foto/m_${v}_chiuso.webp" alt=""><img class="mi" src="foto/m_${v}_miao.webp" alt="">`:''}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}if(window.Nativo)try{const{foto,note,...x}=S;Nativo.salva(JSON.stringify(x))}catch(_){}};
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* significati, dagli studi sulle vocalizzazioni feline (Schötz, Tavernier, Nicastro) */
+const SIG={
+ fame:{e:'🍽️',t:'Ho fame / voglio qualcosa',f:['Umano, la ciotola è vuota. Lo vedi anche tu.','Pappa. Adesso. Grazie.','Ti ho chiamato per un motivo importante: il cibo.'],s:'Miagolio lungo, forte e con il tono che sale alla fine: è il classico "per favore" rivolto a te.'},
+ attenzione:{e:'👋',t:'Cerco attenzione',f:['Ehi, guardami! Sono qui.','Vieni a giocare con me?','Coccole, per favore.'],s:'Miagolio medio con il tono che sale: una richiesta gentile, di solito di attenzioni o di aprire una porta.'},
+ saluto:{e:'😺',t:'Ciao, che bello vederti',f:['Oh, sei tornato!','Ciao ciao!','Brrrp! Eccomi.'],s:'Suono corto e acuto, tipo trillo: è il saluto amichevole che i gatti usano con chi conoscono.'},
+ lamento:{e:'😾',t:'Qualcosa non mi piace',f:['Non mi va, lasciami stare.','Uffa, non sono contento.','Così no, eh.'],s:'Tono che scende e voce più bassa: di solito vuol dire fastidio, disagio o "non sono d\'accordo".'},
+ stress:{e:'⚠️',t:'Sono agitato o mi fa male qualcosa',f:['Non sto bene, aiutami.','Ho paura, qualcosa non va.','Sono molto agitato.'],s:'Miagolio lungo, forte e basso, ripetuto: può essere stress, paura o dolore. Se continua, meglio sentire il veterinario.'},
+ fusa:{e:'😻',t:'Sono tranquillo e contento',f:['Sto benissimo qui.','Continua così, mi piace.','Pace e relax.'],s:'Vibrazione bassa e continua: le fusa. Di solito è contentezza (a volte i gatti fanno le fusa anche per calmarsi).'},
+ soffio:{e:'🙀',t:'Stai lontano, ho paura',f:['Non ti avvicinare!','Sono spaventato, dammi spazio.','Fermo lì!'],s:'Soffio o ringhio senza tono: è difesa. Non toccarlo, lascialo calmare da solo.'},
+ caccia:{e:'🐦',t:'Ho visto una preda',f:['Uccellino... ti prendo!','Ek-ek-ek! Guarda là fuori!','Che voglia di cacciare.'],s:'Versi corti e veloci ripetuti (il "chattering"): eccitazione davanti a uccelli o insetti.'}
+};
+const DIZ=[
+['La voce',[['Miagolio che sale ↗','Richiesta: cibo, attenzione, apri la porta'],['Miagolio che scende ↘','Fastidio, disagio, "non mi va"'],['Trillo corto "brrrp"','Saluto amichevole, "seguimi"'],['Fusa','Contentezza (o si sta calmando)'],['Soffio / ringhio','Paura, difesa: dagli spazio'],['Versi veloci alla finestra','Eccitazione per una preda'],['Miagolio muto','Apre la bocca senza suono: di solito è una richiesta gentile'],['Lamento lungo e profondo','Stress, dolore o calore. Se continua, chiama il veterinario'],['Miagola più del solito','Se è un cambiamento improvviso, meglio farlo vedere']]],
+['La coda',[['Coda dritta in su','Felice di vederti'],['Coda gonfia','Spavento'],['Dritta con la punta piegata','Amichevole e curioso'],['Che sbatte da un lato all\'altro','Nervoso: meglio smettere di toccarlo'],['Solo la punta che si muove','Concentrato, o un po\' infastidito'],['Bassa o tra le zampe','Paura o insicurezza'],['Avvolta intorno a te','Affetto, come un abbraccio'],['Dritta che vibra','Gran contentezza. Se è contro un muro, può marcare']]],
+['Orecchie e occhi',[['Orecchie indietro e piatte','Paura o rabbia'],['Orecchie in avanti','Interessato e tranquillo'],['Orecchie di lato','Irritato o incerto'],['Orecchie che si girano da sole','Sta ascoltando intorno'],['Occhi socchiusi, battito lento','Fiducia: è il "bacio" dei gatti'],['Pupille grandi','Buio, gioco, eccitazione o paura'],['Pupille strette','Tanta luce, oppure è teso'],['Sguardo fisso senza battere','Sfida: guarda da un\'altra parte'],['Baffi in avanti','Curioso, pronto alla caccia']]],
+['Il corpo',[['Pancia all\'aria','Si fida, ma non sempre vuole carezze lì'],['Impastare con le zampe','Si sente al sicuro, come da cucciolo'],['Si strofina su di te','Ti lascia il suo odore: sei di famiglia'],['Testata leggera','Saluto affettuoso'],['Schiena ad arco e pelo dritto','Spaventato, vuole sembrare più grande'],['Schiena ad arco che si stira','Si è appena svegliato, è rilassato'],['Accucciato che muove il sedere','Sta per saltare'],['Seduto con le zampe sotto','Tranquillo, a riposo'],['Rannicchiato e fermo a lungo','Può avere male: tienilo d\'occhio'],['Ti porta un regalo','Istinto di caccia: lo porta in un posto sicuro'],['Ti lecca','Ti cura come uno di famiglia'],['Mordicchia piano','Gioco, oppure "basta così"'],['Si nasconde più del solito','Stress o malessere: controlla se mangia'],['Lecca sempre lo stesso punto','Prurito, stress o dolore: senti il veterinario']]]];
+$('#dz').innerHTML=DIZ.map(([g,l])=>`<h3>${g}</h3>`+l.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')).join('');
+
+const RANDAGIO='Trovatello';
+function gatti(){$('#gatti').innerHTML=S.gatti.map(g=>`<button class="av${g===S.sel?' on':''}" data-g="${esc(g)}">${faccia(g)}<span>${esc(g)}</span></button>`).join('')+`<button class="av add" id="add"><svg viewBox="0 0 60 60"><path d="M30 18v24M18 30h24" stroke="#bdb7e6" stroke-width="4" stroke-linecap="round"/></svg><span>Aggiungi</span></button>`+(S.gatti.includes(RANDAGIO)?'':`<button class="av add" id="rand"><svg viewBox="0 0 60 60"><path d="M14 26V12l10 7h12l10-7v14a16 16 0 0 1-32 0z" fill="none" stroke="#bdb7e6" stroke-width="3.5" stroke-linejoin="round"/><circle cx="24" cy="29" r="2.4" fill="#bdb7e6"/><circle cx="36" cy="29" r="2.4" fill="#bdb7e6"/></svg><span>${RANDAGIO}</span></button>`);
+ $('#gatti').querySelectorAll('.av').forEach(b=>b.onclick=()=>{if(b.id==='rand'){S.gatti.push(RANDAGIO);S.sel=RANDAGIO;colore(RANDAGIO);save();gatti();diario();return}if(b.id==='add'){b.outerHTML='<input id="nuovo" placeholder="Nome, poi Invio" aria-label="Nome del nuovo gatto">';const n=$('#nuovo');n.focus();
+  const ok=()=>{const v=n.value.trim();if(v&&!S.gatti.includes(v)){S.gatti.push(v);S.sel=v;colore(v);save()}gatti();diario()};n.onkeydown=e=>{if(e.key==='Enter')n.blur()};n.onblur=ok;return}S.sel=b.dataset.g;save();gatti();diario()});
+ document.documentElement.style.setProperty('--gatto',colore(S.sel));$('#dNome').textContent=S.sel;document.querySelectorAll('.nm').forEach(x=>x.textContent=S.sel);save();if(window.scheda&&$('#scheda'))scheda();musoVero();$('#togli').style.display=S.gatti.length>2||!VERI[S.sel]?'inline-block':'none';$('#togli').disabled=S.gatti.length<2;if(window.Diario)Diario.disegna()}
+function diario(){const l=S.diario.filter(d=>d.g===S.sel).slice(-15).reverse();
+ $('#dAz').style.display=l.length?'flex':'none';$('#diario').innerHTML=l.length?l.map(d=>`<div class="voce"><div class="e">${d.e}</div><div class="b"><div class="fr">“${esc(d.f)}”</div><div class="q">${esc(d.t)}, ${d.k==='f'?'dalla foto':'dal miagolio'}, ${new Date(d.ts).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join(''):'<p class="vuoto">Ancora niente: tocca il muso qui sopra quando '+esc(S.sel)+' miagola.</p>'}
+const CAMPI=[
+ ['cibo','Cibo preferito','text','es. umido al tonno, crocchette Purina'],
+ ['noCibo','Cibi che non mangia','text','es. pollo secco, verdure'],
+ ['pasti','Orari dei pasti','text','es. 7:00 e 19:00'],
+ ['dose','Quanto mangia','text','es. 1 bustina + 40 g crocchette'],
+ ['lettiera','Tipo di lettiera','select',['','Agglomerante (argilla)','Silicio','Vegetale / mais','Tofu','Pellet di legno','Carta']],
+ ['ogniLet','Pulizia lettiera ogni','select',['','Ogni giorno','Ogni 2 giorni','Ogni 3 giorni','Una volta a settimana']],
+ ['peso','Peso (kg)','text','es. 4,8'],['nascita','Nato il','date',''],
+ ['vet','Veterinario','text','nome e telefono'],['vacc','Prossimo vaccino o controllo','date',''],['pulci','Prossimo antipulci','date',''],
+ ['gioco','Giochi preferiti','text','es. bastoncino con piume'],['note','Note e manie','area','es. ha paura dell\'aspirapolvere']];
+const SK=g=>(S.schede||(S.schede={}))[g]||(S.schede[g]={});
+function scheda(){const d=SK(S.sel);
+ const f=([k,l,t,o])=>`<label class="campo"><span>${l}</span>${t==='select'?`<select data-k="${k}">${o.map(x=>`<option${d[k]===x?' selected':''} value="${x}">${x||'Scegli…'}</option>`).join('')}</select>`:t==='area'?`<textarea data-k="${k}" placeholder="${o}">${esc(d[k]||'')}</textarea>`:`<input data-k="${k}" type="${t}" placeholder="${o}" value="${esc(d[k]||'')}">`}</label>`;
+ const byK=Object.fromEntries(CAMPI.map(c=>[c[0],c]));
+ $('#scheda').innerHTML=['cibo','noCibo','pasti','dose','lettiera','ogniLet'].map(k=>f(byK[k])).join('')+`<div class="due">${f(byK.peso)}${f(byK.nascita)}</div>`+['vet','vacc','pulci','gioco','note'].map(k=>f(byK[k])).join('')+'<div class="salvato" id="salv"></div>';
+ $('#scheda').querySelectorAll('[data-k]').forEach(el=>el.onchange=el.oninput=()=>{SK(S.sel)[el.dataset.k]=el.value;save();$('#salv').textContent='Salvato';clearTimeout(window._sv);window._sv=setTimeout(()=>$('#salv').textContent='',1500);if(['ogniLet','vacc','pulci'].includes(el.dataset.k))rapidi()});
+ rapidi()}
+const fa=ts=>{if(!ts)return null;const m=Math.round((Date.now()-ts)/60000);if(m<60)return m<2?'adesso':m+' minuti fa';const h=Math.round(m/60);if(h<24)return h+(h==1?' ora fa':' ore fa');const g=Math.round(h/24);return g==1?'ieri':g+' giorni fa'};
+function rapidi(){const d=SK(S.sel),lim={'Ogni giorno':1,'Ogni 2 giorni':2,'Ogni 3 giorni':3,'Una volta a settimana':7}[d.ogniLet]||2;
+ const gl=d.ultLet?(Date.now()-d.ultLet)/864e5:null;$('#sLet').textContent=d.ultLet?'Pulita '+fa(d.ultLet)+(gl>=lim?': è ora di pulirla':''):'Mai segnata';$('#sLet').className=gl!=null&&gl>=lim?'alt':'';
+ $('#sPap').textContent=d.ultPap?'Ultima pappa '+fa(d.ultPap):'Mai segnato';
+ let v=$('#avv');if(!v){v=document.createElement('div');v.id='avv';v.className='cons';v.style.cssText='margin:0 0 12px;color:#2a2346';$('.rapidi').after(v)}
+ const tra=x=>x?Math.ceil((new Date(x+'T12:00')-Date.now())/864e5):null,dice=(n,g)=>n+' '+(g<0?'scaduto da '+(-g)+(g===-1?' giorno':' giorni'):g===0?'oggi':g===1?'domani':'tra '+g+' giorni');
+ const gg=tra(d.vacc),gp=tra(d.pulci),av=[];if(gg!=null&&gg>=0&&gg<=14)av.push('💉 '+dice('Vaccino o controllo',gg));if(gp!=null&&gp>=-60&&gp<=7)av.push('🪲 '+dice('Antipulci',gp));v.style.display=av.length?'block':'none';v.innerHTML=av.join('<br>');
+}
+$('#qLet').onclick=()=>{SK(S.sel).ultLet=Date.now();save();rapidi();$('#qLet').classList.remove('ok');void $('#qLet').offsetWidth;$('#qLet').classList.add('ok')};
+$('#qPap').onclick=()=>{SK(S.sel).ultPap=Date.now();save();rapidi();$('#qPap').classList.remove('ok');void $('#qPap').offsetWidth;$('#qPap').classList.add('ok')};
+setInterval(()=>rapidi(),60000);
+function annota(k,e,t,f){S.diario.push({g:S.sel,k,e,t,f,ts:Date.now()});if(S.diario.length>300)S.diario=S.diario.slice(-300);save();diario()}
+function parla(t){try{bocca(t);if(window.Nativo)return Nativo.parla(t);const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
+/* occhi che si chiudono ogni tanto, bocca che si apre mentre parla */
+let bT;function bocca(t){clearInterval(bT);const r=$('#rec');let n=Math.min(40,Math.ceil(t.length/4));r.classList.add('miao');bT=setInterval(()=>{r.classList.toggle('miao');if(--n<=0){clearInterval(bT);r.classList.remove('miao')}},170)}
+setInterval(()=>{const r=$('#rec');r.classList.add('occhi');setTimeout(()=>r.classList.remove('occhi'),170)},4300);
+const dueVolte=(b,si,f)=>{const t=b.innerHTML;b.onclick=()=>{if(b.dataset.si){delete b.dataset.si;b.innerHTML=t;f();return}b.dataset.si=1;b.textContent=si;setTimeout(()=>{if(b.dataset.si){delete b.dataset.si;b.innerHTML=t;document.querySelectorAll('.nm').forEach(x=>x.textContent=S.sel)}},3500)}};
+dueVolte($('#dVia'),'Sì, cancella tutto',()=>{S.diario=S.diario.filter(d=>d.g!==S.sel);save();diario()});
+dueVolte($('#togli'),'Sì, togli il gatto e la sua scheda',()=>{if(S.gatti.length<2)return;const g=S.sel;S.gatti=S.gatti.filter(x=>x!==g);S.diario=S.diario.filter(d=>d.g!==g);if(S.schede)delete S.schede[g];if(S.foto)delete S.foto[g];if(S.note)S.note.forEach(n=>{if(n.g.length>1)n.g=n.g.filter(x=>x!==g)});S.sel=S.gatti[0];save();gatti();diario()});
+$('#dCon').onclick=async()=>{const t='Diario di '+S.sel+' (Miao)\n\n'+S.diario.filter(d=>d.g===S.sel).slice(-20).reverse().map(d=>d.e+' '+new Date(d.ts).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+': “'+d.f+'”').join('\n');if(window.Nativo)return Nativo.condividi(t);try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$('#dCon').textContent='Copiato'}}catch(_){}};
+$('#cambia').onclick=()=>$('#cIn').click();
+$('#cIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f),l=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=360;c.getContext('2d').drawImage(b,(b.width-l)/2,(b.height-l)/2,l,l,0,0,360,360);(S.foto||(S.foto={}))[S.sel]=c.toDataURL('image/jpeg',.82);save();gatti()}catch(_){$('#hint').innerHTML='Questa foto non si apre<small>provane un\'altra</small>'}};
+async function gemini(text,img,system){const ctl=new AbortController();setTimeout(()=>ctl.abort(),25000);
+ const r=await fetch(API,{method:'POST',body:JSON.stringify({messages:[{role:'user',text,img}],system,json:true}),signal:ctl.signal});const j=await r.json();if(!j.text)throw new Error(j.error||'vuoto');
+ return JSON.parse(j.text.replace(/^```json|```$/g,'').trim())}
+
+/* ===== ascolto ===== */
+let ac,an,stream,rec=false,frames=[],raf,t0;
+const cv=$('#cv'),cx=cv.getContext('2d');
+function pitch(buf,sr){let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);if(rms<0.01)return 0;
+ const minL=Math.floor(sr/1500),maxL=Math.floor(sr/180);let best=0,bl=0;
+ for(let l=minL;l<=maxL;l++){let c=0,n1=0,n2=0;for(let i=0;i+l<buf.length;i+=2){c+=buf[i]*buf[i+l];n1+=buf[i]*buf[i];n2+=buf[i+l]*buf[i+l]}const v=c/Math.sqrt(n1*n2+1e-9);if(v>best){best=v;bl=l}}
+ return best>0.6&&bl>minL+1&&bl<maxL-1?sr/bl:0}
+/* ===== persona o gatto? Chi parla sta quasi sempre sotto i 275 Hz, un miagolio sopra (provato su 40 versi veri di gatto) ===== */
+function nota0(buf,sr){let e=0;for(const v of buf)e+=v*v;if(Math.sqrt(e/buf.length)<0.008)return 0;
+ const mn=Math.floor(sr/1500),mx=Math.min(buf.length>>1,Math.ceil(sr/75)),c=new Float32Array(mx+2);let best=0;
+ for(let l=mn;l<=mx;l++){let a=0,x=0,y=0;for(let i=0;i+l<buf.length;i+=3){a+=buf[i]*buf[i+l];x+=buf[i]*buf[i];y+=buf[i+l]*buf[i+l]}c[l]=a/Math.sqrt(x*y+1e-9);if(c[l]>best)best=c[l]}
+ if(best<0.6)return 0;for(let l=mn+1;l<mx;l++)if(c[l]>best*0.87&&c[l]>=c[l-1]&&c[l]>=c[l+1])return sr/l;return 0}
+/* torna i pezzi del gatto: tutti se non parla nessuno, solo i miagolii se qualcuno parla sopra, null se c'è solo una voce */
+function soloGatto(fr,thr){const pz=[];let cur=null,buco=0;for(const f of fr){if(f.rms>thr){if(!cur)pz.push(cur=[]);cur.push(f);buco=0}else if(++buco>4)cur=null}
+ const mez=a=>a.sort((x,y)=>x-y)[a.length>>1]||0,on=pz.flat(),v=on.filter(f=>f.q>0),lo=on.reduce((a,f)=>a+f.lo,0)/(on.length||1),hi=on.reduce((a,f)=>a+f.hi,0)/(on.length||1);
+ if(on.length>90&&pz.length<3&&lo>0.6&&hi<0.05&&mez(v.map(f=>f.q))<130)return fr; /* basso, lungo e senza pause: sono fusa */
+ const tipo=p=>{const q=p.filter(f=>f.q>0);if(q.length<p.length*.4||q.length<3)return'';return mez(q.map(f=>f.q))<275?'persona':'gatto'};
+ const t=pz.map(tipo),quanto=k=>pz.reduce((a,p,i)=>a+(t[i]===k?p.length:0),0);if(quanto('persona')<6)return fr;
+ const g=pz.filter((p,i)=>t[i]==='gatto'&&p[p.length-1].t-p[0].t>220);return g.length&&g.reduce((a,p)=>a+p.length,0)>quanto('persona')*.25?g.flat():null}
+function frame(){const n=an.fftSize,b=new Float32Array(n);an.getFloatTimeDomainData(b);const f=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(f);
+ let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/n);
+ const sr=ac.sampleRate,bin=sr/n;let lo=0,tot=0,hi=0,lg=0,ar=0,cnt=0;
+ for(let i=1;i<f.length;i++){const p=Math.pow(10,f[i]/10);tot+=p;if(i*bin<250)lo+=p;if(i*bin>3000)hi+=p;if(i*bin>200&&i*bin<8000){lg+=Math.log(p+1e-12);ar+=p;cnt++}}
+ const flat=cnt?Math.exp(lg/cnt)/(ar/cnt+1e-12):0;
+ frames.push({t:performance.now()-t0,rms,p:pitch(b,sr),q:nota0(b,sr),lo:tot?lo/tot:0,hi:tot?hi/tot:0,flat});
+ cx.clearRect(0,0,400,80);cx.strokeStyle='#ffd23f';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();
+ for(let i=0;i<n;i+=8){const x=i/n*400,y=40+b[i]*150;i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
+ if(rec&&performance.now()-t0<6000)raf=requestAnimationFrame(frame);else ferma()}
+$('#rec').onclick=async()=>{if(rec)return ferma();
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch(e){$('#rA').className='res on';$('#rA').innerHTML='<div class="fum"><div class="trad">Mi serve il microfono.</div><p class="spieg">Tocca di nuovo il muso e scegli "Consenti".</p></div>';return}
+ ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(stream).connect(an);
+ frames=[];rec=true;t0=performance.now();$('#hint').innerHTML='Ti ascolto…<small>tocca di nuovo il muso per fermare</small>';$('#rec').classList.add('rec');$('#cv').classList.add('on');document.querySelectorAll('.pup').forEach(p=>{p.setAttribute('rx',13);p.setAttribute('ry',16)});$('#rA').className='res';frame()};
+function ferma(){if(!rec)return;rec=false;cancelAnimationFrame(raf);try{stream.getTracks().forEach(t=>t.stop());ac.close()}catch(_){}
+ $('#hint').innerHTML='Tocca il muso<small>e avvicina il telefono mentre <span class="nm">'+esc(S.sel)+'</span> miagola</small>';$('#rec').classList.remove('rec');$('#cv').classList.remove('on');document.querySelectorAll('.pup').forEach(p=>{p.setAttribute('rx',5);p.setAttribute('ry',17)});analizza()}
+
+function analizza(){
+ const thr=Math.max(0.015,Math.max(...frames.map(f=>f.rms),0)*0.25);let on=frames.filter(f=>f.rms>thr);
+ if(on.length<4){mostraA(null);return}
+ const gatto=soloGatto(frames,thr);if(!gatto){mostraA(null,0,null,true);return}
+ if(gatto!==frames){frames=gatto;on=gatto.filter(f=>f.rms>thr)}
+ const dur=(on[on.length-1].t-on[0].t)/1000,voc=on.filter(f=>f.p>0),ps=voc.map(f=>f.p);
+ const vr=voc.length/on.length,lo=on.reduce((a,f)=>a+f.lo,0)/on.length,hi=on.reduce((a,f)=>a+f.hi,0)/on.length,flat=on.reduce((a,f)=>a+f.flat,0)/on.length;
+ const loud=on.reduce((a,f)=>a+f.rms,0)/on.length;
+ let seg=0,prev=false;for(const f of frames){const o=f.rms>thr;if(o&&!prev)seg++;prev=o}
+ let media=0,pend=0;if(ps.length>=3){media=ps.reduce((a,b)=>a+b,0)/ps.length;const q=Math.max(1,Math.floor(ps.length/3));
+  const a=ps.slice(0,q).reduce((x,y)=>x+y,0)/q,b=ps.slice(-q).reduce((x,y)=>x+y,0)/q;pend=(b-a)/a}
+ const F={dur:+dur.toFixed(2),pitch:Math.round(media),pend:+pend.toFixed(2),voce:+vr.toFixed(2),bassi:+lo.toFixed(2),acuti:+hi.toFixed(2),rumore:+flat.toFixed(2),volume:+loud.toFixed(3),pezzi:seg};
+ let k,c;
+ if(lo>0.6||(vr<0.25&&lo>0.4)){k='fusa';c=lo>0.8?.8:.65}
+ else if(vr<0.25&&(flat>0.3||hi>0.3)){k='soffio';c=.75}
+ else if(seg>=4&&dur<3.5&&vr>0.3){k='caccia';c=.55}
+ else if(dur<0.6&&media>500){k='saluto';c=.65}
+ else if(pend>0.08){k=dur>1.2||loud>0.15?'fame':'attenzione';c=.6+Math.min(.25,pend)}
+ else if(pend<-0.08){k=(dur>1.5&&media<500)?'stress':'lamento';c=.55+Math.min(.25,-pend)}
+ else if(dur>1.5&&media&&media<450){k='stress';c=.5}
+ else{k=dur>1?'fame':'attenzione';c=.45}
+ mostraA(k,c,F)}
+function zampe(c){const n=Math.max(1,Math.round(c*5));return `<span class="zampe" aria-label="Sicurezza ${Math.round(c*100)}%">${'<b>🐾</b>'.repeat(n)}${'<i>🐾</i>'.repeat(5-n)}</span>`}
+function mostraA(k,c,F,persona){const r=$('#rA');r.className='res on';
+ if(persona){r.innerHTML='<div class="fum"><div class="trad">Questa è una persona che parla, non '+esc(S.sel)+'.</div><p class="spieg">Non lo traduco e non lo scrivo nel diario. Fai silenzio, chiudi la chiamata se ne hai una aperta, e tocca il muso quando '+esc(S.sel)+' miagola.</p></div>';return}
+ if(!k){r.innerHTML='<div class="fum"><div class="trad">Non ho sentito bene.</div><p class="spieg">Avvicina il telefono a '+esc(S.sel)+' e tocca il muso quando sta per miagolare.</p></div>';return}
+ const s=SIG[k],frase=s.f[Math.floor(Math.random()*s.f.length)];
+ r.innerHTML=`<div class="fum"><div class="umore"><span class="emo">${s.e}</span><div><div class="tit">${s.t}</div>${zampe(c)}</div></div>
+  <div class="trad" id="tA">“${frase}”</div><p class="spieg">${s.s}</p>
+  <div class="mini">Durata ${F.dur} s${F.pitch?', tono '+F.pitch+' Hz '+(F.pend>0.08?'che sale':F.pend<-0.08?'che scende':'piatto'):''}</div>
+  <div class="azioni"><button id="pA">🔊 Leggi</button><button class="prim" id="gA">✨ Traduzione simpatica</button></div></div>`;
+ annota('a',s.e,s.t,frase);parla(frase);$('#pA').onclick=()=>parla($('#tA').textContent);
+ $('#gA').onclick=async()=>{$('#gA').textContent='Sto pensando…';try{const j=await gemini(`Gatto di nome ${S.sel}. Ho analizzato il suo verso: ${JSON.stringify(F)} (dur=secondi, pitch=Hz medi, pend=variazione del tono dall'inizio alla fine, voce=quota di suono intonato, bassi/acuti=quota di energia, rumore=quanto è soffiato). Interpretazione di base: ${s.t}.`,undefined,
+  'Sei un esperto di comportamento felino simpatico. Rispondi SOLO in JSON {"frase":"cosa direbbe il gatto in prima persona, in italiano, max 20 parole, divertente ma coerente","consiglio":"cosa fare adesso, max 25 parole"}.');
+  $('#tA').textContent='“'+j.frase+'”';$('#gA').remove();$('#rA .azioni').insertAdjacentHTML('afterend',`<div class="cons">💡 ${esc(j.consiglio)}</div>`);parla(j.frase)}catch(e){$('#gA').textContent='Riprova tra poco'}}}
+
+/* ===== foto ===== */
+$('#fBtn').onclick=()=>$('#fIn').click();$('#gBtn').onclick=()=>$('#gIn').click();
+$('#fIn').onchange=$('#gIn').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';
+ const url=URL.createObjectURL(file),im=$('#fImg');im.src=url;im.style.display='block';const r=$('#rF');r.className='res on';r.innerHTML='<div class="fum"><div class="trad">Guardo orecchie, coda e occhi…</div></div>';
+ try{await im.decode();const m=1024,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*sc;c.height=im.naturalHeight*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const b64=c.toDataURL('image/jpeg',.85).split(',')[1];
+  const j=await gemini(`Questo è il mio gatto ${S.sel}. Cosa prova e cosa vuole?`,b64,
+   'Sei un esperto di linguaggio del corpo dei gatti. Guarda la foto: orecchie, occhi/pupille, baffi, coda, postura, contesto. Rispondi SOLO in JSON: {"gatto":true/false (c\'è un gatto?),"emoji":"una emoji","stato":"stato d\'animo in 3-6 parole","frase":"cosa direbbe il gatto in prima persona, italiano, max 18 parole, simpatica","segnali":["3 segnali visti, brevi"],"consiglio":"cosa fare, max 25 parole"}');
+  if(!j.gatto){r.innerHTML='<div class="fum"><div class="trad">Qui non vedo un gatto.</div><p class="spieg">Rifai la foto con il gatto ben inquadrato, muso e coda se puoi.</p></div>';return}
+  r.innerHTML=`<div class="fum"><div class="umore"><span class="emo">${esc(j.emoji||'🐱')}</span><div class="tit">${esc(j.stato)}</div></div>
+   <div class="trad">“${esc(j.frase)}”</div><p class="spieg">Ho notato: ${(j.segnali||[]).map(esc).join(', ')}.</p><div class="cons">💡 ${esc(j.consiglio)}</div>
+   <div class="azioni"><button id="pF">🔊 Leggi</button></div></div>`;
+  $('#pF').onclick=()=>parla(j.frase);parla(j.frase);annota('f',j.emoji||'🐱',j.stato,j.frase)}
+ catch(e){r.innerHTML='<div class="fum"><div class="trad">Foto non letta.</div><p class="spieg">Serve internet per leggere la foto. Controlla la connessione e riprova.</p></div>'}};
+
+
+let dp;const giaInst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!giaInst&&!window.Nativo)$('#inst').style.display='inline-block';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>{$('#inst').style.display='none'});
+function guidaInst(){let g=document.getElementById('guida');if(!g){g=document.createElement('div');g.id='guida';g.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99;background:#111;color:#fff;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.45;box-shadow:0 8px 30px #0007';document.body.appendChild(g)}
+ const inApp=/; wv\)|FBAN|FBAV|Instagram|Claude/i.test(navigator.userAgent);
+ g.innerHTML=(inApp?'<b>Apri prima il link in Chrome</b><br>Tocca i tre puntini in alto e scegli "Apri in Chrome" (o nel browser). Poi:<br>':'<b>Per installare:</b><br>')+'Tocca i <b>tre puntini ⋮</b> in alto a destra di Chrome → <b>"Installa app"</b> oppure <b>"Aggiungi a schermata Home"</b>.<br><button style="margin-top:10px;background:#fff;color:#111;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600">Ho capito</button>';
+ g.querySelector('button').onclick=()=>g.remove()}
+$('#inst').onclick=async()=>{if(dp){try{dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted'){$('#inst').style.display='none';return}}catch(_){} }guidaInst()};
+if(!window.Nativo&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.miaoGatto=()=>S.sel;gatti();diario();
+</script>
+<script src="diario.js"></script>
+<script src="giochi2.js"></script><script src="giochi.js"></script></body></html>
