@@ -1,0 +1,56 @@
+# Prova il passaggio alla firma nuova: vecchia installata, sopra la nuova, i dati restano, la vecchia non torna sopra.
+# Prende l'APK di prima dalla pagina fissa e quella con la firma nuova dalla release "prova-firma". Non pubblica app.
+name: Prova firma nuova
+on:
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: "Nome dell'APK (es. Scatto)"
+        required: true
+        default: "Scatto"
+permissions:
+  contents: write
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 30, 33, 34, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prende le due APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          A: ${{ github.event.inputs.apk }}
+        run: |
+          mkdir -p vecchia nuova shots
+          gh release download app -p "$A.apk" -D vecchia; gh release download prova-firma -p "$A.apk" -D nuova; ls -la vecchia nuova
+          sudo apt-get install -y aapt >/dev/null 2>&1 || true
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          A: ${{ github.event.inputs.apk }}
+          API: ${{ matrix.api }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash strumenti/prova_firma.sh "$A" "$API"
+      - if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: prova-firma
+          name: Prova della firma nuova
+          prerelease: true
+          make_latest: false
+          files: |
+            shots/*.png
+            shots/*.txt
