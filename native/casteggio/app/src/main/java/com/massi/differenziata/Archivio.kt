@@ -93,7 +93,7 @@ fun ArchivioTab() {
         if (l.isEmpty()) item {
             Column(Modifier.fillMaxWidth().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("🌱", fontSize = 44.sp)
-                Testo(if (all.isEmpty()) (if (Store.offline) "Archivio non raggiungibile: riprova tra poco." else "Carico l'archivio…") else if (fc == "cassonetto") "Nessun cassonetto segnato. Tocca la mappa dove ne vedi uno." else "Nessuna segnalazione trovata.", muto = true)
+                Testo(if (all.isEmpty() && Store.items.isNotEmpty() && fc != "cassonetto") "Nessun problema segnalato, per ora." else if (Store.items.isEmpty()) (if (Store.offline) "Archivio non raggiungibile: riprova tra poco." else "Carico l'archivio…") else if (fc == "cassonetto") "Nessun cassonetto segnato. Tocca la mappa dove ne vedi uno." else "Nessuna segnalazione trovata.", muto = true)
                 Spacer(Modifier.height(8.dp))
                 Bottone("➕ Fai tu la prima") { Ui.tab = 2 }
             }
