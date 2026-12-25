@@ -130,7 +130,7 @@ function apri(k){if(quale===k)return chiudiFoglio();ferma();foglio.scrollTop=0;q
  foglioExtra(k)}
 const posto=()=>{$('#scena').style.background=(POSTI[P.posto]||POSTI[0])[1]},vocet=()=>{const b=$('[data-b=voce]');b.innerHTML=P.voce?'<span>🔊</span>Audio':'<span>🔇</span>Muto'};posto();vocet();
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{audio();if(b.dataset.b==='voce'){P.voce=!P.voce;salva();vocet();chiudiFoglio();if(!P.voce){if(window.zittaRegistrata)zittaRegistrata();try{window.Nativo?Nativo.zitto():speechSynthesis.cancel()}catch(_){}parlaFino=T}di(P.voce?'Eccomi, mi senti?':'Sto zitto, ma parlo lo stesso.')}else apri(b.dataset.b)});
-let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});if(!window.Nativo&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});if(!window.Nativo&&!window.Guardiano&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{speechSynthesis.cancel()}catch(_){}});
 if(P.cap===null&&!localStorage.getItem('testa')){const g=new Date();if(g.getMonth()===11&&g.getDate()>7||g.getMonth()===0&&g.getDate()<7)P.cap='natale';misura()}
 requestAnimationFrame(giro);setTimeout(()=>{const g=new Date(),h=g.getHours();di(g.getMonth()===11&&(g.getDate()===24||g.getDate()===25)?(g.getDate()===24?'Buona vigilia! Toccami.':'Buon Natale! Toccami.'):h<5?'Ancora sveglio? Toccami.':h<13?'Buongiorno! Toccami.':h<18?'Ciao! Toccami.':'Buonasera! Toccami.',true)},700);
