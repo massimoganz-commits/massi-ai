@@ -1,6 +1,7 @@
 #!/bin/bash
 # Usato da controllo.yml: la prova dell'app, poi 2500 tocchi a caso per cercare chiusure improvvise e blocchi.
 A=$1; mkdir -p /tmp/bin shots; printf '#!/bin/sh\nexec timeout 90 %s "$@"\n' "$(command -v adb)" > /tmp/bin/adb; chmod +x /tmp/bin/adb; ADB=$(command -v adb); export PATH=/tmp/bin:$PATH
+adb shell settings put global hide_error_dialogs 1   # il Pixel Launcher del telefono virtuale a volte si pianta e copriva le app
 timeout 1300 bash native/$A/prova.sh > shots/uscita-$A.txt 2>&1; echo "prova.sh finita con $?" >> shots/uscita-$A.txt
 R=shots/scimmia-$A.txt; : > $R
 for f in out/*.apk; do
