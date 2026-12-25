@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,7 +39,7 @@ fun opzioniComuni(): List<Pair<String, String>> =
 
 @SuppressLint("MissingPermission")
 @Composable
-fun MappaTab() {
+fun MappaTab(act: MainActivity) {
     val ctx = LocalContext.current
     val v = Store.ver.intValue
     var com by rememberSaveable { mutableStateOf(Store.d.cur?.com ?: "") }
@@ -53,6 +55,10 @@ fun MappaTab() {
                 ?.let { Pos(it.latitude, it.longitude, it.accuracy.toInt()) }
         } catch (_: Exception) { null }
     }
+    // dove sono adesso: si aggiorna finché la scheda è aperta
+    var io by remember { mutableStateOf(mio) }
+    var mappa by remember { mutableStateOf<org.osmdroid.views.MapView?>(null) }
+    DisposableEffect(Unit) { act.seguiPosizione { io = it }; onDispose { act.fermaPosizione() } }
     val giri = remember(v, com, per) { Store.tutti().filter { nelPeriodo(it, per.toInt(), com) } }
     val evs = giri.flatMap { it.ev }.filter { it.lat != null && it.lon != null }
     val risolti = evs.count { it.risolto != null }
@@ -63,11 +69,14 @@ fun MappaTab() {
             Scelta("Comune", com, opzioniComuni(), Modifier.weight(1f)) { com = it }
             Scelta("Periodo", per, PERIODI_MAPPA, Modifier.weight(1f)) { per = it }
         }
+        Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(18.dp))) {
         OsmMap(
-            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(18.dp)),
+            Modifier.fillMaxSize(),
+            tastiSuoi = false,
             onTap = { tap = it },
             onLong = { Store.nuovoSegnalibro = it to "" },
         ) { mv ->
+            if (mappa !== mv) mv.post { mappa = mv }
             val tuttiPunti = mutableListOf<GeoPoint>()
             segnalibriSullaMappa(mv) { slSel = it }
             for (g in giri) {
@@ -83,13 +92,27 @@ fun MappaTab() {
                 mv.overlays.add(punto(mv, e.lat!!, e.lon!!, col, 8) { sel = e })
                 tuttiPunti.add(GeoPoint(e.lat!!, e.lon!!))
             }
-            val me = Store.pos ?: mio
-            if (me != null) mv.overlays.add(punto(mv, me.lat, me.lon, 0xFF2563EB.toInt(), 9))
+            val me = io ?: Store.pos
+            if (me != null) { mv.overlays.add(punto(mv, me.lat, me.lon, 0x332563EB, 20, 0x552563EB)); mv.overlays.add(punto(mv, me.lat, me.lon, 0xFF2563EB.toInt(), 10)) }
             val key = "$com|$per"
-            if (fitKey[0] != key) {
+            if (fitKey[0] == null && me != null) { fitKey[0] = key; mv.controller.setZoom(16.0); mv.controller.setCenter(GeoPoint(me.lat, me.lon)) }   // si apre su dove sei
+            else if (fitKey[0] != key && (fitKey[0] != null || tuttiPunti.isNotEmpty())) {
                 fitKey[0] = key
                 if (tuttiPunti.isNotEmpty()) inquadra(mv, tuttiPunti)
                 else if (me != null) inquadra(mv, listOf(GeoPoint(me.lat, me.lon)))
+            }
+        }
+            Column(Modifier.align(Alignment.CenterEnd).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TondoMappa("+", "Ingrandisci") { mappa?.controller?.zoomIn() }
+                TondoMappa("−", "Rimpicciolisci") { mappa?.controller?.zoomOut() }
+                TondoMappa("➤", "Dove sono", Color(0xFF2563EB), Color.White) {
+                    val p = io ?: Store.pos
+                    if (p != null) { mappa?.controller?.setZoom(17.0); mappa?.controller?.animateTo(GeoPoint(p.lat, p.lon)) }
+                    else { Ui.toast("Cerco la tua posizione: controlla che il GPS sia acceso"); act.seguiPosizione { io = it } }
+                }
+            }
+            if (io == null && Store.pos == null) Surface(Modifier.align(Alignment.TopCenter).padding(10.dp), shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                Text("📡 Cerco dove sei…", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 14.sp)
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -101,9 +124,13 @@ fun MappaTab() {
         Piccolo(
             if (evs.isNotEmpty()) "${evs.size} segnalazioni sulla mappa" + (if (risolti > 0) " ($risolti risolte, in grigio)" else "") +
                 ". Tocca un pallino per i dettagli, una via per segnalare o navigare."
-            else "Nessuna segnalazione in questo periodo. Tocca una via per il nome o per navigare.",
+            else "Ancora nessuna segnalazione qui. Tocca una via per sapere il nome o farti portare; tieni premuto per salvare un punto.",
         )
-        Bottone("⭐ Segnalibri (${Store.segnalibri().size}) · tieni premuto sulla mappa per aggiungerne", Modifier.fillMaxWidth()) { lista = true }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button({ (io ?: Store.pos)?.let { tap = GeoPoint(it.lat, it.lon) } ?: Ui.toast("Aspetto la posizione, oppure tocca il punto sulla mappa") },
+                Modifier.weight(1f).heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(8.dp)) { Text("⚠️ Segnala qui", fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1) }
+            Bottone("⭐ Segnalibri (${Store.segnalibri().size})", Modifier.weight(1f)) { lista = true }
+        }
     }
     if (lista) AlertDialog(
         onDismissRequest = { lista = false },
@@ -123,6 +150,13 @@ fun MappaTab() {
     slSel?.let { SegnalibroDettaglio(it) { slSel = null } }
     sel?.let { e -> DettaglioEv(e) { sel = null } }
     tap?.let { TapDialog(it) { tap = null } }
+}
+
+@Composable
+fun TondoMappa(t: String, desc: String, fondo: Color = MaterialTheme.colorScheme.surfaceVariant, col: Color = MaterialTheme.colorScheme.onSurface, fn: () -> Unit) {
+    Surface(fn, Modifier.size(48.dp).semantics { contentDescription = desc }, shape = androidx.compose.foundation.shape.CircleShape, color = fondo, shadowElevation = 5.dp) {
+        Box(contentAlignment = Alignment.Center) { Text(t, color = col, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+    }
 }
 
 @Composable

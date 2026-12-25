@@ -34,6 +34,7 @@ fun OsmMap(
     onTap: (GeoPoint) -> Unit,
     onDrag: () -> Unit = {},
     onLong: (GeoPoint) -> Unit = {},
+    tastiSuoi: Boolean = true,
     update: (MapView) -> Unit,
 ) {
     val tap = rememberUpdatedState(onTap)
@@ -45,7 +46,7 @@ fun OsmMap(
             MapView(ctx).apply {
                 setTileSource(TileSourceFactory.MAPNIK)
                 setMultiTouchControls(true)
-                zoomController.setVisibility(CustomZoomButtonsController.Visibility.SHOW_AND_FADEOUT)
+                zoomController.setVisibility(if (tastiSuoi) CustomZoomButtonsController.Visibility.SHOW_AND_FADEOUT else CustomZoomButtonsController.Visibility.NEVER)
                 controller.setZoom(14.0)
                 controller.setCenter(GeoPoint(45.01, 9.12))
                 overlays.add(MapEventsOverlay(object : MapEventsReceiver {
@@ -186,7 +187,7 @@ fun TapDialog(p: GeoPoint, onClose: () -> Unit) {
             }
         },
         confirmButton = { TextButton({ Azioni.apri(ctx, "geo:$ll?q=$ll") }) { Text("🧭 Naviga qui") } },
-        dismissButton = { TextButton({ Azioni.apri(ctx, "https://maps.google.com/?q=$ll") }) { Text("Maps") } },
+        dismissButton = { TextButton({ Azioni.inMaps(ctx, ll) }) { Text("Maps") } },
     )
 }
 
@@ -241,7 +242,7 @@ fun SegnalibroDettaglio(sl: Segnalibro, onClose: () -> Unit) {
                 Text(CAT_SEGNALIBRI.find { it.first == sl.cat }?.second ?: "Segnalibro", fontWeight = FontWeight.SemiBold)
                 sl.nota?.let { Text("📝 $it") }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton({ Azioni.apri(ctx, "https://maps.google.com/?q=$ll") }) { Text("Maps") }
+                    TextButton({ Azioni.inMaps(ctx, ll) }) { Text("Maps") }
                     TextButton({ Azioni.condividi(ctx, "${sl.cat} ${sl.nome}" + (sl.nota?.let { "\n$it" } ?: "") + "\nhttps://maps.google.com/?q=$ll") }) { Text("📤 Invia") }
                     TextButton({ Ui.chiedi("Eliminare il segnalibro «${sl.nome}»?") { Store.eliminaSegnalibro(sl); onClose() } }) { Text("🗑️", fontSize = 18.sp) }
                 }

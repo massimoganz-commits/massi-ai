@@ -176,9 +176,9 @@ fun OggiTab(act: MainActivity, vaiAlGiro: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     val fg = if (c != null) Color.White else MaterialTheme.colorScheme.onSurface
-                    Text(fmt(k, "EEE").take(3), color = fg.copy(alpha = .8f), fontSize = 12.sp)
+                    Text(fmt(k, "EEE").take(3), color = fg.copy(alpha = .8f), fontSize = 12.sp, maxLines = 1, softWrap = false)
                     Text(fmt(k, "d"), color = fg, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text(if (gg?.t == "L") hmm(Turni.lavorate(gg)) else gg?.t?.let { NOMI[it]?.take(3) } ?: "·", color = fg, fontSize = 11.sp)
+                    Text(if (gg?.t == "L") hmm(Turni.lavorate(gg)) else gg?.t?.let { NOMI[it]?.take(3) } ?: "·", color = fg, fontSize = 11.sp, letterSpacing = 0.sp, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -250,7 +250,9 @@ fun VoceDialog() {
 
     Dialog({ chiudi() }, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxWidth(0.95f).imePadding(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.heightIn(max = altezzaFinestra()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // la parte lunga scorre, i tasti in fondo restano sempre in vista (25/12: sul Vivo finivano sotto il bordo)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("🎤 Dimmi il turno", fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Piccolo(stato)
                 Campo("Quello che hai detto", testo, "puoi anche scriverlo", righe = 3) { testo = it; ris = null }
@@ -281,6 +283,7 @@ fun VoceDialog() {
                         }
                     }
                 }
+            }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Bottone("🎤 Parla", Modifier.weight(1f)) { ascolta() }
                     if (ris == null) Bottone("Capisci ›", Modifier.weight(1f), col = MaterialTheme.colorScheme.primary, enabled = !lavoro && testo.isNotBlank()) { capisci() }

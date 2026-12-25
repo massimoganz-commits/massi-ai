@@ -2,6 +2,8 @@
 # Usato da controllo.yml: la prova dell'app, poi 2500 tocchi a caso per cercare chiusure improvvise e blocchi.
 A=$1; mkdir -p /tmp/bin shots; printf '#!/bin/sh\nexec timeout 90 %s "$@"\n' "$(command -v adb)" > /tmp/bin/adb; chmod +x /tmp/bin/adb; ADB=$(command -v adb); export PATH=/tmp/bin:$PATH
 adb shell settings put global hide_error_dialogs 1   # il Pixel Launcher del telefono virtuale a volte si pianta e copriva le app
+# come il Vivo X200 Pro di Massi: schermo 1260x2800, caratteri grandi, barra dei gesti, GPS a Casteggio (25/12)
+adb shell wm size 1260x2800; adb shell wm density 480; adb shell settings put system font_scale 1.3; adb shell cmd overlay enable-exclusive com.android.internal.systemui.navbar.gestural >/dev/null 2>&1; adb emu geo fix 9.1240 45.0120 >/dev/null 2>&1; sleep 3
 timeout 1300 bash native/$A/prova.sh > shots/uscita-$A.txt 2>&1; echo "prova.sh finita con $?" >> shots/uscita-$A.txt
 R=shots/scimmia-$A.txt; : > $R
 for f in out/*.apk; do

@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.sp
 import java.io.File
 
 /* Scheda "Turni": calendario del mese, totali, ferie, riepilogo e PDF. */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun TurniTab() {
     val ctx = LocalContext.current
@@ -93,12 +93,12 @@ fun TurniTab() {
                 repeat(7 - sett.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             NOMI.forEach { (t, nome) ->
                 Row(verticalAlignment = Alignment.CenterVertically) { Pallino(COL_TIPO[t]!!); Spacer(Modifier.width(4.dp)); Piccolo(nome) }
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {   // su più righe: di lato uscivano dallo schermo
             Bottone("📅 Settimana tipo") { val c = Turni.settimanaTipo(); Ui.toast("✅ Riempiti $c giorni vuoti") }
             Bottone("📤 Riepilogo") { Azioni.condividi(ctx, Turni.riepilogo()) }
             Bottone("🖨️ PDF del mese") { pdfMese(ctx) }

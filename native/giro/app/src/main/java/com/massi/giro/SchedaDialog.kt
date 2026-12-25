@@ -107,7 +107,9 @@ fun SchedaDialog(s: Scheda) {
 
     Dialog(onDismissRequest = { annulla() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxWidth(0.94f).imePadding(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.heightIn(max = altezzaFinestra()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // la parte lunga scorre, i tasti in fondo restano sempre in vista (25/12: sul Vivo finivano sotto il bordo)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(if (e != null) "✏️ Modifica segnalazione" else "${tipo(k).e} ${tipo(k).t}", fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Scelta("Problema", k, TIPI.map { it.k to "${it.e} ${it.t}" }) { k = it }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -152,6 +154,7 @@ fun SchedaDialog(s: Scheda) {
                     }
                 }
                 Campo("Nota", nota, "es. sacco con vetro dentro", righe = 2) { nota = it.take(300) }
+            }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (e != null) Bottone("🗑️ Elimina", Modifier.weight(1f), col = Rosso) {
                         Ui.chiedi("Eliminare questa segnalazione?") { Store.scheda = null; Store.elimina(e); Ui.toast("Segnalazione eliminata") }

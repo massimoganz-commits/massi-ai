@@ -234,17 +234,20 @@ fun Storie(act: MainActivity, l: List<Contatto>, prima: Int, chiudi: () -> Unit)
     val c = l.getOrNull(i)
     if (c == null) { LaunchedEffect(Unit) { chiudi() }; return }
     val cap = DIDASCALIE[(giornoMese() + i) % DIDASCALIE.size]
-    val barra = remember(i) { Animatable(0f) }
+    // il tempo si conta coi secondi veri (con le animazioni del telefono spente scappavano via) e parte quando la foto è arrivata
+    var tempo by remember(i) { mutableFloatStateOf(0f) }
+    var pronta by remember(i) { mutableStateOf(false) }
     val ferma = t.isNotEmpty()
     val foto = remember(i) { fotoStoria(c) }
     LaunchedEffect(i) { Store.g.viste[c.id] = oggi(); Store.salvaG() }
-    LaunchedEffect(i, ferma) { if (!ferma) { barra.animateTo(1f, tween(((1f - barra.value) * 6000).toInt().coerceAtLeast(1), easing = LinearEasing)); if (i < l.size - 1) i++ else chiudi() } }
+    LaunchedEffect(i) { kotlinx.coroutines.delay(8000); pronta = true }   // senza rete non si resta fermi
+    LaunchedEffect(i, ferma, pronta) { if (!ferma && pronta) { while (tempo < 1f) { kotlinx.coroutines.delay(50); tempo += 50f / 6000f }; if (i < l.size - 1) i++ else chiudi() } }
     Dialog(chiudi, DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(10.dp, 10.dp, 10.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 l.indices.forEach { k ->
                     Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(Color(0x55FFFFFF))) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(if (k < i) 1f else if (k == i) barra.value else 0f).background(Color.White))
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(if (k < i) 1f else if (k == i) tempo.coerceIn(0f, 1f) else 0f).background(Color.White))
                     }
                 }
             }
@@ -261,7 +264,8 @@ fun Storie(act: MainActivity, l: List<Contatto>, prima: Int, chiudi: () -> Unit)
                 IconButton(chiudi, Modifier.semantics { contentDescription = "Chiudi la storia" }) { Text("✕", color = Color.White, fontSize = 22.sp) }
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                foto?.let { AsyncImage(it, "Storia", Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                foto?.let { key(i) { AsyncImage(it, "Storia", Modifier.fillMaxSize(), contentScale = ContentScale.Fit, onSuccess = { pronta = true }, onError = { e -> android.util.Log.w("Amiche", "storia: ${e.result.throwable}"); pronta = true }) } }
+                if (!pronta) CircularProgressIndicator(color = C.rosa)
                 Row(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f).fillMaxHeight().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { if (i > 0) i-- })
                     Box(Modifier.weight(2f).fillMaxHeight().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { if (i < l.size - 1) i++ else chiudi() })
@@ -555,7 +559,7 @@ fun Fumetto(act: MainActivity, c: Contatto, ch: Chat, x: Msg, apri: (String) -> 
                                 Text("📍", fontSize = 30.sp, modifier = Modifier.align(Alignment.Center))
                             }
                             Text(x.luogo, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp)); Text(x.citta, color = C.mut, fontSize = 13.sp)
-                            TextButton({ Condividi.apri(ctx, "https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}") }, contentPadding = PaddingValues(0.dp)) { Text("Apri in Maps", color = C.blu) }
+                            TextButton({ Condividi.apri(ctx, "geo:${x.lat},${x.lon}?q=${x.lat},${x.lon}(" + URLEncoder.encode(x.luogo, "UTF-8") + ")") }, contentPadding = PaddingValues(0.dp)) { Text("Apri nelle mappe", color = C.blu) }
                             if (x.t.isNotBlank()) Text(x.t, fontSize = 15.sp)
                         }
                         "mail" -> {

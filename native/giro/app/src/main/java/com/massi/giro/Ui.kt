@@ -111,7 +111,7 @@ fun App(act: MainActivity) {
             when (tab) {
                 0 -> OggiTab(act) { tab = 1 }
                 1 -> GiroTab(act)
-                2 -> MappaTab()
+                2 -> MappaTab(act)
                 3 -> TurniTab()
                 else -> NumeriTab(act)
             }
@@ -131,6 +131,10 @@ fun App(act: MainActivity) {
         )
     }
 }
+
+/* altezza massima delle finestre: resta sempre spazio sopra e sotto, così i tasti in fondo si vedono */
+@Composable
+fun altezzaFinestra() = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * .84f).dp
 
 /* ===== mattoncini ===== */
 @Composable

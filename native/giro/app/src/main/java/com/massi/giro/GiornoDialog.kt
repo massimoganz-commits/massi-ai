@@ -86,7 +86,9 @@ fun GiornoDialog(k: String) {
             Modifier.fillMaxWidth(0.95f).imePadding(), shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.heightIn(max = altezzaFinestra()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // la parte lunga scorre, i tasti in fondo restano sempre in vista (25/12: sul Vivo finivano sotto il bordo)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(giornoLungo(k), fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 if (Turni.bozza != null) Piccolo("Ho compilato i dati che ho capito: controlla e premi Salva.")
                 Piccolo("Tocca un tipo per segnarlo subito, oppure compila sotto e premi Salva.")
@@ -136,6 +138,7 @@ fun GiornoDialog(k: String) {
                 CampoSugg("Camion", cm, Turni.usati { it.cm }) { cm = it }
                 CampoSugg("Con chi hai lavorato", cn, Turni.usati { it.cn }) { cn = it }
                 Campo("Note", no, "es. guasto camion, giro saltato…", righe = 2) { no = it }
+            }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Bottone("Chiudi", Modifier.weight(1f)) { chiudi() }
                     Button({ salva(null) }, Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(14.dp)) {

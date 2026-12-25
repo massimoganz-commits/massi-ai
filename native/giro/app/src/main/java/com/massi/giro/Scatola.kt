@@ -212,7 +212,7 @@ fun DiarioAlbum() {
 private fun Pieno(titolo: String, chiudi: () -> Unit, dentro: @Composable () -> Unit) {
     Dialog(chiudi, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+            Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 14.dp)) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(titolo, Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                     TextButton(chiudi) { Text("Chiudi", fontWeight = FontWeight.Bold) }
@@ -298,7 +298,7 @@ private fun Album() {
     }
     da?.let { inizio ->
         Dialog({ da = null }, DialogProperties(usePlatformDefaultWidth = false)) {
-            Box(Modifier.fillMaxSize().background(Color.Black)) {
+            Box(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding()) {
                 // si scorre col dito: la foto accanto spunta dal bordo
                 val st = rememberPagerState(initialPage = inizio.coerceIn(0, l.size - 1)) { l.size }
                 HorizontalPager(st, Modifier.fillMaxSize().padding(top = 56.dp, bottom = 70.dp), contentPadding = PaddingValues(horizontal = 26.dp), pageSpacing = 12.dp) { i ->

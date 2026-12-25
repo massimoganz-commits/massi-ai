@@ -109,20 +109,20 @@ fun GuidaTab(act: MainActivity) {
         Scheda {
             Titolo("🏭 Centri di raccolta ASM")
             CENTRI.forEach { c ->
-                val qq = java.net.URLEncoder.encode((if (c.via.isNotBlank()) c.via + ", " else "centro di raccolta rifiuti ") + c.nome.substringBefore(" –"), "UTF-8")
+                val qq = (if (c.via.isNotBlank()) c.via + ", " else "centro di raccolta rifiuti ") + c.nome.substringBefore(" –")
                 Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(c.nome + if (c.via.isNotBlank()) " · ${c.via}" else "", color = cs.onSurface, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Testo("🕒 " + c.orari, muto = true, size = 13)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Bottone("🗺️ Mappa", sec = true) { Azioni.apri(ctx, "https://www.google.com/maps/search/?api=1&query=$qq") }
-                        Bottone("🧭 Portami lì", sec = true) { Azioni.apri(ctx, "https://www.google.com/maps/dir/?api=1&destination=$qq") }
+                        Bottone("🗺️ Mappa", sec = true) { scope.launch { mostraPosto(ctx, qq, c.nome, false) } }
+                        Bottone("🧭 Portami lì", sec = true) { scope.launch { mostraPosto(ctx, qq, c.nome, true) } }
                     }
                 }
                 HorizontalDivider(color = cs.outline)
             }
             Testo("Comuni serviti da ASM (tocca per cercare il centro di raccolta):", muto = true, size = 13)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                COMUNI.forEach { c -> Pillola(c) { Azioni.apri(ctx, "https://www.google.com/maps/search/?api=1&query=" + java.net.URLEncoder.encode("centro di raccolta rifiuti $c", "UTF-8")) } }
+                COMUNI.forEach { c -> Pillola(c) { scope.launch { mostraPosto(ctx, "centro di raccolta rifiuti $c", "Centro di raccolta $c", false) } } }
             }
         }
 
@@ -158,5 +158,16 @@ fun GuidaTab(act: MainActivity) {
         AlertDialog({ pin = false }, title = { Text("🔐 PIN di gestione", color = cs.onSurface) }, text = { Campo("PIN", p) { p = it } },
             confirmButton = { TextButton({ Store.d.pin = p.trim(); Store.salva(); pin = false; Ui.toast(if (p.isBlank()) "Gestione spenta" else "Modalità gestione attiva") }) { Text("Ok", fontWeight = FontWeight.Bold) } },
             dismissButton = { TextButton({ pin = false }) { Text("Annulla") } })
+    }
+}
+
+/* cerca il posto e lo mostra sulla mappa dell'app, o ci porta; se la ricerca non lo trova passa all'app di mappe del telefono */
+private suspend fun mostraPosto(ctx: android.content.Context, cerca: String, nome: String, portami: Boolean) {
+    Ui.toast("🔎 Cerco $nome…")
+    val l = Rete.cercaLuoghi(cerca, CENTRO.latitude, CENTRO.longitude).firstOrNull()
+    when {
+        l == null -> Azioni.apri(ctx, "geo:0,0?q=" + android.net.Uri.encode(cerca))
+        portami -> Azioni.naviga(ctx, l.lat, l.lon, nome)
+        else -> { Mappa.risultati = listOf(l); Mappa.scelto = l; Store.vaiA = doubleArrayOf(l.lat, l.lon, 17.0); Ui.tab = 0 }
     }
 }

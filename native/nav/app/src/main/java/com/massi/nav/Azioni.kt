@@ -1,5 +1,6 @@
 package com.massi.nav
 
+import kotlinx.coroutines.launch
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -78,7 +79,13 @@ object Azioni {
 
     /* la foto della strada davanti al posto (Street View, si apre fuori dall'app) */
     fun strada(ctx: Context, lat: Double, lon: Double) {
-        try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=$lat,$lon")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { Ui.toast("Non riesco ad aprire la foto della strada") }
+        // mai la pagina web: sul Vivo finiva su Maps Go (25/12). Street View se c'è Google Maps vero, se no il satellite qui dentro
+        try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("google.streetview:cbll=$lat,$lon")).setPackage("com.google.android.apps.maps").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        catch (_: Exception) {
+            Store.d.strato = 2; Store.salva(); Vista.segui = false; Vista.vaiA = org.osmdroid.util.GeoPoint(lat, lon)
+            Guida.scope.launch { kotlinx.coroutines.delay(700); Vista.mv?.controller?.setZoom(18.5) }
+            Ui.toast("🛰️ Ti mostro il posto dal satellite. Col tasto 🗺️ torni alla mappa di prima")
+        }
     }
 
     /* la mia posizione: link Google Maps (si apre su ogni telefono, anteprima su WhatsApp) e OpenStreetMap */

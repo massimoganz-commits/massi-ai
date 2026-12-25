@@ -141,7 +141,7 @@ fun Dettaglio(s: Segn, act: MainActivity, onClose: () -> Unit) {
 
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = cs.background) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+            Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("←", Modifier.clickable(onClick = onClose).padding(10.dp).semantics { contentDescription = "Indietro" }, fontSize = 24.sp, color = cs.onSurface)
                     Text("Segnalazione", Modifier.weight(1f), color = cs.onSurface, fontWeight = FontWeight.Bold, fontSize = 17.sp)
@@ -192,7 +192,7 @@ fun Dettaglio(s: Segn, act: MainActivity, onClose: () -> Unit) {
                         if (s.lat != null && s.lng != null) {
                             Bottone("🗺️ Sulla mappa", sec = true) { onClose(); Mappa.scelto = Luogo(s.tit(), s.luogo ?: "", s.lat, s.lng, s.cat().e); Store.vaiA = doubleArrayOf(s.lat, s.lng, 18.0); Ui.tab = 0 }
                             Bottone("🧭 Vai", sec = true) { Azioni.naviga(ctx, s.lat, s.lng, s.tit()) }
-                            Bottone("👀 Street View", sec = true) { Azioni.apri(ctx, "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat},${s.lng}") }
+                            Bottone("👀 Street View", sec = true) { onClose(); Azioni.strada(ctx, s.lat, s.lng) }
                         }
                     }
 

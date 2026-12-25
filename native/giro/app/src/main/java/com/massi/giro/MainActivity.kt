@@ -48,6 +48,31 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /* posizione viva mentre la mappa è aperta, anche senza un giro in corso (25/12: "non vedi dove sei") */
+    private var dopoPermesso: (() -> Unit)? = null
+    private val permPos = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (r.values.any { it }) dopoPermesso?.invoke() else Ui.toast("Senza il permesso della posizione non posso mostrarti dove sei")
+        dopoPermesso = null
+    }
+    private var ascolto: android.location.LocationListener? = null
+    @android.annotation.SuppressLint("MissingPermission")
+    fun seguiPosizione(fn: (Pos) -> Unit) {
+        val ok = listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            .any { ContextCompat.checkSelfPermission(this, it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (!ok) {
+            dopoPermesso = { seguiPosizione(fn) }
+            permPos.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)); return
+        }
+        fermaPosizione()
+        val lm = getSystemService(android.location.LocationManager::class.java)
+        val fonti = listOf(android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER)
+        fonti.mapNotNull { p -> try { lm.getLastKnownLocation(p) } catch (_: Exception) { null } }.maxByOrNull { it.time }?.let { fn(Pos(it.latitude, it.longitude, it.accuracy.toInt())) }
+        val li = android.location.LocationListener { x -> fn(Pos(x.latitude, x.longitude, x.accuracy.toInt())) }
+        ascolto = li
+        for (p in fonti) try { if (lm.isProviderEnabled(p)) lm.requestLocationUpdates(p, 3000L, 3f, li, mainLooper) } catch (_: Exception) {}
+    }
+    fun fermaPosizione() { ascolto?.let { try { getSystemService(android.location.LocationManager::class.java).removeUpdates(it) } catch (_: Exception) {} }; ascolto = null }
+
     fun avviaServizio() {
         try { ContextCompat.startForegroundService(this, Intent(this, GiroService::class.java)) } catch (_: Exception) {}
     }

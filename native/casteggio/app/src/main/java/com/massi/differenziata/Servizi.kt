@@ -103,6 +103,12 @@ class Promemoria : BroadcastReceiver() {
 object Azioni {
     fun uri(ctx: Context, f: File): Uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
 
+    /* foto della strada: Street View se c'è Google Maps vero, se no il satellite nella mappa di quest'app. Mai la pagina web: sul Vivo finiva su Maps Go (25/12) */
+    fun strada(ctx: Context, lat: Double, lon: Double) {
+        try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("google.streetview:cbll=$lat,$lon")).setPackage("com.google.android.apps.maps").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        catch (_: Exception) { Mappa.satellite = true; Store.vaiA = doubleArrayOf(lat, lon, 18.5); Ui.tab = 0; Ui.toast("🛰️ Ti mostro il posto dal satellite") }
+    }
+
     fun apri(ctx: Context, u: String) {
         try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         catch (_: ActivityNotFoundException) { Ui.toast("Nessuna app per aprirlo") }

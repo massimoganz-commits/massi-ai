@@ -25,6 +25,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.draw.shadow
@@ -160,7 +162,10 @@ fun App(act: MainActivity) {
     ModalNavigationDrawer(drawerState = menu, gesturesEnabled = menu.isOpen, drawerContent = {
         Menu { sc.launch { menu.close() } }
     }) {
-    Box(Modifier.fillMaxSize().background(Fondo)) {
+    // spazio libero tra la parte alta e quella bassa: i tasti a destra stanno sempre lì in mezzo
+    var altoPx by remember { mutableIntStateOf(0) }; var bassoPx by remember { mutableIntStateOf(0) }
+    BoxWithConstraints(Modifier.fillMaxSize().background(Fondo)) {
+        val tuttoPx = constraints.maxHeight
         OsmMap(Modifier.fillMaxSize(),
             onReady = { Vista.mv = it },
             onTap = { p -> if (Vista.misura != null) Vista.misura = Vista.misura!! + p else if (!attiva) { Vista.scelto = null; Vista.tocco = p; Vista.toccoVia = null; Guida.scope.launch { Vista.toccoVia = Rete.via(p.latitude, p.longitude) } } },
@@ -198,7 +203,7 @@ fun App(act: MainActivity) {
         }
 
         // ---- in alto ----
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Column(Modifier.fillMaxWidth().onSizeChanged { altoPx = it.height }.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
             if (attiva && perc != null) BannerGuida(perc)
             else {
                 Row(Modifier.fillMaxWidth().height(58.dp).shadow(8.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(Carta)
@@ -224,21 +229,24 @@ fun App(act: MainActivity) {
         }
 
         // ---- tasti a destra ----
-        Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).offset(y = (-36).dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Tondo("🗺️", "Cambia mappa", 46) { Store.d.strato = (Store.d.strato + 1) % 4; Store.salva(); Ui.toast(STRATI[Store.d.strato]) }
-            Spacer(Modifier.height(8.dp))
-            Tondo("+", "Ingrandisci", 46) { Vista.mv?.let { zoomPiu(it) } }
-            Spacer(Modifier.height(8.dp))
-            Tondo("−", "Rimpicciolisci", 46) { Vista.mv?.let { zoomMeno(it) } }
-            Spacer(Modifier.height(16.dp))
-            Tondo("➤", "La mia posizione", 56, if (segui) Primo else Carta, if (segui) Color.White else Primo) {
+        val libero = with(LocalDensity.current) { (tuttoPx - altoPx - bassoPx).toDp().value }
+        val serve = if (attiva) 442f else 388f
+        val z = (libero / serve).coerceIn(.68f, 1f)
+        Column(Modifier.align(Alignment.TopEnd).padding(end = 12.dp).offset { IntOffset(0, altoPx + (((libero - serve * z) / 2).coerceAtLeast(2f) * density).toInt()) }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Tondo("🗺️", "Cambia mappa", (46 * z).toInt()) { Store.d.strato = (Store.d.strato + 1) % 4; Store.salva(); Ui.toast(STRATI[Store.d.strato]) }
+            Spacer(Modifier.height((8 * z).dp))
+            Tondo("+", "Ingrandisci", (46 * z).toInt()) { Vista.mv?.let { zoomPiu(it) } }
+            Spacer(Modifier.height((8 * z).dp))
+            Tondo("−", "Rimpicciolisci", (46 * z).toInt()) { Vista.mv?.let { zoomMeno(it) } }
+            Spacer(Modifier.height((16 * z).dp))
+            Tondo("➤", "La mia posizione", (56 * z).toInt(), if (segui) Primo else Carta, if (segui) Color.White else Primo) {
                 Vista.segui = true; Store.pos?.let { Vista.vaiA = it } ?: Ui.toast("Aspetto il GPS…")
             }
-            if (attiva) { Spacer(Modifier.height(8.dp)); Tondo("🧭", "Mappa che gira con te", 46, if (Store.d.gira) Color(0xFFFFE4D3) else Carta) { Store.d.gira = !Store.d.gira; Store.salva(); Ui.toast(if (Store.d.gira) "La mappa gira con te" else "Nord in alto") } }
-            Spacer(Modifier.height(16.dp))
-            Tondo("📷", "Scatta una foto", 56) { act.fotografa(null) }
-            Spacer(Modifier.height(8.dp))
-            Tondo("⚠️", "Segnala", 56, Color(0xFFFFF1F2)) { Vista.segnala = true }
+            if (attiva) { Spacer(Modifier.height((8 * z).dp)); Tondo("🧭", "Mappa che gira con te", (46 * z).toInt(), if (Store.d.gira) Color(0xFFFFE4D3) else Carta) { Store.d.gira = !Store.d.gira; Store.salva(); Ui.toast(if (Store.d.gira) "La mappa gira con te" else "Nord in alto") } }
+            Spacer(Modifier.height((16 * z).dp))
+            Tondo("📷", "Scatta una foto", (56 * z).toInt()) { act.fotografa(null) }
+            Spacer(Modifier.height((8 * z).dp))
+            Tondo("⚠️", "Segnala", (56 * z).toInt(), Color(0xFFFFF1F2)) { Vista.segnala = true }
         }
         // tachimetro durante la guida
         if (attiva) Column(Modifier.align(Alignment.CenterStart).padding(start = 12.dp).size(74.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(Carta)
@@ -252,7 +260,7 @@ fun App(act: MainActivity) {
         Vista.cercoTesto?.let { Box(Modifier.align(Alignment.Center)) { CaricoCentro(it) } }
 
         // ---- in basso ----
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { bassoPx = it.height }.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp)) {
             if (Radio.stazione != null) BarraRadio()
             when {
                 attiva && perc != null -> BarraGuida(act)
@@ -379,9 +387,11 @@ fun Scheda(content: @Composable ColumnScope.() -> Unit) {
 fun VoceDock(e: String, t: String, desc: String, mod: Modifier, acceso: Boolean = false, onClick: () -> Unit) {
     Column(mod.clip(RoundedCornerShape(18.dp)).background(if (acceso) Color(0x33EF4444) else Color.Transparent).clickable { onClick() }
         .semantics { contentDescription = desc }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        var g by remember(t) { mutableFloatStateOf(11f) }   // si stringe da sola se non ci sta: le scritte si toccavano
         Text(e, fontSize = 22.sp)
         Spacer(Modifier.height(2.dp))
-        Text(t, color = if (acceso) Rosso else Testo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+        Text(t, color = if (acceso) Rosso else Testo, fontSize = g.sp, letterSpacing = 0.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+            modifier = Modifier.padding(horizontal = 3.dp), onTextLayout = { if (it.hasVisualOverflow && g > 7f) g *= .93f })
     }
 }
 
@@ -709,6 +719,7 @@ fun Percorsi(act: MainActivity) {
 fun Strati() {
     @Suppress("UNUSED_VARIABLE") val v = Store.ver.intValue
     Pannello("⚙️ Mappa e impostazioni") {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {   // scorre: l'ultima riga era tagliata
         Text("Tipo di mappa", color = Grigio, fontSize = 13.sp)
         STRATI.forEachIndexed { i, s ->
             Riga(if (Store.d.strato == i) "🔵" else "⚪", s, if (i == 1) "OpenTopoMap" else if (i == 2) "Esri" else "OpenStreetMap", { Store.d.strato = i; Store.salva(); Vista.pannello = null })
@@ -722,6 +733,7 @@ fun Strati() {
         Riga("🔈", "Prova la voce", "Senti come ti parlo per strada", { Voce.di("Tra 100 metri, gira a destra in via Roma") })
         Spacer(Modifier.height(10.dp))
         Text("Le zone della mappa già viste restano salvate e si vedono anche senza internet.\nPercorsi: OpenStreetMap (routing.openstreetmap.de). Mappa © OpenStreetMap.", color = Grigio, fontSize = 12.sp)
+        }
     }
 }
 
