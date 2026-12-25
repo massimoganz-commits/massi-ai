@@ -36,7 +36,8 @@ function Scena(g){const id=++sess,vivo=()=>sess===id,box=$('#g-area');let P=0,fi
    const mis=()=>{W=box.clientWidth;H=box.clientHeight;c.width=W*d;c.height=H*d;k.W=W;k.H=H};mis();new ResizeObserver(()=>{if(vivo()&&box.clientHeight&&(box.clientWidth!==W||box.clientHeight!==H))mis()}).observe(box);
    const pos=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
    c.addEventListener('pointerdown',e=>{e.preventDefault();if(finito)return;const[a,b]=pos(e);o.giu&&o.giu(a,b)});
-   c.addEventListener('pointermove',e=>{if(finito)return;const[a,b]=pos(e);o.muovi&&o.muovi(a,b,e.buttons>0||e.pointerType==='touch')});
+   /* su certi telefoni i pointermove non arrivano: allora si seguono i touchmove */let ulP=0;for(const n of['touchstart','touchmove'])c.addEventListener(n,e=>{e.preventDefault();if(finito||performance.now()-ulP<60)return;const[a,b]=pos(e.touches[0]);if(n==='touchmove')o.muovi&&o.muovi(a,b,true)},{passive:false});
+   c.addEventListener('pointermove',e=>{ulP=performance.now();if(finito)return;const[a,b]=pos(e);o.muovi&&o.muovi(a,b,e.buttons>0||e.pointerType==='touch')});
    c.addEventListener('pointerup',e=>{if(finito)return;const[a,b]=pos(e);o.su&&o.su(a,b)});
    o.inizio&&o.inizio(W,H);let t0=performance.now();
    const giro=t=>{if(!vivo())return;const dt=Math.min(.034,(t-t0)/1000);t0=t;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);if(!finito&&!document.hidden)o.passo&&o.passo(dt,W,H);o.disegna(x,W,H,t/1000);requestAnimationFrame(giro)};

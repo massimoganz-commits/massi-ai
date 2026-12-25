@@ -100,6 +100,8 @@ class MainActivity : ComponentActivity() {
         i.action = Intent.ACTION_MAIN
         web.postDelayed({ if (!isDestroyed) web.evaluateJavascript("window.mollaCanzone&&mollaCanzone(${JSONObject.quote(t.take(2000))})", null) }, 1500)
     }
+    /** Schermo intero, se scelto nelle Opzioni. */
+    override fun onWindowFocusChanged(si: Boolean) { super.onWindowFocusChanged(si); if (si) Pieno.applica(this) }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); canzone(intent); chat(intent) }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -121,7 +123,7 @@ class MainActivity : ComponentActivity() {
         fondo = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#6A4CE0")); addView(web, FrameLayout.LayoutParams(-1, -1)) }
         setContentView(fondo)
         ViewCompat.setOnApplyWindowInsetsListener(fondo) { v, i ->
-            val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()); val k = i.getInsets(WindowInsetsCompat.Type.ime())
+            val b = i.getInsets(if (Pieno.acceso(this)) WindowInsetsCompat.Type.systemBars() else WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()); val k = i.getInsets(WindowInsetsCompat.Type.ime())
             v.setPadding(b.left, b.top, b.right, maxOf(b.bottom, k.bottom)); WindowInsetsCompat.CONSUMED
         }
         val dentro = WebViewAssetLoader.Builder().setDomain("massimoganz-commits.github.io").addPathHandler("/massi-ai/molla/", WebViewAssetLoader.AssetsPathHandler(this)).build()
@@ -255,6 +257,8 @@ class MainActivity : ComponentActivity() {
         }
         private fun nomeBuono(n: String) = Regex("[A-Za-z0-9_-]{1,60}\\.(jpg|webm|m4a|ogg|aac|bin)").matches(n)
         /* conversazione salvata come testo nella cartella Download */
+        @JavascriptInterface fun pienoSu(): Boolean = Pieno.acceso(this@MainActivity)
+        @JavascriptInterface fun pieno(si: Boolean) = runOnUiThread { Pieno.metti(this@MainActivity, si) }
         @JavascriptInterface fun salvaTesto(nome: String, t: String): Boolean {
             if (!Regex("[A-Za-z0-9_-]{1,60}\\.txt").matches(nome) || android.os.Build.VERSION.SDK_INT < 29) return false
             return try {
